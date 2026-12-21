@@ -18,6 +18,8 @@ interface ExperienceSettings {
   toggleTheme: () => void;
   soundEnabled: boolean;
   setSoundEnabled: (v: boolean) => void;
+  effectsVolume: number;
+  setEffectsVolume: (v: number) => void;
   clickSparks: boolean;
   setClickSparks: (v: boolean) => void;
   spotlightCards: boolean;
@@ -35,9 +37,21 @@ export function ExperienceSettingsProvider({
   const router = useRouter();
   const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [effectsVolume, setEffectsVolumeState] = useState(0.78);
   const [clickSparks, setClickSparks] = useState<boolean>(true);
   const [spotlightCards, setSpotlightCards] = useState<boolean>(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const setEffectsVolume = useCallback((value: number) => {
+    const next = Math.max(0, Math.min(1, value));
+    setEffectsVolumeState(next);
+    window.localStorage?.setItem("ryzhe-effects-volume", String(next));
+  }, []);
+
+  useEffect(() => {
+    const saved = window.localStorage?.getItem("ryzhe-effects-volume");
+    if (saved !== null && Number.isFinite(Number(saved))) setEffectsVolumeState(Number(saved));
+  }, []);
 
   const setTheme = useCallback((mode: ThemeMode) => {
     setThemeState(mode);
@@ -74,7 +88,7 @@ export function ExperienceSettingsProvider({
           osc.type = "triangle";
           osc.frequency.setValueAtTime(freq, ctx.currentTime);
           osc.frequency.exponentialRampToValueAtTime(freq * 0.55, ctx.currentTime + duration);
-          gain.gain.setValueAtTime(0.07, ctx.currentTime);
+          gain.gain.setValueAtTime(0.07 * effectsVolume, ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -90,7 +104,7 @@ export function ExperienceSettingsProvider({
         // Ignore audio context restriction errors silently
       }
     },
-    [soundEnabled]
+    [effectsVolume, soundEnabled]
   );
 
   // Single-key keyboard shortcuts inspired by matthewtrent.me
@@ -138,6 +152,8 @@ export function ExperienceSettingsProvider({
         toggleTheme,
         soundEnabled,
         setSoundEnabled,
+        effectsVolume,
+        setEffectsVolume,
         clickSparks,
         setClickSparks,
         spotlightCards,

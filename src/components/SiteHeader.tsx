@@ -60,6 +60,8 @@ export function SiteHeader() {
     toggleTheme,
     soundEnabled,
     setSoundEnabled,
+    effectsVolume,
+    setEffectsVolume,
     clickSparks,
     setClickSparks,
     spotlightCards,
@@ -267,6 +269,10 @@ export function SiteHeader() {
                     if (v) playTick(760, 0.025);
                   }}
                 />
+                <label className="mt-1 block border-t border-rule pt-2 text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                  <span className="flex items-center justify-between"><span>Effects volume</span><span>{Math.round(effectsVolume * 100)}%</span></span>
+                  <input aria-label="Effects volume" type="range" min="0" max="100" value={Math.round(effectsVolume * 100)} onChange={(event) => setEffectsVolume(Number(event.target.value) / 100)} className="elastic-slider mt-2" />
+                </label>
                 <ToggleSwitch
                   label="Click Sparks"
                   checked={clickSparks}

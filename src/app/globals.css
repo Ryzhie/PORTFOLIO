@@ -294,6 +294,10 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 .scramble-text:hover { color: var(--color-signal); text-shadow: 0 0 18px var(--color-signal-soft); }
 .variable-proximity { display: inline; }
 .variable-proximity > span:not(.sr-only) { display: inline-block; transition: transform .16s cubic-bezier(.22,1,.36,1), color .16s ease; will-change: transform; }
+.elastic-slider { width: 100%; height: 4px; appearance: none; border-radius: 99px; background: linear-gradient(90deg, var(--color-signal) var(--slider-progress, 78%), var(--border-strong) var(--slider-progress, 78%)); outline: none; }
+.elastic-slider::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 2px solid var(--bg-canvas); border-radius: 50%; background: var(--color-signal); box-shadow: 0 0 0 1px var(--color-signal); transition: transform .18s cubic-bezier(.22,1,.36,1); }
+.elastic-slider:active::-webkit-slider-thumb { transform: scale(1.3); }
+.elastic-slider::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--bg-canvas); border-radius: 50%; background: var(--color-signal); }
 .link-dotted:hover {
   color: var(--color-signal);
   text-decoration-color: var(--color-signal);
