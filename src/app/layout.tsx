@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -9,26 +8,6 @@ import { ClickSpark } from "@/components/bits/ClickSpark";
 import { FloatingAmbientBar } from "@/components/bits/FloatingAmbientBar";
 import { ArchiveMascot } from "@/components/bits/ArchiveMascot";
 import { TargetCursor } from "@/components/bits/EffectPrimitives";
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -48,7 +27,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={`${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className=""
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-canvas text-ink antialiased flex flex-col">
