@@ -11,6 +11,7 @@ import { useExperienceSettings } from "../ExperienceSettingsProvider";
 export function FloatingAmbientBar() {
   const { playTick, theme, toggleTheme } = useExperienceSettings();
   const [playing, setPlaying] = useState(false);
+  const [focusMode, setFocusMode] = useState("warm");
   const [showTop, setShowTop] = useState(false);
   const audioRef = useRef<{
     ctx: AudioContext;
@@ -39,6 +40,46 @@ export function FloatingAmbientBar() {
     };
   }, []);
 
+  const modes = {
+    warm: { label: "Warm ambient", a: 110, b: 164.81, wave: "sine" as OscillatorType },
+    keys: { label: "Soft keys", a: 220, b: 329.63, wave: "triangle" as OscillatorType },
+    drift: { label: "Slow drift", a: 82.41, b: 123.47, wave: "sine" as OscillatorType },
+    glow: { label: "Night glow", a: 146.83, b: 220, wave: "triangle" as OscillatorType },
+  };
+
+  const startAmbient = (nextMode = focusMode) => {
+    const mode = modes[nextMode as keyof typeof modes];
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioRef.current) {
+      const ctx = new AudioCtx();
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 360;
+      const oscA = ctx.createOscillator();
+      oscA.type = mode.wave;
+      oscA.frequency.value = mode.a;
+      const oscB = ctx.createOscillator();
+      oscB.type = mode.wave;
+      oscB.frequency.value = mode.b;
+      oscA.connect(filter);
+      oscB.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      oscA.start();
+      oscB.start();
+      audioRef.current = { ctx, gain, oscA, oscB };
+    } else {
+      audioRef.current.oscA.frequency.setTargetAtTime(mode.a, audioRef.current.ctx.currentTime, 0.25);
+      audioRef.current.oscB.frequency.setTargetAtTime(mode.b, audioRef.current.ctx.currentTime, 0.25);
+      if (audioRef.current.ctx.state === "suspended") void audioRef.current.ctx.resume();
+    }
+    audioRef.current.gain.gain.setTargetAtTime(0.04, audioRef.current.ctx.currentTime, 0.35);
+    setPlaying(true);
+  };
+
   const toggleAmbient = () => {
     playTick(playing ? 400 : 620, 0.03);
     if (playing) {
@@ -53,44 +94,7 @@ export function FloatingAmbientBar() {
       return;
     }
 
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
-          .webkitAudioContext;
-      if (!audioRef.current) {
-        const ctx = new AudioCtx();
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        const filter = ctx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.value = 260;
-
-        const oscA = ctx.createOscillator();
-        oscA.type = "sine";
-        oscA.frequency.value = 110;
-
-        const oscB = ctx.createOscillator();
-        oscB.type = "triangle";
-        oscB.frequency.value = 164.81;
-
-        oscA.connect(filter);
-        oscB.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        oscA.start();
-        oscB.start();
-        audioRef.current = { ctx, gain, oscA, oscB };
-      } else if (audioRef.current.ctx.state === "suspended") {
-        void audioRef.current.ctx.resume();
-      }
-      audioRef.current.gain.gain.setTargetAtTime(
-        0.04,
-        audioRef.current.ctx.currentTime,
-        0.35
-      );
-      setPlaying(true);
-    } catch {
+    try { startAmbient(); } catch {
       // ignore if browser blocks audio
     }
   };
@@ -115,6 +119,19 @@ export function FloatingAmbientBar() {
             <Play className="h-3 w-3 text-ink-muted" />
           )}
         </button>
+
+        <select
+          aria-label="Choose focus sound"
+          value={focusMode}
+          onChange={(event) => {
+            playTick(680, 0.02);
+            setFocusMode(event.target.value);
+            if (playing) window.setTimeout(() => startAmbient(event.target.value), 0);
+          }}
+          className="max-w-[110px] bg-transparent px-1 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted outline-none"
+        >
+          {Object.entries(modes).map(([id, mode]) => <option key={id} value={id}>{mode.label}</option>)}
+        </select>
 
         <span className="h-3.5 w-px bg-rule" aria-hidden="true" />
 

@@ -5,10 +5,6 @@ import { Check, Copy } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { useExperienceSettings } from "../ExperienceSettingsProvider";
 
-/**
- * Monospace thermal-receipt styled contact & disclosure slip.
- * Inspired by matthewtrent.me's printed receipt widget—adapted honestly for RYZHE.
- */
 export function ThermalSlip() {
   const [copied, setCopied] = useState<string | null>(null);
   const { playTick } = useExperienceSettings();
@@ -25,39 +21,30 @@ export function ThermalSlip() {
   };
 
   return (
-    <div className="relative mx-auto max-w-md border border-rule-strong bg-surface font-mono text-xs text-ink-secondary shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
-      {/* Perforated top strip */}
-      <div
-        aria-hidden="true"
-        className="h-2 w-full border-b border-dashed border-rule-strong"
-      />
-      <div className="p-6 space-y-4">
-        <div className="text-center space-y-1 border-b border-dashed border-rule-strong pb-4">
-          <p className="text-sm font-semibold tracking-[0.22em] text-ink">
-            *** RYZHE DISPATCH ***
-          </p>
-          <p className="text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-            Personal Identity · Rishi Patel · UK
-          </p>
-          <p className="text-[10px] text-ink-muted">
-            STATUS: LIVING ARCHIVE // OPEN TO CONVERSATION
-          </p>
+    <div className="contact-card relative mx-auto max-w-xl font-mono text-xs text-ink-secondary">
+      <div className="contact-card-sheen" aria-hidden="true" />
+      <div className="relative p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-5 border-b border-rule pb-5">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-accent">Open to conversation</p>
+            <p className="mt-2 font-serif text-3xl text-ink">Say hello.</p>
+          </div>
+          <span className="contact-status"><span /> ONLINE</span>
         </div>
 
-        <ul className="space-y-2.5">
+        <ul className="mt-5 space-y-1">
           {siteConfig.links.map((link) => (
             <li
               key={link.label}
-              className="flex items-center justify-between gap-2"
+              className="contact-row"
             >
-              <span className="uppercase text-ink-muted">{link.label}</span>
-              <span className="dotted-leader" aria-hidden="true" />
+              <span className="uppercase tracking-[0.12em] text-ink-muted">{link.label}</span>
               <button
                 type="button"
                 onClick={() => copyText(link.label, link.value)}
-                className="inline-flex items-center gap-1.5 text-ink hover:text-accent transition-colors"
+                className="inline-flex min-w-0 items-center gap-2 text-right text-ink transition-colors hover:text-accent"
               >
-                <span>{link.value}</span>
+                <span className="truncate">{link.value}</span>
                 {copied === link.label ? (
                   <Check className="h-3 w-3 text-accent" />
                 ) : (
@@ -68,20 +55,11 @@ export function ThermalSlip() {
           ))}
         </ul>
 
-        <div className="border-t border-dashed border-rule-strong pt-4 text-center space-y-1.5">
-          <p className="text-[10px] text-ink-muted">
-            Replace placeholders in <span className="text-ink">src/content/site.ts</span>
-          </p>
-          <p className="text-[10px] tracking-[0.35em] text-ink-muted/70">
-            ||||| || |||| ||| ||||| | ||||
-          </p>
+        <div className="mt-6 flex items-center justify-between border-t border-rule pt-4 text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+          <span>RYZHE / CONTACT</span>
+          <span>Replies welcome</span>
         </div>
       </div>
-      {/* Perforated bottom strip */}
-      <div
-        aria-hidden="true"
-        className="h-2 w-full border-t border-dashed border-rule-strong"
-      />
     </div>
   );
 }

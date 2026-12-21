@@ -335,6 +335,13 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 }
 .ticket-card::before { left: -8px; }
 .ticket-card::after { right: -8px; }
+.contact-card { overflow: hidden; border: 1px solid var(--glass-border); background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025) 42%, rgba(75,163,195,.045)); box-shadow: var(--glass-shadow); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); }
+.contact-card-sheen { pointer-events: none; position: absolute; inset: 0; background: linear-gradient(118deg, transparent 15%, rgba(255,255,255,.11) 35%, transparent 51%); transform: translateX(-110%); transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.contact-card:hover .contact-card-sheen { transform: translateX(110%); }
+.contact-status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 9px; letter-spacing: .14em; }
+.contact-status span { width: 6px; height: 6px; border-radius: 50%; background: #6E9E7A; box-shadow: 0 0 12px rgba(110,158,122,.7); }
+.contact-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border-rule); padding: 13px 0; }
+.contact-row:last-child { border-bottom: 0; }
 
 /* Specimen corkboard / infinite dot canvas */
 .specimen-board-bg {

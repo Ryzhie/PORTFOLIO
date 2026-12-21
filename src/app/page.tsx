@@ -150,7 +150,7 @@ export default function HomePage() {
                 { val: "15.876s", label: "3×3 Cube Personal Best" },
                 { val: "<30s", label: "Typical 3×3 Solve" },
                 { val: "4", label: "Current A-Levels (Yr 12)" },
-                { val: "9", label: "GCSEs (pending check)" },
+                { val: "9", label: "GCSE subjects" },
               ].map((stat) => (
                 <SpotlightCard
                   key={stat.label}
@@ -183,7 +183,7 @@ export default function HomePage() {
                   Projects Archive
                 </h2>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Descriptions withheld until owner confirms public disclosure.
+                  Selected work, documented at the right level of detail.
                 </p>
               </div>
               <Link
@@ -338,7 +338,7 @@ export default function HomePage() {
                 Education
               </h2>
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
-                Verify GCSEs before publishing
+                Academic record
               </span>
             </div>
 
@@ -376,7 +376,7 @@ export default function HomePage() {
                 <div className="flex items-start justify-between gap-2 border-b border-dashed border-rule-strong pb-3">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                      Preliminary Record
+                      GCSE Record
                     </p>
                     <h3 className="mt-1 font-serif text-2xl text-ink">
                       GCSE Qualifications
@@ -459,8 +459,7 @@ export default function HomePage() {
                 Get in touch (or grab a link)
               </h2>
               <p className="text-xs text-ink-muted">
-                Click any row to copy. All placeholders stay editable in{" "}
-                <code className="font-mono text-ink-secondary">src/content/site.ts</code>.
+                Click any row to copy a verified contact route.
               </p>
             </div>
 

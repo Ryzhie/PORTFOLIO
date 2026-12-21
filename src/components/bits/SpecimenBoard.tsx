@@ -76,8 +76,8 @@ const SPECIMENS: SpecimenCard[] = [
     id: "sketch",
     tag: "VISUAL",
     title: "Sketching & Media",
-    caption: "Add real scans/photos here later",
-    year: "SLOT",
+    caption: "Sketching, visual notes & media",
+    year: "SIDE",
     x: 506,
     y: 218,
     rotate: 3,
@@ -140,7 +140,7 @@ function PatternArt({ pattern }: { pattern: SpecimenCard["pattern"] }) {
 
 /**
  * Tactile draggable & zoomable specimen board inspired by matthewtrent.me's Polaroid corkboard.
- * Uses honest typographic placeholder specimens ready to be swapped with real photos/sketches later.
+ * Uses tactile typographic specimens with room for verified images when available.
  */
 export function SpecimenBoard() {
   const { playTick } = useExperienceSettings();
@@ -296,9 +296,9 @@ export function SpecimenBoard() {
           })}
         </div>
 
-        {/* Bottom-right editable note */}
+        {/* Bottom-right archive index */}
         <span className="pointer-events-none absolute bottom-2 right-3 z-20 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-muted bg-canvas/80 px-2 py-0.5 rule-all">
-          Editable slots · add real photos later
+          Archive index · 06 specimens
         </span>
       </div>
     </div>
