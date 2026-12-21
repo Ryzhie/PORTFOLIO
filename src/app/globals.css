@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-elevated);
+  --color-surface-hover: var(--bg-hover);
+  --color-rule: var(--border-rule);
+  --color-rule-strong: var(--border-strong);
+  --color-ink: var(--text-ink);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--color-signal);
+  --color-accent-hover: var(--color-signal-hover);
+  --color-accent-soft: var(--color-signal-soft);
+  --color-teal: var(--accent-teal);
+  --color-amber: var(--accent-amber);
+  --color-iris: var(--accent-iris);
+  --color-status-completed: #6E9E7A;
+  --color-status-ongoing: #4BA3C3;
+  --color-status-experimental: var(--color-signal);
+  --color-status-planned: var(--text-muted);
+
+  --font-serif: var(--font-instrument-serif), "Georgia", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* Default: RYZHE Editorial Dark with restrained chromatic accents & liquid glass */
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #0B0C0F;
+  --bg-surface: rgba(19, 21, 27, 0.72);
+  --bg-elevated: rgba(27, 30, 38, 0.82);
+  --bg-hover: rgba(34, 38, 48, 0.88);
+  --border-rule: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-ink: #F1EFEA;
+  --text-secondary: #BAB8B0;
+  --text-muted: #9396A1;
+  --color-signal: #EB573D;
+  --color-signal-hover: #D4472E;
+  --color-signal-soft: rgba(235, 87, 61, 0.15);
+  --accent-teal: #4BA3C3;
+  --accent-amber: #E5A93C;
+  --accent-iris: #8A7CD8;
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 45%,
+    rgba(75, 163, 195, 0.035) 100%
+  );
+  --glass-pill-bg: linear-gradient(
+    135deg,
+    rgba(24, 27, 34, 0.76) 0%,
+    rgba(16, 18, 24, 0.68) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(75, 163, 195, 0.12),
+    inset 1px 0 0 rgba(235, 87, 61, 0.08);
+  --hatch-color: rgba(255, 255, 255, 0.055);
+  --fade-rgb: 11, 12, 15;
+  --cork-bg: #121317;
+  --cork-dot: rgba(241, 239, 234, 0.11);
+  --spotlight-rgb: 235, 87, 61;
+  --rail-color: rgba(255, 255, 255, 0.075);
+}
+
+/* Optional Archival Paper (Light) mode */
+[data-theme="paper"] {
+  --bg-canvas: #F8F7F3;
+  --bg-surface: rgba(255, 255, 255, 0.78);
+  --bg-elevated: rgba(245, 244, 239, 0.88);
+  --bg-hover: rgba(236, 234, 227, 0.9);
+  --border-rule: rgba(17, 17, 16, 0.10);
+  --border-strong: rgba(17, 17, 16, 0.20);
+  --text-ink: #111110;
+  --text-secondary: #43433F;
+  --text-muted: #6C6C66;
+  --color-signal: #E2321E;
+  --color-signal-hover: #C22614;
+  --color-signal-soft: rgba(226, 50, 30, 0.10);
+  --accent-teal: #207A9B;
+  --accent-amber: #C48216;
+  --accent-iris: #5E4EB5;
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.56) 55%,
+    rgba(32, 122, 155, 0.05) 100%
+  );
+  --glass-pill-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(248, 247, 243, 0.72) 100%
+  );
+  --glass-border: rgba(17, 17, 16, 0.11);
+  --glass-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(32, 122, 155, 0.10);
+  --hatch-color: rgba(17, 17, 16, 0.065);
+  --fade-rgb: 248, 247, 243;
+  --cork-bg: #EFEAE0;
+  --cork-dot: rgba(74, 52, 28, 0.16);
+  --spotlight-rgb: 226, 50, 30;
+  --rail-color: rgba(17, 17, 16, 0.09);
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Soft ambient color caustics behind liquid glass so refraction reads vividly */
+.caustic-backdrop {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.42;
+  background:
+    radial-gradient(620px circle at 18% 12%, rgba(235, 87, 61, 0.14), transparent 60%),
+    radial-gradient(560px circle at 84% 24%, rgba(75, 163, 195, 0.14), transparent 60%),
+    radial-gradient(640px circle at 52% 72%, rgba(138, 124, 216, 0.11), transparent 65%),
+    radial-gradient(480px circle at 12% 88%, rgba(229, 169, 60, 0.09), transparent 60%);
+}
+
+[data-theme="paper"] .caustic-backdrop {
+  opacity: 0.55;
+  background:
+    radial-gradient(620px circle at 18% 12%, rgba(226, 50, 30, 0.08), transparent 60%),
+    radial-gradient(560px circle at 84% 24%, rgba(32, 122, 155, 0.09), transparent 60%),
+    radial-gradient(640px circle at 52% 72%, rgba(94, 78, 181, 0.06), transparent 65%),
+    radial-gradient(480px circle at 12% 88%, rgba(196, 130, 22, 0.07), transparent 60%);
+}
+
+::selection {
+  background-color: var(--color-signal-soft);
+  color: var(--text-ink);
+}
+
+/* Subtle archival grain / dither texture overlay */
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Viewport top/bottom soft fades */
+.viewport-fade-top {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  z-index: 35;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--fade-rgb), 0.88) 0%,
+    rgba(var(--fade-rgb), 0.45) 55%,
+    rgba(var(--fade-rgb), 0) 100%
+  );
+}
+
+.viewport-fade-bottom {
+  pointer-events: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 72px;
+  z-index: 35;
+  background: linear-gradient(
+    to top,
+    rgba(var(--fade-rgb), 0.88) 0%,
+    rgba(var(--fade-rgb), 0.42) 55%,
+    rgba(var(--fade-rgb), 0) 100%
+  );
+}
+
+/* Ed3 continuous vertical architectural rail framing */
+.ed3-rail {
+  position: relative;
+  z-index: 1;
+  border-left: 1px solid var(--rail-color);
+  border-right: 1px solid var(--rail-color);
+}
+
+.ed3-hr {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border-rule);
+}
+
+.hatch-band {
+  position: relative;
+  z-index: 1;
+  height: 18px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    var(--hatch-color) 6px,
+    var(--hatch-color) 7px
+  );
+  border-top: 1px solid var(--border-rule);
+  border-bottom: 1px solid var(--border-rule);
+}
+
+/* Liquid Glass pill surface with prismatic specular refraction rim */
+.glass-pill {
+  background: var(--glass-pill-bg);
+  backdrop-filter: blur(26px) saturate(1.75) contrast(1.04);
+  -webkit-backdrop-filter: blur(26px) saturate(1.75) contrast(1.04);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Liquid Glass card surface for frosted refracting panels/artifacts */
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(1.65) contrast(1.03);
+  -webkit-backdrop-filter: blur(22px) saturate(1.65) contrast(1.03);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Subtle top specular sheen on liquid glass */
+.liquid-glass::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    transparent 28%,
+    transparent 72%,
+    rgba(75, 163, 195, 0.08) 100%
+  );
+  opacity: 0.7;
+}
+
+/* Keyboard shortcut keycap badge */
+.kbd-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text-muted);
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface);
+}
+
+.link-dotted {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--border-strong);
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+.link-dotted:hover {
+  color: var(--color-signal);
+  text-decoration-color: var(--color-signal);
+}
+
+.dotted-leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  height: 1px;
+  margin: 0 0.75rem;
+  border-bottom: 1px dotted var(--border-strong);
+  align-self: center;
+  transform: translateY(2px);
+}
+
+.rule-t { border-top: 1px solid var(--border-rule); }
+.rule-b { border-bottom: 1px solid var(--border-rule); }
+.rule-l { border-left: 1px solid var(--border-rule); }
+.rule-r { border-right: 1px solid var(--border-rule); }
+.rule-all { border: 1px solid var(--border-rule); }
+
+/* Perforated admission-ticket notch effect */
+.ticket-card {
+  position: relative;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: var(--glass-shadow);
+}
+.ticket-card::before,
+.ticket-card::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-rule);
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.ticket-card::before { left: -8px; }
+.ticket-card::after { right: -8px; }
+
+/* Specimen corkboard / infinite dot canvas */
+.specimen-board-bg {
+  background-color: var(--cork-bg);
+  background-image: radial-gradient(var(--cork-dot) 1.15px, transparent 1.15px);
+}
+
+.source-peel { position: fixed; left: 0; top: 0; z-index: 70; }
+.source-peel-tab { position: relative; z-index: 2; display: flex; height: 42px; width: 42px; align-items: center; justify-content: center; color: var(--text-ink); background: linear-gradient(135deg, var(--color-signal) 0 48%, transparent 49%); clip-path: polygon(0 0, 100% 0, 0 100%); transition: transform .45s cubic-bezier(.22,1,.36,1), filter .3s ease; }
+.source-peel-tab:hover { transform: scale(1.12); filter: brightness(1.18); }
+.source-peel-panel { position: absolute; left: 12px; top: 12px; width: 260px; padding: 14px; opacity: 0; pointer-events: none; transform: rotate(-3deg) translate(-18px,-18px) scale(.88); transform-origin: top left; background: var(--glass-bg); backdrop-filter: blur(20px) saturate(1.6); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); transition: opacity .35s ease, transform .45s cubic-bezier(.22,1,.36,1); }
+.source-peel-open .source-peel-tab { transform: rotate(-7deg) translate(8px, 8px); }
+.source-peel-open .source-peel-panel { opacity: 1; pointer-events: auto; transform: rotate(0) translate(28px, 28px) scale(1); }
+
+/* Dithered halftone texture */
+.dither-grid {
+  background-image: radial-gradient(currentColor 0.85px, transparent 0.85px);
+  background-size: 4px 4px;
+}
+
+/* 3D Cube preservation */
+.cube-scene {
+  perspective: 720px;
+}
+.cube-body {
+  transform-style: preserve-3d;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
