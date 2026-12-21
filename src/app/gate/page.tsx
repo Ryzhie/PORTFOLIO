@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
 
 export default function GatePage() {
@@ -8,6 +9,7 @@ export default function GatePage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const { playTick } = useExperienceSettings();
+  const router = useRouter();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -17,7 +19,7 @@ export default function GatePage() {
     const response = await fetch("/api/gate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
     if (response.ok) {
       playTick(980, 0.12);
-      window.location.assign("/");
+      router.push("/");
     } else {
       playTick(180, 0.16);
       setCode("");

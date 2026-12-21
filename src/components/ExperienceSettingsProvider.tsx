@@ -37,7 +37,11 @@ export function ExperienceSettingsProvider({
   const router = useRouter();
   const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
-  const [effectsVolume, setEffectsVolumeState] = useState(0.78);
+  const [effectsVolume, setEffectsVolumeState] = useState(() => {
+    if (typeof window === "undefined") return 0.78;
+    const saved = window.localStorage?.getItem("ryzhe-effects-volume");
+    return saved !== null && Number.isFinite(Number(saved)) ? Number(saved) : 0.78;
+  });
   const [clickSparks, setClickSparks] = useState<boolean>(true);
   const [spotlightCards, setSpotlightCards] = useState<boolean>(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -48,10 +52,6 @@ export function ExperienceSettingsProvider({
     window.localStorage?.setItem("ryzhe-effects-volume", String(next));
   }, []);
 
-  useEffect(() => {
-    const saved = window.localStorage?.getItem("ryzhe-effects-volume");
-    if (saved !== null && Number.isFinite(Number(saved))) setEffectsVolumeState(Number(saved));
-  }, []);
 
   const setTheme = useCallback((mode: ThemeMode) => {
     setThemeState(mode);

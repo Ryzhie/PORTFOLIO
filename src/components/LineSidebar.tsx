@@ -38,7 +38,7 @@ export function LineSidebar() {
           );
         })}
       </nav>
-      <a href="/#contact" onClick={() => playTick(720, 0.02)} className="line-sidebar-contact">Contact ↗</a>
+      <Link href="/#contact" onClick={() => playTick(720, 0.02)} className="line-sidebar-contact">Contact ↗</Link>
     </aside>
   );
 }

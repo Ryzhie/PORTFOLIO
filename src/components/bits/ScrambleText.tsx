@@ -58,10 +58,12 @@ export function ScrambleText({
   };
 
   useEffect(() => {
+    let startFrame: number | null = null;
     if (animateOnMount) {
-      runScramble();
+      startFrame = requestAnimationFrame(runScramble);
     }
     return () => {
+      if (startFrame) cancelAnimationFrame(startFrame);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
