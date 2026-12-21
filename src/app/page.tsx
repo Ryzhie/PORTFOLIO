@@ -16,6 +16,8 @@ import { ThermalSlip } from "@/components/bits/ThermalSlip";
 import { HomeWritingTabs } from "@/components/HomeWritingTabs";
 import { FadeIn } from "@/components/FadeIn";
 import { SourcePeel } from "@/components/bits/SourcePeel";
+import { PortraitArtifact } from "@/components/bits/PortraitArtifact";
+import { CubeArtifact } from "@/components/bits/CubeArtifact";
 
 const RULER_SECTIONS: RulerSection[] = [
   { id: "hero", label: "Intro" },
@@ -41,18 +43,7 @@ export default function HomePage() {
           <FadeIn>
             {/* Dithered square monogram portrait slot */}
             <div className="mb-6 flex items-center gap-4">
-              <div className="relative flex h-20 w-20 items-center justify-center border border-rule-strong bg-surface overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 dither-grid text-ink-muted/35"
-                />
-                <span className="relative z-10 font-serif text-4xl text-ink tracking-tight">
-                  R<span className="text-accent">.</span>
-                </span>
-                <span className="absolute bottom-1 right-1 font-mono text-[8px] uppercase tracking-widest text-ink-muted">
-                  00
-                </span>
-              </div>
+              <PortraitArtifact />
               <div className="space-y-1">
                 <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
@@ -135,6 +126,10 @@ export default function HomePage() {
             {/* Tactile Draggable & Zoomable Specimen Board */}
             <div className="mt-10">
               <SpecimenBoard />
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:max-w-sm">
+              <div className="liquid-glass flex min-h-32 items-center justify-center overflow-hidden"><CubeArtifact /></div>
+              <div className="liquid-glass flex min-h-32 flex-col justify-end p-3"><span className="font-serif text-2xl text-ink">Reading</span><span className="font-mono text-[9px] uppercase tracking-widest text-accent">notes / books / ideas</span></div>
             </div>
           </FadeIn>
         </div>

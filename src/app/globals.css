@@ -126,6 +126,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; z-index: 0; opacity: .34; background: radial-gradient(42% 30% at 18% 22%, rgba(236,87,61,.18), transparent 70%), radial-gradient(35% 30% at 80% 62%, rgba(92,82,220,.16), transparent 70%), repeating-linear-gradient(115deg, transparent 0 18px, rgba(255,255,255,.018) 19px 20px); animation: matte-drift 24s ease-in-out infinite alternate; }
+@keyframes matte-drift { from { transform: translate3d(-2%, -1%, 0) rotate(-1deg); } to { transform: translate3d(2%, 1%, 0) rotate(1deg); } }
+
 /* Soft ambient color caustics behind liquid glass so refraction reads vividly */
 .caustic-backdrop {
   pointer-events: none;
@@ -349,6 +352,19 @@ body {
   background-image: radial-gradient(currentColor 0.85px, transparent 0.85px);
   background-size: 4px 4px;
 }
+
+.portrait-artifact { position: relative; width: 88px; height: 88px; overflow: hidden; border: 1px solid var(--glass-border); background: #d7d7d7; box-shadow: var(--glass-shadow); transform: rotate(-2deg); }
+.portrait-artifact img { object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(.92); transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.portrait-artifact:hover img { transform: scale(1.12) translate(calc((var(--pointer-x) - 50%) / 18), calc((var(--pointer-y) - 50%) / 18)); }
+.portrait-dither { position: absolute; inset: 0; background: radial-gradient(rgba(0,0,0,.55) .8px, transparent .9px); background-size: 4px 4px; mix-blend-mode: multiply; opacity: .5; }
+.portrait-label { position: absolute; bottom: 3px; left: 4px; font: 8px var(--font-mono); letter-spacing: .12em; color: #fff; mix-blend-mode: difference; }
+.cube-artifact { display: grid; grid-template-columns: repeat(3, 24px); gap: 3px; padding: 10px; transform-style: preserve-3d; perspective: 500px; }
+.cubelet { aspect-ratio: 1; border: 1px solid rgba(0,0,0,.28); border-radius: 4px; box-shadow: inset 2px 2px 0 rgba(255,255,255,.25), 2px 2px 0 rgba(0,0,0,.2); }
+.cubelet:nth-child(3n) { background: #e65b43; }.cubelet:nth-child(3n+1) { background: #54a9c7; }.cubelet:nth-child(3n+2) { background: #e5b24f; }
+.cube-artifact:hover .cubelet { animation: cube-flash 1s ease-in-out infinite alternate; }
+@keyframes cube-flash { to { filter: saturate(1.5) brightness(1.2); } }
+.liquid-glass { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 
 /* 3D Cube preservation */
 .cube-scene {
