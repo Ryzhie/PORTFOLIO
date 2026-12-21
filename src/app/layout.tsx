@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { MotionProvider } from "@/components/MotionProvider";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
-import { ClickSpark } from "@/components/bits/ClickSpark";
-import { FloatingAmbientBar } from "@/components/bits/FloatingAmbientBar";
-import { ArchiveMascot } from "@/components/bits/ArchiveMascot";
-import { TargetCursor } from "@/components/bits/EffectPrimitives";
+import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: {
@@ -35,24 +30,15 @@ export default function RootLayout({
         <div className="viewport-fade-top" aria-hidden="true" />
         <div className="viewport-fade-bottom" aria-hidden="true" />
         <div className="ripple-backdrop" aria-hidden="true" />
-        <TargetCursor />
-
         <MotionProvider>
           <ExperienceSettingsProvider>
-            <ClickSpark />
             <a
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[80] focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-ink focus:rule-all"
             >
               Skip to main content
             </a>
-            <SiteHeader />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-            <FloatingAmbientBar />
-            <ArchiveMascot />
+            <AppShell>{children}</AppShell>
           </ExperienceSettingsProvider>
         </MotionProvider>
       </body>

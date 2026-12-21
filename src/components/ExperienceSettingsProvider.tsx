@@ -67,26 +67,24 @@ export function ExperienceSettingsProvider({
           audioCtxRef.current = new AudioCtx();
         }
         const ctx = audioCtxRef.current;
+        const play = () => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.55, ctx.currentTime + duration);
+          gain.gain.setValueAtTime(0.07, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        };
         if (ctx.state === "suspended") {
-          void ctx.resume();
+          void ctx.resume().then(play);
+        } else {
+          play();
         }
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(
-          freq * 0.55,
-          ctx.currentTime + duration
-        );
-        gain.gain.setValueAtTime(0.035, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(
-          0.0001,
-          ctx.currentTime + duration
-        );
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
       } catch {
         // Ignore audio context restriction errors silently
       }
