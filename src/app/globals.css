@@ -342,6 +342,10 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 .contact-status span { width: 6px; height: 6px; border-radius: 50%; background: #6E9E7A; box-shadow: 0 0 12px rgba(110,158,122,.7); }
 .contact-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border-rule); padding: 13px 0; }
 .contact-row:last-child { border-bottom: 0; }
+.contact-composer { margin: 18px auto 0; max-width: 36rem; border: 1px solid var(--glass-border); background: var(--bg-surface); padding: 24px; box-shadow: var(--glass-shadow); }
+.contact-input { width: 100%; border: 1px solid var(--border-rule); background: var(--bg-canvas); padding: 12px 13px; color: var(--text-ink); font: 12px/1.5 var(--font-sans); outline: none; transition: border-color .2s ease, box-shadow .2s ease; }
+.contact-input::placeholder { color: var(--text-muted); }
+.contact-input:focus { border-color: var(--color-signal); box-shadow: 0 0 0 3px var(--color-signal-soft); }
 .certificate-card { position: relative; overflow: hidden; border: 1px solid var(--border-rule); background: var(--bg-surface); transition: border-color .25s ease, transform .25s cubic-bezier(.22,1,.36,1); }
 .certificate-card:hover { border-color: var(--color-signal); transform: translateY(-3px); }
 .certificate-halftone { position: absolute; inset: 0; opacity: .16; background: radial-gradient(var(--color-signal) .7px, transparent .8px); background-size: 5px 5px; mask-image: linear-gradient(135deg, black, transparent 70%); }

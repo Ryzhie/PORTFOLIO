@@ -17,6 +17,7 @@ import { HomeWritingTabs } from "@/components/HomeWritingTabs";
 import { FadeIn } from "@/components/FadeIn";
 import { SourcePeel } from "@/components/bits/SourcePeel";
 import { PortraitArtifact } from "@/components/bits/PortraitArtifact";
+import { ContactComposer } from "@/components/ContactComposer";
 
 const RULER_SECTIONS: RulerSection[] = [
   { id: "hero", label: "Intro" },
@@ -464,6 +465,7 @@ export default function HomePage() {
             </div>
 
             <ThermalSlip />
+            <ContactComposer />
           </FadeIn>
         </div>
       </section>
