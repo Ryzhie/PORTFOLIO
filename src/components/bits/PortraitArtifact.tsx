@@ -12,7 +12,7 @@ export function PortraitArtifact() {
   }, []);
   return (
     <div className="portrait-artifact" style={{ "--pointer-x": `${pointer.x}%`, "--pointer-y": `${pointer.y}%` } as React.CSSProperties}>
-      <Image src="/art/ryzhe-portrait.png" alt="Dithered illustrated portrait of Rishi Patel" fill sizes="(max-width: 640px) 45vw, 220px" priority />
+      <Image src="/art/ryzhe-portrait-v2.png" alt="Dithered illustrated portrait of Rishi Patel" fill sizes="(max-width: 640px) 45vw, 220px" priority />
       <div className="portrait-dither" aria-hidden="true" />
       <span className="portrait-label">RYZHE / 001</span>
     </div>

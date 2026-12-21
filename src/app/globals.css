@@ -127,6 +127,8 @@ body {
 }
 
 body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; z-index: 0; opacity: .34; background: radial-gradient(42% 30% at 18% 22%, rgba(236,87,61,.18), transparent 70%), radial-gradient(35% 30% at 80% 62%, rgba(92,82,220,.16), transparent 70%), repeating-linear-gradient(115deg, transparent 0 18px, rgba(255,255,255,.018) 19px 20px); animation: matte-drift 24s ease-in-out infinite alternate; }
+.ripple-backdrop { pointer-events: none; position: fixed; inset: 0; z-index: 0; opacity: .18; background: radial-gradient(circle at 50% 50%, transparent 0 14%, rgba(76,163,195,.12) 14.2% 14.5%, transparent 14.8% 25%, rgba(235,87,61,.08) 25.2% 25.4%, transparent 25.8%); background-size: 520px 520px; animation: ripple-drift 18s linear infinite; mix-blend-mode: screen; }
+@keyframes ripple-drift { from { background-position: 0 0; transform: scale(1); } to { background-position: 260px -180px; transform: scale(1.12); } }
 @keyframes matte-drift { from { transform: translate3d(-2%, -1%, 0) rotate(-1deg); } to { transform: translate3d(2%, 1%, 0) rotate(1deg); } }
 
 /* Soft ambient color caustics behind liquid glass so refraction reads vividly */
@@ -364,7 +366,12 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 .cube-artifact:hover .cubelet { animation: cube-flash 1s ease-in-out infinite alternate; }
 @keyframes cube-flash { to { filter: saturate(1.5) brightness(1.2); } }
 .liquid-glass { position: relative; z-index: 1; }
+.archive-mascot { position: fixed; right: max(18px, 4vw); bottom: 110px; z-index: 55; width: 66px; height: 66px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 48% 52% 60% 40%; background: radial-gradient(circle at 35% 25%, #fff9, transparent 16%), linear-gradient(135deg, #cf6cff, #5ea8ff 60%, #42e0c0); box-shadow: 0 14px 36px #0007, inset 5px 5px 16px #fff5; cursor: grab; animation: mascot-float 4s ease-in-out infinite; }
+.archive-mascot:active { cursor: grabbing; animation: none; }
+.archive-mascot-face { color: #16131f; font: 16px var(--font-mono); }.archive-mascot-message { position: absolute; right: 0; bottom: 73px; width: max-content; max-width: 130px; padding: 5px 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); backdrop-filter: blur(12px); font: 9px var(--font-mono); color: var(--text-ink); opacity: 0; transform: translateY(6px); transition: .2s ease; }.archive-mascot:hover .archive-mascot-message, .archive-mascot:focus-visible .archive-mascot-message { opacity: 1; transform: translateY(0); }
+@keyframes mascot-float { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+@media (max-width: 640px) { .archive-mascot { right: 12px; bottom: 92px; width: 52px; height: 52px; } .archive-mascot-message { right: -4px; bottom: 58px; } .ripple-backdrop { background-size: 340px 340px; } }
 
 /* 3D Cube preservation */
 .cube-scene {

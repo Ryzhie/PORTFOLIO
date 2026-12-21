@@ -7,6 +7,7 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
 import { ClickSpark } from "@/components/bits/ClickSpark";
 import { FloatingAmbientBar } from "@/components/bits/FloatingAmbientBar";
+import { ArchiveMascot } from "@/components/bits/ArchiveMascot";
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -53,6 +54,7 @@ export default function RootLayout({
         <div className="grain-overlay" aria-hidden="true" />
         <div className="viewport-fade-top" aria-hidden="true" />
         <div className="viewport-fade-bottom" aria-hidden="true" />
+        <div className="ripple-backdrop" aria-hidden="true" />
 
         <MotionProvider>
           <ExperienceSettingsProvider>
@@ -69,6 +71,7 @@ export default function RootLayout({
             </main>
             <SiteFooter />
             <FloatingAmbientBar />
+            <ArchiveMascot />
           </ExperienceSettingsProvider>
         </MotionProvider>
       </body>
