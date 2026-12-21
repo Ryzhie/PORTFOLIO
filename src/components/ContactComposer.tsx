@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
+import { StarBorder } from "./bits/EffectPrimitives";
 
 export function ContactComposer() {
   const [name, setName] = useState("");
@@ -40,9 +41,11 @@ export function ContactComposer() {
       </div>
       <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What would you like to talk about?" aria-label="Message" rows={5} className="contact-input mt-3 resize-y" />
       {error && <p role="alert" className="mt-2 font-mono text-[10px] text-accent">{error}</p>}
-      <button type="submit" className="mt-4 inline-flex items-center gap-2 border-b border-accent pb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ink transition-colors hover:text-accent">
-        Open email <ArrowUpRight className="h-3.5 w-3.5" />
-      </button>
+      <StarBorder className="mt-4">
+        <button type="submit" className="inline-flex items-center gap-2 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink transition-colors hover:text-accent">
+          Open email <ArrowUpRight className="h-3.5 w-3.5" />
+        </button>
+      </StarBorder>
     </form>
   );
 }
