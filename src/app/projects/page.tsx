@@ -19,7 +19,7 @@ export default function ProjectsPage() {
         <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
           A structured archive of practical work and investigations, clearly
           distinguished by status (completed, ongoing, experimental, planned).
-          Public descriptions are withheld until verified.
+          Each entry says how far it actually got. Experiments are labelled as experiments.
         </p>
       </header>
 

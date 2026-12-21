@@ -68,7 +68,7 @@ export const interestsModule = {
 export const nowModule = {
   eyebrow: "03 / Living Snapshot",
   title: "Now",
-  updated: "Editable · Update periodically",
+  updated: "Reviewed December 2026",
   items: [
     {
       label: "Studying",
@@ -76,7 +76,7 @@ export const nowModule = {
     },
     {
       label: "Building",
-      value: "Documenting ongoing technical work honestly as disclosure details are confirmed.",
+      value: "Bench practice with microcontrollers and steppers, and a local-model setup that keeps breaking usefully.",
     },
     {
       label: "Exploring",

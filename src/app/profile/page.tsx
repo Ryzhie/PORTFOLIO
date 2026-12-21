@@ -15,14 +15,11 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10 md:py-16 space-y-14">
       <header className="space-y-4 rule-b pb-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
-          Professional Profile · {profileData.location}
+        <p className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted">
+          Professional record · {profileData.location}
         </p>
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h1 className="font-serif text-5xl text-ink">{profileData.name}</h1>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted border border-rule px-2.5 py-1">
-            CV PDF: [Add when ready]
-          </span>
+          <h1 className="display text-[clamp(2.6rem,6vw,4rem)] text-ink">{profileData.name}</h1>
         </div>
         <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
           {profileData.headline}{" "}

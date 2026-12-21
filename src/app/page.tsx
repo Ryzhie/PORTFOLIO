@@ -1,480 +1,259 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { projects } from "@/content/projects";
-import { writingEntries } from "@/content/writing";
-import { profileData } from "@/content/profile";
-import { siteConfig } from "@/content/site";
-import { StatusBadge } from "@/components/StatusBadge";
-import { ScrollRuler, type RulerSection } from "@/components/bits/ScrollRuler";
-import { ScrambleText } from "@/components/bits/ScrambleText";
-import { SpotlightCard } from "@/components/bits/SpotlightCard";
-import { CrosshairFrame } from "@/components/bits/CrosshairFrame";
-import { SpecimenBoard } from "@/components/bits/SpecimenBoard";
-import { AccordionRow } from "@/components/bits/AccordionRow";
-import { CubeTimer } from "@/components/bits/CubeTimer";
-import { ThermalSlip } from "@/components/bits/ThermalSlip";
-import { HomeWritingTabs } from "@/components/HomeWritingTabs";
+import { ArrowUpRight } from "lucide-react";
+import DitherVeil from "@/components/bits/DitherVeil";
 import { FadeIn } from "@/components/FadeIn";
-import { SourcePeel } from "@/components/bits/SourcePeel";
+import { siteConfig } from "@/content/site";
+import { profileData } from "@/content/profile";
+import { projects } from "@/content/projects";
 
-const RULER_SECTIONS: RulerSection[] = [
-  { id: "hero", label: "Intro" },
-  { id: "numbers", label: "Benchmarks" },
-  { id: "projects", label: "Projects" },
-  { id: "writing", label: "Writing" },
-  { id: "experience", label: "Experience" },
-  { id: "education", label: "Education" },
-  { id: "skills", label: "Skills" },
-  { id: "contact", label: "Dispatch" },
+const TREES = [
+  { label: "Courses", value: "4 A-Levels" },
+  { label: "Cube PB", value: "15.876s" },
+  { label: "GCSEs", value: "10 grades" },
+  { label: "Languages", value: "3 spoken" },
+];
+
+const NOW = [
+  {
+    key: "Studying",
+    body: "Edexcel Maths and Further Maths, AQA Physics, OCR Computer Science. Year 12.",
+    href: "/profile",
+    link: "See the record",
+  },
+  {
+    key: "Building",
+    body: "A Linux install I keep breaking on purpose, an Arduino bench that mostly works, and this archive.",
+    href: "/projects",
+    link: "Field notes",
+  },
+  {
+    key: "Chasing",
+    body: "Mechatronics and embedded systems — the seam where maths, physics and code meet a physical object.",
+    href: "/about",
+    link: "Why these",
+  },
 ];
 
 export default function HomePage() {
+  const featured = projects.filter((p) => !p.pendingDisclosure).slice(0, 3);
+
   return (
-    <div className="relative">
-      <SourcePeel />
-      {/* Left-edge scroll-spy ruler inspired by matthewtrent.me */}
-      <ScrollRuler sections={RULER_SECTIONS} />
+    <div>
+      {/* ── HERO ─────────────────────────────────────────── */}
+      <section className="relative isolate overflow-hidden border-b border-rule">
+        <div className="absolute inset-0 -z-10">
+          <DitherVeil
+            src="/hero-field.png"
+            pattern="floyd"
+            pixelSize={2}
+            inkColor="#07070A"
+            paperColor="#8A7CD8"
+            contrast={1.25}
+            brightness={0.04}
+            revealRadius={170}
+            softness={0.88}
+            linger={1.0}
+            rimColor="#4BA3C3"
+            rim={0}
+            clickBurst
+            className="h-full w-full"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--bg-canvas)_6%,rgba(7,7,10,0.86)_38%,rgba(7,7,10,0.18)_68%,transparent_88%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-[linear-gradient(to_top,var(--bg-canvas),transparent)]"
+        />
 
-      {/* HERO + SPECIMEN BOARD */}
-      <section id="hero" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 pt-10 pb-12 md:px-10 md:pt-14">
+        <div className="mx-auto flex min-h-[86svh] max-w-[1180px] flex-col justify-end px-6 pb-14 pt-28 md:px-10 md:pb-20">
           <FadeIn>
-            {/* Dithered square monogram portrait slot */}
-            <div className="mb-6 flex items-center gap-4">
-              <div className="relative flex h-20 w-20 items-center justify-center border border-rule-strong bg-surface overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 dither-grid text-ink-muted/35"
-                />
-                <span className="relative z-10 font-serif text-4xl text-ink tracking-tight">
-                  R<span className="text-accent">.</span>
-                </span>
-                <span className="absolute bottom-1 right-1 font-mono text-[8px] uppercase tracking-widest text-ink-muted">
-                  00
-                </span>
-              </div>
-              <div className="space-y-1">
-                <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                  Living Archive · Year 12
-                </p>
-                <p className="font-mono text-[11px] text-ink-muted">
-                  Press <kbd className="kbd-cap">t</kbd> to switch Dark / Paper
-                  mode · <kbd className="kbd-cap">p</kbd> Projects ·{" "}
-                  <kbd className="kbd-cap">r</kbd> Profile
-                </p>
-              </div>
-            </div>
-
-            {/* Single-line crisp editorial H1 */}
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
-              <ScrambleText text="RYZHE" animateOnMount />{" "}
-              <span className="font-normal text-ink-muted">
-                (/rise/) / {siteConfig.owner} /{" "}
-                <Link href="/profile" className="link-dotted text-ink-secondary">
-                  UK
-                </Link>
-              </span>
-            </h1>
-
-            <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
-              Personal digital identity—not a company or agency. Exploring how
-              computer science, engineering, physics, mathematics, and philosophy
-              connect, documented honestly as I learn and build.
+            <p className="mb-6 flex items-center gap-3 font-mono text-[11px] tracking-[0.12em] text-ink-muted">
+              <span className="h-px w-8 bg-ink-muted/60" />
+              Living archive · opening entry
             </p>
-
-            {/* Two-column TL;DR index inspired by matthewtrent.me */}
-            <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 text-xs sm:text-[13px] text-ink-secondary">
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-ink shrink-0" />
-                <span>
-                  Edexcel Maths, Further Maths, Physics &amp; CS (A-Levels)
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-ink shrink-0" />
-                <span>
-                  Exploring{" "}
-                  <Link href="/profile" className="link-dotted text-ink">
-                    degree apprenticeships ↗
-                  </Link>{" "}
-                  &amp; mechatronics
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-ink shrink-0" />
-                <span>
-                  Rubik’s Cube PB:{" "}
-                  <span className="font-mono text-ink">15.876s</span> (sub-30s
-                  3×3)
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-ink shrink-0" />
-                <span>
-                  Tinkering with Linux/Arch, Python, Arduino, Pi &amp; local AI
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-ink shrink-0" />
-                <span>
-                  Experience at{" "}
-                  <a href="#experience" className="link-dotted text-ink">
-                    TransMach &amp; HaveIt Innovations ↗
-                  </a>
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-ink shrink-0" />
-                <span>
-                  Side curiosities: self-taught guitar, sketching &amp; reading
-                </span>
-              </li>
-            </ul>
-
-            {/* Tactile Draggable & Zoomable Specimen Board */}
-            <div className="mt-10">
-              <SpecimenBoard />
-            </div>
           </FadeIn>
-        </div>
-      </section>
 
-      <div className="hatch-band" aria-hidden="true" />
-
-      {/* BENCHMARKS & MINI CUBE TIMER */}
-      <section id="numbers" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10">
-          <FadeIn>
-            <div className="mb-6 flex items-baseline justify-between gap-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">
-                Snapshot &amp; Benchmarks
-              </h2>
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                Verified Facts Only
-              </span>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { val: "15.876s", label: "3×3 Cube Personal Best" },
-                { val: "<30s", label: "Typical 3×3 Solve" },
-                { val: "4", label: "Current A-Levels (Yr 12)" },
-                { val: "9", label: "GCSEs (pending check)" },
-              ].map((stat) => (
-                <SpotlightCard
-                  key={stat.label}
-                  className="rule-all bg-surface p-4"
-                >
-                  <p className="font-mono text-2xl font-medium tracking-tight text-ink tabular-nums">
-                    {stat.val}
-                  </p>
-                  <p className="mt-1 text-[11px] text-ink-muted">{stat.label}</p>
-                </SpotlightCard>
-              ))}
-            </div>
-
-            <div className="mt-4">
-              <CubeTimer />
-            </div>
+          <FadeIn delay={0.06}>
+            <h1 className="display text-[clamp(4.5rem,15vw,12rem)] text-ink">
+              RYZHE
+            </h1>
           </FadeIn>
-        </div>
-      </section>
 
-      <div className="ed3-hr" />
+          <FadeIn delay={0.12}>
+            <p className="mt-2 max-w-[46ch] text-[15px] leading-relaxed text-ink-secondary sm:text-base">
+              <span className="text-ink">Rishi Patel</span> — Year 12 in Harrow,
+              London. I study maths and physics, wire things that probably
+              shouldn&rsquo;t work, and write down what I find.
+            </p>
+          </FadeIn>
 
-      {/* PROJECTS — CROSSHAIR FRAMES */}
-      <section id="projects" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10">
-          <FadeIn>
-            <div className="mb-8 flex items-baseline justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-semibold tracking-tight text-ink">
-                  Projects Archive
-                </h2>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Descriptions withheld until owner confirms public disclosure.
-                </p>
-              </div>
+          <FadeIn delay={0.18}>
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted hover:text-accent"
+                className="group inline-flex items-center gap-2 border-b border-ink pb-1 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
               >
-                <span>Filter all</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                Field notes
+                <ArrowUpRight
+                  size={14}
+                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
               </Link>
-            </div>
-
-            <div className="space-y-8">
-              {projects.map((project) => (
-                <div key={project.slug} className="grid gap-4 md:grid-cols-12">
-                  {/* Chronological Year Rail */}
-                  <div className="md:col-span-2 flex md:flex-col items-baseline gap-2 md:pt-1">
-                    <span className="font-mono text-xs text-ink-muted tabular-nums">
-                      {project.year}
-                    </span>
-                    <span className="font-mono text-[10px] text-ink-muted/70">
-                      #{project.index}
-                    </span>
-                  </div>
-
-                  <div className="md:col-span-10">
-                    <CrosshairFrame label={project.pendingDisclosure ? "Pending Disclosure" : project.category}>
-                      <SpotlightCard className="bg-surface p-6">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <Link
-                              href={`/projects/${project.slug}`}
-                              className="group inline-flex items-center gap-2"
-                            >
-                              <h3 className="font-serif text-3xl text-ink group-hover:text-accent transition-colors">
-                                <ScrambleText text={project.title} />
-                              </h3>
-                              <ArrowUpRight className="h-4 w-4 text-ink-muted group-hover:text-accent" />
-                            </Link>
-                            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                              {project.category}
-                            </p>
-                          </div>
-                          <StatusBadge status={project.status} />
-                        </div>
-
-                        <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-                          {project.summary}
-                        </p>
-
-                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 rule-t">
-                          <div className="flex flex-wrap gap-1.5">
-                            {project.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted rule-all px-2 py-0.5"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                          <Link
-                            href={`/projects/${project.slug}`}
-                            className="link-dotted text-xs text-ink-secondary"
-                          >
-                            Open template ↗
-                          </Link>
-                        </div>
-                      </SpotlightCard>
-                    </CrosshairFrame>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      <div className="ed3-hr" />
-
-      {/* WRITING — INLINE TABS + DOTTED LEADERS */}
-      <section id="writing" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10">
-          <FadeIn>
-            <div className="mb-6 flex items-baseline justify-between gap-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">
-                Writing &amp; Notes
-              </h2>
-              <Link
-                href="/writing"
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted hover:text-accent"
-              >
-                <span>View all</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <HomeWritingTabs items={writingEntries} />
-          </FadeIn>
-        </div>
-      </section>
-
-      <div className="hatch-band" aria-hidden="true" />
-
-      {/* EXPERIENCE — EXPANDABLE LEFT-RAIL ACCORDION */}
-      <section id="experience" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10">
-          <FadeIn>
-            <div className="mb-6 flex items-baseline justify-between gap-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">
-                Experience
-              </h2>
               <Link
                 href="/profile"
-                className="link-dotted text-xs text-ink-muted"
+                className="border-b border-rule pb-1 text-sm text-ink-secondary transition-colors hover:border-ink hover:text-ink"
               >
-                Full Rishi Patel CV ↗
+                The record
+              </Link>
+              <a
+                href={`mailto:${siteConfig.links[0].value}`}
+                className="border-b border-rule pb-1 text-sm text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+              >
+                Write to me
+              </a>
+            </div>
+          </FadeIn>
+        </div>
+
+        <p className="pointer-events-none absolute bottom-6 right-6 hidden max-w-[22ch] text-right font-mono text-[10px] leading-relaxed text-ink-muted/70 md:block">
+          Fig. 01 — interference field. Move the cursor across it.
+        </p>
+      </section>
+
+      {/* ── NUMBERS STRIP ────────────────────────────────── */}
+      <section className="border-b border-rule">
+        <dl className="mx-auto grid max-w-[1180px] grid-cols-2 divide-rule px-6 md:grid-cols-4 md:divide-x md:px-10">
+          {TREES.map((t, i) => (
+            <div
+              key={t.label}
+              className={`py-6 ${i < 2 ? "border-b border-rule md:border-b-0" : ""} ${i % 2 === 0 ? "pr-4" : "pl-4 md:pl-6"} ${i >= 2 ? "md:pl-6" : ""}`}
+            >
+              <dt className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted">
+                {t.label}
+              </dt>
+              <dd className="mt-1.5 text-2xl text-ink">{t.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* ── NOW ──────────────────────────────────────────── */}
+      <section className="border-b border-rule">
+        <div className="mx-auto max-w-[1180px] px-6 py-16 md:px-10 md:py-20">
+          <FadeIn>
+            <h2 className="display max-w-[24ch] text-3xl text-ink sm:text-4xl">
+              Three things, at the moment.
+            </h2>
+          </FadeIn>
+          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            {NOW.map((n, i) => (
+              <FadeIn key={n.key} delay={0.05 * i}>
+                <div className="flex h-full flex-col border-t border-rule pt-5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.13em] text-accent">
+                    {n.key}
+                  </p>
+                  <p className="mt-3 flex-1 text-[15px] leading-relaxed text-ink-secondary">
+                    {n.body}
+                  </p>
+                  <Link
+                    href={n.href}
+                    className="mt-5 inline-flex items-center gap-1.5 text-[13px] text-ink-muted transition-colors hover:text-ink"
+                  >
+                    {n.link}
+                    <ArrowUpRight size={12} />
+                  </Link>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FIELD NOTES ──────────────────────────────────── */}
+      <section className="border-b border-rule">
+        <div className="mx-auto max-w-[1180px] px-6 py-16 md:px-10 md:py-20">
+          <FadeIn>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="display text-3xl text-ink sm:text-4xl">
+                Field notes
+              </h2>
+              <Link
+                href="/projects"
+                className="text-[13px] text-ink-muted transition-colors hover:text-ink"
+              >
+                All {projects.length} entries
               </Link>
             </div>
+            <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-ink-muted">
+              Everything here is something I actually did, labelled with how far
+              it got. Experiments count. Claims need evidence.
+            </p>
+          </FadeIn>
 
-            <div className="rule-t rule-b">
-              {profileData.experience.map((exp, idx) => (
-                <AccordionRow
-                  key={exp.organisation}
-                  title={exp.organisation}
-                  subtitle={exp.role}
-                  meta={exp.period}
-                  defaultOpen={idx === 0}
+          <ul className="mt-10 divide-y divide-rule border-t border-rule">
+            {featured.map((p, i) => (
+              <FadeIn key={p.slug} delay={0.04 * i}>
+                <li>
+                  <Link
+                    href={`/projects/${p.slug}`}
+                    className="group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 py-5 transition-colors"
+                  >
+                    <span className="font-mono text-[11px] text-ink-muted">
+                      {p.index}
+                    </span>
+                    <span>
+                      <span className="block text-lg text-ink transition-colors group-hover:text-accent">
+                        {p.title}
+                      </span>
+                      <span className="mt-1 block max-w-[62ch] text-sm leading-relaxed text-ink-muted">
+                        {p.summary}
+                      </span>
+                    </span>
+                    <span className="text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                      {p.status}
+                    </span>
+                  </Link>
+                </li>
+              </FadeIn>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── DISPATCH ─────────────────────────────────────── */}
+      <section>
+        <div className="mx-auto max-w-[1180px] px-6 py-16 md:px-10 md:py-24">
+          <FadeIn>
+            <h2 className="display max-w-[30ch] text-3xl text-ink sm:text-4xl">
+              If you build things too, I&rsquo;d like to hear about it.
+            </h2>
+            <div className="mt-10 flex flex-col gap-px border-t border-rule sm:flex-row sm:items-stretch">
+              {siteConfig.links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  className="group flex flex-1 items-center justify-between gap-3 border-b border-rule py-4 pr-4 text-sm transition-colors hover:text-accent sm:border-b-0 sm:border-r sm:px-4 sm:first:pl-0 sm:last:border-r-0"
+                  target={l.href.startsWith("http") ? "_blank" : undefined}
+                  rel={l.href.startsWith("http") ? "noreferrer" : undefined}
                 >
-                  <ul className="space-y-1.5">
-                    {exp.points.map((pt, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="mt-2 h-1 w-1 rounded-full bg-accent shrink-0" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </AccordionRow>
+                  <span className="text-ink-secondary transition-colors group-hover:text-accent">
+                    {l.label}
+                  </span>
+                  <ArrowUpRight
+                    size={13}
+                    className="text-ink-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
               ))}
             </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      <div className="ed3-hr" />
-
-      {/* EDUCATION — PERFORATED ADMISSION-TICKET CARDS */}
-      <section id="education" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10">
-          <FadeIn>
-            <div className="mb-6 flex items-baseline justify-between gap-4">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">
-                Education
-              </h2>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
-                Verify GCSEs before publishing
-              </span>
-            </div>
-
-            <div className="grid gap-6 sm:grid-cols-2">
-              {/* Ticket 1: A-Levels */}
-              <div className="ticket-card p-6 space-y-4">
-                <div className="flex items-start justify-between gap-2 border-b border-dashed border-rule-strong pb-3">
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-                      Current · Sixth Form
-                    </p>
-                    <h3 className="mt-1 font-serif text-2xl text-ink">
-                      {profileData.education.current.institution}
-                    </h3>
-                  </div>
-                  <span className="font-mono text-[10px] text-ink-muted border border-rule px-1.5 py-0.5">
-                    YR 12
-                  </span>
-                </div>
-                <ul className="space-y-1.5 text-xs text-ink-secondary">
-                  {profileData.education.current.subjects.map((sub) => (
-                    <li key={sub} className="flex items-center gap-2">
-                      <span className="h-1 w-1 rounded-full bg-accent" />
-                      {sub}
-                    </li>
-                  ))}
-                </ul>
-                <p className="pt-2 font-mono text-[10px] tracking-[0.3em] text-ink-muted/60">
-                  |||| ||| || |||| | |||
-                </p>
-              </div>
-
-              {/* Ticket 2: GCSEs */}
-              <div className="ticket-card p-6 space-y-4">
-                <div className="flex items-start justify-between gap-2 border-b border-dashed border-rule-strong pb-3">
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                      Preliminary Record
-                    </p>
-                    <h3 className="mt-1 font-serif text-2xl text-ink">
-                      GCSE Qualifications
-                    </h3>
-                  </div>
-                  <span className="font-mono text-[10px] text-accent border border-accent/40 px-1.5 py-0.5">
-                    9 SUBJ
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                  {profileData.education.gcses.map((g) => (
-                    <div
-                      key={g.subject}
-                      className="flex items-baseline justify-between gap-1 text-ink-secondary"
-                    >
-                      <span className="truncate">{g.subject}</span>
-                      <span className="font-mono text-ink">{g.grade}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="pt-1 font-mono text-[10px] tracking-[0.3em] text-ink-muted/60">
-                  ||| | |||| || ||| ||||
-                </p>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      <div className="ed3-hr" />
-
-      {/* SKILLS & EXPOSURE — HONEST TIERS */}
-      <section id="skills" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10">
-          <FadeIn>
-            <div className="mb-6">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">
-                Skills &amp; Exploration
-              </h2>
-              <p className="mt-1 text-xs text-ink-muted">
-                Clear separation between hands-on practice and active curiosity.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              {profileData.skillGroups.map((group) => (
-                <SpotlightCard
-                  key={group.level}
-                  className="rule-all bg-surface p-5 space-y-3"
-                >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
-                    {group.level}
-                  </p>
-                  <p className="text-[11px] leading-relaxed text-ink-muted">
-                    {group.description}
-                  </p>
-                  <ul className="space-y-1.5 pt-2 rule-t text-xs text-ink-secondary">
-                    {group.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </SpotlightCard>
-              ))}
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      <div className="hatch-band" aria-hidden="true" />
-
-      {/* DISPATCH / PRINTED SLIP CONTACT */}
-      <section id="contact" className="scroll-mt-24">
-        <div className="mx-auto max-w-[820px] ed3-rail px-6 py-14 md:px-10">
-          <FadeIn>
-            <div className="mb-8 text-center space-y-1.5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
-                Dispatch
-              </p>
-              <h2 className="font-serif text-4xl text-ink">
-                Get in touch (or grab a link)
-              </h2>
-              <p className="text-xs text-ink-muted">
-                Click any row to copy. All placeholders stay editable in{" "}
-                <code className="font-mono text-ink-secondary">src/content/site.ts</code>.
-              </p>
-            </div>
-
-            <ThermalSlip />
+            <p className="mt-8 max-w-[52ch] text-sm leading-relaxed text-ink-muted">
+              {profileData.aspirations.length} directions under consideration;
+              degree apprenticeships are one of them. Always glad to compare
+              notes with people who are better at something than I am.
+            </p>
           </FadeIn>
         </div>
       </section>
