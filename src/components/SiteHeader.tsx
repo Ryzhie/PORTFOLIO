@@ -204,7 +204,7 @@ export function SiteHeader() {
             {popover === "socials" && (
               <div className="glass-pill absolute right-0 top-11 w-60 rounded-xl p-2 text-xs">
                 <div className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted border-b border-rule mb-1">
-                  Verified Links (Editable)
+                  Verified Links
                 </div>
                 <ul className="space-y-0.5">
                   {siteConfig.links.map((link) => (

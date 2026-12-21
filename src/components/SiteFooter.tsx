@@ -21,9 +21,6 @@ export function SiteFooter() {
               <Link href="/profile" className="link-dotted w-fit text-ink-secondary">
                 Open Rishi Patel Profile ↗
               </Link>
-              <span className="font-mono text-[10px] text-ink-muted">
-                CV PDF: [Add when ready]
-              </span>
             </div>
           </div>
 

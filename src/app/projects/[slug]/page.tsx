@@ -31,7 +31,7 @@ export default async function ProjectDetailPage({
         Back to archive
       </Link>
 
-      <CrosshairFrame label={project.pendingDisclosure ? "Pending Disclosure" : project.category}>
+      <CrosshairFrame label={project.pendingDisclosure ? "Developing" : project.category}>
         <header className="bg-surface p-7 space-y-5">
           <div className="flex flex-wrap items-center gap-4">
             <span className="font-mono text-xs text-ink-muted">

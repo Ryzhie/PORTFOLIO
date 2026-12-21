@@ -17,9 +17,8 @@ export default function WritingPage() {
         </p>
         <h1 className="font-serif text-5xl text-ink">Writing</h1>
         <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
-          Supports both long-form articles and shorter, dated notes or
-          observations. Editable template slots are shown until real drafts are
-          ready.
+          Long-form essays and short observations will appear here as they are
+          written.
         </p>
       </header>
 

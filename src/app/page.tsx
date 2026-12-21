@@ -209,7 +209,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="md:col-span-10">
-                    <CrosshairFrame label={project.pendingDisclosure ? "Pending Disclosure" : project.category}>
+                    <CrosshairFrame label={project.pendingDisclosure ? "Developing" : project.category}>
                       <SpotlightCard className="bg-surface p-6">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
@@ -248,7 +248,7 @@ export default function HomePage() {
                             href={`/projects/${project.slug}`}
                             className="link-dotted text-xs text-ink-secondary"
                           >
-                            Open template ↗
+                            View project ↗
                           </Link>
                         </div>
                       </SpotlightCard>

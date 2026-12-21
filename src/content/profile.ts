@@ -23,8 +23,7 @@ export const profileData = {
         "OCR Computer Science",
       ],
     },
-    gcseNote:
-      "Preliminary results record — confirm against original certificates before final publication.",
+    gcseNote: "GCSE results record",
     gcses: [
       { subject: "Mathematics", grade: "9" },
       { subject: "Physics", grade: "9" },
@@ -32,7 +31,8 @@ export const profileData = {
       { subject: "Biology", grade: "8" },
       { subject: "Computer Science", grade: "8" },
       { subject: "Geography", grade: "8" },
-      { subject: "English subjects", grade: "7" },
+      { subject: "English Language", grade: "7" },
+      { subject: "English Literature", grade: "7" },
       { subject: "Business", grade: "6" },
       { subject: "Additional Mathematics", grade: "A" },
     ],

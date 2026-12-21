@@ -350,6 +350,7 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 }
 
 .source-peel { position: fixed; left: 0; top: 0; z-index: 70; }
+.source-peel-sheet { pointer-events: none; position: fixed; inset: 0; z-index: -1; border: 1px solid rgba(255,255,255,.2); background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(235,87,61,.025) 35%, rgba(75,163,195,.035)); box-shadow: 12px 18px 34px rgba(0,0,0,.24); transition: clip-path .08s linear; }
 .gate-screen { min-height: 100svh; display: grid; place-items: center; padding: clamp(16px, 4vw, 48px); background: linear-gradient(135deg, rgba(12,13,17,.98), rgba(19,21,27,.92)); }
 .gate-shell { width: min(100%, 920px); }
 .gate-topline, .gate-footline { display: flex; justify-content: space-between; gap: 16px; color: var(--text-muted); font: 9px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; }

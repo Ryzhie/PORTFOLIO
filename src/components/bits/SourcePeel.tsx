@@ -40,6 +40,7 @@ export function SourcePeel() {
 
   return (
     <div className={`source-peel ${open ? "source-peel-open" : ""}`} style={{ "--peel-progress": progress } as React.CSSProperties}>
+      {!open && progress > 0 && <div className="source-peel-sheet" aria-hidden="true" style={{ clipPath: `polygon(0 0, ${100 - progress * 42}% 0, 100% ${progress * 42}%, 100% 100%, 0 100%)` }} />}
       <button
         type="button"
         className="source-peel-tab"

@@ -68,7 +68,7 @@ export const interestsModule = {
 export const nowModule = {
   eyebrow: "03 / Living Snapshot",
   title: "Now",
-  updated: "Editable · Update periodically",
+  updated: "Living snapshot",
   items: [
     {
       label: "Studying",

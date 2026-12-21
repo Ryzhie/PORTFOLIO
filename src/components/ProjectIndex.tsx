@@ -61,7 +61,7 @@ export function ProjectIndex({ items }: { items: ProjectEntry[] }) {
               </span>
               {active.pendingDisclosure && (
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
-                  Pending Disclosure
+                  Developing
                 </span>
               )}
             </div>

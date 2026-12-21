@@ -21,7 +21,7 @@ export default function ProfilePage() {
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h1 className="font-serif text-5xl text-ink">{profileData.name}</h1>
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted border border-rule px-2.5 py-1">
-            CV PDF: [Add when ready]
+            Student profile
           </span>
         </div>
         <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
