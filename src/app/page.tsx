@@ -18,6 +18,7 @@ import { FadeIn } from "@/components/FadeIn";
 import { SourcePeel } from "@/components/bits/SourcePeel";
 import { PortraitArtifact } from "@/components/bits/PortraitArtifact";
 import { ContactComposer } from "@/components/ContactComposer";
+import { VariableProximity } from "@/components/VariableProximity";
 
 const RULER_SECTIONS: RulerSection[] = [
   { id: "hero", label: "Intro" },
@@ -69,9 +70,7 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
-              Personal digital identity—not a company or agency. Exploring how
-              computer science, engineering, physics, mathematics, and philosophy
-              connect, documented honestly as I learn and build.
+              <VariableProximity text="Personal digital identity—not a company or agency. Exploring how computer science, engineering, physics, mathematics, and philosophy connect, documented honestly as I learn and build." />
             </p>
 
             {/* Two-column TL;DR index inspired by matthewtrent.me */}
