@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/writing", label: "Writing", keycap: "w" },
   { href: "/profile", label: "Profile", keycap: "r" },
   { href: "/about", label: "About", keycap: "a" },
+  { href: "/certificates", label: "Certificates", keycap: "c" },
 ] as const;
 
 function ToggleSwitch({
