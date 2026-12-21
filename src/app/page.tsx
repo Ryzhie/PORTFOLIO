@@ -28,7 +28,7 @@ const RULER_SECTIONS: RulerSection[] = [
   { id: "experience", label: "Experience" },
   { id: "education", label: "Education" },
   { id: "skills", label: "Skills" },
-  { id: "contact", label: "Dispatch" },
+  { id: "contact", label: "Contact" },
 ];
 
 export default function HomePage() {
@@ -453,7 +453,7 @@ export default function HomePage() {
           <FadeIn>
             <div className="mb-8 text-center space-y-1.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
-                Dispatch
+                Contact
               </p>
               <h2 className="font-serif text-4xl text-ink">
                 Get in touch (or grab a link)
