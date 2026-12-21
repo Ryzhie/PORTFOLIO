@@ -12,11 +12,11 @@ async function valid(value: string | undefined) {
   return crypto.subtle.verify("HMAC", key, bytes, new TextEncoder().encode(body));
 }
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/gate" || pathname.startsWith("/api/gate") || pathname.startsWith("/_next/") || pathname === "/favicon.ico") return NextResponse.next();
   if (process.env.SITE_GATE !== "on" || await valid(request.cookies.get(COOKIE)?.value)) return NextResponse.next();
   return NextResponse.redirect(new URL("/gate", request.url));
 }
 
-export const config = { matcher: ["/:path*"], runtime: "nodejs" };
+export const config = { matcher: ["/:path*"] };
