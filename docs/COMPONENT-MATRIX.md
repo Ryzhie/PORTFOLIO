@@ -17,6 +17,7 @@ This file records the requested ReactBits-style behaviors and the implementation
 | Sound effects | Web Audio ticks on gate, controls, copy, timer, validation, and send | Shipped |
 | Haptics | Vibration feedback on contact send and 404 catch where supported | Shipped |
 | Certificates | `/certificates` verification queue with no invented claims | Shipped; scans not supplied |
+| Line sidebar | Numbered route-aware navigation on wide screens; compact header remains on small screens | Shipped |
 | Mascot | Removed from the public shell at the user's request | Intentionally not shipped |
 | Rubik's cube artifact | Timer retained; visual cube intentionally omitted after user rejection | Intentionally not shipped |
 | Contact delivery | Validated mailto composer | Partial: no server mail provider configured |
