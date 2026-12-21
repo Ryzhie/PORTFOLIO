@@ -76,7 +76,7 @@ export const nowModule = {
     },
     {
       label: "Building",
-      value: "Documenting ongoing technical work honestly as disclosure details are confirmed.",
+      value: "Building and documenting ongoing technical work honestly as it develops.",
     },
     {
       label: "Exploring",

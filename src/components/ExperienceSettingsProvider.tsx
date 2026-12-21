@@ -57,6 +57,7 @@ export function ExperienceSettingsProvider({
   const playTick = useCallback(
     (freq = 640, duration = 0.028) => {
       if (!soundEnabled || typeof window === "undefined") return;
+      if ("vibrate" in navigator) navigator.vibrate?.(duration > 0.08 ? 14 : 6);
       try {
         const AudioCtx =
           window.AudioContext ||
