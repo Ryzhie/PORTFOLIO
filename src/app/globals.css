@@ -290,6 +290,8 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
   text-decoration-color: var(--border-strong);
   transition: color 0.18s ease, text-decoration-color 0.18s ease;
 }
+.scramble-text { transition: color .22s ease, text-shadow .22s ease; }
+.scramble-text:hover { color: var(--color-signal); text-shadow: 0 0 18px var(--color-signal-soft); }
 .link-dotted:hover {
   color: var(--color-signal);
   text-decoration-color: var(--color-signal);

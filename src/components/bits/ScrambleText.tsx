@@ -29,7 +29,7 @@ export function ScrambleText({
 
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
     let iteration = 0;
-    const stepDelay = 42;
+    const stepDelay = 68;
     let last = 0;
     const step = () => {
       const now = performance.now();
@@ -47,7 +47,7 @@ export function ScrambleText({
         })
         .join("");
       setDisplay(next);
-      iteration += 0.38;
+      iteration += 0.24;
       if (iteration < text.length) {
         frameRef.current = requestAnimationFrame(step);
       } else {
@@ -69,7 +69,7 @@ export function ScrambleText({
 
   return (
     <span
-      className={className}
+      className={`scramble-text ${className ?? ""}`}
       onMouseEnter={triggerOnHover ? runScramble : undefined}
     >
       {display}
