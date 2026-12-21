@@ -345,7 +345,8 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 .source-peel { position: fixed; left: 0; top: 0; z-index: 70; }
 .gate-screen { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--bg-canvas); }
 .gate-panel { width: min(100%, 440px); padding: clamp(24px, 6vw, 48px); }
-.gate-code { width: 100%; border: 1px solid var(--border-strong); background: var(--bg-canvas); padding: 16px; color: var(--text-ink); text-align: center; font: 24px var(--font-mono); letter-spacing: .45em; outline: none; }
+.gate-code { width: 100%; border: 1px solid var(--border-strong); background: var(--bg-canvas); padding: 16px; color: var(--text-ink); text-align: center; font: 24px var(--font-mono); letter-spacing: .45em; outline: none; transition: border-color .2s ease, box-shadow .2s ease, transform .2s cubic-bezier(.22,1,.36,1); }
+.gate-code:active { transform: scale(.985); }
 .gate-code:focus { border-color: var(--color-signal); box-shadow: 0 0 0 3px var(--color-signal-soft); }
 .gate-shake { animation: gate-shake .3s ease; border-color: var(--color-signal); }
 @keyframes gate-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
