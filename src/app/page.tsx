@@ -17,7 +17,6 @@ import { HomeWritingTabs } from "@/components/HomeWritingTabs";
 import { FadeIn } from "@/components/FadeIn";
 import { SourcePeel } from "@/components/bits/SourcePeel";
 import { PortraitArtifact } from "@/components/bits/PortraitArtifact";
-import { CubeArtifact } from "@/components/bits/CubeArtifact";
 
 const RULER_SECTIONS: RulerSection[] = [
   { id: "hero", label: "Intro" },
@@ -42,7 +41,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[820px] ed3-rail px-6 pt-10 pb-12 md:px-10 md:pt-14">
           <FadeIn>
             {/* Dithered square monogram portrait slot */}
-            <div className="mb-6 flex items-center gap-4">
+            <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <PortraitArtifact />
               <div className="space-y-1">
                 <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
@@ -126,10 +125,6 @@ export default function HomePage() {
             {/* Tactile Draggable & Zoomable Specimen Board */}
             <div className="mt-10">
               <SpecimenBoard />
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:max-w-sm">
-              <div className="liquid-glass flex min-h-32 items-center justify-center overflow-hidden"><CubeArtifact /></div>
-              <div className="liquid-glass flex min-h-32 flex-col justify-end p-3"><span className="font-serif text-2xl text-ink">Reading</span><span className="font-mono text-[9px] uppercase tracking-widest text-accent">notes / books / ideas</span></div>
             </div>
           </FadeIn>
         </div>

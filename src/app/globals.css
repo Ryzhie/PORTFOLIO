@@ -353,7 +353,7 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
   background-size: 4px 4px;
 }
 
-.portrait-artifact { position: relative; width: 88px; height: 88px; overflow: hidden; border: 1px solid var(--glass-border); background: #d7d7d7; box-shadow: var(--glass-shadow); transform: rotate(-2deg); }
+.portrait-artifact { position: relative; width: min(42vw, 220px); height: min(42vw, 220px); overflow: hidden; border: 1px solid var(--glass-border); background: #d7d7d7; box-shadow: var(--glass-shadow); transform: rotate(-2deg); }
 .portrait-artifact img { object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(.92); transition: transform .6s cubic-bezier(.22,1,.36,1); }
 .portrait-artifact:hover img { transform: scale(1.12) translate(calc((var(--pointer-x) - 50%) / 18), calc((var(--pointer-y) - 50%) / 18)); }
 .portrait-dither { position: absolute; inset: 0; background: radial-gradient(rgba(0,0,0,.55) .8px, transparent .9px); background-size: 4px 4px; mix-blend-mode: multiply; opacity: .5; }
