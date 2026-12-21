@@ -356,6 +356,14 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 }
 
 .portrait-artifact { position: relative; width: min(42vw, 220px); height: min(42vw, 220px); overflow: hidden; border: 1px solid var(--glass-border); background: #d7d7d7; box-shadow: var(--glass-shadow); transform: rotate(-2deg); }
+.dither-veil { position: relative; display: inline-block; overflow: visible; }
+.dither-veil > span { pointer-events: none; position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle 72px at var(--veil-x) var(--veil-y), transparent 0 45%, rgba(10,10,14,.35) 70%), radial-gradient(rgba(0,0,0,.6) .8px, transparent .9px); background-size: auto, 4px 4px; mix-blend-mode: multiply; transition: background-position .12s ease; }
+.target-cursor { pointer-events: none; position: fixed; z-index: 90; width: 24px; height: 24px; margin: -12px; border: 1px solid var(--color-signal); border-radius: 50%; opacity: .75; transition: transform .12s ease; }
+.target-cursor::before, .target-cursor::after { content: ""; position: absolute; background: var(--color-signal); }.target-cursor::before { left: 50%; top: -4px; width: 1px; height: 32px; }.target-cursor::after { top: 50%; left: -4px; width: 32px; height: 1px; }
+.magnetic-button { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.star-border { position: relative; display: inline-flex; padding: 1px; overflow: hidden; background: conic-gradient(from 0deg, transparent 0 45deg, var(--color-signal), transparent 110deg, var(--accent-iris), transparent 180deg, var(--accent-teal), transparent 250deg, var(--color-signal)); animation: star-spin 6s linear infinite; }
+.star-border > * { position: relative; z-index: 1; background: var(--bg-canvas); }.star-border:hover { animation-duration: 1.4s; }
+@keyframes star-spin { to { filter: hue-rotate(360deg); } }
 .portrait-artifact img { object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(.92); transition: transform .6s cubic-bezier(.22,1,.36,1); }
 .portrait-artifact:hover img { transform: scale(1.12) translate(calc((var(--pointer-x) - 50%) / 18), calc((var(--pointer-y) - 50%) / 18)); }
 .portrait-dither { position: absolute; inset: 0; background: radial-gradient(rgba(0,0,0,.55) .8px, transparent .9px); background-size: 4px 4px; mix-blend-mode: multiply; opacity: .5; }
@@ -372,6 +380,7 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 @keyframes mascot-float { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 @media (max-width: 640px) { .archive-mascot { right: 12px; bottom: 92px; width: 52px; height: 52px; } .archive-mascot-message { right: -4px; bottom: 58px; } .ripple-backdrop { background-size: 340px 340px; } }
+@media (pointer: coarse) { .target-cursor { display: none; } .magnetic-button { transform: none !important; } }
 
 /* 3D Cube preservation */
 .cube-scene {
