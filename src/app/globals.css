@@ -358,6 +358,11 @@ body::before { content: ""; pointer-events: none; position: fixed; inset: -20%; 
 .certificate-card:hover { border-color: var(--color-signal); transform: translateY(-3px); }
 .certificate-halftone { position: absolute; inset: 0; opacity: .16; background: radial-gradient(var(--color-signal) .7px, transparent .8px); background-size: 5px 5px; mask-image: linear-gradient(135deg, black, transparent 70%); }
 .certificate-lock { border: 1px solid var(--border-rule-strong); padding: 4px 6px; color: var(--text-muted); font: 8px var(--font-mono); letter-spacing: .1em; }
+.book-artifact-wrap { display: grid; min-height: 190px; place-items: center; perspective: 700px; }
+.book-artifact { position: relative; width: 132px; height: 172px; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.book-cover { position: absolute; inset: 0 12px 0 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; border: 1px solid rgba(255,255,255,.25); background: linear-gradient(145deg, #263d46, #0f171b 72%); box-shadow: -9px 8px 0 #0a0d0f, 0 22px 28px #0007; color: #edf1e8; transform: translateZ(10px); }
+.book-cover span, .book-cover small { font: 8px var(--font-mono); letter-spacing: .16em; color: #9ed0d2; }.book-cover strong { font: 22px/.9 var(--font-serif); letter-spacing: -.04em; }
+.book-pages { position: absolute; right: 0; top: 5px; width: 14px; height: 162px; border: 1px solid rgba(17,17,16,.22); background: repeating-linear-gradient(0deg, #e9e3d4 0 3px, #bdb7aa 4px 5px); transform: skewY(-8deg) translateZ(2px); transform-origin: left; }
 
 /* Specimen corkboard / infinite dot canvas */
 .specimen-board-bg {

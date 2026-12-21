@@ -19,6 +19,7 @@ import { SourcePeel } from "@/components/bits/SourcePeel";
 import { PortraitArtifact } from "@/components/bits/PortraitArtifact";
 import { ContactComposer } from "@/components/ContactComposer";
 import { VariableProximity } from "@/components/VariableProximity";
+import { BookArtifact } from "@/components/bits/BookArtifact";
 
 const RULER_SECTIONS: RulerSection[] = [
   { id: "hero", label: "Intro" },
@@ -280,7 +281,10 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <HomeWritingTabs items={writingEntries} />
+            <div className="grid gap-8 md:grid-cols-[1fr_180px] md:items-start">
+              <HomeWritingTabs items={writingEntries} />
+              <BookArtifact />
+            </div>
           </FadeIn>
         </div>
       </section>
