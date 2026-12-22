@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { certificates, certificateAlt } from "@/content/certificates";
-import { HalftonePlate } from "./HalftonePlate";
+import { HalftoneScan } from "@/components/certificate/HalftoneScan";
+import "./shelf.css";
 
 /**
  * The shelf is a wall of documents, not a gallery of cards: every record is the
@@ -46,8 +47,8 @@ export function CertificateShelf() {
               aria-haspopup="dialog"
               onClick={() => setOpenIndex(index)}
             >
-              <HalftonePlate
-                thumb={`/certificates/thumb/${certificate.slug}.webp`}
+              <HalftoneScan
+                src={`/certificates/thumb/${certificate.slug}.webp`}
                 alt={certificateAlt(certificate)}
                 width={certificate.thumbWidth}
                 height={certificate.thumbHeight}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { readTokens, watchTheme } from "./tokens";
+import { readTokens, watchTheme } from "@/lib/tokens";
 
 type Vec3 = [number, number, number];
 

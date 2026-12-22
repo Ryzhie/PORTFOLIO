@@ -5,7 +5,7 @@ import { LevelMark } from "@/components/hobbies/LevelMark";
 import { CubeDrawing } from "@/components/hobbies/CubeDrawing";
 import { SolveGauge } from "@/components/hobbies/SolveGauge";
 import { StringHarmonics } from "@/components/hobbies/StringHarmonics";
-import { CertificatePlate } from "@/components/hobbies/CertificatePlate";
+import { HalftoneScan } from "@/components/certificate/HalftoneScan";
 import { ReadingShelf } from "@/components/hobbies/ReadingShelf";
 import { VideoSlot } from "@/components/hobbies/VideoSlot";
 import { FocusRadio } from "@/components/interaction/FocusRadio";
@@ -151,7 +151,29 @@ export default function HobbiesPage() {
 
           <div className="grid gap-8 sm:grid-cols-2 md:col-span-8">
             {certificates.map((scan) => (
-              <CertificatePlate key={scan.image} scan={scan} />
+              <figure key={scan.image} className="border border-rule bg-surface">
+                <HalftoneScan
+                  src={scan.image}
+                  alt={scan.alt}
+                  aspect={scan.aspect}
+                >
+                  <a
+                    href={scan.image}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="absolute bottom-0 right-0 border-l border-t border-rule bg-canvas px-4 py-2 text-small text-ink underline decoration-rule-strong underline-offset-2 hover:decoration-accent"
+                  >
+                    Open the scan
+                  </a>
+                </HalftoneScan>
+                <figcaption className="border-t border-rule px-4 py-4">
+                  <p className="text-small text-ink">{scan.award}</p>
+                  <p className="mt-2 text-caption text-ink-secondary">
+                    {scan.body}, {scan.date}
+                  </p>
+                  <p className="mt-2 text-caption text-ink-muted">{scan.note}</p>
+                </figcaption>
+              </figure>
             ))}
             <div className="border border-dashed border-rule-strong p-8 sm:col-span-2">
               <p className="text-title text-ink">{sketching.slots.heading}</p>

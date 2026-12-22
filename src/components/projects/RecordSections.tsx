@@ -4,7 +4,7 @@ import { sectionSpecs } from "./RecordRuler";
 import type { SectionSpec } from "./RecordRuler";
 import ScrollStack from "./reactbits/ScrollStack";
 import { ScrollStackItem } from "./reactbits/ScrollStack";
-import HalftoneReveal from "./reactbits/HalftoneReveal";
+import HalftoneReveal from "@/components/bits/HalftoneReveal";
 
 function specNo(spec: SectionSpec) {
   return sectionOrder.indexOf(spec.key) + 1;
@@ -67,15 +67,15 @@ function EvidencePlates({ entry }: { entry: ProjectEntry }) {
       {entry.evidence?.map((item) => (
         <figure key={item.src} className="figure-frame relative">
           <FigureCorners />
-          <div className="aspect-square">
-            <HalftoneReveal
+          <div className="relative aspect-square">
+            <img
               src={item.src}
-              mode="mono"
-              inkColor="var(--text-ink)"
-              paperColor="var(--bg-canvas)"
-              accentColor="var(--accent-teal)"
-              className="h-full w-full"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 block h-full w-full object-cover grayscale"
+              decoding="async"
             />
+            <HalftoneReveal src={item.src} mode="mono" />
           </div>
           <figcaption className="border-t border-rule px-4 py-2 font-mono text-caption uppercase tracking-wide text-ink-muted">
             {item.caption}
