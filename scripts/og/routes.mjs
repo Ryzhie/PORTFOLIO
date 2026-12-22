@@ -32,19 +32,23 @@ const HUES = {
   links: "#7686C6",
 };
 
+// The address printed on each card. One const, like `siteConfig.url` on the
+// site itself: a change of address is a one-line edit here too.
+const HOST = "ryzhe.me";
+
 const ROUTES = [
-  { name: "home", title: "RYZHE", hue: HUES.home, copy: "A Kindle with the bootloader unlocked, and the write-up.", where: "ryzhe.vercel.app" },
-  { name: "about", title: "About", hue: HUES.about, copy: "What RYZHE is, the interests around it, and what is happening now.", where: "ryzhe.vercel.app/about" },
-  { name: "explorations", title: "Explorations", hue: HUES.explorations, copy: "Open questions, kept as questions, answered only when the evidence arrives.", where: "ryzhe.vercel.app/explorations" },
-  { name: "writing", title: "Writing", hue: HUES.writing, copy: "Essays and short notes on measurement, learning and the systems I keep building.", where: "ryzhe.vercel.app/writing" },
-  { name: "library", title: "Library", hue: HUES.library, copy: "Books Rishi has read, each with his review of it.", where: "ryzhe.vercel.app/library" },
-  { name: "hobbies", title: "Hobbies", hue: HUES.hobbies, copy: "The half of RYZHE with no mark scheme, each entry labelled with how good it actually is.", where: "ryzhe.vercel.app/hobbies" },
-  { name: "projects", title: "Projects", hue: HUES.projects, copy: "Field notes on practical work, each labelled with how far it actually got.", where: "ryzhe.vercel.app/projects" },
-  { name: "profile", title: "Profile", hue: HUES.profile, copy: "The formal record: A-Level subjects, GCSE results, work experience and skills.", where: "ryzhe.vercel.app/profile" },
-  { name: "links", title: "Links", hue: HUES.links, copy: "Rishi Patel's card: every contact route one tap away.", where: "ryzhe.vercel.app/links" },
-  { name: "project-krypt-on", title: "KRYPT//ON", hue: HUES.projects, copy: "KRYPT//ON is the project I'm working on now.", where: "ryzhe.vercel.app/projects/krypt-on" },
-  { name: "project-this-archive", title: "This archive", hue: HUES.projects, copy: "The site you're reading — built to hold a record of learning rather than a list of claims.", where: "ryzhe.vercel.app/projects/this-archive" },
-  { name: "writing-what-the-timer-measures", title: "What the timer measures", hue: HUES.writing, copy: "A personal best of 15.876 seconds is a real measurement of something narrow.", where: "ryzhe.vercel.app/writing/what-the-timer-measures" },
+  { name: "home", title: "RYZHE", hue: HUES.home, copy: "A Kindle with the bootloader unlocked, and the write-up.", where: HOST },
+  { name: "about", title: "About", hue: HUES.about, copy: "What RYZHE is, the interests around it, and what is happening now.", where: `${HOST}/about` },
+  { name: "explorations", title: "Explorations", hue: HUES.explorations, copy: "Open questions, kept as questions, answered only when the evidence arrives.", where: `${HOST}/explorations` },
+  { name: "writing", title: "Writing", hue: HUES.writing, copy: "Essays and short notes on measurement, learning and the systems I keep building.", where: `${HOST}/writing` },
+  { name: "library", title: "Library", hue: HUES.library, copy: "Books Rishi has read, each with his review of it.", where: `${HOST}/library` },
+  { name: "hobbies", title: "Hobbies", hue: HUES.hobbies, copy: "The half of RYZHE with no mark scheme, each entry labelled with how good it actually is.", where: `${HOST}/hobbies` },
+  { name: "projects", title: "Projects", hue: HUES.projects, copy: "Field notes on practical work, each labelled with how far it actually got.", where: `${HOST}/projects` },
+  { name: "profile", title: "Profile", hue: HUES.profile, copy: "The formal record: A-Level subjects, GCSE results, work experience and skills.", where: `${HOST}/profile` },
+  { name: "links", title: "Links", hue: HUES.links, copy: "Rishi Patel's card: every contact route one tap away.", where: `${HOST}/links` },
+  { name: "project-krypt-on", title: "KRYPT//ON", hue: HUES.projects, copy: "KRYPT//ON is the project I'm working on now.", where: "${HOST}/projects/krypt-on" },
+  { name: "project-this-archive", title: "This archive", hue: HUES.projects, copy: "The site you're reading — built to hold a record of learning rather than a list of claims.", where: `${HOST}/projects/this-archive` },
+  { name: "writing-what-the-timer-measures", title: "What the timer measures", hue: HUES.writing, copy: "A personal best of 15.876 seconds is a real measurement of something narrow.", where: `${HOST}/writing/what-the-timer-measures` },
 ];
 
 const escape = (s) =>

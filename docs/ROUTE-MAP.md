@@ -1,7 +1,8 @@
 # ROUTE-MAP — the canonical production route map
 
 Branch `swarm/architecture-docs`, cut from `origin/swarm/integration` @ `0d20c13a` — the head
-production `https://ryzhe.vercel.app` deploys. Read-only evidence pass; every claim names its file.
+production deploys on the project's Vercel alias and serves as `https://ryzhe.me`. Read-only
+evidence pass; every claim names its file.
 Sources: `src/content/site.ts` (nav, footer, metadata, hues), the page files under
 `src/app/(site)/`, `src/app/sitemap.ts`, `src/app/robots.ts`, the audit report (OG table, sitemap
 contents), and `scripts/check-{mobile,cursor}.mjs` (the gates' own route lists).
