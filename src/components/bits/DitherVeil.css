@@ -14,3 +14,15 @@
   object-fit: cover;
   filter: grayscale(1) contrast(1.15) brightness(0.55);
 }
+
+/* In paper the plate is a stipple on the page ground rather than an inverted
+   photograph: the raster reads as a grey wash against light ink. */
+[data-theme="paper"] .dither-poster {
+  display: none;
+}
+
+[data-theme="paper"] .dither-veil {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--border-rule) 0.5px, transparent 0.6px);
+  background-size: 3px 3px;
+}

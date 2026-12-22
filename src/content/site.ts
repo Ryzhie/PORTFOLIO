@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import themeColor from "../../theme-color.json";
 
 /**
  * Everything the site says about itself in one place: the name, the canonical
@@ -249,11 +250,12 @@ export const rootMetadata: Metadata = {
   },
 };
 
-/** The two page grounds, for the browser chrome around the page. */
-export const themeColorByTheme = {
-  dark: "#07070A",
-  paper: "#F6F5F1",
-} as const;
+/**
+ * The two page grounds, for the browser chrome around the page. A `theme-color`
+ * meta tag takes a literal, never a CSS variable, so these two values are read
+ * from `theme-color.json` rather than restated here.
+ */
+export const themeColorByTheme = themeColor as { dark: string; paper: string };
 
 /**
  * Viewport settings. The site's theme is a visitor choice stored in

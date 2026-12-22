@@ -33,7 +33,7 @@ export function ContactDock() {
         theme={paper ? "light" : "dark"}
         baseItemSize={44}
         magnification={64}
-        accentColor={paper ? "#5B4CA8" : "#8A7CD8"}
+        accentColor="var(--color-signal)"
       />
     </div>
   );

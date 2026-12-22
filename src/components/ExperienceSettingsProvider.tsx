@@ -12,6 +12,8 @@ import { cue } from "./interaction/sound";
 
 export type ThemeMode = "dark" | "paper";
 
+const THEME_KEY = "ryzhe:theme";
+
 interface ExperienceSettings {
   theme: ThemeMode;
   setTheme: (mode: ThemeMode) => void;
@@ -38,11 +40,20 @@ export function ExperienceSettingsProvider({
   const [clickSparks, setClickSparks] = useState<boolean>(true);
   const [spotlightCards, setSpotlightCards] = useState<boolean>(true);
 
+  const persist = useCallback((mode: ThemeMode) => {
+    try {
+      window.localStorage.setItem(THEME_KEY, mode);
+    } catch {
+      // private mode: the theme simply does not survive the reload
+    }
+  }, []);
+
   const setTheme = useCallback((mode: ThemeMode) => {
     if (typeof document === "undefined") {
       setThemeState(mode);
       return;
     }
+    persist(mode);
     const apply = () => {
       document.documentElement.setAttribute("data-theme", mode);
       setThemeState(mode);
@@ -58,14 +69,22 @@ export function ExperienceSettingsProvider({
     } else {
       apply();
     }
-  }, []);
+  }, [persist]);
 
   const toggleTheme = useCallback(() => {
     setTheme(theme === "dark" ? "paper" : "dark");
   }, [theme, setTheme]);
 
+  // The head script has already painted the stored theme; this only brings the
+  // React state in line with what is on screen.
+  useEffect(() => {
+    const current = document.documentElement.getAttribute("data-theme");
+    if (current === "paper" || current === "dark") setThemeState(current);
+  }, []);
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.style.colorScheme = theme === "paper" ? "light" : "dark";
   }, [theme]);
 
   // Every tick in the app routes through the one interaction engine, so the

@@ -24,7 +24,7 @@ export function ToolGlass() {
       labels="hover"
       intro={false}
       roundness={0.35}
-      tint={paper ? "#5B4CA8" : "#8A7CD8"}
+      tint="var(--color-signal)"
       tintOpacity={0.18}
       theme={paper ? "light" : "dark"}
     />

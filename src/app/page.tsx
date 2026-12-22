@@ -13,12 +13,9 @@ export const metadata = metadataFor("/");
 export default function HomePage() {
   return (
     <div>
-      {/* The field is a dark plate on either theme, so the hero pins its own
-          palette instead of inheriting the paper one. */}
-      <section
-        data-theme="dark"
-        className="relative isolate overflow-hidden border-b border-rule"
-      >
+      {/* The field is drawn from the live tokens, so the plate inverts with the
+          theme instead of forcing the section dark. */}
+      <section className="relative isolate overflow-hidden border-b border-rule">
         <div className="absolute inset-0 -z-10">
           <DitherVeil
             src="/hero-field.png"

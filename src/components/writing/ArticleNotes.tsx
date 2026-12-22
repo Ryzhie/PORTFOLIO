@@ -18,9 +18,9 @@ export function ArticleNotes({ notes }: { notes: WritingNote[] }) {
           <li
             key={note.id}
             id={`note-${note.id}`}
-            className="grid scroll-mt-24 grid-cols-[1.75rem_1fr] gap-1 text-small text-ink-secondary"
+            className="flex scroll-mt-24 gap-2 text-small text-ink-secondary"
           >
-            <span className="pt-0 font-mono text-caption text-accent">
+            <span className="w-8 shrink-0 font-mono text-caption text-accent">
               {note.id}
             </span>
             <div>

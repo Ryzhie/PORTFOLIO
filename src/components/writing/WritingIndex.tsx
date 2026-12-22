@@ -30,7 +30,7 @@ function countLabel(count: number) {
 function LeadEntry({ entry }: { entry: WritingEntry }) {
   return (
     <Link href={`/writing/${entry.slug}`} className="group block">
-      <h2 className="display text-display text-ink underline decoration-transparent decoration-1 underline-offset-[6px] transition-colors group-hover:text-accent group-hover:decoration-accent">
+      <h2 className="display text-display text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent">
         {entry.title}
       </h2>
 
@@ -50,9 +50,9 @@ function EntryRow({ entry }: { entry: WritingEntry }) {
   return (
     <Link
       href={`/writing/${entry.slug}`}
-      className="group grid gap-4 border-t border-rule py-8 md:grid-cols-[8rem_1fr] md:gap-8"
+      className="group flex flex-col gap-4 border-t border-rule py-8 md:flex-row md:gap-8"
     >
-      <div className="text-caption text-ink-secondary">
+      <div className="text-caption text-ink-secondary md:w-32 md:shrink-0">
         <span className="block">{entry.date}</span>
         <span className="mt-1 block">{writingKindLabel[entry.kind]}</span>
       </div>
@@ -81,8 +81,8 @@ function EmptyArchive() {
 
       <dl className="mt-8 space-y-8">
         {STANDARD.map((rule) => (
-          <div key={rule.title} className="grid gap-1 md:grid-cols-[10rem_1fr] md:gap-8">
-            <dt className="text-small text-ink">{rule.title}</dt>
+          <div key={rule.title} className="flex flex-col gap-1 md:flex-row md:gap-8">
+            <dt className="text-small text-ink md:w-48 md:shrink-0">{rule.title}</dt>
             <dd className="max-w-brief text-small text-ink-secondary">
               {rule.text}
             </dd>

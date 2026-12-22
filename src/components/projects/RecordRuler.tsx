@@ -105,11 +105,11 @@ export function RecordRuler({ entry }: { entry: ProjectEntry }) {
           <li key={s.key} className="flex flex-col items-center gap-2">
             <span
               aria-hidden="true"
-              className={`block h-2 w-2 border ${stateMark[s.state]}`}
+              className={["block h-2 w-2 border", stateMark[s.state]].join(" ")}
             />
             <span
               aria-hidden="true"
-              className={`font-mono text-caption tracking-wide ${stateLabel[s.state]}`}
+              className={["font-mono text-caption tracking-wide", stateLabel[s.state]].join(" ")}
             >
               {s.abbr}
             </span>

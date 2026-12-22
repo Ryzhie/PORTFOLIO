@@ -424,9 +424,9 @@ const HalftoneReveal = ({
   cellSize = 6,
   angle = 45,
   dotScale = 1,
-  inkColor = '#120f17',
-  accentColor = '#ff4f2a',
-  paperColor = '#ffffff',
+  inkColor = undefined,
+  accentColor = undefined,
+  paperColor = undefined,
   contrast = 1.1,
   brightness = 0,
   invert = false,
@@ -445,6 +445,12 @@ const HalftoneReveal = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  // Colours stay unset at the surface: they are read from the theme tokens at
+  // draw time, so the plate follows dark and paper and never carries a literal.
+  const token = (name: string, fallback: string) =>
+    typeof window === "undefined"
+      ? fallback
+      : getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
   const settings: Settings = {
     fit,
     mode: MODES[mode] ?? 0,
@@ -452,9 +458,9 @@ const HalftoneReveal = ({
     cellSize: clamp(cellSize, 2, 80),
     angle,
     dotScale: clamp(dotScale, 0.2, 2),
-    inkColor: String(inkColor),
-    accentColor: String(accentColor),
-    paperColor: String(paperColor),
+    inkColor: inkColor ?? token("--text-ink", ""),
+    accentColor: accentColor ?? token("--color-signal", ""),
+    paperColor: paperColor ?? token("--bg-canvas", ""),
     contrast,
     brightness,
     invert,
@@ -597,7 +603,7 @@ const HalftoneReveal = ({
       let rgb = [0, 0, 0];
       if (probe && value) {
         probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#000000';
+        probe.fillStyle = 'black';
         probe.fillStyle = /^[0-9a-f]{3,8}$/i.test(value) ? `#${value}` : value;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;

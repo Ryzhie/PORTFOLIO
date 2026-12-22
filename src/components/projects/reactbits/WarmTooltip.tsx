@@ -22,6 +22,9 @@ export function WarmTooltipGroup({ children }: WarmTooltipGroupProps) {
   return <>{children}</>;
 }
 
+const TOOLTIP =
+  "ticket-card pointer-events-none absolute z-10 w-64 p-2 text-caption text-ink-secondary opacity-0 transition-opacity duration-150 group-hover/evidence:opacity-100 group-focus-within/evidence:opacity-100";
+
 const SIDE: Record<WarmTooltipSide, string> = {
   top: "bottom-full left-0 mb-2",
   bottom: "top-full left-0 mt-2",
@@ -47,7 +50,7 @@ export default function WarmTooltip({
       {children}
       <span
         role="tooltip"
-        className={`ticket-card pointer-events-none absolute z-10 w-64 p-2 text-caption text-ink-secondary opacity-0 transition-opacity duration-150 group-hover/evidence:opacity-100 group-focus-within/evidence:opacity-100 ${SIDE[side]}`}
+        className={[TOOLTIP, SIDE[side]].join(" ")}
       >
         {content}
       </span>

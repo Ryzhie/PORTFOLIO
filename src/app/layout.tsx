@@ -22,6 +22,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = rootMetadata;
 export const viewport: Viewport = siteViewport;
 
+/**
+ * The theme has to be on `<html>` before the first paint, or a visitor who
+ * chose paper gets a dark flash on every navigation. React effects run too
+ * late for that, so this runs synchronously in the head.
+ */
+const themeBoot = `(function(){try{var t=localStorage.getItem("ryzhe:theme");if(t!=="paper"&&t!=="dark")t="dark";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t==="paper"?"light":"dark";}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -34,6 +41,9 @@ export default function RootLayout({
       className={`${bricolage.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+      </head>
       <body className="min-h-screen bg-canvas text-ink antialiased flex flex-col">
         <div className="grain-overlay" aria-hidden="true" />
 

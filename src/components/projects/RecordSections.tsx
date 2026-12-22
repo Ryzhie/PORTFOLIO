@@ -38,7 +38,7 @@ function CountedList({ items }: { items: string[] }) {
       {items.map((item, i) => (
         <li
           key={i}
-          className="grid grid-cols-[2rem_1fr] gap-4 py-2 text-small text-ink-secondary first:pt-0 last:pb-0"
+          className="flex gap-4 py-2 text-small text-ink-secondary first:pt-0 last:pb-0"
         >
           <span aria-hidden="true" className="pt-1 font-mono text-caption text-ink-muted">
             {String(i + 1).padStart(2, "0")}
@@ -67,7 +67,7 @@ function EvidencePlates({ entry }: { entry: ProjectEntry }) {
       {entry.evidence?.map((item) => (
         <figure key={item.src} className="figure-frame relative">
           <FigureCorners />
-          <div className="aspect-[4/3]">
+          <div className="aspect-square">
             <HalftoneReveal
               src={item.src}
               mode="mono"
@@ -91,7 +91,7 @@ function EvidenceItem({ entry }: { entry: ProjectEntry }) {
     return <EvidencePlates entry={entry} />;
   }
   return (
-    <div className="relative flex min-h-[11rem] items-center justify-center overflow-hidden">
+    <div className="relative flex min-h-44 items-center justify-center overflow-hidden">
       <div
         aria-hidden="true"
         className="dither-grid pointer-events-none absolute inset-0 text-ink-muted opacity-20"

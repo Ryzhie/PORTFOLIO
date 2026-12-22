@@ -44,7 +44,7 @@ export default function AboutPage() {
         </FadeIn>
         <div
           aria-hidden="true"
-          className="dither-grid mt-16 h-14 w-full border-y border-rule text-ink-muted"
+          className="dither-grid mt-16 h-14 w-full border-y border-rule text-rule-strong"
         />
       </header>
 

@@ -22,7 +22,7 @@ export function Findings() {
             <li key={f.slug} className="border-b border-rule">
               <Link
                 href={`/projects/${f.slug}`}
-                className="group grid gap-y-2 py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline md:gap-x-16"
+                className="group flex flex-col gap-2 py-8 md:flex-row md:items-baseline md:justify-between md:gap-x-16"
               >
                 <span className="max-w-brief text-body text-ink-secondary transition-colors group-hover:text-ink md:text-title">
                   {f.claim}

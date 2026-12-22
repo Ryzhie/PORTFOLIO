@@ -7,7 +7,7 @@ export function Measured() {
       className="border-b border-rule"
     >
       <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-16">
-        <div className="grid gap-x-16 gap-y-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between md:gap-x-16">
           <div>
             <p className="display flex items-baseline text-mega text-ink">
               <span className="tabular-nums">15.876</span>

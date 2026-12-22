@@ -55,14 +55,14 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
           href={`/projects/${entry.slug}`}
           className="group block py-8 md:py-8"
         >
-          <div className="grid gap-x-8 gap-y-2 md:grid-cols-[3rem_1fr_auto]">
+          <div className="flex flex-col gap-2 md:flex-row md:gap-x-8">
             <span
               aria-hidden="true"
-              className="pt-1 font-mono text-caption text-ink-muted transition-colors group-hover:text-accent"
+              className="pt-1 font-mono text-caption text-ink-muted transition-colors group-hover:text-accent md:w-12 md:shrink-0"
             >
               {entry.index}
             </span>
-            <span>
+            <span className="md:flex-1">
               <span className="block text-title font-medium text-ink transition-colors group-hover:text-accent md:text-title">
                 {entry.title}
               </span>
@@ -73,7 +73,7 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
                 {entry.status} · {entry.category} · {entry.year}
               </span>
             </span>
-            <span className="hidden text-right md:block">
+            <span className="hidden shrink-0 text-right md:block">
               <span className="flex justify-end">
                 <StatusLevel status={entry.status} />
               </span>
@@ -149,11 +149,11 @@ export function ProjectRegister({
         <>
           <p
             aria-hidden="true"
-            className="hidden border-b border-rule pb-2 pt-4 font-mono text-caption uppercase tracking-wide text-ink-muted md:grid md:grid-cols-[3rem_1fr_auto] md:gap-x-8"
+            className="hidden border-b border-rule pb-2 pt-4 font-mono text-caption uppercase tracking-wide text-ink-muted md:flex md:gap-x-8"
           >
-            <span>No.</span>
-            <span>Record</span>
-            <span>Status — filed</span>
+            <span className="md:w-12 md:shrink-0">No.</span>
+            <span className="md:flex-1">Record</span>
+            <span className="shrink-0">Status — filed</span>
           </p>
           <WarmTooltipGroup delay={450}>
             <ol className="divide-y divide-rule border-b border-rule">

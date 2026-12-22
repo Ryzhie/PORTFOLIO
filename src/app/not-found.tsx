@@ -69,9 +69,9 @@ export default function NotFound() {
           <li key={section.href} className="border-b border-rule">
             <Link
               href={section.href}
-              className="group grid gap-1 py-4 md:grid-cols-[11rem_1fr] md:items-baseline md:gap-x-8"
+              className="group flex flex-col gap-1 py-4 md:flex-row md:items-baseline md:gap-x-8"
             >
-              <span className="text-title text-ink transition-colors group-hover:text-accent">
+              <span className="text-title text-ink transition-colors group-hover:text-accent md:w-44 md:shrink-0">
                 {section.label}
               </span>
               <span className="max-w-measure text-small text-ink-muted">

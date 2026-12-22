@@ -59,6 +59,9 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
     const now = why === "escape";
     setInstant(now);
     setPhase("closing");
+    // The card's opacity is a motion value, so the exit fade has to be driven
+    // here; CSS cannot override an inline style.
+    animate(fade, 0, { duration: now ? 0 : 0.22, ease: EASE_OUT });
     clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(() => onClose(id), now ? 0 : EXIT * 380 + 60);
   };
@@ -140,7 +143,6 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
     const v = performance.now() - t1 > 100 ? 0 : (y1 - y0) / Math.max(1, t1 - t0);
     const dyv = y.get();
     if (event.type === "pointerup" && dyv > 0 && (v > FLICK || (dyv >= 40 && v >= 0))) {
-      leaving.current = true;
       y.set(dyv + (card.current?.offsetHeight ?? 80));
       close("swipe");
       return;

@@ -9,7 +9,7 @@ export function Contact() {
   return (
     <section aria-labelledby="contact-heading">
       <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
-        <div className="grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-16 lg:flex-row lg:gap-x-16">
           <div>
             <h2
               id="contact-heading"

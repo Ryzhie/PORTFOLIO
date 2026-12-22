@@ -47,9 +47,9 @@ export function Contents() {
             <li key={door.href} className="border-b border-rule">
               <Link
                 href={door.href}
-                className="group grid gap-y-4 py-8 md:grid-cols-[15rem_minmax(0,1fr)] md:items-baseline md:gap-x-16"
+                className="group flex flex-col gap-4 py-8 md:flex-row md:items-baseline md:gap-x-16"
               >
-                <span className="display text-display text-ink transition-colors group-hover:text-accent">
+                <span className="display text-display text-ink transition-colors group-hover:text-accent md:w-60 md:shrink-0">
                   {door.title}
                 </span>
                 <span className="max-w-measure text-small text-ink-secondary">

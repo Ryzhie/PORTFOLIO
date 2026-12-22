@@ -230,7 +230,6 @@ export default function ProfilePage() {
             accentColor="var(--color-signal)"
             overlayColor="var(--bg-canvas)"
             textColor="var(--text-ink)"
-            className="[&_[role=listitem]]:bg-surface"
           />
         </FadeIn>
       </section>
@@ -280,7 +279,7 @@ export default function ProfilePage() {
                       back={
                         <div className="flex h-full w-full flex-col justify-between p-4">
                           <span
-                            className={`font-mono text-caption uppercase tracking-wide ${LEVEL_ACCENT[g.level]}`}
+                            className={["font-mono text-caption uppercase tracking-wide", LEVEL_ACCENT[g.level]].join(" ")}
                           >
                             {g.level}
                           </span>
