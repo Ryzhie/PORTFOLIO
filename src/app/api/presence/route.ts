@@ -22,9 +22,14 @@ function noStore(status: number): Response {
   return new Response(null, { status, headers: { "cache-control": "no-store" } });
 }
 
+/** Not configured is not an error: the deployment simply has no counter yet. */
+function unconfigured(): Response {
+  return noStore(204);
+}
+
 export async function POST(request: Request) {
   const store = presenceStore();
-  if (!store) return noStore(503);
+  if (!store) return unconfigured();
 
   let token: unknown;
   try {

@@ -88,11 +88,9 @@
 .mesh-field[data-field="about"] { --mf-a: 20%; --mf-b: 24%; }
 .mesh-field[data-field="projects"] { --mf-a: 32%; --mf-b: 14%; }
 .mesh-field[data-field="explorations"] { --mf-a: 74%; --mf-b: 22%; }
-.mesh-field[data-field="writing"] { --mf-a: 52%; --mf-b: 8%; }
-.mesh-field[data-field="library"] { --mf-a: 16%; --mf-b: 34%; }
-.mesh-field[data-field="hobbies"] { --mf-a: 84%; --mf-b: 28%; }
-.mesh-field[data-field="profile"] { --mf-a: 50%; --mf-b: 44%; }
-.mesh-field[data-field="links"] { --mf-a: 30%; --mf-b: 22%; }
+.mesh-field[data-field="gallery"] { --mf-a: 52%; --mf-b: 8%; }
+.mesh-field[data-field="journey"] { --mf-a: 50%; --mf-b: 44%; }
+.mesh-field[data-field="socials"] { --mf-a: 30%; --mf-b: 22%; }
 
 /* On a route that carries the field, drop the second opaque body coat so the
    negative-z layer shows above the canvas and beneath the text. */

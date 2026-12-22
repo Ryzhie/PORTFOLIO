@@ -6,10 +6,10 @@ const BASE = "http://127.0.0.1:3111";
 const ROUTES = [
   ["home", "/"],
   ["projects", "/projects"],
-  ["writing", "/writing"],
-  ["profile", "/profile"],
+  ["gallery", "/gallery"],
+  ["journey", "/journey"],
   ["about", "/about"],
-  ["project-detail", "/projects/ryoku-daily-driver"],
+  ["project-detail", "/projects/krypt-on"],
 ];
 
 const SIZES = [

@@ -692,9 +692,9 @@ function buildNotesRegistry(
     const title = typeof titleValue === "string" ? titleValue.trim() : parsed.name;
     const route =
       folder === "writing"
-        ? `/writing/${slug}`
+        ? `/gallery/writing/${slug}`
         : folder === "library"
-          ? `/library#book-${slug}`
+          ? `/gallery#book-${slug}`
           : `/explorations#${slug}`;
     const keys = new Set([parsed.name.toLowerCase()]);
     if (slug) keys.add(slug.toLowerCase());
@@ -1141,6 +1141,84 @@ export function loadBooks(root: string = vaultRoot()): Book[] {
 
 export function loadExplorations(root: string = vaultRoot()): ExplorationEntry[] {
   return loadVault(root).explorations;
+}
+
+/**
+ * The Gallery's photographs, one note per image under `vault/gallery/`.
+ *
+ * The drop-in format: the image file goes under `public/gallery/`, the note
+ * names it, and every caption field stays optional — an untitled photograph
+ * is rendered with the caption slot shown, never with an invented caption.
+ * `order` is optional; without it the notes sort by name, so the canvas is
+ * deterministic from build to build.
+ */
+export type GalleryPhotograph = {
+  slug: string;
+  /** The served path under `public/gallery/`, e.g. `/gallery/corridor.webp`. */
+  image: string;
+  title?: string;
+  year?: string;
+};
+
+export function loadGalleryPhotographs(root: string = vaultRoot()): GalleryPhotograph[] {
+  const dir = join(root, "gallery");
+  if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) return [];
+
+  const errors: string[] = [];
+  const drafts: Array<{ file: string; order: number | undefined; photo: GalleryPhotograph }> = [];
+
+  for (const file of walkMarkdown(dir, root)) {
+    /* turbopackIgnore keeps the tracer out of the whole-project warning the
+       other vault loaders already draw; the vault folder is carried by
+       `outputFileTracingIncludes`, not by call-site tracing. */
+    const raw = readFileSync(join(/*turbopackIgnore: true*/ root, file), "utf8");
+    const { data, body } = splitFrontmatter(raw, file, errors);
+    const name = file.split("/").pop()!.replace(/\.md$/, "");
+
+    if (body.trim()) {
+      errors.push(
+        `${file}: photograph notes keep their fields in the frontmatter; the markdown body is not read`,
+      );
+    }
+
+    for (const key of Object.keys(data)) {
+      if (!["slug", "image", "title", "year", "order"].includes(key)) {
+        errors.push(`${file}: unknown field "${key}"`);
+      }
+    }
+    const slug = (typeof data.slug === "string" ? data.slug.trim() : "") || name;
+    const image = requiredString(data, "image", file, errors);
+    const title = optionalString(data, "title", file, errors);
+    const year = optionalString(data, "year", file, errors);
+    const order = optionalOrder(data, file, errors);
+
+    if (image) {
+      if (image.startsWith("/") || image.includes("/") || image.includes("..")) {
+        errors.push(`${file}: field "image" is a bare filename under public/gallery/, not a path`);
+      } else {
+        drafts.push({
+          file,
+          order,
+          photo: { slug, image: `/gallery/${image}`, title, year },
+        });
+      }
+    }
+  }
+
+  drafts.sort(
+    (a, b) =>
+      (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
+      a.photo.slug.localeCompare(b.photo.slug),
+  );
+
+  if (errors.length > 0) {
+    throw new Error(
+      `vault/gallery validation failed (${errors.length} ${errors.length === 1 ? "problem" : "problems"}):\n` +
+        errors.map((error) => `  - ${error}`).join("\n"),
+    );
+  }
+
+  return drafts.map((draft) => draft.photo);
 }
 
 export function loadVaultContent(root: string = vaultRoot()): {

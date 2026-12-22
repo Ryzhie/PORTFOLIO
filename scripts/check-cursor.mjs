@@ -40,7 +40,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE || "http://127.0.0.1:3141";
 const ROUTES = (
   process.env.ROUTES ||
-  "/,/projects,/projects/krypt-on,/explorations,/library,/links,/writing,/writing/what-the-timer-measures,/hobbies,/profile,/about,/gate"
+  "/,/projects,/projects/krypt-on,/explorations,/gallery,/gallery/writing/what-the-timer-measures,/journey,/socials,/about,/gate"
 ).split(",");
 
 const targetSource = (() => {
@@ -404,8 +404,8 @@ const SURFACES = [
     },
   },
   {
-    name: "/profile certificate scan",
-    route: "/profile",
+    name: "/journey certificate scan",
+    route: "/journey",
     prepare: () => {
       const h = document.getElementById("certificates-heading");
       if (h) h.scrollIntoView({ block: "start" });

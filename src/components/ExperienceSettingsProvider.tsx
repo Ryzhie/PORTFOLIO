@@ -113,10 +113,12 @@ export function ExperienceSettingsProvider({
       const key = e.key.toLowerCase();
       const map: Record<string, string> = {
         h: "/",
-        p: "/projects",
-        w: "/writing",
-        r: "/profile",
         a: "/about",
+        e: "/explorations",
+        g: "/gallery",
+        j: "/journey",
+        s: "/socials",
+        p: "/projects",
       };
 
       if (map[key]) {

@@ -88,6 +88,19 @@ export function Bookshelf({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, closeBook]);
 
+  /* A link can name a book directly — an essay's wikilink resolves to
+     `/gallery#book-<slug>`, the shelf's own address before the restructure.
+     On arrival the plate opens and comes into view, so the link lands on the
+     book it named rather than on a closed shelf. */
+  useEffect(() => {
+    const slug = window.location.hash.replace(/^#book-/, "");
+    if (!slug) return;
+    const book = books.find((entry) => entry.slug === slug);
+    if (book) openBook(slug, book.section);
+    // The shelf is mounted once per page view; the hash is read on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const groups = sections
     .map((section) => ({
       ...section,

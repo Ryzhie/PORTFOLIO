@@ -58,14 +58,27 @@ export function Presence() {
     const token = tabToken();
     let timer: number | null = null;
     let mounted = true;
+    // A deployment with no store answers 204 (or 503 when its store fails) for
+    // good, so one answer is the whole answer: stop beating instead of asking
+    // every 25 s forever.
+    let refused = false;
 
     const beat = async () => {
+      if (refused) return;
       try {
         const response = await fetch("/api/presence", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ token }),
         });
+        if (response.status === 204 || response.status === 503) {
+          refused = true;
+          if (timer !== null) {
+            window.clearInterval(timer);
+            timer = null;
+          }
+          return;
+        }
         if (!response.ok) return;
         const data = (await response.json()) as Partial<Snapshot> | null;
         if (!mounted || typeof data?.count !== "number") return;
@@ -79,6 +92,7 @@ export function Presence() {
     };
 
     const sync = () => {
+      if (refused) return;
       const active = mounted && document.visibilityState === "visible";
       if (active && timer === null) {
         void beat();

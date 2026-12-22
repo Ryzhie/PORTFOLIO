@@ -17,9 +17,9 @@ export const aboutPage = {
     lede: "RYZHE is the name I publish under — *my evolving personal identity*, and the place where my maths, engineering, reading and half-finished experiments sit next to each other. It grew out of my own name: Rishi, then Ryzhie, then this.",
     note: "I’m Rishi Patel, in Year 12 in Harrow. Grades, subjects and work experience are a different kind of claim, and they have their own page.",
     links: [
-      { label: "The formal record", href: "/profile" },
+      { label: "The formal record", href: "/journey" },
       { label: "Field notes", href: "/projects" },
-      { label: "Hobbies", href: "/hobbies" },
+      { label: "Hobbies", href: "/explorations#hobbies" },
     ],
   },
 
@@ -64,7 +64,7 @@ export const aboutPage = {
     ],
     links: [
       { label: "The bench, as it stands", href: "/explorations#bench" },
-      { label: "The record", href: "/profile" },
+      { label: "The record", href: "/journey" },
     ],
   },
 
@@ -75,6 +75,6 @@ export const aboutPage = {
       "A number doesn’t do that. 15.876 seconds reports *the gap between what I think I can do and what I do* under conditions I didn’t choose, and then it stops. A person carrying the same information brings the part the number can’t: the order they learned things in, the wrong turns, what they would do differently now.",
       "That’s why there is a way to write to me at the bottom of every page. If you’re working on something in this range — a model on your own hardware, a motor driver that won’t behave, a cube method, an argument worth losing — send it over. *Half-formed is the normal state* of my own ideas, so it isn’t a reason to wait until it’s tidy.",
     ],
-    link: { label: "The long version of this argument", href: "/writing/what-the-timer-measures" },
+    link: { label: "The long version of this argument", href: "/gallery/writing/what-the-timer-measures" },
   },
 } as const;

@@ -1,7 +1,7 @@
 /**
  * The non-professional half of RYZHE: what Rishi does when nobody is grading
- * it. `/profile` owns qualifications, experience and skills; this file owns the
- * hobbies, and every entry carries the same three-word level the profile uses.
+ * it. `/journey` owns qualifications, experience and skills; this file owns the
+ * hobbies, and every entry carries the same three-word level the record uses.
  *
  * Nothing here is invented. Where the evidence does not exist (a reading list,
  * a drawing, a showreel) the entry says so and the component renders an empty
@@ -28,7 +28,7 @@ export type ShelfEntry = {
 };
 
 export const hobbiesPage = {
-  lede: "What I do when there is nothing to hand in. The qualifications and the work experience are on the profile; this is everything else. Each entry carries one of the three labels the profile uses, and it is *the honest one*.",
+  lede: "What I do when there is nothing to hand in. The qualifications and the work experience are on the journey page; this is everything else. Each entry carries one of the three levels the record uses, and it is *the honest one*.",
 } as const;
 
 export const cube = {
@@ -91,15 +91,16 @@ export const reading = {
   level: "Familiar" as HobbyLevel,
   title: "Reading",
   body: [
-    "I read, and I want to write about what I read. That is the ambition. The list is on the library page now: the books are shelved there, and each one carries an open slot for the write-up.",
+    "I read, and I want to write about what I read. That is the ambition. The list is shelved in the gallery now: the books stand on the shelf there, and each one carries an open slot for the write-up.",
   ],
   shelf: {
     heading: "The notes are still owed.",
-    body: "This shelf prints what I finished and when, with what it left behind. The books are on the library page; the write-ups land there as I file them.",
+    body: "This shelf prints what I finished and when, with what it left behind. The books are on the shelf in the gallery; the write-ups land there as I file them.",
     waiting: "First entry to come",
   },
-  // The list exists on /library. This shelf takes a finished date and a note
-  // per book, and neither has been given yet, so it stays an empty state.
+  // The list stands on the shelf in the gallery. This shelf takes a finished
+  // date and a note per book, and neither has been given yet, so it stays an
+  // empty state.
   entries: [] as ShelfEntry[],
 } as const;
 
@@ -111,6 +112,10 @@ export const music = {
     "The header keeps the small sound switch; the dial lives in the dock at the bottom of every page.",
   ],
   hint: "Drag the dial in the dock, or tap a station to tune.",
+  /** Playlist URLs he has picked, each `https://open.spotify.com/playlist/<id>`.
+   *  The page renders each as the official Spotify embed; absent until he
+   *  picks, and the plate says so instead of inventing one. */
+  spotifyPlaylists: [] as string[],
 } as const;
 
 export const radio = {

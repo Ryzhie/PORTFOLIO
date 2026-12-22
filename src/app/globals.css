@@ -258,11 +258,9 @@
   --hue-about: #AB7E4E; /* ochre */
   --hue-projects: #3D92A4; /* cyan */
   --hue-explorations: #689169; /* moss */
-  --hue-writing: #B37877; /* rose */
-  --hue-library: #C9A45E; /* brass */
-  --hue-hobbies: #A97999; /* magenta */
-  --hue-profile: #7C889B; /* slate */
-  --hue-links: #7686C6; /* blue */
+  --hue-gallery: #B37877; /* rose — the value the writing page held */
+  --hue-journey: #7C889B; /* slate — the value the profile page held */
+  --hue-socials: #7686C6; /* blue — the value the card route held */
 }
 
 [data-theme="paper"] {
@@ -270,11 +268,9 @@
   --hue-about: #7C5E3E;
   --hue-projects: #376B77;
   --hue-explorations: #506A50;
-  --hue-writing: #825958;
-  --hue-library: #6B5217;
-  --hue-hobbies: #795A6F;
-  --hue-profile: #5A6474;
-  --hue-links: #43548A;
+  --hue-gallery: #825958;
+  --hue-journey: #5A6474;
+  --hue-socials: #43548A;
 }
 
 /* The one slot components read. Registered so the value is a colour the
@@ -300,15 +296,13 @@
 [data-page="about"] { --page-hue: var(--hue-about); }
 [data-page="projects"] { --page-hue: var(--hue-projects); }
 [data-page="explorations"] { --page-hue: var(--hue-explorations); }
-[data-page="writing"] { --page-hue: var(--hue-writing); }
-[data-page="library"] { --page-hue: var(--hue-library); }
-[data-page="hobbies"] { --page-hue: var(--hue-hobbies); }
-[data-page="profile"] { --page-hue: var(--hue-profile); }
-[data-page="links"] { --page-hue: var(--hue-links); }
-/* The card has no shell layout, so nothing carries its hue up to the document
-   root the way `(site)` does for the other eight. `:has` lets the page put the
-   same value on `<html>`, so a scan that reads only the root sees nine hues. */
-html:has([data-page="links"]) { --page-hue: var(--hue-links); }
+[data-page="gallery"] { --page-hue: var(--hue-gallery); }
+[data-page="journey"] { --page-hue: var(--hue-journey); }
+[data-page="socials"] { --page-hue: var(--hue-socials); }
+/* Socials sits in its own route group, so — like the card route before it —
+   the page puts its hue on the document root with `:has`, and a scan that
+   reads only the root still sees the page's colour. */
+html:has([data-page="socials"]) { --page-hue: var(--hue-socials); }
 
 /* Two values derived from the hue, declared wherever the hue is, so a wrapper
    that selects a page gets all three and no component has to mix its own.

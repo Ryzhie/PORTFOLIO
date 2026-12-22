@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE || "http://127.0.0.1:3111";
-const ROUTES = ["/", "/about", "/explorations", "/writing", "/writing/what-the-timer-measures", "/library", "/hobbies", "/projects", "/projects/krypt-on", "/profile", "/links"];
+const ROUTES = ["/", "/about", "/explorations", "/gallery", "/gallery/writing/what-the-timer-measures", "/journey", "/socials", "/projects", "/projects/krypt-on"];
 
 const browser = await chromium.launch();
 const report = { zoom: [], forced: [] };
@@ -31,7 +31,7 @@ for (const path of ROUTES) {
 }
 
 // Forced colours: does a focus ring survive, and does the page still paint?
-for (const path of ["/", "/about", "/writing"]) {
+for (const path of ["/", "/about", "/gallery"]) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await page.emulateMedia({ forcedColors: "active" });

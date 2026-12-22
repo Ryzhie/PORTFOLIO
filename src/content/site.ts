@@ -22,30 +22,27 @@ export const siteConfig = {
   stage: "Year 12 student, Sixth Form",
   // One flat list, one order. The header renders it once as the spine of the
   // site and the footer renders its own index from `allPages`; nothing forks
-  // this list into a desktop copy and a mobile copy. `/links` is the card Rishi
-  // hands over at a networking event, so it is reachable from here like any
-  // page, but the card route itself draws no header at all.
+  // this list into a desktop copy and a mobile copy. The five items are the
+  // restructure's five masters: the two collection pages (writing + library)
+  // live inside the Gallery, the hobbies inside Explorations, and the card is
+  // the Socials page.
   navLinks: [
     { href: "/about", label: "About" },
     { href: "/explorations", label: "Explorations" },
-    { href: "/writing", label: "Writing" },
-    { href: "/library", label: "Library" },
-    { href: "/hobbies", label: "Hobbies" },
-    { href: "/projects", label: "Projects" },
-    { href: "/profile", label: "Profile" },
-    { href: "/links", label: "Card" },
+    { href: "/gallery", label: "Gallery" },
+    { href: "/journey", label: "Journey" },
+    { href: "/socials", label: "Socials" },
   ],
-  // The complete map, kept in the footer where an index belongs.
+  // The complete map, kept in the footer where an index belongs. Projects is
+  // not one of the five masters; it stays a page and keeps its footer row.
   allPages: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
     { href: "/explorations", label: "Explorations" },
-    { href: "/writing", label: "Writing" },
-    { href: "/library", label: "Library" },
-    { href: "/hobbies", label: "Hobbies" },
+    { href: "/gallery", label: "Gallery" },
+    { href: "/journey", label: "Journey" },
+    { href: "/socials", label: "Socials" },
     { href: "/projects", label: "Projects" },
-    { href: "/profile", label: "Profile" },
-    { href: "/links", label: "Links" },
   ],
   // The one address that changes when the site does. Linked from every page's
   // head and from the footer; served at /feed.xml, /rss.xml and /index.xml.
@@ -111,15 +108,13 @@ const shareImages: Record<string, string> = {
   "/": "/og/home.png",
   "/about": "/og/about.png",
   "/explorations": "/og/explorations.png",
-  "/writing": "/og/writing.png",
-  "/library": "/og/library.png",
-  "/hobbies": "/og/hobbies.png",
+  "/gallery": "/og/gallery.png",
+  "/journey": "/og/journey.png",
+  "/socials": "/og/socials.png",
   "/projects": "/og/projects.png",
-  "/profile": "/og/profile.png",
-  "/links": "/og/links.png",
   "/projects/krypt-on": "/og/project-krypt-on.png",
   "/projects/this-archive": "/og/project-this-archive.png",
-  "/writing/what-the-timer-measures": "/og/writing-what-the-timer-measures.png",
+  "/gallery/writing/what-the-timer-measures": "/og/gallery-writing-what-the-timer-measures.png",
 };
 
 /** The generated card for an index route, or the index card for a record. */
@@ -158,12 +153,11 @@ function alternatesFor(path: string) {
 export type RoutePath =
   | "/"
   | "/projects"
-  | "/writing"
-  | "/library"
-  | "/hobbies"
-  | "/profile"
+  | "/gallery"
+  | "/journey"
+  | "/socials"
   | "/about"
-  | "/links";
+  | "/explorations";
 
 export const routeMeta: Record<
   RoutePath,
@@ -180,41 +174,35 @@ export const routeMeta: Record<
       "Field notes on practical work — local language models, an Arch daily driver, a jailbroken Kindle, bench practice — each labelled with how far it actually got.",
     priority: 0.9,
   },
-  "/writing": {
-    title: "Writing",
+  "/explorations": {
+    title: "Explorations",
     description:
-      "Essays and short notes on measurement, learning and the systems I keep building. Published when they are finished.",
+      "Open questions taken to a bench — local models, an Arch daily driver, a jailbroken Kindle — and the hobbies with no mark scheme, from the cube to the radio.",
     priority: 0.7,
   },
-  "/library": {
-    title: "Library",
+  "/gallery": {
+    title: "Gallery",
     description:
-      "The reading list, shelved under non-fiction and fiction. Each entry carries the book and an open slot for Rishi's review of it, which fills as he writes it.",
+      "The cabinet: essays and short notes on measurement, learning and the systems he keeps building, and the reading list shelved under non-fiction and fiction.",
     priority: 0.7,
   },
-  "/hobbies": {
-    title: "Hobbies",
+  "/journey": {
+    title: "My Journey",
     description:
-      "The half of RYZHE with no mark scheme: a cube at 15.876 seconds, two drawing certificates, an empty shelf and a five-station radio. Each entry labelled with how good it actually is.",
-    priority: 0.7,
-  },
-  "/profile": {
-    title: "Profile",
-    description:
-      "The formal record: A-Level subjects, GCSE results, work experience, skills and the pathways under consideration.",
+      "How Rishi got here: A-Level subjects, GCSE results, experience, skills at their true level and the pathways under consideration.",
     priority: 0.8,
+  },
+  "/socials": {
+    title: "Socials",
+    description:
+      "Rishi Patel's card: email, GitHub, LinkedIn, Medium, Instagram, X and Spotify, each one tap away.",
+    priority: 0.4,
   },
   "/about": {
     title: "About",
     description:
       "What RYZHE is, the interests around it, and what is happening now.",
     priority: 0.6,
-  },
-  "/links": {
-    title: "Links",
-    description:
-      "Rishi Patel's card: email, GitHub, LinkedIn, Medium, Instagram, X and Spotify, each one tap away.",
-    priority: 0.4,
   },
 };
 
@@ -232,12 +220,10 @@ export const pageKeys = {
   "/": "home",
   "/about": "about",
   "/explorations": "explorations",
-  "/writing": "writing",
-  "/library": "library",
-  "/hobbies": "hobbies",
+  "/gallery": "gallery",
+  "/journey": "journey",
+  "/socials": "socials",
   "/projects": "projects",
-  "/profile": "profile",
-  "/links": "links",
 } as const;
 
 export type PageKey = (typeof pageKeys)[keyof typeof pageKeys];
@@ -332,7 +318,7 @@ export function writingMetadata(entry: {
   title: string;
   excerpt: string;
 }): Metadata {
-  const path = `/writing/${entry.slug}`;
+  const path = `/gallery/writing/${entry.slug}`;
   const fullTitle = `${entry.title} — ${siteConfig.name}`;
 
   return {

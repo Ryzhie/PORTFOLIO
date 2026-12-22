@@ -25,30 +25,22 @@ const HUES = {
   about: "#AB7E4E",
   projects: "#3D92A4",
   explorations: "#689169",
-  writing: "#B37877",
-  library: "#C9A45E",
-  hobbies: "#A97999",
-  profile: "#7C889B",
-  links: "#7686C6",
+  gallery: "#B37877",
+  journey: "#7C889B",
+  socials: "#7686C6",
 };
 
-// The address printed on each card. One const, like `siteConfig.url` on the
-// site itself: a change of address is a one-line edit here too.
-const HOST = "ryzhe.me";
-
 const ROUTES = [
-  { name: "home", title: "RYZHE", hue: HUES.home, copy: "A Kindle with the bootloader unlocked, and the write-up.", where: HOST },
-  { name: "about", title: "About", hue: HUES.about, copy: "What RYZHE is, the interests around it, and what is happening now.", where: `${HOST}/about` },
-  { name: "explorations", title: "Explorations", hue: HUES.explorations, copy: "Open questions, kept as questions, answered only when the evidence arrives.", where: `${HOST}/explorations` },
-  { name: "writing", title: "Writing", hue: HUES.writing, copy: "Essays and short notes on measurement, learning and the systems I keep building.", where: `${HOST}/writing` },
-  { name: "library", title: "Library", hue: HUES.library, copy: "Books Rishi has read, each with his review of it.", where: `${HOST}/library` },
-  { name: "hobbies", title: "Hobbies", hue: HUES.hobbies, copy: "The half of RYZHE with no mark scheme, each entry labelled with how good it actually is.", where: `${HOST}/hobbies` },
-  { name: "projects", title: "Projects", hue: HUES.projects, copy: "Field notes on practical work, each labelled with how far it actually got.", where: `${HOST}/projects` },
-  { name: "profile", title: "Profile", hue: HUES.profile, copy: "The formal record: A-Level subjects, GCSE results, work experience and skills.", where: `${HOST}/profile` },
-  { name: "links", title: "Links", hue: HUES.links, copy: "Rishi Patel's card: every contact route one tap away.", where: `${HOST}/links` },
-  { name: "project-krypt-on", title: "KRYPT//ON", hue: HUES.projects, copy: "KRYPT//ON is the project I'm working on now.", where: `${HOST}/projects/krypt-on` },
-  { name: "project-this-archive", title: "This archive", hue: HUES.projects, copy: "The site you're reading — built to hold a record of learning rather than a list of claims.", where: `${HOST}/projects/this-archive` },
-  { name: "writing-what-the-timer-measures", title: "What the timer measures", hue: HUES.writing, copy: "A personal best of 15.876 seconds is a real measurement of something narrow.", where: `${HOST}/writing/what-the-timer-measures` },
+  { name: "home", title: "RYZHE", hue: HUES.home, copy: "A Kindle with the bootloader unlocked, and the write-up.", where: "ryzhe.me" },
+  { name: "about", title: "About", hue: HUES.about, copy: "What RYZHE is, the interests around it, and what is happening now.", where: "ryzhe.me/about" },
+  { name: "explorations", title: "Explorations", hue: HUES.explorations, copy: "Open questions taken to a bench — and the hobbies with no mark scheme, from the cube to the radio.", where: "ryzhe.me/explorations" },
+  { name: "gallery", title: "Gallery", hue: HUES.gallery, copy: "The writing and the shelf it sits beside: essays and notes, and the books filed under non-fiction and fiction.", where: "ryzhe.me/gallery" },
+  { name: "journey", title: "My Journey", hue: HUES.journey, copy: "How Rishi got here: A-Level subjects, GCSE results, experience, skills and the certificates on file.", where: "ryzhe.me/journey" },
+  { name: "socials", title: "Socials", hue: HUES.socials, copy: "Rishi Patel's card: every contact route one tap away.", where: "ryzhe.me/socials" },
+  { name: "projects", title: "Projects", hue: HUES.projects, copy: "Field notes on practical work, each labelled with how far it actually got.", where: "ryzhe.me/projects" },
+  { name: "project-krypt-on", title: "KRYPT//ON", hue: HUES.projects, copy: "KRYPT//ON is the project I'm working on now.", where: "ryzhe.me/projects/krypt-on" },
+  { name: "project-this-archive", title: "This archive", hue: HUES.projects, copy: "The site you're reading — built to hold a record of learning rather than a list of claims.", where: "ryzhe.me/projects/this-archive" },
+  { name: "gallery-writing-what-the-timer-measures", title: "What the timer measures", hue: HUES.gallery, copy: "A personal best of 15.876 seconds is a real measurement of something narrow.", where: "ryzhe.me/gallery/writing/what-the-timer-measures" },
 ];
 
 const escape = (s) =>

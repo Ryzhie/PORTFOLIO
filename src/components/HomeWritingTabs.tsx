@@ -44,7 +44,7 @@ export function HomeWritingTabs({ items }: { items: WritingEntry[] }) {
         {filtered.map((entry) => (
           <Link
             key={entry.slug}
-            href={`/writing/${entry.slug}`}
+            href={`/gallery/writing/${entry.slug}`}
             className="group flex items-center gap-4 px-1 py-4 transition-colors hover:bg-hover"
           >
             <span className="truncate text-small text-ink transition-colors group-hover:text-accent">

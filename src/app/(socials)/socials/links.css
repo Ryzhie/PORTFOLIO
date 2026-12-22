@@ -7,7 +7,7 @@
 
 .links-page {
   /* The page's own hue: the card's blue. */
-  --page-hue: var(--hue-links);
+  --page-hue: var(--hue-socials);
   display: flex;
   justify-content: center;
   padding: 16px 16px calc(32px + env(safe-area-inset-bottom));

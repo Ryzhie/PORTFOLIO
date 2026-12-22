@@ -1,0 +1,67 @@
+/* The frame over the photograph canvas. The frame is the bounded plate: the
+   page's tinted stock, a hairline rule, and everything outside it stays put —
+   the page itself never scrolls sideways because of the canvas. */
+
+.liminal-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background-color: color-mix(in oklab, var(--page-hue) 10%, var(--bg-surface));
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.liminal-frame:focus-visible {
+  outline: 2px solid var(--page-hue);
+  outline-offset: 2px;
+}
+
+.liminal-frame:active {
+  cursor: grabbing;
+}
+
+.liminal-canvas {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 160%;
+  height: 140%;
+  transform: translate(0%, 0%);
+}
+
+/* The glide is the keyboard's settle only. A drag follows the pointer frame
+   for frame with none, and reduced motion never glides at all. */
+.liminal-canvas[data-glide="true"] {
+  transition: transform 240ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liminal-canvas[data-glide="true"] {
+    transition: none;
+  }
+}
+
+.liminal-photo {
+  position: absolute;
+  width: 30%;
+  margin: 0;
+}
+
+.liminal-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background-color: var(--bg-surface);
+}
+
+.liminal-photo figcaption {
+  padding-block-start: 8px;
+}

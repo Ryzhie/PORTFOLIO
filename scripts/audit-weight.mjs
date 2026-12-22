@@ -6,9 +6,9 @@ import path from "node:path";
 const BASE = process.env.BASE || "http://127.0.0.1:3111";
 const ROUTES = [
   ["/", "/"], ["/about", "/about"], ["/explorations", "/explorations"],
-  ["/writing", "/writing"], ["/writing/what-the-timer-measures", "/writing/what-the-timer-measures"],
-  ["/library", "/library"], ["/hobbies", "/hobbies"], ["/projects", "/projects"],
-  ["/projects/krypt-on", "/projects/krypt-on"], ["/profile", "/profile"], ["/links", "/links"],
+  ["/gallery", "/gallery"], ["/gallery/writing/what-the-timer-measures", "/gallery/writing/what-the-timer-measures"],
+  ["/journey", "/journey"], ["/socials", "/socials"], ["/projects", "/projects"],
+  ["/projects/krypt-on", "/projects/krypt-on"],
 ];
 
 const browser = await chromium.launch();

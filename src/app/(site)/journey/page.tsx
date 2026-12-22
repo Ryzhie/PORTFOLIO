@@ -13,7 +13,7 @@ import { routeRevised } from "@/lib/updated";
 import { MeshField } from "@/components/shell/MeshField";
 import { emphasize } from "@/lib/emphasis";
 
-export const metadata = metadataFor("/profile");
+export const metadata = metadataFor("/journey");
 
 const BAND: Record<string, SloshLevel> = {
   Practised: 3,
@@ -50,13 +50,13 @@ function SectionHeading({
   );
 }
 
-export default function ProfilePage() {
+export default function JourneyPage() {
   const mail = siteConfig.links[0];
   const { record } = profileData;
 
   return (
-    <div data-page="profile" className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
-      <MeshField variant="profile" />
+    <div data-page="journey" className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
+      <MeshField variant="journey" />
       <header>
         <ReflectiveCard
           name={profileData.name}
@@ -67,9 +67,9 @@ export default function ProfilePage() {
           monogram={record.monogram}
         />
         <p className="mt-8 max-w-measure text-small text-ink-secondary">
-          Education, experience and skills, each line at the level the evidence
-          supports, and {certificates.length} of the original certificates,
-          scanned.
+          How Rishi got here — school, experience and skills, each line at the
+          level the evidence supports — and where it is pointed next.{" "}
+          {certificates.length} of the original certificates, scanned.
         </p>
       </header>
 
@@ -78,9 +78,7 @@ export default function ProfilePage() {
         className="page-section mt-16 pt-8"
       >
         <SectionHeading id="education-heading" title="Education" />
-        {/* The record's tables are the page's one substantial surface, so they
-            sit on the page's own stock: the hue in the paper, not a rule. */}
-        <div className="page-plate mt-8 grid gap-8 px-4 py-8 md:grid-cols-2 md:gap-0 md:px-8">
+        <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-0">
           <div className="md:pr-8">
             <h3 dir="auto" className="wrap-long text-title text-ink">
               {profileData.education.current.institution}
@@ -141,7 +139,7 @@ export default function ProfilePage() {
         aria-labelledby="experience-heading"
         className="page-section mt-16 pt-8"
       >
-        <SectionHeading id="experience-heading" title="Experience" />
+        <SectionHeading id="experience-heading" title="Along the way" />
         <div className="mt-8">
           {!isFilled(profileData.experience) && (
             <p className="border-b border-rule py-4 text-small text-ink-muted">
@@ -302,7 +300,7 @@ export default function ProfilePage() {
           >
             {mail.value}
           </a>
-          <Revised iso={routeRevised("/profile")} />
+          <Revised iso={routeRevised("/journey")} />
         </div>
       </footer>
     </div>
