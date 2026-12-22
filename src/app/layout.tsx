@@ -48,7 +48,9 @@ export default function RootLayout({
         {/* One still frame of grain over a slight grey wash: `fps: 0` means the
             library's rAF loop is never scheduled, and the wash is `--text-muted`
             at a few percent, so it lifts near-black and deepens paper in each
-            theme's own direction without a colour leaving the token file. */}
+            theme's own direction without a colour leaving the token file.
+            `dust` and `scratches` stay off: the specks are objects on the page,
+            not texture, and they read as spots. */}
         <Noise
           fixed
           fps={0}
@@ -56,7 +58,6 @@ export default function RootLayout({
           blendMode="normal"
           contrast={0.5}
           opacity={0.06}
-          dust={0.12}
           zIndex={60}
           style={{ backgroundColor: "color-mix(in oklab, var(--text-muted) 3%, transparent)" }}
         />
