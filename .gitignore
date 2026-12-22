@@ -5,3 +5,4 @@ out/
 !.env.example
 npm-debug.log*
 .vercel
+tsconfig.tsbuildinfo
