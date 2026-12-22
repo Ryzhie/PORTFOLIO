@@ -1235,3 +1235,110 @@ a.button:active,
   transition: opacity 300ms var(--ease-out);
 }
 .desk-dialog.closing::backdrop { opacity: 0; }
+
+/* ── print ──────────────────────────────────────────────────────────────── */
+/* An essay prints as prose: the shell's chrome (rail, top bar, footer, dock,
+   cursor, grain, blur band) is a screen apparatus, not part of the writing.
+   The page grounds go white so a printer spends no toner on a dark field, and
+   every heading and link resolves to ink. */
+@media print {
+  .rail,
+  .site-bar,
+  .rail-scrim,
+  .site-footer,
+  .noise,
+  .gradual-blur,
+  .radio-dock,
+  .contact-dock,
+  [class*="cursor"],
+  [class*="dock"],
+  canvas,
+  .desk-track,
+  .desk-sticky {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body * {
+    color: #000000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  a {
+    text-decoration: underline !important;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+
+  .display,
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: #000000 !important;
+  }
+
+  main,
+  article,
+  .prose-archive,
+  .max-w-measure,
+  .max-w-brief {
+    max-width: 100% !important;
+  }
+
+  .page-section {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  p,
+  blockquote,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+}
+
+/* ── forced colours / high contrast ─────────────────────────────────────── */
+/* Windows High Contrast (and any forced-colors mode) drops the palette and
+   hands every colour to the OS. What matters then is that a control keeps an
+   edge and focus keeps a ring, whichever colours the user chose. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  a,
+  .link-dotted,
+  button,
+  input,
+  select,
+  textarea {
+    border-color: ButtonText;
+  }
+
+  .rail__link[aria-current="page"],
+  .page-row,
+  .hw-key,
+  .card {
+    outline: 1px solid CanvasText;
+    outline-offset: 2px;
+  }
+}

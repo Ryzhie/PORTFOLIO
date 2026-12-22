@@ -41,7 +41,7 @@ export default function LinksPage() {
   const cardUrl = `${siteConfig.url}/links`;
 
   return (
-    <div data-page="links" className="links-page">
+    <main data-page="links" className="links-page">
       <MeshField variant="links" />
       <section className="links-card" aria-labelledby="card-name">
         {/* The plate carries the mark, and the photo sits in its corner the way
@@ -139,6 +139,6 @@ export default function LinksPage() {
           <p className="font-mono text-caption text-ink-muted">{address}</p>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

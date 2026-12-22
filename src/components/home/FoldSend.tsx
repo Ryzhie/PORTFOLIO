@@ -348,7 +348,7 @@ export function FoldSend({
         data-state={stage}
         aria-disabled={disabled || pending || done}
         aria-busy={pending}
-        aria-label={failed ? `Send failed. ${retryLabel}` : undefined}
+        aria-label={failed ? `Send failed. ${retryLabel}` : label}
         onClick={onClick}
         style={buttonStyle}
       >

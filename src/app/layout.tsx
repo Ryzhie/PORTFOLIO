@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { rootMetadata, siteViewport, themeColorByTheme } from "@/content/site";
+import { rootMetadata, siteConfig, siteViewport, themeColorByTheme } from "@/content/site";
 import "./globals.css";
 import "@/components/shell/shell.css";
 import "@/components/scroll/scroll-weight.css";
@@ -27,6 +27,39 @@ export const viewport: Viewport = siteViewport;
  */
 const themeBoot = `(function(){try{var t=localStorage.getItem("ryzhe:theme");if(t!=="paper"&&t!=="dark")t="dark";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t==="paper"?"light":"dark";var c=t==="paper"?"${themeColorByTheme.paper}":"${themeColorByTheme.dark}";var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.setAttribute("name","theme-color");document.head.appendChild(m);}m.setAttribute("content",c);}catch(e){}})();(function(){try{if(sessionStorage.getItem("ryzhe:boot")==="1")document.documentElement.setAttribute("data-boot","skip");}catch(e){}})();`;
 
+/**
+ * Structured data for the person and the site, built only from facts the site
+ * already states (name, address, description, contact routes). JSON-LD is
+ * inert: it gives a crawler the same relationships the page shows a reader.
+ */
+const sameAs = siteConfig.links
+  .map((link) => ("href" in link ? link.href : ""))
+  .filter((href) => href.startsWith("http"));
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${siteConfig.url}/#person`,
+      name: siteConfig.owner,
+      alternateName: siteConfig.name,
+      url: siteConfig.url,
+      description: siteConfig.description,
+      sameAs,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteConfig.url}/#website`,
+      url: siteConfig.url,
+      name: siteConfig.name,
+      description: siteConfig.description,
+      inLanguage: "en-GB",
+      publisher: { "@id": `${siteConfig.url}/#person` },
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -36,6 +69,10 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         {/* The ground, before the stylesheet: until the CSS arrives the browser
             paints its own white, which is the blank frame a visitor reads as a
             dead page. Two declarations in the head make the first paint the
