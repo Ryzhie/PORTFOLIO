@@ -23,7 +23,7 @@ export function GlassSurface({
   children,
   className,
   tint,
-  blur = 14,
+  blur = 8,
   refraction = true,
   settled = false,
   style,

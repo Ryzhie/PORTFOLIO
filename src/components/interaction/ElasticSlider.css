@@ -7,6 +7,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 4px;
   border-radius: var(--radius-card);
   color: var(--text-muted);
   cursor: pointer;
@@ -102,9 +103,13 @@
   transition: transform 90ms var(--ease-out);
 }
 
+/* A drawn ring rather than the global outline: Chrome rounds an outline into
+   a stadium on a box this short, which is the one shape this site does not
+   own. The shadow follows the 2px radius exactly. */
 .es:focus-visible {
-  outline: 2px solid var(--color-signal);
-  outline-offset: 4px;
+  outline: none;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--color-signal);
 }
 
 @media (max-width: 479px) {

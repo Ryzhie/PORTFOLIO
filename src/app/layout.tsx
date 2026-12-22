@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { MotionProvider } from "@/components/MotionProvider";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
 import { Noise } from "@/components/shell/Noise";
-import { TargetCursor } from "@/components/shell/TargetCursor";
+import { ShellCursor } from "@/components/shell/ShellCursor";
 import { GradualBlur } from "@/components/shell/GradualBlur";
 
 const bricolage = Bricolage_Grotesque({
@@ -66,7 +66,7 @@ export default function RootLayout({
             </main>
             <SiteFooter />
             <GradualBlur />
-            <TargetCursor />
+            <ShellCursor />
           </ExperienceSettingsProvider>
         </MotionProvider>
       </body>

@@ -56,8 +56,8 @@
     transparent
   );
   transition: background-color 320ms var(--ease-out);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(135%);
-  backdrop-filter: blur(var(--glass-blur, 14px)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 8px));
+  backdrop-filter: blur(var(--glass-blur, 8px));
   /* The rim is left to the displacement layer below. */
   -webkit-mask-image: linear-gradient(to top, transparent 0, transparent 14px, black 30px);
   mask-image: linear-gradient(to top, transparent 0, transparent 14px, black 30px);
@@ -71,8 +71,8 @@
 .glass-bend {
   top: auto;
   height: var(--glass-rim, 30px);
-  -webkit-backdrop-filter: url(#ryzhe-glass-bend) saturate(120%);
-  backdrop-filter: url(#ryzhe-glass-bend) saturate(120%);
+  -webkit-backdrop-filter: url(#ryzhe-glass-bend);
+  backdrop-filter: url(#ryzhe-glass-bend);
   -webkit-mask-image: linear-gradient(to top, black 0%, black 45%, transparent 100%);
   mask-image: linear-gradient(to top, black 0%, black 45%, transparent 100%);
 }
@@ -122,80 +122,6 @@
   background-repeat: repeat;
   background-size: calc(180px * var(--noise-size, 1)) calc(180px * var(--noise-size, 1));
   filter: contrast(var(--noise-contrast, 0.5));
-}
-
-/* ── TargetCursor ─────────────────────────────────────────────
-   Brackets only. Tracking is a transform written straight to the layer
-   on pointermove; the free spin is a compositor transform, so there is
-   no animation frame running while the pointer is still. */
-
-.tc {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  pointer-events: none;
-  mix-blend-mode: difference;
-  opacity: 0;
-  transition: opacity 180ms var(--ease-out);
-}
-
-.tc[data-on] {
-  opacity: 1;
-}
-
-.tc-frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-  transition:
-    transform 220ms var(--ease-out),
-    width 220ms var(--ease-out),
-    height 220ms var(--ease-out);
-  will-change: transform;
-}
-
-.tc[data-locked] .tc-frame {
-  transition:
-    transform 160ms var(--ease-out),
-    width 160ms var(--ease-out),
-    height 160ms var(--ease-out);
-}
-
-.tc-rotor {
-  position: absolute;
-  inset: 0;
-  animation: tc-spin var(--tc-spin, 3000ms) linear infinite;
-  will-change: transform;
-}
-
-.tc[data-locked] .tc-rotor {
-  animation: none;
-  transform: rotate(0deg);
-}
-
-@keyframes tc-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.tc-corner {
-  position: absolute;
-  width: var(--tc-arm, 9px);
-  height: var(--tc-arm, 9px);
-  border: 0 solid color-mix(in oklab, var(--text-ink) 90%, transparent);
-  border-top-width: 1.5px;
-  border-left-width: 1.5px;
-}
-
-.tc-corner:nth-child(1) { top: 0; left: 0; }
-.tc-corner:nth-child(2) { top: 0; right: 0; transform: rotate(90deg); }
-.tc-corner:nth-child(3) { bottom: 0; right: 0; transform: rotate(180deg); }
-.tc-corner:nth-child(4) { bottom: 0; left: 0; transform: rotate(270deg); }
-
-html[data-cursor="hidden"],
-html[data-cursor="hidden"] * {
-  cursor: none !important;
 }
 
 /* ── GradualBlur ──────────────────────────────────────────────
@@ -359,11 +285,9 @@ html[data-cursor="hidden"] * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tc-rotor,
   .bgw[data-sweep] .bgw-ring {
     animation: none;
   }
-  .tc-frame,
   .gb,
   .bgw-ring,
   .glass-frost {
