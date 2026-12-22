@@ -52,8 +52,21 @@ export default function LinksPage() {
   return (
     <div className="links-page">
       <section className="links-card" aria-labelledby="card-name">
+        {/* The plate carries the mark, and the photo sits in its corner the way
+            a portrait is glued to a printed card. The file is a crop of the
+            recolour he chose — 192×240 for a 96×120 placement, so a 2× phone
+            screen still gets a sharp one and the route pays 10 KB, not 60. */}
         <div className="links-plate">
           <RyzheMark weight="medium" className="links-mark" />
+          <img
+            className="links-portrait"
+            src="/portrait/recolour-card.webp"
+            width={192}
+            height={240}
+            alt="Rishi Patel"
+            loading="eager"
+            decoding="async"
+          />
         </div>
 
         <div className="links-letter">

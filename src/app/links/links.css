@@ -39,6 +39,10 @@
    rather than a filled rectangle. */
 .links-plate {
   position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
   padding: 16px;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background-color: var(--page-hue);
@@ -62,6 +66,19 @@
    is the measured on-hue pair, so the cut-out clears 4.5:1 in both themes. */
 .links-plate .links-mark {
   color: var(--text-on-signal);
+}
+
+/* The photo sits in the plate's corner like a print glued to a card: square
+   corners inside the squircle radius, a hairline where the stock shows, and no
+   shadow — the card's edge is the only elevation this surface has. */
+.links-portrait {
+  display: block;
+  flex: none;
+  width: 96px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
 }
 
 .links-letter {
