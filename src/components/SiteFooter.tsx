@@ -3,6 +3,7 @@ import { siteConfig } from "@/content/site";
 import { formatDay } from "@/lib/dates";
 import { siteUpdated } from "@/lib/updated";
 import { MotionToggle } from "./interaction/MotionToggle";
+import { Presence } from "./Presence";
 import { RyzheMark } from "./RyzheMark";
 import { ShortcutsToggle } from "./interaction/ShortcutsToggle";
 import { SoundsToggle } from "./interaction/SoundsToggle";
@@ -82,6 +83,9 @@ export function SiteFooter() {
             <SoundsToggle />
           </div>
         </div>
+        {/* The line only ever arrives after the first heartbeat, at the foot
+            of the footer, so with it or without it nothing above moves. */}
+        <Presence />
       </div>
     </footer>
   );
