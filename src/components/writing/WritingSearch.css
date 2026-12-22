@@ -1,6 +1,8 @@
 /* Search field: the browser's own clear glyph is replaced by a labelled
-   control, and the field shows the page's accent on focus for pointer users,
-   who never see :focus-visible on an input they clicked into. */
+   control, and the field shows the page's own hue on focus for pointer users,
+   who never see :focus-visible on an input they clicked into. The field is the
+   one object this page owns, so it is drawn in the page's ink at rest and
+   deepens to the hover value while it is being used. */
 
 .writing-search-input {
   appearance: none;
@@ -17,17 +19,17 @@
 }
 
 .writing-search-input:focus {
-  border-color: var(--color-signal);
+  border-color: var(--page-hue-hover);
 }
 
-/* A matched word keeps the text colour and gains an accent underline, so the
+/* A matched word keeps the text colour and gains a page-hue underline, so the
    mark reads as a pencil line rather than a highlighter and survives both
    themes without an alpha mix. */
 .writing-search-mark {
   background: none;
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--color-signal);
+  text-decoration-color: var(--page-hue);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }

@@ -181,7 +181,7 @@
   --hue-projects: #3D92A4; /* cyan */
   --hue-explorations: #689169; /* moss */
   --hue-writing: #B37877; /* rose */
-  --hue-library: #8F894E; /* brass */
+  --hue-library: #C9A45E; /* brass */
   --hue-hobbies: #A97999; /* magenta */
   --hue-profile: #7C889B; /* slate */
   --hue-links: var(--color-signal); /* violet */
@@ -193,7 +193,7 @@
   --hue-projects: #376B77;
   --hue-explorations: #506A50;
   --hue-writing: #825958;
-  --hue-library: #68643F;
+  --hue-library: #6B5217;
   --hue-hobbies: #795A6F;
   --hue-profile: #5A6474;
   --hue-links: var(--color-signal);
@@ -239,12 +239,37 @@
   --page-rule: color-mix(in oklab, var(--page-hue) 42%, var(--border-rule));
 }
 
-/* The three things a page component does with its hue. Named without a
-   Tailwind colour prefix on purpose: the palette check stays closed, and a
-   page colour can only arrive through `--page-hue`. */
+/* ── the page-colour API ─────────────────────────────────────────────────────
+   The only way a page colour reaches a component. Each is one property, and
+   each exists because a page needed it: a word the page measures, a filled
+   mark, a drawn line, a native control's accent, a tinted hairline, a border
+   at full strength, a section's opening rule, and the interactive states.
+   Named without a Tailwind colour prefix on purpose — the palette check stays
+   closed, and a page colour can only arrive through `--page-hue`. */
 .page-ink { color: var(--page-hue); }
 .page-mark { background-color: var(--page-hue); }
+.page-stroke { stroke: var(--page-hue); }
+.page-accent { accent-color: var(--page-hue); }
 .page-rule { border-color: var(--page-rule); }
+.page-edge { border-color: var(--page-hue); }
+
+/* A section opens on the page's own rule. The neutral hairline it replaces
+   said only that something ended; two pixels of the page's ink says whose
+   page this is, at the one place the eye already stops. */
+.page-section { border-top: 2px solid var(--page-hue); }
+
+/* Interactive states. `--page-hue-hover` travels toward the ink, so a hover
+   gains contrast in both themes instead of losing it. */
+.page-ink-hover:hover { color: var(--page-hue-hover); }
+.page-edge-hover:hover { border-color: var(--page-hue); }
+
+/* A row that answers as one object: the whole row is the target, so its hover
+   state is driven by the row and not by the words inside it. */
+.page-row:hover .page-row-ink { color: var(--page-hue-hover); }
+.page-row:hover { border-color: var(--page-hue); }
+
+/* The ruled lines of a register, tinted rather than neutral. */
+.page-divide > * { border-color: var(--page-rule); }
 
 /* ── Record paper ────────────────────────────────────────────
    A scanned document holds its own light: the record card and the certificate
@@ -258,23 +283,6 @@
   --doc-tint: #EDEBE4;
   --doc-ink: #12120F;
   --doc-muted: #5F5E56;
-}
-
-/* ── page hue: brass, for the library ────────────────────────────────────────
-   One hue per route, for that route's interactive states and its spines. The
-   neutrals, the type scale, the radius and the spacing do not change. Both
-   values are checked against canvas, surface, elevated and hover: dark 7.05:1
-   at worst, paper 5.69:1 at worst, so the hue can carry text.
-   Components read `var(--page-hue, var(--color-signal))`, so this block is the
-   only thing that has to move when the page hues are centralised. */
-[data-page="library"] {
-  --page-hue: #C9A45E;
-  --page-hue-hover: #D9B573;
-}
-
-[data-theme="paper"] [data-page="library"] {
-  --page-hue: #6B5217;
-  --page-hue-hover: #5E4A13;
 }
 
 * { border-color: var(--border-rule); }
@@ -426,6 +434,10 @@ summary,
 }
 @media (hover: hover) and (pointer: fine) {
   .link-dotted:hover { text-decoration-color: var(--color-signal); }
+  /* A link inside a page's own content answers in that page's ink. The shell
+     — header, footer, the wordmark — keeps the identity accent, so this is
+     scoped to the routes that opt in with `page-link`. */
+  .page-link:hover { text-decoration-color: var(--page-hue); }
 }
 
 .kbd-cap {

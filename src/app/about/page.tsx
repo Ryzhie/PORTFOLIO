@@ -23,7 +23,7 @@ function Section({
   return (
     <section
       aria-labelledby={id}
-      className="mt-16 grid gap-8 border-t border-rule pt-16 md:grid-cols-12"
+      className="page-section mt-16 grid gap-8 pt-16 md:grid-cols-12"
     >
       <div className="md:col-span-4">
         <h2 id={id} className="display text-title text-ink sm:text-heading">
@@ -37,7 +37,7 @@ function Section({
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-page px-4 py-16 md:px-8">
+    <div data-page="about" className="mx-auto max-w-page px-4 py-16 md:px-8">
       {/* fixed to the viewport, so its place in the tree is only a tab stop */}
       <Margin />
 
@@ -54,12 +54,12 @@ export default function AboutPage() {
           <p className="prose-archive mt-4 max-w-measure text-small text-ink-muted">
             {aboutPage.identity.note}
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-4">
+          <div className="page-rule mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t pt-4">
             {aboutPage.identity.links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="link-dotted tap text-small text-ink-secondary hover:text-ink"
+                className="link-dotted page-link tap text-small text-ink-secondary hover:text-ink"
               >
                 {link.label}
               </Link>
@@ -105,12 +105,12 @@ export default function AboutPage() {
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
-        <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-4">
+        <div className="page-rule mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t pt-4">
           {aboutPage.direction.links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="link-dotted tap text-small text-ink-secondary hover:text-ink"
+              className="link-dotted page-link tap text-small text-ink-secondary hover:text-ink"
             >
               {link.label}
             </Link>
@@ -121,7 +121,7 @@ export default function AboutPage() {
       {/* ── exchange ───────────────────────────────────────── */}
       <section
         aria-labelledby="exchange-heading"
-        className="mt-16 border-t border-rule pt-16"
+        className="page-section mt-16 pt-16"
       >
         <h2
           id="exchange-heading"
@@ -137,15 +137,15 @@ export default function AboutPage() {
             <p>
               <a
                 href={mail.href}
-                className="link-dotted tap text-ink hover:text-accent"
+                className="link-dotted page-link page-ink-hover tap text-ink"
               >
                 {mail.value}
               </a>
             </p>
-            <div className="flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-4">
+            <div className="page-rule flex flex-wrap gap-x-8 gap-y-2 border-t pt-4">
               <Link
                 href={aboutPage.exchange.link.href}
-                className="link-dotted tap text-small text-ink-secondary hover:text-ink"
+                className="link-dotted page-link tap text-small text-ink-secondary hover:text-ink"
               >
                 {aboutPage.exchange.link.label}
               </Link>
@@ -155,7 +155,7 @@ export default function AboutPage() {
         <ContactDock />
       </section>
 
-      <footer className="mt-16 border-t border-rule pt-8">
+      <footer className="page-rule mt-16 border-t pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <div className="flex flex-col gap-2">
             <p className="text-small text-ink-muted">A living snapshot.</p>
@@ -163,7 +163,7 @@ export default function AboutPage() {
           </div>
           <Link
             href="/profile"
-            className="tap link-dotted text-small text-ink-secondary"
+            className="tap link-dotted page-link text-small text-ink-secondary"
           >
             The formal record — Rishi Patel
           </Link>

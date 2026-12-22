@@ -7,12 +7,12 @@ import { FigureCorners } from "./figureCorners";
 function RegisterRow({ entry }: { entry: ProjectEntry }) {
   return (
     <li>
-      <Link href={`/projects/${entry.slug}`} className="group block py-8 md:py-8">
+      <Link href={`/projects/${entry.slug}`} className="page-row group block py-8 md:py-8">
         <div className="flex flex-col gap-2 md:flex-row md:gap-x-8">
           <span className="md:flex-1">
             <span
               dir="auto"
-              className="wrap-long block text-title font-medium text-ink transition-colors group-hover:text-accent md:text-title"
+              className="page-row-ink wrap-long block text-title font-medium text-ink transition-colors md:text-title"
             >
               {entry.title}
             </span>
@@ -60,7 +60,7 @@ function EmptyRegister() {
         className="dither-grid pointer-events-none absolute inset-0 text-ink-muted opacity-20"
       />
       <div className="relative space-y-4 px-8 py-16 text-center">
-        <p className="font-mono text-caption uppercase tracking-wide text-accent">
+        <p className="page-ink font-mono text-caption uppercase tracking-wide">
           Nothing filed here yet
         </p>
         <p className="mx-auto max-w-brief text-small text-ink-secondary">
@@ -84,7 +84,7 @@ export function ProjectRegister({ entries }: { entries: ProjectEntry[] }) {
         <EmptyRegister />
       ) : (
         <WarmTooltipGroup delay={450}>
-          <ol className="border-t border-b border-rule divide-y divide-rule">
+          <ol className="page-section page-divide border-b page-rule divide-y">
             {entries.map((entry) => (
               <RegisterRow key={entry.slug} entry={entry} />
             ))}

@@ -67,7 +67,7 @@
   left: calc((var(--level) - 0.5) * 33.333%);
   width: 2px;
   margin-left: -1px;
-  background: var(--accent-data);
+  background: var(--page-hue);
 }
 
 .slosh-word {

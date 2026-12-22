@@ -35,7 +35,7 @@ export default async function WritingPage({
   const hits = searchWriting(records, query);
 
   return (
-    <div className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
+    <div data-page="writing" className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
       <WritingIndex hits={hits} total={records.length} query={query} />
     </div>
   );

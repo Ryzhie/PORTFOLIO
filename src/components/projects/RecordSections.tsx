@@ -100,7 +100,7 @@ export function RecordSections({ entry }: { entry: ProjectEntry }) {
       ))}
     </ScrollStack>
     {entry.needed && entry.needed.length > 0 && (
-      <section className="mt-16 border-t border-rule pt-8">
+      <section className="page-section mt-16 pt-8">
         <h2 className="font-mono text-caption uppercase tracking-wide text-ink-muted">
           What this record needs
         </h2>

@@ -27,7 +27,7 @@ function renderInline(text: string, seen: Set<number>): ReactNode {
           href={`#note-${id}`}
           id={isFirst ? `ref-${id}` : undefined}
           aria-label={`Note ${id}`}
-          className="ml-1 scroll-mt-28 font-mono text-caption text-accent no-underline hover:underline"
+          className="page-ink ml-1 scroll-mt-28 font-mono text-caption no-underline hover:underline"
         >
           {id}
         </a>

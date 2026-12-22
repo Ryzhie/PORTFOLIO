@@ -55,7 +55,7 @@
 }
 
 .article-nav-item:has(a[aria-current]) .article-nav-tick {
-  background: var(--color-signal);
+  background: var(--page-hue);
   opacity: 1;
 }
 

@@ -48,7 +48,7 @@ function EntryHead({
 
 export default function HobbiesPage() {
   return (
-    <div className="mx-auto max-w-page px-4 py-16 md:px-8">
+    <div data-page="hobbies" className="mx-auto max-w-page px-4 py-16 md:px-8">
       <header>
         <h1 className="display text-mega text-ink">Hobbies</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
@@ -59,7 +59,7 @@ export default function HobbiesPage() {
       {/* Rubik's cube — the one entry with a measurement to stand on. */}
       <section
         aria-labelledby="cube-heading"
-        className="mt-16 border-t border-rule pt-8 md:mt-16"
+        className="page-section mt-16 pt-8 md:mt-16"
       >
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -94,7 +94,7 @@ export default function HobbiesPage() {
       {/* Guitar — the physics, which is the reason it belongs on this site. */}
       <section
         aria-labelledby="guitar-heading"
-        className="mt-32 border-t border-rule pt-8"
+        className="page-section mt-32 pt-8"
       >
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:order-2 md:col-span-5">
@@ -127,7 +127,7 @@ export default function HobbiesPage() {
       {/* Sketching — two real documents and one slot that is still empty. */}
       <section
         aria-labelledby="sketching-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-4">
@@ -158,7 +158,7 @@ export default function HobbiesPage() {
                     href={scan.image}
                     target="_blank"
                     rel="noreferrer"
-                    className="absolute bottom-0 right-0 border-l border-t border-rule bg-canvas px-4 py-2 text-small text-ink underline decoration-rule-strong underline-offset-2 hover:decoration-accent"
+                    className="link-dotted page-link absolute bottom-0 right-0 border-l border-t border-rule bg-canvas px-4 py-2 text-small text-ink"
                   >
                     Open the scan
                   </a>
@@ -185,7 +185,7 @@ export default function HobbiesPage() {
       {/* Music — the whole radio, which the header only carries a switch for. */}
       <section
         aria-labelledby="music-heading"
-        className="mt-32 border-t border-rule pt-8"
+        className="page-section mt-32 pt-8"
       >
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-4">
@@ -213,7 +213,7 @@ export default function HobbiesPage() {
       {/* Reading — the shelf exists; the list does not. */}
       <section
         aria-labelledby="reading-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:order-2 md:col-span-5">
@@ -240,7 +240,7 @@ export default function HobbiesPage() {
       {/* Video and presentations — capability stated, showreel not invented. */}
       <section
         aria-labelledby="video-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-4">
@@ -264,10 +264,10 @@ export default function HobbiesPage() {
         </div>
       </section>
 
-      <p className="mt-16 border-t border-rule pt-8 text-small text-ink-secondary">
+      <p className="page-rule mt-16 border-t pt-8 text-small text-ink-secondary">
         The rest of the record, including the results and the work experience,
         is on the{" "}
-        <Link href="/profile" className="link-dotted text-ink">
+        <Link href="/profile" className="link-dotted page-link text-ink">
           profile
         </Link>
         .
