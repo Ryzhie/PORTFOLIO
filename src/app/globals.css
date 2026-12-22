@@ -98,6 +98,20 @@
   --spotlight-rgb: 74, 61, 143;
 }
 
+/* ── Record paper ────────────────────────────────────────────
+   A scanned document holds its own light: the record card and the certificate
+   plates are the same paper in both themes, because print does not change
+   colour when the screen does. The values are this file's paper theme neutrals,
+   so no colour enters the set here. */
+:root,
+[data-theme="dark"],
+[data-theme="paper"] {
+  --doc-paper: #F6F5F1;
+  --doc-tint: #EDEBE4;
+  --doc-ink: #12120F;
+  --doc-muted: #5F5E56;
+}
+
 * { border-color: var(--border-rule); }
 
 html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
