@@ -281,3 +281,22 @@
     filter: none;
   }
 }
+
+/* A fluid variant: the card's primary action fills its column. The wrapper
+   stretches and the anchor carries the full width; the surface follows via an
+   inline width so the fold's shrink-to-the-plane still works. */
+.fold-send--stretch {
+  width: 100%;
+}
+.fold-send--stretch .fold-send {
+  width: 100%;
+}
+.fold-send__fallback--sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
