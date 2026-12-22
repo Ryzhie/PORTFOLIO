@@ -13,7 +13,7 @@ export const siteConfig = {
   pronunciation: "rise",
   owner: "Rishi Patel",
   title: "RYZHE — Rishi Patel",
-  tagline: "Curiosity across disciplines, documented as it evolves.",
+  tagline: "A Kindle with the bootloader unlocked, and the write-up.",
   description:
     "Rishi Patel's living archive: a running record of what he is building, reading and measuring across engineering, computing, physics and mathematics.",
   url: "https://ryzhe.vercel.app",
@@ -100,7 +100,7 @@ export const shareImage = {
   url: "/opengraph-image.png",
   width: 1200,
   height: 630,
-  alt: "RYZHE, Rishi Patel's signature mark in white on a near-black field, over his name and the line \"Curiosity across disciplines, documented as it evolves.\"",
+  alt: "RYZHE, Rishi Patel's signature mark in white on a near-black field, over his name and the line \"A Kindle with the bootloader unlocked, and the write-up.\"",
 } as const;
 
 /**
