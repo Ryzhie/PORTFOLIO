@@ -72,25 +72,31 @@ export function SiteHeader() {
     <header className="shell-header">
       <GlassSurface className="shell-header__plate" settled={scrolled}>
         <div className="shell-header__bar">
-          <Link
-            href="/"
-            aria-label="RYZHE, said like rise — home"
-            data-cursor-target=""
-            className="group flex items-center gap-2"
-          >
-            <LayeredWord
-              className="font-display text-title font-medium text-ink"
-              opacity={ghostMark.opacity.header}
+          {/* The pronunciation sits beside the wordmark rather than inside it.
+              WCAG 2.5.3 wants the accessible name to contain the link's visible
+              text, and "/rise/" is visible; keeping it outside the anchor means
+              the name can stay plain speech instead of a phonetic spelling. */}
+          <div className="group flex items-center gap-2">
+            <Link
+              href="/"
+              aria-label="RYZHE, said like rise — home"
+              data-cursor-target=""
+              className="flex items-center"
             >
-              RYZHE
-            </LayeredWord>
+              <LayeredWord
+                className="font-display text-title font-medium text-ink"
+                opacity={ghostMark.opacity.header}
+              >
+                RYZHE
+              </LayeredWord>
+            </Link>
             <span
               aria-hidden="true"
               className="text-caption text-ink-muted transition-colors group-hover:text-ink"
             >
               /rise/
             </span>
-          </Link>
+          </div>
 
           {/* Two layers, one bar. RYZHE is the person's own layer and it is set
               quiet; Rishi Patel is the record inside it and it is set in the
