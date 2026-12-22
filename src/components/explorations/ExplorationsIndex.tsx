@@ -95,7 +95,7 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
 
         <h2
           id={`${entry.slug}-question`}
-          className="display min-w-0 max-w-brief text-title text-ink md:text-heading"
+          className="display sw-arrive min-w-0 max-w-brief text-title text-ink md:text-heading"
         >
           {entry.question}
         </h2>
