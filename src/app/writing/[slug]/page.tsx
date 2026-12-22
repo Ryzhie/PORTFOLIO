@@ -77,11 +77,11 @@ export default async function WritingDetailPage({
         </Link>
 
         <header className="mt-8">
-          <h1 className="display text-display text-ink">
+          <h1 dir="auto" className="display wrap-long text-display text-ink">
             <WordStagger text={entry.title} />
           </h1>
 
-          <p className="mt-4 max-w-brief text-title text-ink-secondary">
+          <p dir="auto" className="mt-4 max-w-brief wrap-long text-title text-ink-secondary">
             {entry.excerpt}
           </p>
 
@@ -110,7 +110,7 @@ export default async function WritingDetailPage({
               className="group max-w-brief text-right text-small text-ink-secondary transition-colors hover:text-accent"
             >
               <span className="block text-caption">Next</span>
-              <span className="mt-1 block text-ink transition-colors group-hover:text-accent">
+              <span dir="auto" className="mt-1 block wrap-long text-ink transition-colors group-hover:text-accent">
                 {next.title}
               </span>
             </Link>

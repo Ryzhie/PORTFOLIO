@@ -176,6 +176,14 @@ body {
   color: var(--text-secondary);
 }
 
+/* Content text that may arrive without a break opportunity: a URL, a git
+   hash, a long compound, a CJK or RTL run. Without this the line punches out
+   of its column and is clipped at the page edge; `anywhere` also lets a flex
+   or grid child shrink below its longest word instead of widening the row. */
+.wrap-long {
+  overflow-wrap: anywhere;
+}
+
 .dither-grid {
   background-image: radial-gradient(currentColor 0.5px, transparent 0.6px);
   background-size: 3px 3px;
@@ -346,7 +354,9 @@ a.button:active,
 @media (prefers-reduced-motion: no-preference) {
   .word-rise {
     animation: word-rise 620ms var(--ease-out) both;
-    animation-delay: calc(var(--word-index, 0) * 55ms);
+    /* Capped: a long title must not hold its own words invisible for the
+       nine seconds a 200-word one would take at 55ms a word. */
+    animation-delay: calc(min(var(--word-index, 0), 20) * 55ms);
   }
 }
 @keyframes word-rise {

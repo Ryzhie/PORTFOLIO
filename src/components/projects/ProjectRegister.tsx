@@ -61,10 +61,13 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
             {entry.index}
           </span>
           <span className="md:flex-1">
-            <span className="block text-title font-medium text-ink transition-colors group-hover:text-accent md:text-title">
+            <span
+              dir="auto"
+              className="wrap-long block text-title font-medium text-ink transition-colors group-hover:text-accent md:text-title"
+            >
               {entry.title}
             </span>
-            <span className="mt-2 block max-w-measure text-small text-ink-muted">
+            <span dir="auto" className="wrap-long mt-2 block max-w-measure text-small text-ink-muted">
               {entry.summary}
             </span>
             <span className="mt-4 block text-caption text-ink-muted md:hidden">
@@ -88,7 +91,11 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
   );
 }
 
-function EmptyRegister({ status }: { status: ProjectStatus }) {
+/**
+ * The register at zero. `status` is undefined on the unfiltered route: there
+ * is nothing filed at all, so there is no other heading to point at.
+ */
+function EmptyRegister({ status }: { status?: ProjectStatus }) {
   return (
     <div className="figure-frame relative mt-8">
       <FigureCorners />
@@ -101,15 +108,18 @@ function EmptyRegister({ status }: { status: ProjectStatus }) {
           Nothing filed here yet
         </p>
         <p className="mx-auto max-w-brief text-small text-ink-secondary">
-          No entries carry the status {status} at the moment. Everything on
-          record sits under another heading.
+          {status
+            ? `No entries carry the status ${status} at the moment. Everything on record sits under another heading.`
+            : "The register is empty. An entry appears here once the work produces something worth recording — until then this page says so rather than padding itself."}
         </p>
-        <a
-          href="/projects"
-          className="link-dotted inline-block font-mono text-caption uppercase tracking-wide text-ink"
-        >
-          Show all entries
-        </a>
+        {status && (
+          <a
+            href="/projects"
+            className="link-dotted inline-block font-mono text-caption uppercase tracking-wide text-ink"
+          >
+            Show all entries
+          </a>
+        )}
       </div>
     </div>
   );
@@ -139,7 +149,7 @@ export function ProjectRegister({
       <StatusFilter active={active} counts={counts} />
 
       {entries.length === 0 ? (
-        active !== "All" && <EmptyRegister status={active} />
+        <EmptyRegister status={active === "All" ? undefined : active} />
       ) : (
         <>
           <p
