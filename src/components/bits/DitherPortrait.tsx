@@ -36,6 +36,7 @@ type DitherPortraitProps = {
   contrast?: number;
   brightness?: number;
   revealRadius?: number;
+  revealRadiusCoarse?: number;
   softness?: number;
   linger?: number;
   rim?: number;
@@ -61,7 +62,8 @@ export default function DitherPortrait({
   palette = 'duotone',
   contrast = 1,
   brightness = 0,
-  revealRadius = 132,
+  revealRadius = 64,
+  revealRadiusCoarse = 48,
   softness = 0.3,
   linger = 0.8,
   rim = 0,
@@ -71,6 +73,7 @@ export default function DitherPortrait({
   const hostRef = useRef<HTMLDivElement>(null);
   const [inks, setInks] = useState<Inks | null>(null);
   const [field, setField] = useState(false);
+  const [coarse, setCoarse] = useState(false);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,6 +89,17 @@ export default function DitherPortrait({
     sync();
     reduce.addEventListener('change', sync);
     return () => reduce.removeEventListener('change', sync);
+  }, []);
+
+  /* A finger is not a cursor: the plate is 360px wide on a phone and 928 on a
+     desktop, so one radius cannot be the same brush in both. The coarse value is
+     chosen as a share of the plate, not as a preference. */
+  useEffect(() => {
+    const query = window.matchMedia('(pointer: coarse)');
+    const sync = () => setCoarse(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
   }, []);
 
   useEffect(() => {
@@ -152,7 +166,7 @@ export default function DitherPortrait({
           rimColor={inks.rim}
           contrast={contrast}
           brightness={brightness}
-          revealRadius={revealRadius}
+          revealRadius={coarse ? revealRadiusCoarse : revealRadius}
           softness={softness}
           linger={linger}
           rim={rim}
