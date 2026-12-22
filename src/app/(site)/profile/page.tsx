@@ -10,7 +10,7 @@ import { SloshGauge, type SloshLevel } from "./_components/SloshGauge";
 import { isFilled } from "@/content/shape";
 import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
-import { CloudField } from "@/components/shell/CloudField";
+import { MeshField } from "@/components/shell/MeshField";
 import { emphasize } from "@/lib/emphasis";
 
 export const metadata = metadataFor("/profile");
@@ -56,7 +56,7 @@ export default function ProfilePage() {
 
   return (
     <div data-page="profile" className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
-      <CloudField variant="profile" />
+      <MeshField variant="profile" />
       <header>
         <ReflectiveCard
           name={profileData.name}

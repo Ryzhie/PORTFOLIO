@@ -5,7 +5,7 @@ import {
   ExplorationsEntries,
   ExplorationsHeader,
 } from "@/components/explorations/ExplorationsIndex";
-import { CloudField } from "@/components/shell/CloudField";
+import { MeshField } from "@/components/shell/MeshField";
 
 const description =
   "Open questions taken to a bench: a 48 GB laptop running local models, an Arch daily driver, motors that have not run closed loop yet, and a jailbroken Kindle.";
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export default function ExplorationsPage() {
   return (
     <div data-page="explorations">
-      <CloudField variant="explorations" />
+      <MeshField variant="explorations" />
       <div className="mx-auto max-w-rail ed3-rail px-4 pt-16 md:px-8">
         <ExplorationsHeader />
       </div>
