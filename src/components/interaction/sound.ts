@@ -1,22 +1,24 @@
 "use client";
 
 /**
- * One audio engine for the whole site: a mechanical keyboard built from noise
- * and resonance rather than sampled from a file.
+ * One audio engine for the whole site. Two voices, one switch:
  *
- * The character is a *lubed linear* — the creamy end of the switch spectrum.
- * There is no actuation tick: the noise layer is low-passed near 1 kHz and its
- * attack is a 5 ms fade, so a cue begins as a soft breath rather than a strike.
- * Under it sits a short low-mid body with a second partial for roundness, and
- * no spring ping anywhere, so nothing rings after the key has settled. Pitch
- * and noise start are jittered per strike, so a repeat is never a copy.
+ * 1. **Sampled** — three cues from the Botanica free pack (see CREDITS.md),
+ *    trimmed, level-matched and played back with a small randomised rate. This
+ *    is what a visitor hears.
+ * 2. **Synthesised** — a procedural keyboard kept in this file as the fallback
+ *    for the first cue after unlock (before the files have decoded) and for
+ *    any browser where the fetch fails. It is one commit away from being the
+ *    only voice again: drop the SAMPLES table and `sampled()` never runs.
  *
  * The gain is fixed and quiet: a texture under the page, not a control the
  * visitor can turn up. On and off is the footer's Sounds switch.
  *
  * Nothing exists before the visitor's first deliberate interaction — no
- * AudioContext, no buffer, no timer, no animation frame. While the site is
- * muted the context is suspended and every cue returns immediately.
+ * AudioContext, no buffer, no request, no timer. Files are fetched from inside
+ * `unlock()`, so no cue is downloaded until the visitor has asked for sound.
+ * While the site is muted the context is suspended and every cue returns
+ * immediately.
  */
 
 export type CueName =
@@ -33,6 +35,17 @@ export type CueName =
 
 /** Fixed bus gain, ≈ −18 dBFS at full strike. Never exposed to the visitor. */
 export const GAIN = 0.12;
+
+/**
+ * The sampled pack. Each file is peak-normalised to −19.8 dBFS and plays
+ * through `1 / GAIN`, so what leaves the fixed bus is the same −19.8 dBFS the
+ * synthesiser was measured at.
+ */
+const SAMPLES = { press: "/sfx/press.wav", select: "/sfx/select.wav", copy: "/sfx/copy.wav" } as const;
+type SampleName = keyof typeof SAMPLES;
+
+const buffers = new Map<SampleName, AudioBuffer>();
+let loading: Promise<void> | null = null;
 const MAX_VOICES = 4;
 const NOISE_SECONDS = 0.3;
 const ATTACK = 0.005;
@@ -158,6 +171,91 @@ export function unlock() {
     // cue until one lands.
     void engine.resume().catch(() => {});
   }
+  void loadSamples(engine);
+}
+
+/**
+ * Fetched only from a gesture, decoded once. Failure is silent: the synthesiser
+ * is already wired as the fallback, so a missing file costs character, not
+ * function.
+ */
+function loadSamples(engine: AudioContext) {
+  if (loading || buffers.size === Object.keys(SAMPLES).length) return;
+  loading = Promise.all(
+    (Object.keys(SAMPLES) as SampleName[]).map(async (name) => {
+      try {
+        const response = await fetch(SAMPLES[name]);
+        if (!response.ok) return;
+        const data = await response.arrayBuffer();
+        buffers.set(name, await engine.decodeAudioData(data));
+      } catch {
+        // the synthesiser covers this cue
+      }
+    })
+  ).then(() => {
+    loading = null;
+  });
+}
+
+interface Hit {
+  /** Milliseconds after the cue was fired. */
+  at: number;
+  sample: SampleName;
+  gain: number;
+  rate: number;
+}
+
+/** One cue as the sampled pack plays it: what the synthesiser table says, in samples. */
+const HITS: Record<CueName, Hit[]> = {
+  // The same key, touched rather than pressed: quieter and a little brighter.
+  hover: [{ at: 0, sample: "press", gain: 0.4, rate: 1.08 }],
+  press: [{ at: 0, sample: "press", gain: 1, rate: 1 }],
+  select: [{ at: 0, sample: "select", gain: 1, rate: 1 }],
+  // Down, then the softer gleam as it settles; the reverse for off.
+  "toggle-on": [
+    { at: 0, sample: "press", gain: 0.95, rate: 1 },
+    { at: 70, sample: "select", gain: 0.6, rate: 1 },
+  ],
+  "toggle-off": [
+    { at: 0, sample: "select", gain: 0.6, rate: 0.95 },
+    { at: 70, sample: "press", gain: 0.95, rate: 1 },
+  ],
+  copy: [{ at: 0, sample: "copy", gain: 1, rate: 1 }],
+  back: [{ at: 0, sample: "press", gain: 0.8, rate: 0.94 }],
+  forward: [{ at: 0, sample: "press", gain: 0.8, rate: 1.06 }],
+  success: [
+    { at: 0, sample: "press", gain: 0.9, rate: 1 },
+    { at: 90, sample: "press", gain: 0.85, rate: 1.3 },
+  ],
+  error: [
+    { at: 0, sample: "press", gain: 1.1, rate: 0.82 },
+    { at: 100, sample: "press", gain: 1.1, rate: 0.7 },
+  ],
+};
+
+/** True when every sample a cue needs has decoded. */
+function sampled(name: CueName) {
+  return HITS[name].every((hit) => buffers.has(hit.sample));
+}
+
+function hitNow(hit: Hit) {
+  if (!ctx || !master) return;
+  const buffer = buffers.get(hit.sample);
+  if (!buffer) return;
+  const t = ctx.currentTime + hit.at / 1000;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  /* ±1.5 % of rate: enough that a repeat is never a copy of the last one, and
+     small enough that the cue never sounds like a different sound. */
+  source.playbackRate.value = hit.rate * (1 + (Math.random() - 0.5) * 0.03);
+  const level = ctx.createGain();
+  level.gain.value = hit.gain / GAIN;
+  source.connect(level).connect(master);
+  source.start(t);
+  source.onended = () => {
+    voices = Math.max(0, voices - 1);
+  };
+  voices += 1;
 }
 
 function strikeNow(s: Strike) {
@@ -273,10 +371,18 @@ export function cue(name: CueName) {
 }
 
 function play(name: CueName) {
-  const recipe = RECIPES[name];
-  if (!recipe || !ctx || !master || !noise) return;
+  if (!ctx || !master) return;
   played += 1;
   last = name;
+  if (sampled(name)) {
+    for (const hit of HITS[name]) {
+      if (voices >= MAX_VOICES) return;
+      hitNow(hit);
+    }
+    return;
+  }
+  const recipe = RECIPES[name];
+  if (!recipe || !noise) return;
   for (const strike of recipe) {
     if (voices >= MAX_VOICES) return;
     strikeNow(strike);
@@ -311,6 +417,7 @@ export interface AudioReport {
   owed: CueName | null;
   played: number;
   last: CueName | null;
+  samples: number;
   session: string | null;
   gesture: boolean;
 }
@@ -333,6 +440,7 @@ export function audioReport(): AudioReport {
     owed,
     played,
     last,
+    samples: buffers.size,
     session,
     gesture: typeof navigator !== "undefined" && Boolean(navigator.userActivation?.hasBeenActive),
   };
