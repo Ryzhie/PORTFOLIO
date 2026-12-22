@@ -6,15 +6,15 @@ import { Suspense } from "react";
 import { CodeSlots } from "./code-slots";
 
 /**
- * /gate — the six-digit door, mounted on its own route.
+ * /gate — the access component, mounted on its own route and gating nothing.
  *
- * It is deliberately not in front of the site. The preview Rishi tests from his
- * phone is the site, and gating every route would lock him out of his own build.
- * Putting it in front is a matcher in middleware checking the `ryzhe_gate`
- * cookie this action sets; nothing here has to change.
+ * No middleware checks the `ryzhe_gate` cookie this page's action sets, and
+ * nothing is stored behind that cookie: every route is public and in the
+ * index. The component is here to be shown working, by address, not to keep
+ * anything out — which is why the copy on this page claims no protection.
  */
 export const metadata: Metadata = {
-  title: "Gate",
+  title: "Access component",
   robots: { index: false, follow: false },
 };
 
@@ -22,11 +22,18 @@ export default function GatePage() {
   return (
     <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
       <h1 className="display max-w-brief text-display text-ink">
-        Six digits stand between you and the archive.
+        The access component, running on its own page.
       </h1>
       <p className="mt-8 max-w-brief text-small text-ink-secondary">
-        The build behind this door is still being worked on. Once the code is
-        right the door is remembered on this device for thirty days.
+        Six digits, checked on the server: the code never reaches the browser, a
+        wrong guess waits a moment, and eight tries in a minute closes the
+        window. An accepted code is remembered on this device for thirty days.
+      </p>
+      <p className="mt-4 max-w-brief text-small text-ink-secondary">
+        Nothing on this site is behind it. Every page is public and linked from
+        the index; this one is reachable by address and keeps nothing out. It is
+        here because the component exists, and a working example beats a
+        description of one.
       </p>
 
       <div className="mt-16">
@@ -36,8 +43,7 @@ export default function GatePage() {
       </div>
 
       <p className="mt-16 max-w-brief text-small text-ink-muted">
-        Looked for this from somewhere else? Everything the archive holds is one
-        of the pages in the{" "}
+        Everything the archive holds is a page in the{" "}
         <Link href="/" className="link-dotted text-ink">
           index
         </Link>

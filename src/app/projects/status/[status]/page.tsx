@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ProjectStatus } from "@/content/projects";
-import { projects, projectStatuses } from "@/content/projects";
+import { projects, filedStatuses } from "@/content/projects";
 import { ProjectRegister } from "@/components/projects/ProjectRegister";
 import { RegisterHeader } from "@/components/projects/RegisterHeader";
 
 export function generateStaticParams() {
-  return projectStatuses
-    .filter((s): s is Exclude<ProjectStatus, "All"> => s !== "All")
-    .map((status) => ({ status }));
+  return filedStatuses.map((status) => ({ status }));
 }
 
 export async function generateMetadata({
@@ -29,8 +27,7 @@ export default async function FilteredProjectsPage({
   params: Promise<{ status: string }>;
 }) {
   const { status } = await params;
-  const valid = projectStatuses.filter((s): s is Exclude<ProjectStatus, "All"> => s !== "All");
-  if (!valid.includes(status as Exclude<ProjectStatus, "All">)) notFound();
+  if (!filedStatuses.includes(status as ProjectStatus)) notFound();
   const entries = projects.filter((p) => p.status === status);
 
   return (

@@ -18,6 +18,25 @@ export interface ProjectEvidence {
   caption: string;
 }
 
+/**
+ * What a reader can actually open for an entry, or the plain statement that
+ * nothing is published. Every entry carries one, so no page can quietly omit
+ * the block that keeps the word "evidence" meaning something.
+ */
+export type ProjectHolding =
+  | {
+      /** A repository, file or photograph that exists on the public record. */
+      href: string;
+      /** The link text: what the thing is, in a few words. */
+      label: string;
+      /** One line on what the reader will find there. */
+      detail: string;
+    }
+  | {
+      /** What is missing, said plainly. Rendered after "Nothing yet." */
+      missing: string;
+    };
+
 export interface ProjectEntry {
   slug: string;
   index: string;
@@ -34,8 +53,10 @@ export interface ProjectEntry {
   lessons?: string[];
   nextSteps?: string[];
   /** Filed photographs or measurements. Rendered as halftone plates that
-   *  resolve under the cursor; entries without any show the empty slot. */
+   *  resolve under the cursor. */
   evidence?: ProjectEvidence[];
+  /** The artefact, or what is missing. See "What I have of it" on the record. */
+  holding: ProjectHolding;
   tags: string[];
   accentTone: string;
 }
@@ -73,6 +94,10 @@ export const projects: ProjectEntry[] = [
       "Benchmark the same handful of prompts across model sizes instead of judging by feel.",
       "Document tokens per second properly rather than estimating it from a watch.",
     ],
+    holding: {
+      missing:
+        "No prompt set and no benchmark numbers are published. Measuring tokens per second properly is what comes next.",
+    },
     tags: ["Ollama", "Qwen", "Quantisation", "Linux"],
     accentTone: "iris",
   },
@@ -97,6 +122,10 @@ export const projects: ProjectEntry[] = [
     nextSteps: [
       "Keep a written install and recovery procedure so a rebuild isn't an afternoon lost.",
     ],
+    holding: {
+      missing:
+        "No install procedure and no config files are published. Writing the rebuild down is what comes next.",
+    },
     tags: ["Arch", "Linux", "Config", "Terminal"],
     accentTone: "teal",
   },
@@ -119,6 +148,10 @@ export const projects: ProjectEntry[] = [
       "Once you're responsible for the device, every update is a decision.",
     ],
     nextSteps: ["Document the procedure while it is still reproducible."],
+    holding: {
+      missing:
+        "No photographs and no written procedure. Documenting it while it is still reproducible is what comes next.",
+    },
     tags: ["Hardware", "Firmware", "Reverse engineering"],
     accentTone: "amber",
   },
@@ -143,48 +176,30 @@ export const projects: ProjectEntry[] = [
       "Finish one small closed-loop system: sense, decide, move, and show the measurement.",
       "Write the build up with photographs and numbers, not adjectives.",
     ],
+    holding: {
+      missing:
+        "No photographs and no measurements. One closed loop, written up with both, is what comes next.",
+    },
     tags: ["Arduino", "Pi", "Steppers", "Power"],
     accentTone: "teal",
   },
-  {
-    slug: "this-archive",
-    index: "05",
-    title: "This archive",
-    category: "Software",
-    status: "ongoing",
-    year: "2026",
-    pendingDisclosure: false,
-    summary:
-      "The site you're reading — built to hold a record of learning rather than a list of claims.",
-    overview:
-      "Next.js, TypeScript and a local content layer, so every entry here is a file I can edit rather than a dashboard I have to log into. The rule for the whole site: if it isn't true yet, it says how far it got.",
-    motivation:
-      "Most personal sites are a résumé with animations. I wanted something that stays useful after the first application cycle.",
-    nextSteps: [
-      "Publish one entry per finished experiment, with the evidence attached.",
-      "Keep the writing section empty until there is something worth reading in it.",
-    ],
-    tags: ["Next.js", "TypeScript", "Design"],
-    accentTone: "iris",
-  },
 ];
 
-export const projectCategories: Array<"All" | ProjectCategory> = [
-  "All",
-  "Software",
-  "Engineering & Electronics",
-  "Robotics & Mechatronics",
-  "AI & Experiments",
-  "Creative",
-];
-
-export const projectStatuses: Array<"All" | ProjectStatus> = [
-  "All",
+const STATUS_ORDER: ProjectStatus[] = [
   "completed",
   "ongoing",
   "experimental",
   "planned",
 ];
+
+/**
+ * The statuses the register actually files, in the order a reader meets them.
+ * Derived from the entries, so a filter is only ever offered for a status
+ * something carries and its count cannot drift from the rows beneath it.
+ */
+export const filedStatuses: ProjectStatus[] = STATUS_ORDER.filter((status) =>
+  projects.some((entry) => entry.status === status),
+);
 
 export function getProjectBySlug(slug: string): ProjectEntry | undefined {
   return projects.find((p) => p.slug === slug);

@@ -35,10 +35,4 @@ export const findings: Finding[] = [
       "A system I did not build is one I can only use. Reading the log is where that stops being true.",
     source: "Arch as a daily driver",
   },
-  {
-    slug: "this-archive",
-    claim:
-      "If it is not true yet, it says how far it got instead of how good it sounds.",
-    source: "This archive",
-  },
 ];

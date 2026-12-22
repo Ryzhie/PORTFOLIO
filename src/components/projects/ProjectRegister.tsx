@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ProjectEntry, ProjectStatus } from "@/content/projects";
-import { projects, projectStatuses } from "@/content/projects";
+import { projects, filedStatuses } from "@/content/projects";
 import { WarmTooltipGroup } from "./reactbits/WarmTooltip";
 import { StatusLevel } from "./StatusLevel";
 import { FigureCorners } from "./figureCorners";
@@ -18,7 +18,7 @@ function StatusFilter({
   active: FilterValue;
   counts: Record<FilterValue, number>;
 }) {
-  const statuses: FilterValue[] = ["All", ...projectStatuses.filter((s) => s !== "All")];
+  const statuses: FilterValue[] = ["All", ...filedStatuses];
   return (
     <nav aria-label="Filter records by status" className="border-t border-rule">
       <ul className="flex flex-wrap gap-x-4 gap-y-1 py-4">
@@ -129,6 +129,12 @@ function EmptyRegister({ status }: { status?: ProjectStatus }) {
  * The register itself. Server-rendered from content, so filtering works
  * with and without JavaScript: each status is a plain anchor to a
  * statically generated route.
+ *
+ * Counts are computed from the same array the rows come from, and the filter
+ * list is derived from the entries. Both used to be written by hand, and the
+ * "All" total was overwritten by a loop that counted entries whose status was
+ * the literal string "All" — never any — so the register advertised `All 00`
+ * above five records.
  */
 export function ProjectRegister({
   entries,
@@ -137,11 +143,9 @@ export function ProjectRegister({
   entries: ProjectEntry[];
   active: FilterValue;
 }) {
-  const counts = {
-    All: projects.length,
-  } as Record<FilterValue, number>;
-  for (const s of projectStatuses) {
-    counts[s] = projects.filter((p) => p.status === s).length;
+  const counts = { All: projects.length } as Record<FilterValue, number>;
+  for (const status of filedStatuses) {
+    counts[status] = projects.filter((p) => p.status === status).length;
   }
 
   return (
