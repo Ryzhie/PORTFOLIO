@@ -1,6 +1,6 @@
 # RYZHE
 
-Source for [ryzhe.vercel.app](https://ryzhe.vercel.app), the site I publish under the name RYZHE — pronounced *rise*.
+Source for [ryzhe.me](https://ryzhe.me), the site I publish under the name RYZHE — pronounced *rise*.
 
 A repository should explain what the project does, why it exists, how it works, what went wrong, how it was checked and what is still missing. This one tries to. The site is the work; this file is the account of it.
 

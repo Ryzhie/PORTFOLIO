@@ -16,7 +16,7 @@ export const siteConfig = {
   tagline: "A Kindle with the bootloader unlocked, and the write-up.",
   description:
     "Rishi Patel's living archive: a running record of what he is building, reading and measuring across engineering, computing, physics and mathematics.",
-  url: "https://ryzhe.vercel.app",
+  url: "https://ryzhe.me",
   locale: "en_GB",
   location: "United Kingdom",
   stage: "Year 12 student, Sixth Form",

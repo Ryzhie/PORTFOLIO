@@ -10,7 +10,7 @@ import { FoldSend } from "./FoldSend";
  */
 export function SendButton() {
   const email = siteConfig.links.find((link) => link.label === "Email") ?? siteConfig.links[0];
-  const subject = encodeURIComponent("Hello from ryzhe.vercel.app");
+  const subject = encodeURIComponent(`Hello from ${new URL(siteConfig.url).host}`);
 
   return (
     <FoldSend
