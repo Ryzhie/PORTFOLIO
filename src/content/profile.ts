@@ -1,13 +1,14 @@
 export const profileData = {
   name: "Rishi Patel",
   location: "Harrow, London",
-  headline:
-    "Year 12 at Avanti House Sixth Form — mathematics, further mathematics, physics and computer science. This page is the formal layer of RYZHE: education, experience and skills, stated at their true level.",
+  intro:
+    "Year 12 at Avanti House Sixth Form in Harrow, taking mathematics, further mathematics, physics and computer science. This page is the record: the subjects and the grades, the work I have done, and the skills at the level they are actually at. The curiosity that is not yet a qualification lives on the other page, under RYZHE.",
   widerLayer: { label: "RYZHE", href: "/about", note: "the wider identity" },
+
   education: {
     current: {
-      stage: "A-levels · Year 12 · ongoing",
       institution: "Avanti House Sixth Form",
+      stage: "Year 12, in progress",
       subjects: [
         { board: "Edexcel", subject: "Mathematics" },
         { board: "Edexcel", subject: "Further Mathematics" },
@@ -16,7 +17,7 @@ export const profileData = {
       ],
     },
     gcse: {
-      note: "Ten grades, recorded from the results slip.",
+      note: "Ten grades, transcribed from the results slip.",
       results: [
         { subject: "Physics", grade: "9" },
         { subject: "Chemistry", grade: "9" },
@@ -31,10 +32,11 @@ export const profileData = {
       ],
     },
   },
+
   experience: [
     {
       organisation: "TransMach",
-      role: "Work experience — client research",
+      role: "Work experience, client research",
       period: "One week",
       points: [
         "Researched potential clients across different industries.",
@@ -43,8 +45,8 @@ export const profileData = {
     },
     {
       organisation: "HaveIt Innovations",
-      role: "Production & operations support",
-      period: "Ongoing · variable",
+      role: "Production and customer-facing support",
+      period: "Ongoing, variable",
       points: [
         "Assisted with manufacturing and production tasks.",
         "Helped with stock management and gave feedback on the website.",
@@ -54,66 +56,74 @@ export const profileData = {
     },
     {
       organisation: "Avanti House Sixth Form",
-      role: "Debating coordination & open evenings",
+      role: "Debating coordination and open evenings",
       period: "Current",
       points: [
         "Helped coordinate an internal inter-form debate.",
-        "Assisted at Year 6 and sixth-form open evenings — giving tours and talking with parents about options.",
+        "Assisted at Year 6 and sixth-form open evenings, giving tours and talking with parents about options.",
       ],
     },
     {
       organisation: "Model United Nations",
-      role: "Delegate & speaker",
-      period: "School & sixth form",
+      role: "Delegate and speaker",
+      period: "School and sixth form",
       points: ["Participated at school and sixth-form level."],
     },
     {
       organisation: "Future Leaders UK",
       role: "Participant",
-      period: "Two in-person sessions",
+      period: "Two sessions",
       points: ["Attended two in-person sessions."],
     },
   ],
+
   certificates: {
-    note: "Awards recorded as held. The original documents have not been audited against this page.",
+    note: "Recorded from the award notices. The original documents have not been checked against this page, and the participation certificates from open evenings and Future Leaders UK are held but not reproduced here.",
     entries: [
       {
         body: "United Kingdom Mathematics Trust",
         award: "Bronze",
         year: "2025",
         detail: "Intermediate Mathematical Challenge",
+        slip: "/certificates/ukmt-intermediate-2025.svg",
       },
       {
         body: "United Kingdom Mathematics Trust",
         award: "Bronze",
         year: "2025",
         detail: "Senior Mathematical Challenge",
+        slip: "/certificates/ukmt-senior-2025.svg",
       },
       {
         body: "United Kingdom Mathematics Trust",
         award: "Bronze",
         year: "2026",
         detail: "Senior Mathematical Challenge",
+        slip: "/certificates/ukmt-senior-2026.svg",
       },
       {
-        body: "UK Bebras Computational Thinking Challenge",
+        body: "UK Bebras",
         award: "Distinction",
         year: "2024",
-        detail: "",
+        detail: "Computational Thinking Challenge",
+        slip: "/certificates/bebras-2024.svg",
       },
       {
-        body: "School & programme participation",
-        award: "Certificates held",
+        body: "Jack Petchey Speak Out",
+        award: "Achievement",
         year: "",
-        detail: "Open evenings, debating and Future Leaders UK",
+        detail: "Public speaking challenge",
+        slip: "/certificates/jack-petchey.svg",
       },
     ],
   },
+
   skills: {
-    note: "Levelled by use, not confidence. Turn a card to see its level and the evidence behind it. Nothing here claims established professional programming experience.",
+    note: "The level is how much a thing has actually been used. Practised means used regularly, in work that got finished. Familiar means used and understood, though not fluent. Exploring means being learned, with nothing claimed past that. Turn a card to see what its level rests on. None of this amounts to professional programming experience.",
     groups: [
       {
         level: "Practised",
+        meaning: "Used regularly, in work that got finished.",
         items: [
           { name: "Python", evidence: "Regular scripting and coursework use." },
           {
@@ -122,20 +132,22 @@ export const profileData = {
           },
           {
             name: "OS configuration",
-            evidence: "Hands-on setup and troubleshooting of own Linux installs.",
+            evidence: "Setup and troubleshooting of my own Linux installs.",
           },
           {
             name: "Spreadsheets",
-            evidence: "Structured data work, including the TransMach client database.",
+            evidence:
+              "Structured data work, including the TransMach client database.",
           },
         ],
       },
       {
         level: "Familiar",
+        meaning: "Used and understood, though not fluent.",
         items: [
           {
             name: "Arduino & Raspberry Pi",
-            evidence: "Bench tinkering, from first blink to driving steppers.",
+            evidence: "Bench tinkering, from a first blink to driving steppers.",
           },
           {
             name: "Stepper & servo motors",
@@ -146,40 +158,50 @@ export const profileData = {
             evidence: "Working knowledge from powering bench projects.",
           },
           {
-            name: "Local AI models (Ollama)",
-            evidence: "Runs models locally; a setup that keeps breaking usefully.",
+            name: "Local AI models",
+            evidence:
+              "Models run locally through Ollama, in a setup that keeps breaking usefully.",
           },
         ],
       },
       {
         level: "Exploring",
+        meaning: "Being learned, with nothing claimed past that.",
         items: [
           {
             name: "Mechatronics & robotics",
-            evidence: "The main direction being studied; nothing claimed beyond that.",
+            evidence: "The direction I am aiming at, not a thing I can do yet.",
           },
           {
             name: "Electronics design",
-            evidence: "Learning the fundamentals — no level claimed past that.",
+            evidence: "Learning the fundamentals of it.",
           },
           {
             name: "Cross-disciplinary writing",
-            evidence: "Notes linking maths, physics and philosophy, published here when finished.",
+            evidence:
+              "Notes linking maths, physics and philosophy, published when they are finished.",
           },
         ],
       },
     ],
   },
+
+  tools: {
+    note: "Most of the work happens on Arch Linux, in Python, with an Arduino or a Raspberry Pi on the bench.",
+  },
+
   aspirations: [
-    "Mechatronics & Robotics",
-    "Electronics & Embedded Systems",
-    "Software Development",
-    "Artificial Intelligence",
+    "Mechatronics and robotics",
+    "Electronics and embedded systems",
+    "Software development",
+    "Artificial intelligence",
     "Aerospace",
-    "The technical side of Theoretical Physics",
-    "Degree apprenticeships — a pathway being explored",
+    "The technical side of theoretical physics",
+    "Degree apprenticeships, a pathway I am exploring",
   ],
+
   direction: {
-    note: "Areas under consideration for what comes after sixth form.",
+    heading: "What comes after sixth form",
+    note: "All of these are still open. The route I am looking into most seriously is a degree apprenticeship, because it would let me keep working on the physical side of the subject rather than only the theory of it.",
   },
 } as const;

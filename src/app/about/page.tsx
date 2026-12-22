@@ -1,78 +1,107 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { aboutModule } from "@/content/about";
-import { FadeIn } from "@/components/FadeIn";
-import { AboutModule } from "@/components/about/AboutModule";
-import { InterestsModule } from "@/components/about/InterestsModule";
-import { NowModule } from "@/components/about/NowModule";
+import {
+  aboutIntro,
+  nameModule,
+  thinkingModule,
+  interestsModule,
+  nowModule,
+} from "@/content/about";
+import { CuriosityFolders } from "@/components/about/CuriosityFolders";
 import { ContactDock } from "@/components/about/ContactDock";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "RYZHE — the wider identity behind the record: curiosity across disciplines, how Rishi thinks, and what he is chasing now.",
+    "RYZHE, the wider identity behind the record: what the name carries, how the work gets done, the open threads, and what Rishi is chasing now.",
 };
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-[1080px] px-6 py-12 md:px-10 md:py-20">
-      {/* ── header ─────────────────────────────────────────── */}
-      <header>
-        <FadeIn>
-          <p className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted">
-            The wider identity · {aboutModule.pronunciation}
-          </p>
-        </FadeIn>
-        <FadeIn delay={0.05}>
-          <h1 className="display mt-4 text-[clamp(3.5rem,12vw,8.5rem)] text-ink">
-            RYZHE
-          </h1>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <div className="mt-8 grid gap-6 md:grid-cols-12">
-            <p className="max-w-[54ch] text-[15px] leading-relaxed text-ink-secondary md:col-span-7">
-              This is the identity layer: what the name carries, how the person
-              behind it thinks, and what is currently being chased. The grades
-              and the experience sit on{" "}
-              <Link href="/profile" className="link-dotted text-ink">
-                the formal record
-              </Link>
-              .
-            </p>
-            <p className="font-mono text-[11px] leading-relaxed text-ink-muted md:col-span-5 md:text-right">
-              Two layers, one person —
-              <br />
-              RYZHE here, Rishi Patel there.
-            </p>
-          </div>
-        </FadeIn>
-        <div
-          aria-hidden="true"
-          className="dither-grid mt-12 h-14 w-full border-y border-rule text-ink-muted/40"
-        />
+    <div className="mx-auto max-w-[900px] px-6 py-12 md:px-10 md:py-20">
+      <header className="max-w-[64ch]">
+        <h1 className="display text-[clamp(3rem,12vw,7rem)] text-ink">RYZHE</h1>
+        <p className="mt-3 text-[13px] text-ink-muted">{aboutIntro.pronunciation}</p>
+        <p className="mt-6 text-[16px] leading-[1.65] text-ink-secondary">
+          {aboutIntro.standfirst}
+        </p>
       </header>
 
-      <AboutModule />
-      <InterestsModule />
-      <NowModule />
+      <section aria-labelledby="name-heading" className="mt-20">
+        <h2
+          id="name-heading"
+          className="display text-[clamp(1.6rem,3vw,2rem)] text-ink"
+        >
+          {nameModule.heading}
+        </h2>
+        <div className="prose-archive mt-5 text-[15.5px] leading-[1.7] text-ink-secondary">
+          {nameModule.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      </section>
 
-      {/* ── closing ────────────────────────────────────────── */}
-      <FadeIn>
-        <footer className="mt-16 border-t border-rule pt-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted">
-              RYZHE · living snapshot
-            </p>
-            <Link
-              href="/profile"
-              className="text-sm text-ink-muted transition-colors hover:text-ink"
-            >
-              The formal record — Rishi Patel
-            </Link>
-          </div>
-          <ContactDock />
-        </footer>
-      </FadeIn>
+      <section aria-labelledby="thinking-heading" className="mt-16">
+        <h2
+          id="thinking-heading"
+          className="display text-[clamp(1.6rem,3vw,2rem)] text-ink"
+        >
+          {thinkingModule.heading}
+        </h2>
+        <ul className="mt-6 grid max-w-[70ch] gap-x-12 gap-y-7 sm:grid-cols-2">
+          {thinkingModule.items.map((item) => (
+            <li key={item.lead}>
+              <p className="text-[15px] text-ink">{item.lead}</p>
+              <p className="mt-1 max-w-[42ch] text-[14px] leading-relaxed text-ink-secondary">
+                {item.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="interests-heading" className="mt-24">
+        <h2
+          id="interests-heading"
+          className="display text-[clamp(1.6rem,3vw,2rem)] text-ink"
+        >
+          {interestsModule.heading}
+        </h2>
+        <p className="mt-3 max-w-[58ch] text-[14.5px] leading-relaxed text-ink-muted">
+          {interestsModule.note}
+        </p>
+        <CuriosityFolders />
+      </section>
+
+      <section aria-labelledby="now-heading" className="mt-24">
+        <h2
+          id="now-heading"
+          className="display text-[clamp(1.6rem,3vw,2rem)] text-ink"
+        >
+          {nowModule.heading}
+        </h2>
+        <div className="prose-archive mt-6 max-w-[56ch] text-[18px] leading-[1.6] text-ink-secondary">
+          {nowModule.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        <p className="mt-5 text-[12.5px] text-ink-muted">
+          Last reviewed {nowModule.updated}.
+        </p>
+      </section>
+
+      <footer className="mt-20 border-t border-rule pt-8">
+        <p className="max-w-[52ch] text-[14px] leading-relaxed text-ink-secondary">
+          Write to me about any of it, or read the formal record under my own
+          name.
+        </p>
+        <ContactDock />
+        <p className="text-[14px]">
+          <Link href="/profile" className="link-dotted text-ink">
+            The record: education, grades, experience
+          </Link>
+        </p>
+      </footer>
     </div>
   );
 }

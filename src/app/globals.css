@@ -270,3 +270,15 @@ a.button:active,
 }
 .row-link:hover .row-index { transform: translateX(3px); }
 .row-link:hover .row-arrow { transform: translate(2px, -2px); }
+
+/* ── document surface (profile / about) ──────────────────────
+   The academic record and the certificate slips are paper: a printed
+   document keeps its colour in either theme. Values are the existing
+   paper-theme neutrals, so no new hex enters the palette.            */
+:root {
+  --doc-paper: #F6F5F1;
+  --doc-tint: #EDEBE4;
+  --doc-ink: #12120F;
+  --doc-muted: #46453F;
+  --doc-rule: rgba(17, 17, 16, 0.14);
+}
