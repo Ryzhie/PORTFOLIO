@@ -1,3 +1,5 @@
+import type { ArtefactKind } from "@/components/projects/artefacts/Artefact";
+
 export type ExplorationState = "open" | "parked" | "resolved";
 
 /**
@@ -43,6 +45,9 @@ export interface ExplorationEntry {
   open: string[];
   /** The artefact, or what is missing. See "What I have of it" on the page. */
   holding: ExplorationHolding;
+  /** The object on the bench for this question, drawn in the page's margin.
+   *  Only the entries whose object exists claim one. */
+  artefact?: ArtefactKind;
 }
 
 export const explorationStateLabel: Record<ExplorationState, string> = {
@@ -60,6 +65,7 @@ const STATE_ORDER: ExplorationState[] = ["open", "parked", "resolved"];
 export const explorations: ExplorationEntry[] = [
   {
     slug: "local-models",
+    artefact: "laptop",
     question: "How much model does 48 GB of laptop hold?",
     state: "open",
     since: "2026",
@@ -106,6 +112,7 @@ export const explorations: ExplorationEntry[] = [
   },
   {
     slug: "bench",
+    artefact: "arm",
     question: "What does a motor need before it can be told what to do?",
     state: "open",
     since: "2026",

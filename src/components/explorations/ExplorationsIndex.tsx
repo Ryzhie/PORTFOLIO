@@ -1,3 +1,4 @@
+import { Artefact } from "@/components/projects/artefacts/Artefact";
 import {
   explorationStateLabel,
   orderedExplorations,
@@ -78,7 +79,7 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
   return (
     <article
       id={entry.slug}
-      className="border-b border-rule py-8 md:py-16"
+      className="relative border-b border-rule py-8 md:py-16"
       aria-labelledby={`${entry.slug}-question`}
     >
       <div className="flex flex-col gap-4 md:flex-row md:gap-x-8">
@@ -120,6 +121,7 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
           </div>
         ))}
       </dl>
+      {entry.artefact ? <Artefact kind={entry.artefact} align="head" /> : null}
     </article>
   );
 }

@@ -1,0 +1,117 @@
+/* ── margin artefacts ─────────────────────────────────────────────────────
+   One small drawn object per project record, sitting in the gutter the
+   centred rail leaves free at desktop widths. They are ware on the shelf,
+   not ornament: each is anchored to the row it belongs to, is aria-hidden,
+   and the row's own text carries every word.
+
+   The ink inverts between themes, so the tone order does too. On dark, ink is
+   light and the face that takes the most wash is the lit one. On paper, ink is
+   shadow, so the same face takes the least and the steps widen to keep the
+   three tones apart. */
+
+.af-slot {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .af-slot {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 112px;
+    margin-left: 48px;
+    transform: translateY(-50%);
+  }
+
+  /* A notebook entry is tall: the object sits at the head of the page, on the
+     line of the question, rather than halfway down its findings. */
+  .af-slot-head {
+    top: 64px;
+    transform: none;
+  }
+}
+
+.af {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--text-ink);
+  --af-t: 15%;
+  --af-r: 8%;
+  --af-l: 3%;
+  --af-edge: 0.34;
+  --af-rule: 0.46;
+  --af-glass: 2%;
+  --af-well: 5%;
+  --af-trough: 7%;
+}
+
+[data-theme="paper"] .af {
+  --af-t: 4%;
+  --af-r: 8%;
+  --af-l: 13%;
+  --af-edge: 0.4;
+  --af-rule: 0.44;
+  --af-glass: 26%;
+  --af-well: 13%;
+  --af-trough: 16%;
+}
+
+.af [data-f] {
+  stroke: currentColor;
+  stroke-opacity: var(--af-edge);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.af [data-f="t"] { fill: color-mix(in oklab, currentColor var(--af-t), var(--bg-canvas)); }
+.af [data-f="r"] { fill: color-mix(in oklab, currentColor var(--af-r), var(--bg-canvas)); }
+.af [data-f="l"] { fill: color-mix(in oklab, currentColor var(--af-l), var(--bg-canvas)); }
+
+.af [data-rule] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-opacity: var(--af-rule);
+  vector-effect: non-scaling-stroke;
+}
+.af [data-muted] { stroke-opacity: 0.24; }
+
+.af [data-glass] {
+  fill: color-mix(in oklab, currentColor var(--af-glass), var(--bg-canvas));
+  stroke: none;
+}
+
+.af [data-well] {
+  fill: color-mix(in oklab, currentColor var(--af-well), var(--bg-canvas));
+  stroke: none;
+}
+
+.af [data-trough] {
+  fill: color-mix(in oklab, currentColor var(--af-trough), var(--bg-canvas));
+  stroke: none;
+}
+
+/* The bar is the one lit thing in the drawing: the record's own subject is a
+   model loading, so the load carries the page's data colour at full strength. */
+.af [data-bar] {
+  fill: var(--accent-data);
+  stroke: none;
+  opacity: 0.12;
+  transition: opacity 240ms var(--ease-out);
+}
+
+/* A turned part turns in its own plane: rotated inside the flat circle's
+   scale, so the marks move the way a real collar's marks move. */
+.af [data-roll] {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 1200ms var(--ease-in-out);
+}
+
+.af [data-dot] {
+  fill: color-mix(in oklab, currentColor 45%, var(--bg-canvas));
+  stroke: none;
+}
