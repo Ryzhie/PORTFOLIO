@@ -105,14 +105,13 @@ export default function HomePage() {
               <MetalWordmark
                 className="text-ink"
                 weight={500}
-                density={1.2}
-                softness={0.85}
+                density={0.6}
+                softness={1}
                 dispersion={0}
                 edgeBend={0}
-                distortion={0.15}
+                distortion={0.06}
                 angle={70}
-                speed={0}
-                mouseTilt={0.5}
+                mouseTilt={0}
               >
                 RYZHE
               </MetalWordmark>

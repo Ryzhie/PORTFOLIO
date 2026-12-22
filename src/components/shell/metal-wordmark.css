@@ -1,14 +1,28 @@
-/* The wordmark, with the chrome painted over it.
-   The paint layer is a transparent canvas whose box is the ink plus the pad
-   the shader leaves around it, so it overhangs the type by 12% on every side
-   and must never take the pointer or add a scrollbar. */
+/* The wordmark, with a sheen crossing it.
+   `isolation` keeps the blend inside the wordmark: the metal screens over the
+   ink of the type and nothing else on the page. The layer is transparent
+   outside the glyphs and never takes the pointer. */
 .metal-word {
   position: relative;
   display: inline-block;
+  isolation: isolate;
 }
 
 .metal-word__paint {
   position: absolute;
   display: block;
   pointer-events: none;
+  /* The metal is drawn as a picture of a mirror. At this weight it is a sheen
+     travelling over the ink, not an object in front of it -- and every blend
+     mode that lifts (screen) or averages (soft-light, overlay) is a no-op
+     against near-white type, so it has to be plain alpha. */
+  opacity: 0.26;
+}
+
+/* Paper: the type is near-black, so a sheen has to add light rather than take
+   it away. Screening the metal over the ink is the same material in the other
+   direction -- a graphite sweep crossing black letters. */
+.metal-word__paint--paper {
+  mix-blend-mode: screen;
+  opacity: 0.45;
 }
