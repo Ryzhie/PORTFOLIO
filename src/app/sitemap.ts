@@ -24,6 +24,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: CHANGE_FREQUENCY[path],
       priority: routeMeta[path].priority,
     })),
+    // `/explorations` publishes one page with an anchor per question, so it
+    // carries a single entry here. Its place in `routeMeta` belongs to the
+    // thread that owns `src/content/site.ts`.
+    {
+      url: url("/explorations"),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
     ...projects.map((project) => ({
       url: url(`/projects/${project.slug}`),
       changeFrequency: "monthly" as const,
