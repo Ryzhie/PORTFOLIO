@@ -1,86 +1,87 @@
-/**
- * Modular data sources for About, Interests, and Now.
- * Kept separate so each module can either share `/about` or move to its own route later.
- */
-
 export const aboutModule = {
-  eyebrow: "01 / Identity",
+  index: "01",
   title: "What RYZHE is",
   pronunciation: "pronounced “rise”",
   paragraphs: [
-    "RYZHE is a personal digital identity—not a company, agency, or organisation. It began as a personal variation of my name, evolving through Rishi and Ryzhie before settling on RYZHE.",
-    "It doesn’t carry a rigid dictionary meaning. Rather than forcing a slogan around it, I treat it as an open container for curiosity, experimentation, learning, and figuring out how different ideas connect.",
-    "There are two connected layers here: RYZHE is the wider personal space for exploration, notes, and creative expression; Rishi Patel is the formal professional profile for education, experience, and future opportunities.",
+    "RYZHE — pronounced “rise” — is the name I work under. It began as a variation of my own name, moved through Rishi and Ryzhie, and settled into something wider than either: the space where my maths, my engineering, my reading and my half-finished experiments are allowed to sit next to each other.",
+    "It is not a company and not a brand; there is no product at the end of it. RYZHE is how I keep the cross-disciplinary work honest — everything on this site is something I actually did, labelled with how far it got.",
+    "The identity has two layers. RYZHE is the wider one: curiosity, notes, experiments, taste. Rishi Patel is the formal record: education, grades, experience. If you came here for the professional summary, it lives on the record page.",
   ],
-  principles: [
-    {
-      label: "Questioning",
-      text: "Understanding why something works matters more than collecting labels or certificates.",
-    },
-    {
-      label: "Connecting",
-      text: "Philosophy sharpens questions, mathematics formalises relationships, and science tests explanations.",
-    },
-    {
-      label: "Honesty",
-      text: "Still learning, experimenting, and building. Active curiosity is kept clearly separate from established mastery.",
-    },
-    {
-      label: "Collaboration",
-      text: "Competition is a useful benchmark, but learning from capable people and sharing progress matters just as much.",
-    },
-  ],
+  thinking: {
+    title: "How I think",
+    items: [
+      {
+        label: "Questioning",
+        text: "Understanding why something works matters more to me than collecting labels for having seen it once.",
+      },
+      {
+        label: "Connecting",
+        text: "Philosophy sharpens the questions, mathematics formalises the relationships, and the experiments test which explanations survive contact with reality.",
+      },
+      {
+        label: "Honesty",
+        text: "Still learning, still experimenting, still wrong regularly. Curiosity is kept clearly separate from mastery on every page here.",
+      },
+      {
+        label: "Collaboration",
+        text: "Competition is a useful benchmark. The useful part is what capable people teach you afterwards.",
+      },
+    ],
+  },
 } as const;
 
 export const interestsModule = {
-  eyebrow: "02 / Beyond Formal Work",
-  title: "Interests & Exploration",
-  note: "Interests are listed honestly—being curious about a subject does not automatically mean claiming it as a professional skill.",
+  index: "02",
+  title: "Beyond the record",
+  note: "Listed honestly — being curious about a subject is not the same as being good at it. What can formally be claimed lives on the record page.",
   groups: [
     {
-      name: "Technical & Making",
+      name: "Making & tinkering",
       items: [
-        "Linux & Arch-based operating systems",
-        "Electronics, microcontrollers & tinkering",
-        "Local AI models & tools",
-        "Device modification (e.g. jailbroken Kindle)",
+        "Arch Linux, and the installs it keeps surviving",
+        "Arduino, Raspberry Pi and stepper motors",
+        "Local AI models, run through Ollama",
+        "Device modification — including a jailbroken Kindle",
       ],
     },
     {
-      name: "Creative & Practical",
+      name: "Off screen",
       items: [
-        "Guitar (mostly self-taught)",
-        "Sketching & visual exploration",
-        "Video editing & presentation design",
-        "Reading & note-making",
+        "Guitar — intermediate, self-taught",
+        "Sketching and visual notes",
+        "Video editing and presentation design",
+        "Reading across disciplines",
       ],
     },
     {
-      name: "Benchmarks & Play",
+      name: "Measured play",
       items: [
-        "Rubik’s Cube (15.876s personal best · typically sub-30s on 3×3)",
-        "Cross-disciplinary reading",
+        "3×3 Rubik’s cube — 15.876s personal best, typically sub-30",
+        "Debating and Model United Nations",
       ],
     },
   ],
 } as const;
 
 export const nowModule = {
-  eyebrow: "03 / Living Snapshot",
+  index: "03",
   title: "Now",
   updated: "Reviewed December 2026",
   items: [
     {
       label: "Studying",
-      value: "Year 12 A-Levels — Mathematics, Further Mathematics, Physics, and Computer Science.",
+      value:
+        "Year 12 A-levels — mathematics, further mathematics, physics and computer science.",
     },
     {
       label: "Building",
-      value: "Bench practice with microcontrollers and steppers, and a local-model setup that keeps breaking usefully.",
+      value:
+        "Bench practice with microcontrollers and steppers, and a local-model setup that keeps breaking in useful ways.",
     },
     {
-      label: "Exploring",
-      value: "How mechatronics, software, physics, and structured thinking intersect—alongside degree apprenticeship pathways.",
+      label: "Chasing",
+      value:
+        "The seam where mechatronics, software and physics meet a physical object — and the degree apprenticeship pathways that would let me keep working there.",
     },
   ],
 } as const;
