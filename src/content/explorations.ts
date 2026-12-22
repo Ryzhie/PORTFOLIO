@@ -3,6 +3,26 @@ import type { ArtefactKind } from "@/components/projects/artefacts/Artefact";
 export type ExplorationState = "open" | "parked" | "resolved";
 
 /**
+ * What a reader can actually open for an entry, or the plain statement that
+ * there is nothing. Every entry carries one, so an exploration can never
+ * describe work without saying whether any of it can be inspected. The
+ * register's record pages use the same shape.
+ */
+export type ExplorationHolding =
+  | {
+      /** A repository, file or measurement that exists on the public record. */
+      href: string;
+      /** The link text: what the thing is, in a few words. */
+      label: string;
+      /** One line on what the reader will find there. */
+      detail: string;
+    }
+  | {
+      /** What is missing, said plainly. Rendered after "Nothing yet." */
+      missing: string;
+    };
+
+/**
  * One page of a lab notebook: the question that started it, what was tried,
  * what came back, and what is still loose. Deliberately shorter than a project
  * record — an exploration is allowed to end without a conclusion, and "nothing
@@ -23,6 +43,8 @@ export interface ExplorationEntry {
   found: string[];
   /** What is still loose. An entry with an empty list here is finished. */
   open: string[];
+  /** The artefact, or what is missing. See "What I have of it" on the page. */
+  holding: ExplorationHolding;
   /** The object on the bench for this question, drawn in the page's margin.
    *  Only the entries whose object exists claim one. */
   artefact?: ArtefactKind;
@@ -55,12 +77,16 @@ export const explorations: ExplorationEntry[] = [
     found: [
       "Memory gives out before compute does: past a point the model still fits, runs, and stops being worth talking to.",
       "The model that stays in memory earns its place over the larger one that pages.",
-      "I have no tokens-per-second figure to show for it. I timed runs by hand and never wrote the numbers down.",
+      "I have no tokens-per-second figure to show for it.",
     ],
     open: [
       "One fixed set of prompts, run against each size and each quantisation, with tokens per second recorded rather than estimated.",
       "The point where quality breaks, written down at each step, so the trade between accuracy and memory becomes a table I can read.",
     ],
+    holding: {
+      missing:
+        "The runs were timed by hand and never written down.",
+    },
   },
   {
     slug: "ryoku",
@@ -79,6 +105,10 @@ export const explorations: ExplorationEntry[] = [
     open: [
       "A written install and recovery procedure, followed once end to end, so a rebuild is a checklist.",
     ],
+    holding: {
+      missing:
+        "The fixes were made in the moment and not written up afterwards.",
+    },
   },
   {
     slug: "bench",
@@ -99,6 +129,10 @@ export const explorations: ExplorationEntry[] = [
       "One loop that senses, decides, moves, and leaves a number behind to say whether it worked.",
       "Photographs and measurements of the bench, so the build can be read instead of taken on trust.",
     ],
+    holding: {
+      missing:
+        "Nothing has been assembled yet, so there is nothing to photograph.",
+    },
   },
   {
     slug: "kindle",
@@ -116,6 +150,10 @@ export const explorations: ExplorationEntry[] = [
     open: [
       "What survives the next firmware push, and what the recovery path looks like when something does not.",
     ],
+    holding: {
+      missing:
+        "The steps were not recorded while the procedure was still repeatable.",
+    },
   },
 ];
 
