@@ -51,8 +51,12 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
             return (
               <p
                 key={i}
+<<<<<<< HEAD
                 dir="auto"
                 className={isLede ? "lede wrap-long text-title text-ink" : "mt-6 wrap-long"}
+=======
+                className={isLede ? "lede text-title text-ink" : "mt-6"}
+>>>>>>> dfde41d (Polish pass: one gutter, header on the page's vertical, article leading, a band for the measurement, and two loops that park)
               >
                 {renderInline(block.text, seen)}
               </p>

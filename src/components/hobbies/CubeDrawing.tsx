@@ -27,7 +27,6 @@ const FACES: Face[] = [
 const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--border-strong"] as const;
 const WASH = [0.04, 0.1, 0.17] as const;
 
-const IDLE_SPEED = 0.075; // radians per second, slow enough to read as an object
 const PITCH = 0.46;
 const QUARTER = Math.PI / 2;
 
@@ -159,11 +158,9 @@ export function CubeDrawing() {
       }
     };
 
-    /* The drawing turns on its own when it is on screen and the tab is in
-       front, and stops the moment either is untrue. An off-screen object owes
-       the machine nothing, and a background tab owes it less. */
-    const spinning = () => visible && !reduced && document.visibilityState === "visible";
-
+    /* The drawing turns while someone is turning it, and then it stops: a
+       still object on a page is not a screen saver, and an idle page owes the
+       machine no frames. */
     const tick = (now: number) => {
       frame = 0;
       const dt = Math.min(0.05, (now - previous) / 1000);
@@ -182,7 +179,7 @@ export function CubeDrawing() {
       }
 
       if (visible) draw();
-      if (target !== null || dragging || spinning()) frame = requestAnimationFrame(tick);
+      if (target !== null || dragging) frame = requestAnimationFrame(tick);
     };
 
     const wake = () => {

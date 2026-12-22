@@ -81,7 +81,11 @@ export default async function WritingDetailPage({
             <WordStagger text={entry.title} />
           </h1>
 
+<<<<<<< HEAD
           <p dir="auto" className="lede mt-4 max-w-brief wrap-long text-title text-ink-secondary">
+=======
+          <p className="lede mt-4 max-w-brief text-title text-ink-secondary">
+>>>>>>> dfde41d (Polish pass: one gutter, header on the page's vertical, article leading, a band for the measurement, and two loops that park)
             {entry.excerpt}
           </p>
 
