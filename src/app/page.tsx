@@ -1,6 +1,5 @@
 import Link from "next/link";
 import DitherVeil from "@/components/bits/DitherVeil";
-import { AnimatedContent } from "@/components/bits/AnimatedContent";
 import { DecryptedText } from "@/components/bits/DecryptedText";
 import { metadataFor, siteConfig } from "@/content/site";
 import VariableProximity from "@/components/home/VariableProximity";
@@ -120,18 +119,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AnimatedContent>
-        <Findings />
-      </AnimatedContent>
-      <AnimatedContent>
-        <Measured />
-      </AnimatedContent>
-      <AnimatedContent>
-        <Contents />
-      </AnimatedContent>
-      <AnimatedContent>
-        <Contact />
-      </AnimatedContent>
+      <Findings />
+      <Measured />
+      <Contents />
+      <Contact />
     </div>
   );
 }
