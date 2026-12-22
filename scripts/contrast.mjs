@@ -85,6 +85,57 @@ for (const theme of ["dark", "paper"]) {
   if (onAccent < 4.5 || onInk < 4.5) failures++;
 }
 
+/* ── the material surfaces ──────────────────────────────────────────────────
+   Aluminium gives text one new ground: the inside of a milled well. The face
+   of a key or a panel is `--bg-elevated`, which the table above already
+   measures, but a well is `--bg-canvas` in the dark theme and an oklab mix in
+   the paper theme, so it has to be resolved from the token file and measured
+   rather than assumed. A ratio here is the worst case for a gate digit or a
+   lamp label sitting inside a recess. */
+
+const clampByte = (v) => Math.max(0, Math.min(255, Math.round(v)));
+const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const fromLinear = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+
+const toOklab = ([r, g, b]) => {
+  const [lr, lg, lb] = [r, g, b].map((v) => toLinear(v / 255));
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+};
+
+const fromOklab = ([L, a, b]) => {
+  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((v) => clampByte(fromLinear(v) * 255));
+};
+
+/** Resolve a token value to RGB: a literal, a `var()` alias, or one oklab mix. */
+const resolveColour = (value, vars) => {
+  const v = value.trim();
+  const alias = v.match(/^var\((--[a-z0-9-]+)\)$/);
+  if (alias) return resolveColour(vars[alias[1]] ?? "", vars);
+  const mix = v.match(/^color-mix\(\s*in oklab,\s*var\((--[a-z0-9-]+)\)\s+([\d.]+)%,\s*var\((--[a-z0-9-]+)\)\s*\)$/);
+  if (mix) {
+    const a = toOklab(hexToRgb(resolveColour(vars[mix[1]], vars)));
+    const b = toOklab(hexToRgb(resolveColour(vars[mix[3]], vars)));
+    const t = Number(mix[2]) / 100;
+    const mixed = fromOklab(a.map((x, i) => x * t + b[i] * (1 - t)));
+    return "#" + mixed.map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  return v;
+};
+
 /* ── per-page hues ───────────────────────────────────────────────────────────
    Every route carries a hue of its own and components read it as
    `--page-hue`, so a hue is a text colour on every surface of its theme and a
@@ -107,6 +158,27 @@ const BLOCKS = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body
   for (const m of body.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) vars["--" + m[1]] = m[2].trim();
   return { selector: selector.replace(/\/\*[\s\S]*?\*\//g, "").trim(), vars };
 });
+
+const materialVars = (theme, base) => {
+  const found = BLOCKS.find(
+    (b) => b.selector.includes(`[data-theme="${theme}"]`) && b.vars["--hw-well"]
+  );
+  return { ...base, ...(found?.vars ?? {}) };
+};
+
+console.log("\nMATERIAL  (text on the inside of a well)");
+for (const theme of ["dark", "paper"]) {
+  const vars = materialVars(theme, themeBlock(theme));
+  const wellHex = resolveColour(vars["--hw-well"] ?? "", vars);
+  const well = hexToRgb(wellHex);
+  const parts = [];
+  for (const [inkName, inkVar] of INKS) {
+    const r = ratio(hexToRgb(vars[inkVar]), well);
+    if (r < 4.5) failures++;
+    parts.push(`${inkName} ${r.toFixed(2)}${r < 4.5 ? " FAIL" : ""}`);
+  }
+  console.log(`${theme.padEnd(6)} well ${wellHex}  ${parts.join("  ")}`);
+}
 
 const hueBlock = (theme) =>
   BLOCKS.find(

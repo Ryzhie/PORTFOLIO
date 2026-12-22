@@ -146,11 +146,11 @@ export function ElasticSlider({
       onKeyDown={key}
     >
       {icon ? (
-        <span className="es-icon" aria-hidden="true">
+        <span className="es-icon hw-grille" aria-hidden="true">
           {icon}
         </span>
       ) : null}
-      <span ref={trackRef} className="es-track" aria-hidden="true">
+      <span ref={trackRef} className="es-track hw-well" aria-hidden="true">
         <span className="es-rail" />
         <span className="es-ticks" />
         <span className="es-fill" />

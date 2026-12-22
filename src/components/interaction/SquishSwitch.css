@@ -19,7 +19,6 @@
 .sq-track {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
-  background: transparent;
   transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
 }
 
@@ -27,20 +26,20 @@
   border-color: var(--color-signal);
 }
 
+/* A recessed track, lit from inside when the switch is over on paper. */
 .sq-root[aria-checked="true"] .sq-track {
-  background: var(--bg-hover);
+  background-color: color-mix(in oklab, var(--hw-well) 82%, var(--color-signal));
 }
 
 .sq-thumb {
-  border-radius: var(--radius-card);
-  background: var(--text-secondary);
+  background-color: color-mix(in oklab, var(--hw-face) 45%, var(--hw-face-hi));
   transition: background-color var(--dur-hover) ease;
   transform: translateX(var(--sq-x, 0px));
   transform-origin: 50% 50%;
 }
 
 .sq-root[aria-checked="true"] .sq-thumb {
-  background: var(--color-signal);
+  background-color: var(--color-signal);
 }
 
 @media (prefers-reduced-motion: reduce) {

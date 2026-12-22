@@ -8,6 +8,9 @@
 }
 
 .fold-send {
+  /* The same aluminium as the header key: the contact control is one of the
+     few surfaces the visitor is meant to press. */
+  --fs-bg: var(--hw-face);
   position: relative;
   display: inline-flex;
   align-items: center;

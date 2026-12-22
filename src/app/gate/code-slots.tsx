@@ -58,15 +58,18 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
 
   return (
     <form className="gate" data-status={status} onSubmit={onSubmit}>
-      <label className="gate-label text-caption text-ink-muted" htmlFor="gate-code">
-        Six digits
-      </label>
+      <span className="gate-label-row">
+        <label className="gate-label text-caption text-ink-muted" htmlFor="gate-code">
+          Six digits
+        </label>
+        <span className="gate-lamp hw-led" aria-hidden="true" />
+      </span>
 
-      <div className="gate-row">
+      <div className="gate-row hw-panel">
         {Array.from({ length: LENGTH }, (_, index) => (
           <span
             key={index}
-            className="gate-slot display text-heading text-ink"
+            className="gate-slot hw-well display text-heading text-ink"
             data-filled={digits[index] ? 'true' : 'false'}
             aria-hidden="true"
           >
@@ -102,7 +105,11 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
           Back to the index
         </Link>
       ) : (
-        <button type="submit" className="gate-submit text-small text-ink" disabled={digits.length !== LENGTH}>
+        <button
+          type="submit"
+          className="gate-submit hw-key text-small text-ink"
+          disabled={digits.length !== LENGTH}
+        >
           Check code
         </button>
       )}
