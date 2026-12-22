@@ -391,10 +391,14 @@ export const themeColorByTheme = themeColor as { dark: string; paper: string };
 export const siteViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  /* Zoom is a visitor's to use: neither `maximumScale` nor `userScalable` is
-     set, and no field on the site needs the iOS focus zoom suppressed.
+  /* Pinch-zoom and double-tap zoom are off, as asked. This fails WCAG 1.4.4
+     (Resize Text): a low-vision reader's main way to enlarge the page is
+     gone, and browser text-size settings are the only route left. The cost is
+     recorded in the thread report, not argued here.
      `cover` lets the plate and the page paint under the notch and the home
      indicator; the shell pads its content back out with `env()`. */
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   /* Android shrinks the layout viewport for the keyboard rather than sliding
      the page up behind it, so the field that takes focus stays where the
