@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import "./GlideSelect.css";
 
 export interface GlideOption {
   value: string;
@@ -251,13 +252,8 @@ export function GlideSelect({
           data-state="open"
           data-side={side}
           className={[
-            "absolute z-30 min-w-full border border-rule-strong bg-canvas p-1 opacity-0",
-            "origin-top scale-95 transition-[opacity,scale] duration-[var(--gs-pop)] ease-out",
-            "data-[state=open]:scale-100 data-[state=open]:opacity-100",
-            "data-[state=closed]:pointer-events-none",
-            "data-[side=bottom]:top-[calc(100%+6px)] data-[side=top]:bottom-[calc(100%+6px)]",
+            "gs-menu absolute z-30 min-w-full border border-rule-strong bg-canvas p-1",
             align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left",
-            "shadow-[0_18px_40px_rgba(0,0,0,0.35)]",
           ].join(" ")}
           style={{ "--gs-pop": `${POP}ms` } as CSSProperties}
         >
@@ -282,8 +278,8 @@ export function GlideSelect({
             <span
               ref={pill}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 opacity-0 bg-surface-elevated transition-[transform,opacity] duration-[var(--gs-glide)] ease-out"
-              style={{ height: ROW }}
+              className="gs-pill pointer-events-none absolute inset-x-0 top-0"
+              style={{ height: ROW, "--gs-glide": `${GLIDE}ms` } as CSSProperties}
             />
             {items.map((item, i) => (
               <div
@@ -296,7 +292,7 @@ export function GlideSelect({
                   if (event.detail === 0) pick(i, true);
                 }}
                 className={[
-                  "relative z-[1] flex cursor-pointer items-center gap-2 px-2 text-[12px] select-none",
+                  "relative z-1 flex cursor-pointer items-center gap-2 px-2 text-caption select-none",
                   i === selected ? "text-ink" : "text-ink-secondary",
                 ].join(" ")}
                 style={{ height: ROW }}
