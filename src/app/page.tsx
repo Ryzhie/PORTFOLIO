@@ -7,6 +7,7 @@ import { homeModule } from "@/content/home";
 import VariableProximity from "@/components/home/VariableProximity";
 import { StickerPeel } from "@/components/home/StickerPeel";
 import { LayeredWord } from "@/components/LayeredWord";
+import { MetalWordmark } from "@/components/shell/MetalWordmark";
 import { ghostMark } from "@/content/mark";
 import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
@@ -101,7 +102,20 @@ export default function HomePage() {
               clamp size (measured, not guessed). */}
           <h1 className="display text-mega text-ink" style={{ marginBottom: "1em" }}>
             <LayeredWord opacity={ghostMark.opacity.hero} weight="drawn">
-              RYZHE
+              <MetalWordmark
+                className="text-ink"
+                weight={500}
+                density={1.2}
+                softness={0.85}
+                dispersion={0}
+                edgeBend={0}
+                distortion={0.15}
+                angle={70}
+                speed={0}
+                mouseTilt={0.5}
+              >
+                RYZHE
+              </MetalWordmark>
             </LayeredWord>
           </h1>
 
