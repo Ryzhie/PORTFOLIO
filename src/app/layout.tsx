@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { rootMetadata, siteViewport, themeColorByTheme } from "@/content/site";
 import "./globals.css";
 import "@/components/shell/shell.css";
@@ -12,6 +13,25 @@ import { Noise } from "@/components/shell/Noise";
 import { ShellCursor } from "@/components/shell/ShellCursor";
 import { GradualBlur } from "@/components/shell/GradualBlur";
 import { FocusRadio } from "@/components/interaction/FocusRadio";
+
+/**
+ * The display face: drawn for this site, one weight, 2.2 KB subset.
+ *
+ * Bricolage keeps the reading voice — every paragraph, caption, label and nav
+ * link. This face carries the wordmark, the h1/h2s, the section titles and the
+ * figures: the two-voice system the identity contract asks for. `next/font`
+ * generates the metric-matched fallback (size-adjust, ascent/descent override)
+ * from Arial, so a swap cannot move a line.
+ */
+const displayFace = localFont({
+  src: "./fonts/ryzhe-display.woff2",
+  weight: "500",
+  style: "normal",
+  display: "swap",
+  variable: "--font-display-face",
+  adjustFontFallback: "Arial",
+  preload: true,
+});
 
 export const metadata: Metadata = rootMetadata;
 export const viewport: Viewport = siteViewport;
@@ -29,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" className={displayFace.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         {/* The display face carries the wordmark, the h1 and every heading, so

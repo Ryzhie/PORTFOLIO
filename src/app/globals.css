@@ -94,7 +94,12 @@
   --color-accent-hover: var(--color-signal-hover);
   --color-data: var(--accent-data);
 
-  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Helvetica Neue", sans-serif;
+  /* Two voices: the display face is drawn for this site (scripts/typeface)
+     and Bricolage stays the reading voice. The display stack is declared on
+     `:root` below, because `@theme inline` does not emit custom properties —
+     it inlines them into utilities, and `.display` reads the property. */
+  --font-display: var(--font-display-face), "Bricolage Grotesque",
+    "Bricolage Grotesque Fallback", "Helvetica Neue", sans-serif;
   --font-sans: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
 
@@ -211,6 +216,10 @@
 }
 
 :root {
+  /* next/font/local writes this family on <html>; the fallback beside it is
+     the metric-matched one it generates, so the swap moves no line. */
+  --font-display: var(--font-display-face), "Bricolage Grotesque",
+    "Bricolage Grotesque Fallback", "Helvetica Neue", sans-serif;
   --page-hue: var(--color-signal);
   transition: --page-hue 240ms var(--ease-out);
 }

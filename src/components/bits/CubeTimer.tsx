@@ -71,7 +71,7 @@ export function CubeTimer() {
       </p>
 
       <div className="flex items-center justify-between gap-4 pt-1">
-        <div className="text-heading text-ink tabular-nums">
+        <div className="display text-heading text-ink tabular-nums">
           {seconds}
           <span className="text-small text-ink-muted">s</span>
         </div>
