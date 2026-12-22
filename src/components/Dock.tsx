@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import './Dock.css';
+
 export type DockSide = 'bottom' | 'top' | 'left' | 'right';
 
 export type DockMenuItem = {
@@ -56,7 +58,6 @@ export type DockProps = {
   style?: React.CSSProperties;
 };
 
-type Tokens = Record<string, string>;
 type Point = { x: number; y: number };
 type Edge = { left: number; right: number; top: number };
 type Frame = { left: number; top: number; width: number; height: number };
@@ -85,7 +86,6 @@ type DockMenuProps = MenuCallbacks & {
   side?: DockSide | null;
   point?: Point;
   edge?: Edge;
-  tokens: Tokens;
   nested?: boolean;
   focusFirst?: boolean;
   closing?: boolean;
@@ -125,132 +125,37 @@ const MENU_GAP = 8;
 const MARGIN = 8;
 const POP = 'cubic-bezier(0.2, 1.25, 0.4, 1)';
 
-const ROOT =
-  'absolute z-10 flex box-border gap-[var(--dock-gap)] p-[var(--dock-pad)] rounded-[calc(var(--dock-base)*var(--dock-round)*0.5_+_var(--dock-pad))] [background:var(--dock-panel)] [box-shadow:inset_0_0_0_1px_var(--dock-panel-edge),inset_0_1px_0_var(--dock-panel-highlight),var(--dock-panel-shadow)] backdrop-blur-[20px] backdrop-saturate-[1.6] touch-none [transition:translate_0.5s_cubic-bezier(0.22,1,0.36,1),opacity_0.2s_ease] data-[hidden]:pointer-events-none data-[hidden]:opacity-0 data-[hidden]:[transition:translate_0.36s_cubic-bezier(0.55,0,0.75,0.15),opacity_0.24s_ease_0.1s] motion-reduce:!transition-none before:absolute before:-z-10 before:hidden before:content-[""] hover:before:block';
+const ROOT = 'dock-root';
 
-const ROOT_SIDES = {
-  bottom:
-    'bottom-[12px] left-1/2 h-[var(--dock-thickness)] items-end [transform:translateX(-50%)] data-[hidden]:[translate:0_calc(100%_+_12px)] before:inset-x-0 before:bottom-full before:h-[calc(var(--dock-reach)_+_8px)]',
-  top: 'top-[12px] left-1/2 h-[var(--dock-thickness)] items-start [transform:translateX(-50%)] data-[hidden]:[translate:0_calc(-100%_-_12px)] before:inset-x-0 before:top-full before:h-[calc(var(--dock-reach)_+_8px)]',
-  left: 'left-[12px] top-1/2 w-[var(--dock-thickness)] flex-col items-start [transform:translateY(-50%)] data-[hidden]:[translate:calc(-100%_-_12px)_0] before:inset-y-0 before:left-full before:w-[calc(var(--dock-reach)_+_8px)]',
-  right:
-    'right-[12px] top-1/2 w-[var(--dock-thickness)] flex-col items-end [transform:translateY(-50%)] data-[hidden]:[translate:calc(100%_+_12px)_0] before:inset-y-0 before:right-full before:w-[calc(var(--dock-reach)_+_8px)]'
-};
+const ITEM = 'dock-item';
 
-const ITEM =
-  'group relative m-0 flex-none cursor-pointer select-none border-0 bg-transparent p-0 outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [font:inherit] w-[var(--dock-base)] h-[var(--dock-base)] text-[color:var(--dock-ink)] hover:z-[1] focus-visible:z-[1]';
+const TILE = 'dock-tile';
 
-const TILE = 'pointer-events-none absolute left-0 top-0 w-[var(--dock-base)] h-[var(--dock-base)] origin-top-left';
+const FACE = 'dock-face';
 
-const FACE =
-  'absolute inset-0 flex items-center justify-center leading-none rounded-[calc(var(--dock-base)*var(--dock-round)*0.5)] [transition:filter_0.2s_ease] group-active:[filter:var(--dock-press)] group-active:[transition-duration:0s] group-data-[open]:[filter:var(--dock-press)] group-data-[open]:[transition-duration:0s] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-[color:var(--dock-accent)]';
+const BADGE = 'dock-badge';
 
-const FACE_TILE =
-  'overflow-hidden [background:var(--dock-tile)] [box-shadow:inset_0_0_0_1px_var(--dock-tile-edge),inset_0_1px_0_var(--dock-tile-highlight),var(--dock-tile-shadow)] [font-size:calc(var(--dock-base)*0.44)]';
+const INDICATOR = 'dock-indicator';
 
-const FACE_BARE = '[font-size:calc(var(--dock-base)*0.62)]';
+const SEPARATOR = 'dock-separator';
 
-const BADGE =
-  'pointer-events-none absolute box-border text-center font-semibold tabular-nums text-white [background:var(--dock-badge)] [box-shadow:0_1px_3px_rgba(0,0,0,0.3)]';
+const LABEL = 'dock-label text-caption';
 
-const BADGE_COUNT =
-  'top-[calc(var(--dock-base)*(0.1465*var(--dock-round)_-_0.19))] right-[calc(var(--dock-base)*(0.1465*var(--dock-round)_-_0.19))] h-[calc(var(--dock-base)*0.38)] min-w-[calc(var(--dock-base)*0.38)] px-[calc(var(--dock-base)*0.1)] rounded-[calc(var(--dock-base)*0.19)] [font-size:calc(var(--dock-base)*0.22)] [line-height:calc(var(--dock-base)*0.38)]';
+const MENU = 'dock-menu text-small';
 
-const BADGE_DOT =
-  'top-[calc(var(--dock-base)*(0.1465*var(--dock-round)_-_0.11))] right-[calc(var(--dock-base)*(0.1465*var(--dock-round)_-_0.11))] h-[calc(var(--dock-base)*0.22)] w-[calc(var(--dock-base)*0.22)] rounded-full';
+const MENU_PLATE = 'dock-menu-plate';
 
-const DOT = 'pointer-events-none absolute h-1 w-1 rounded-full [background:var(--dock-dot)]';
+const MENU_OUTLINE = 'dock-menu-outline';
 
-const DOT_SIDES = {
-  bottom: 'left-1/2 -ml-[2px] top-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]',
-  top: 'left-1/2 -ml-[2px] bottom-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]',
-  left: 'top-1/2 -mt-[2px] right-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]',
-  right: 'top-1/2 -mt-[2px] left-[calc(100%_+_max(var(--dock-pad)/2,5px)_-_2px)]'
-};
+const MENU_EDGE = 'dock-menu-edge';
 
-const SEPARATOR = 'flex-none self-center rounded-[1px] [background:var(--dock-separator)]';
+const MENU_LIST = 'dock-menu-list';
 
-const LABEL =
-  'pointer-events-none absolute whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-medium leading-none opacity-0 [background:var(--dock-label)] text-[color:var(--dock-label-ink)] [box-shadow:inset_0_0_0_1px_var(--dock-panel-edge),0_8px_20px_-8px_rgba(0,0,0,0.35)] [transition:opacity_0.16s_ease,transform_0.16s_ease] group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[hop]:!opacity-0';
+const MENU_HIGHLIGHT = 'dock-menu-highlight';
 
-const LABEL_SIDES = {
-  bottom:
-    'bottom-[calc(100%_+_12px)] left-1/2 [transform:translate(-50%,4px)] group-hover:[transform:translate(-50%,0)] group-focus-visible:[transform:translate(-50%,0)]',
-  top: 'top-[calc(100%_+_12px)] left-1/2 [transform:translate(-50%,-4px)] group-hover:[transform:translate(-50%,0)] group-focus-visible:[transform:translate(-50%,0)]',
-  left: 'left-[calc(100%_+_12px)] top-1/2 [transform:translate(-4px,-50%)] group-hover:[transform:translate(0,-50%)] group-focus-visible:[transform:translate(0,-50%)]',
-  right:
-    'right-[calc(100%_+_12px)] top-1/2 [transform:translate(4px,-50%)] group-hover:[transform:translate(0,-50%)] group-focus-visible:[transform:translate(0,-50%)]'
-};
+const MENU_ROW = 'dock-menu-row';
 
-const MENU = 'invisible fixed left-0 top-0 z-[1000] text-[13px] leading-none text-[color:var(--dock-menu-ink)]';
-
-const MENU_SHADOW = 'pointer-events-none absolute inset-0 rounded-[10px] [box-shadow:var(--dock-menu-shadow)]';
-
-const MENU_GLASS = 'pointer-events-none absolute -inset-[9px] backdrop-blur-[24px] backdrop-saturate-[1.8]';
-
-const MENU_SHAPE =
-  'pointer-events-none absolute -left-[9px] -top-[9px] h-[calc(100%_+_18px)] w-[calc(100%_+_18px)] overflow-visible';
-
-const MENU_PATH = '[fill:var(--dock-menu)] [stroke:var(--dock-menu-edge)] [stroke-width:1px]';
-
-const MENU_LIST = 'relative box-border flex min-w-[172px] max-w-[280px] flex-col p-[5px] outline-none';
-
-const MENU_HIGHLIGHT =
-  'pointer-events-none absolute left-[5px] right-[5px] top-0 h-6 rounded-md opacity-0 [background:var(--dock-accent)] [transition:transform_0.16s_cubic-bezier(0.3,0.8,0.3,1),height_0.16s_cubic-bezier(0.3,0.8,0.3,1),opacity_0.12s_ease] motion-reduce:!transition-none';
-
-const MENU_ROW =
-  'relative m-0 box-border flex h-6 w-full cursor-default items-center gap-[5px] whitespace-nowrap rounded-md border-0 bg-transparent pl-[7px] pr-2.5 text-left outline-none [-webkit-tap-highlight-color:transparent] [font:inherit]';
-
-const MENU_SEPARATOR = 'mx-2.5 my-[5px] h-px flex-none [background:var(--dock-menu-separator)]';
-
-const MUTED = 'text-[color:var(--dock-menu-muted)]';
-
-const THEMES: Record<'dark' | 'light', Tokens> = {
-  dark: {
-    '--dock-panel': 'rgba(38, 35, 46, 0.66)',
-    '--dock-panel-edge': 'rgba(255, 255, 255, 0.08)',
-    '--dock-panel-highlight': 'rgba(255, 255, 255, 0.07)',
-    '--dock-panel-shadow': '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
-    '--dock-tile': 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
-    '--dock-tile-edge': 'rgba(255, 255, 255, 0.07)',
-    '--dock-tile-highlight': 'rgba(255, 255, 255, 0.12)',
-    '--dock-tile-shadow': '0 4px 10px -4px rgba(0, 0, 0, 0.7)',
-    '--dock-ink': '#f4f4f5',
-    '--dock-label': '#2a2731',
-    '--dock-label-ink': '#f4f4f5',
-    '--dock-dot': 'rgba(255, 255, 255, 0.72)',
-    '--dock-separator': 'rgba(255, 255, 255, 0.12)',
-    '--dock-press': 'brightness(0.75)',
-    '--dock-menu': 'rgba(40, 37, 47, 0.8)',
-    '--dock-menu-edge': 'rgba(255, 255, 255, 0.13)',
-    '--dock-menu-ink': '#f4f4f5',
-    '--dock-menu-muted': 'rgba(244, 244, 245, 0.42)',
-    '--dock-menu-separator': 'rgba(255, 255, 255, 0.1)',
-    '--dock-menu-shadow': '0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.3)'
-  },
-  light: {
-    '--dock-panel': 'rgba(240, 240, 243, 0.8)',
-    '--dock-panel-edge': 'rgba(24, 24, 27, 0.07)',
-    '--dock-panel-highlight': 'rgba(255, 255, 255, 0.95)',
-    '--dock-panel-shadow': '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
-    '--dock-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
-    '--dock-tile-edge': 'rgba(24, 24, 27, 0.08)',
-    '--dock-tile-highlight': 'rgba(255, 255, 255, 1)',
-    '--dock-tile-shadow': '0 4px 10px -5px rgba(24, 24, 27, 0.25)',
-    '--dock-ink': '#27272a',
-    '--dock-label': '#ffffff',
-    '--dock-label-ink': '#18181b',
-    '--dock-dot': 'rgba(24, 24, 27, 0.55)',
-    '--dock-separator': 'rgba(24, 24, 27, 0.12)',
-    '--dock-press': 'brightness(0.9)',
-    '--dock-menu': 'rgba(248, 248, 250, 0.86)',
-    '--dock-menu-edge': 'rgba(24, 24, 27, 0.1)',
-    '--dock-menu-ink': '#18181b',
-    '--dock-menu-muted': 'rgba(24, 24, 27, 0.4)',
-    '--dock-menu-separator': 'rgba(24, 24, 27, 0.1)',
-    '--dock-menu-shadow': '0 18px 40px -14px rgba(24, 24, 27, 0.3), 0 3px 10px rgba(24, 24, 27, 0.1)'
-  }
-};
+const MENU_SEPARATOR = 'dock-menu-separator';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -296,7 +201,6 @@ function DockMenu({
   side = null,
   point,
   edge,
-  tokens,
   nested = false,
   focusFirst = false,
   closing = false,
@@ -309,7 +213,7 @@ function DockMenu({
 }: DockMenuProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const glassRef = useRef<HTMLSpanElement>(null);
+  const plateRef = useRef<HTMLSpanElement>(null);
   const shapeRef = useRef<SVGSVGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const highlightRef = useRef<HTMLSpanElement>(null);
@@ -330,13 +234,11 @@ function DockMenu({
   useIsomorphicLayoutEffect(() => {
     const outer = outerRef.current;
     const list = listRef.current;
-    const glass = glassRef.current;
+    const plate = plateRef.current;
     const shape = pathRef.current;
-    if (!outer || !list || !glass || !shape) return undefined;
+    if (!outer || !list || !plate || !shape) return undefined;
     aliveRef.current = true;
-    const layers = [outer.firstElementChild, glass, shapeRef.current, list].filter((layer): layer is Element =>
-      Boolean(layer)
-    );
+    const layers = [plate, shape, list];
     const { x, y } = point ?? { x: 0, y: 0 };
     const box = edge ?? { left: 0, right: 0, top: 0 };
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -371,7 +273,7 @@ function DockMenu({
     outer.style.top = `${top}px`;
     outer.style.transformOrigin = origin;
     outer.style.visibility = 'visible';
-    glass.style.clipPath = `path('${path}')`;
+    plate.style.clipPath = `path('${path}')`;
     shape.setAttribute('d', path);
     if (reduce) {
       layers.forEach(layer => layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' }));
@@ -400,9 +302,9 @@ function DockMenu({
   useEffect(() => {
     if (!closing) return undefined;
     const outer = outerRef.current;
-    const layers = [outer?.firstElementChild, glassRef.current, shapeRef.current, listRef.current].filter(
-      (layer): layer is Element => Boolean(layer)
-    );
+    const layers = [plateRef.current, shapeRef.current, listRef.current].filter(
+      (layer): layer is HTMLElement | SVGSVGElement | null => Boolean(layer)
+    ) as (HTMLElement | SVGSVGElement)[];
     const duration = reduceRef.current ? 100 : 150;
     let done = false;
     const finish = () => {
@@ -527,11 +429,10 @@ function DockMenu({
   return (
     <>
       {createPortal(
-        <div ref={outerRef} className={MENU} style={tokens as React.CSSProperties} data-dock-menu="">
-          <span className={MENU_SHADOW} />
-          <span ref={glassRef} className={MENU_GLASS} />
-          <svg ref={shapeRef} className={MENU_SHAPE} aria-hidden="true">
-            <path ref={pathRef} className={MENU_PATH} />
+        <div ref={outerRef} className={MENU} data-dock-menu="">
+          <span ref={plateRef} className={MENU_PLATE} />
+          <svg ref={shapeRef} className={MENU_OUTLINE} aria-hidden="true">
+            <path ref={pathRef} className={MENU_EDGE} />
           </svg>
           <div
             ref={listRef}
@@ -560,7 +461,9 @@ function DockMenu({
                     rowRefs.current[index] = node;
                   }}
                   type="button"
-                  className={`${MENU_ROW} ${lit ? 'text-white' : row.disabled ? MUTED : 'text-inherit'}`}
+                  className={MENU_ROW}
+                  data-active={lit ? '' : undefined}
+                  data-muted={row.disabled && !lit ? '' : undefined}
                   role={row.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
                   aria-checked={row.checked !== undefined ? Boolean(row.checked) : undefined}
                   aria-disabled={row.disabled ? true : undefined}
@@ -568,7 +471,6 @@ function DockMenu({
                   aria-expanded={submenu ? sub?.index === index : undefined}
                   tabIndex={-1}
                   data-dock-row={index}
-                  data-active={lit ? '' : undefined}
                   onPointerMove={() => enterRow(index)}
                   onPointerUp={() => {
                     if (!pressingRef?.current || !usable(row) || submenu) return;
@@ -591,10 +493,10 @@ function DockMenu({
                   ) : null}
                   <span className="min-w-0 flex-1 overflow-hidden text-ellipsis">{row.label}</span>
                   {row.shortcut ? (
-                    <span className={`ml-4 flex-none ${lit ? 'text-white/70' : MUTED}`}>{row.shortcut}</span>
+                    <span className="dock-menu-hint ml-4 flex-none">{row.shortcut}</span>
                   ) : null}
                   {submenu ? (
-                    <span className={`ml-4 flex flex-none ${lit ? 'text-inherit' : MUTED}`}>
+                    <span className="dock-menu-hint ml-4 flex flex-none">
                       <ChevronGlyph />
                     </span>
                   ) : null}
@@ -611,7 +513,6 @@ function DockMenu({
           rows={subRow?.items ?? []}
           label={typeof subRow?.label === 'string' ? subRow.label : undefined}
           edge={sub.edge}
-          tokens={tokens}
           nested
           focusFirst={sub.keyboard}
           closing={closing}
@@ -636,7 +537,6 @@ function DockMenu({
 export default function Dock({
   items = [],
   position = 'bottom',
-  theme = 'dark',
   baseItemSize = 50,
   magnification = 70,
   distance = 200,
@@ -650,8 +550,6 @@ export default function Dock({
   showLabels = true,
   showIndicators = true,
   showBadges = true,
-  badgeColor = '#ff453a',
-  accentColor = '#0a84ff',
   className = '',
   style
 }: DockProps) {
@@ -680,12 +578,8 @@ export default function Dock({
   const base = rawBase * fit;
   const peak = rawPeak * fit;
   const thickness = rawThickness * fit;
-  const tokens: Tokens = {
-    ...(THEMES[theme] ?? THEMES.dark),
-    '--dock-accent': accentColor,
-    '--dock-badge': badgeColor
-  };
-
+  const iconSize = Math.round(base * (tiles ? 0.44 : 0.62));
+  const badgeSize = Math.round(base * 0.22);
   const settings = {
     items,
     side,
@@ -1127,13 +1021,14 @@ export default function Dock({
   return (
     <div
       ref={rootRef}
-      className={`${ROOT} ${ROOT_SIDES[side]}${className ? ` ${className}` : ''}`}
+      className={`${ROOT}${className ? ` ${className}` : ''}`}
       role="toolbar"
       aria-label="Dock"
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
+      data-side={side}
       style={
         {
-          ...tokens,
+          '--dock-edge': `${EDGE}px`,
           '--dock-base': `${base}px`,
           '--dock-thickness': `${thickness}px`,
           '--dock-gap': `${rawGap * fit}px`,
@@ -1148,7 +1043,8 @@ export default function Dock({
         item?.separator ? (
           <span
             key={index}
-            className={`${SEPARATOR} ${vertical ? 'h-px w-[calc(var(--dock-base)*0.72)]' : 'h-[calc(var(--dock-base)*0.72)] w-px'}`}
+            className={SEPARATOR}
+            data-axis={vertical ? 'across' : 'along'}
             aria-hidden="true"
           />
         ) : (
@@ -1195,16 +1091,24 @@ export default function Dock({
             onKeyDown={event => onItemKeyDown(event, index)}
           >
             <span className={TILE}>
-              <span className={`${FACE} ${tiles ? FACE_TILE : FACE_BARE}`}>{item.icon}</span>
+              <span className={FACE} data-face={tiles ? 'tile' : 'bare'} style={{ fontSize: iconSize }}>
+                {item.icon}
+              </span>
               {showBadges && hasBadge(item.badge) ? (
-                <span className={`${BADGE} ${item.badge === true ? BADGE_DOT : BADGE_COUNT}`}>
+                <span
+                  className={BADGE}
+                  data-shape={item.badge === true ? 'dot' : 'count'}
+                  style={item.badge === true ? undefined : { fontSize: badgeSize }}
+                >
                   {item.badge === true ? null : item.badge}
                 </span>
               ) : null}
             </span>
-            {showIndicators && item.active ? <span className={`${DOT} ${DOT_SIDES[side]}`} aria-hidden="true" /> : null}
+            {showIndicators && item.active ? (
+              <span className={INDICATOR} data-side={side} aria-hidden="true" />
+            ) : null}
             {showLabels && item.label && !menu ? (
-              <span className={`${LABEL} ${LABEL_SIDES[side]}`} aria-hidden="true">
+              <span className={LABEL} data-side={side} aria-hidden="true">
                 {item.label}
               </span>
             ) : null}
@@ -1218,7 +1122,6 @@ export default function Dock({
           label={items[menu.index]?.label}
           side={side}
           point={menu.point}
-          tokens={tokens}
           focusFirst={menu.keyboard}
           closing={menu.closing}
           pressingRef={pressingRef}
