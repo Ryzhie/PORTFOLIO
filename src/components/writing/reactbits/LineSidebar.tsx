@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useCallback, useEffect, type CSSProperties } from 'react';
+import './LineSidebar.css';
 
 type Falloff = 'linear' | 'smooth' | 'sharp';
 
@@ -20,6 +21,7 @@ export interface LineSidebarProps {
   tickScale?: number;
   scaleTick?: boolean;
   itemGap?: number;
+  /** Kept for call-site compatibility; the label size now comes from the type scale. */
   fontSize?: number;
   smoothing?: number;
   defaultActive?: number | null;
@@ -52,9 +54,9 @@ const DEFAULT_ITEMS = [
 const LineSidebar = ({
   items = DEFAULT_ITEMS,
   hrefs,
-  accentColor = '#A855F7',
-  textColor = '#c4c4c4',
-  markerColor = '#6c6c6c',
+  accentColor = 'var(--color-signal)',
+  textColor = 'var(--text-secondary)',
+  markerColor = 'var(--border-strong)',
   showIndex = true,
   showMarker = true,
   proximityRadius = 100,
@@ -65,7 +67,6 @@ const LineSidebar = ({
   tickScale = 0.5,
   scaleTick = true,
   itemGap = 20,
-  fontSize = 1.1,
   smoothing = 100,
   defaultActive = null,
   activeIndex: controlledActive,
@@ -166,17 +167,10 @@ const LineSidebar = ({
     []
   );
 
-  const tickClass = showMarker
-    ? `after:absolute after:left-[calc(-1*var(--marker-length)-var(--marker-gap))] after:top-[calc(100%+var(--item-gap)/2)] after:h-px after:opacity-50 after:content-[''] last:after:content-none after:[background-color:var(--marker-color)] after:[width:calc(var(--marker-length)*var(--tick-scale))] ${
-        scaleTick
-          ? "after:origin-left after:[transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.6))]"
-          : 'after:-translate-y-1/2'
-      }`
-    : '';
-
   return (
     <nav
-      className={`relative flex justify-start${showMarker ? ' [padding-left:calc(var(--marker-length)+var(--marker-gap))]' : ''}${className ? ` ${className}` : ''}`}
+      className={`ls${showMarker ? ' ls-marked' : ''}${scaleTick ? '' : ' ls-flat'}${className ? ` ${className}` : ''}`}
+      data-scale-tick={scaleTick ? '' : undefined}
       style={
         {
           '--accent-color': accentColor,
@@ -187,7 +181,6 @@ const LineSidebar = ({
           '--tick-scale': tickScale,
           '--max-shift': `${maxShift}px`,
           '--item-gap': `${itemGap}px`,
-          '--font-size': `${fontSize}rem`,
           '--smoothing': `${smoothing}ms`
         } as CSSProperties
       }
@@ -196,7 +189,7 @@ const LineSidebar = ({
         ref={listRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="m-0 flex list-none flex-col py-4 [gap:var(--item-gap)]"
+        className="ls-list"
       >
         {items.map((label, index) => (
           <li
@@ -204,22 +197,17 @@ const LineSidebar = ({
             ref={el => {
               itemRefs.current[index] = el;
             }}
-            className={`relative before:absolute before:-inset-x-16 before:-inset-y-2 before:content-[''] ${tickClass}`}
+            className={`ls-item${showMarker ? ' ls-ticked' : ''}`}
           >
-            {showMarker && (
-              <span
-                aria-hidden="true"
-                className="absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px w-[length:var(--marker-length)] origin-left [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.5))]"
-              />
-            )}
+            {showMarker && <span aria-hidden="true" className="ls-rail" />}
             <a
               href={hrefs?.[index] ?? '#'}
               aria-current={activeIndex === index ? 'true' : undefined}
               onClick={() => handleClick(index, label)}
-              className="relative inline-flex cursor-pointer items-baseline [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))]"
+              className="ls-link text-small"
             >
               {showIndex && (
-                <span className="mr-2 font-mono text-small [opacity:calc(0.55+var(--effect,0)*0.45)]">
+                <span className="ls-index mr-2 font-mono text-caption">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               )}

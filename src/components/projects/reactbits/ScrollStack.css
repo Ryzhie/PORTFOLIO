@@ -1,0 +1,22 @@
+/* ScrollStack — the evidence stack on a project detail page.
+   The scroll engine writes transforms and the dim amount from JS; the card
+   itself is one flat surface with a hairline edge, no elevation. */
+
+.ss-inner {
+  padding-inline: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .ss-inner {
+    padding-inline: 4rem;
+  }
+}
+
+/* The canvas wash that deepens as later cards cover this one. */
+.ss-dim {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: var(--bg-canvas);
+  opacity: var(--scroll-stack-dim, 0);
+}
