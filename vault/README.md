@@ -102,9 +102,11 @@ review:
 links:
   - label: The post about it
     href: /writing/the-book
+isbn: 9780000000000
 cover:
   src: /library/the-book.webp
-  alt: The cover of The Book
+  source: https://covers.openlibrary.org/b/isbn/9780000000000-L.jpg
+  colour: "#7A3B3F"
 ---
 ```
 
@@ -118,7 +120,8 @@ cover:
 | `about` | no | one factual line about the work itself, printed under the author |
 | `read` | no | when you read it, in your words. Leave it off until you know |
 | `links` | no | a list of `label` and `href` pairs |
-| `cover` | no | `src` and `alt`. `src` is a path under `public/`, e.g. `/library/the-book.webp` |
+| `isbn` | no | the ISBN of the edition whose cover sits on the shelf |
+| `cover` | no | `src`, plus `source` (the covers.openlibrary.org URL the image came from) and `colour` (the cover's own colour, drawn as the spine's band). The plate is decorative, so there is no `alt`: the entry's name is the title |
 | `order` | no | a number for the shelf order. Lower comes first; ties sort by slug |
 
 The markdown body of a library note is not read. Put the review in the `review` list.

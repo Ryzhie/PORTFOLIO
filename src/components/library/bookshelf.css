@@ -89,6 +89,19 @@
   cursor: pointer;
 }
 
+/* The spine's cover-colour band: the colour the book itself carries, pulled
+   from its plate and clamped to a range both themes can see. It carries no
+   type, so it answers the shelf's "row of grey slabs" without touching the
+   contrast of anything that is read. */
+.lib-spine__band {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 12px;
+  background: var(--spine-colour);
+  border-block-end: 1px solid var(--border-rule-strong);
+}
+
 /* The page block, folded back from the right-hand edge of the spine. Its
    hairlines are the page edges, and they are why a book reads as a solid object
    rather than a card standing on its end. */
@@ -231,9 +244,9 @@
   background: var(--bg-elevated);
 }
 
-.lib-book__image {
-  width: 100%;
-  height: auto;
+.lib-book__plate {
+  inline-size: 100%;
+  max-inline-size: 240px;
   border: 1px solid var(--border-rule-strong);
 }
 
@@ -339,7 +352,13 @@
     justify-content: flex-start;
     padding: 16px;
     border-inline-start-width: 4px;
-    border-inline-start-color: var(--border-strong);
+    border-inline-start-color: var(--spine-colour, var(--border-strong));
+  }
+
+  /* On the stack the band becomes the 4px edge above: the colour is the same,
+     the strip it sat on would be a decorative bar on a full-width row. */
+  .lib-spine__band {
+    display: none;
   }
 
   .lib-spine::after {

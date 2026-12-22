@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Book, BookSection } from "@/content/library";
+import { HalftoneScan } from "@/components/certificate/HalftoneScan";
 import { spineShape } from "./shelf";
 
 /** How many books fit on one shelf before a new shelf is added under it. */
@@ -134,9 +135,13 @@ export function Bookshelf({
                         {
                           "--spine-w": `${shape.width}px`,
                           "--spine-h": `${shape.height}px`,
+                          "--spine-colour": book.cover?.colour,
                         } as React.CSSProperties
                       }
                     >
+                      {book.cover?.colour ? (
+                        <span className="lib-spine__band" aria-hidden="true" />
+                      ) : null}
                       <span className="lib-spine__text">
                         <span className="lib-spine__title text-small" dir="auto">
                           {book.title}
@@ -181,14 +186,16 @@ export function Bookshelf({
                   <div className="lib-book__spread">
                     <div className="lib-book__cover">
                       {book.cover ? (
-                        // A supplied photograph of the cover is evidence, so it sits
-                        // above the title rather than standing in for it.
-                        <img
+                        // A cover fetched from Open Library, printed through the
+                        // same halftone plate the certificate scans use. The
+                        // image is in the server HTML, so without scripting the
+                        // cover is still there. Decorative: the entry's name is
+                        // the title, so the plate prints with an empty alt.
+                        <HalftoneScan
                           src={book.cover.src}
-                          alt={book.cover.alt}
-                          loading="lazy"
-                          decoding="async"
-                          className="lib-book__image"
+                          alt=""
+                          aspect="2/3"
+                          className="lib-book__plate"
                         />
                       ) : null}
                       <h3
