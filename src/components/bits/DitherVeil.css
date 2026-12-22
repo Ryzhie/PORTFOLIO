@@ -6,61 +6,38 @@
   touch-action: pan-y;
 }
 
-/* The portrait is the server-rendered plate: it holds the hero before the
-   field is drawn and stays behind it if the canvas never arrives. */
+/* The plate's box. Its aspect is the portrait's own (1600 x 1551), so the field
+   and the still image underneath are framed identically — a reveal can never
+   land somewhere the portrait is not. */
+.dither-portrait {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The portrait is the server-rendered plate: it holds the hero before the field
+   is drawn, and it is the whole hero when the field is not allowed to run
+   (reduced motion, no WebGL2, no JavaScript). The field is opaque and sits over
+   it, so this opacity is only ever seen in those fallbacks. */
 .dither-poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: 100% 100%;
-  opacity: 0.55;
-  filter: grayscale(0.35) contrast(1.05);
+  object-fit: cover;
+  object-position: 50% 0;
+  opacity: 0.92;
 }
 
-.dither-canvas {
+.dither-field {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  opacity: 0;
-  transition: opacity 260ms var(--ease-out);
 }
 
-.dither-canvas[data-ready] {
+/* Without a canvas the still has to carry the frame on its own: the hero's
+   shade sits over the left of it, so the portrait keeps its own weight rather
+   than receding like a backdrop. */
+.dither-portrait[data-static] .dither-poster {
   opacity: 1;
-}
-
-/* On the paper ground the photograph would be a dark block behind a light
-   plate, so the poster steps back to a ghost. */
-[data-theme="paper"] .dither-poster {
-  opacity: 0.22;
-}
-
-@media (max-width: 759px) {
-  .dither-poster {
-    object-position: 50% 0;
-    opacity: 0.4;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dither-canvas {
-    transition: none;
-  }
-}
-
-/* In paper the plate is a stipple on the page ground rather than an inverted
-   photograph: the raster reads as a grey wash against light ink. */
-[data-theme="paper"] .dither-poster {
-  display: none;
-}
-
-[data-theme="paper"] .dither-veil {
-  background-color: var(--bg-canvas);
-  background-image: radial-gradient(var(--border-rule) 0.5px, transparent 0.6px);
-  background-size: 3px 3px;
 }

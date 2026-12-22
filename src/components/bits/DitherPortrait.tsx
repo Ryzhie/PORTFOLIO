@@ -1,0 +1,162 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+import DitherVeil from './DitherVeil';
+
+/* DitherPortrait — the hero plate, and the only place the site decides what a
+   visitor is allowed to run.
+ *
+ * The still portrait is the server's HTML and stays: it is what a reduced-motion
+ * visitor, a browser without WebGL2, and a page whose JavaScript never arrives
+ * all see. The field is mounted on top of it only when it can be, and it is
+ * opaque, so the still is never visible behind a running canvas.
+ *
+ * The colours are read from the live tokens rather than passed as literals, and
+ * re-read when the theme changes, so the plate inverts with the page instead of
+ * forcing the hero dark.
+ */
+
+type PortraitSource = { type: string; srcSet: string; sizes?: string };
+
+type DitherPortraitProps = {
+  src: string;
+  poster: string;
+  posterSrcSet?: string;
+  posterSources?: PortraitSource[];
+  posterPriority?: boolean;
+  alt: string;
+  revealSrc?: string;
+  tone?: 'alpha' | 'luminance';
+  fit?: 'contain' | 'cover';
+  pattern?: 'floyd' | 'atkinson' | 'bayer' | 'noise' | 'lines';
+  pixelSize?: number;
+  levels?: number;
+  palette?: 'duotone' | 'rgb';
+  contrast?: number;
+  brightness?: number;
+  revealRadius?: number;
+  softness?: number;
+  linger?: number;
+  rim?: number;
+  clickBurst?: boolean;
+  className?: string;
+};
+
+type Inks = { ink: string; paper: string; rim: string };
+
+export default function DitherPortrait({
+  src,
+  poster,
+  posterSrcSet,
+  posterSources,
+  posterPriority = false,
+  alt,
+  revealSrc,
+  tone = 'luminance',
+  fit = 'cover',
+  pattern = 'floyd',
+  pixelSize = 2,
+  levels = 2,
+  palette = 'duotone',
+  contrast = 1,
+  brightness = 0,
+  revealRadius = 132,
+  softness = 0.3,
+  linger = 0.8,
+  rim = 0,
+  clickBurst = true,
+  className = '',
+}: DitherPortraitProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [inks, setInks] = useState<Inks | null>(null);
+  const [field, setField] = useState(false);
+
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const webgl2 = (() => {
+      try {
+        const probe = document.createElement('canvas');
+        return Boolean(probe.getContext('webgl2'));
+      } catch {
+        return false;
+      }
+    })();
+    const sync = () => setField(webgl2 && !reduce.matches);
+    sync();
+    reduce.addEventListener('change', sync);
+    return () => reduce.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const read = () => {
+      const tokens = getComputedStyle(host);
+      const value = (name: string) => tokens.getPropertyValue(name).trim();
+      setInks({
+        ink: value('--bg-canvas'),
+        paper: value('--color-signal'),
+        rim: value('--accent-data'),
+      });
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={hostRef}
+      className={`dither-portrait ${className}`.trim()}
+      data-static={field ? undefined : ''}
+    >
+      <picture>
+        {(posterSources ?? []).map((source) => (
+          <source
+            key={source.type}
+            type={source.type}
+            srcSet={source.srcSet}
+            sizes={source.sizes ?? '100vw'}
+          />
+        ))}
+        <img
+          className="dither-poster"
+          src={poster}
+          srcSet={posterSrcSet}
+          sizes="100vw"
+          alt={alt}
+          decoding="async"
+          fetchPriority={posterPriority ? 'high' : undefined}
+        />
+      </picture>
+      {field && inks ? (
+        <DitherVeil
+          src={src}
+          revealSrc={revealSrc}
+          fit={fit}
+          pattern={pattern}
+          pixelSize={pixelSize}
+          levels={levels}
+          palette={palette}
+          inkColor={inks.ink}
+          paperColor={inks.paper}
+          rimColor={inks.rim}
+          contrast={contrast}
+          brightness={brightness}
+          revealRadius={revealRadius}
+          softness={softness}
+          linger={linger}
+          rim={rim}
+          clickBurst={clickBurst}
+          tone={tone}
+          className="dither-field"
+        />
+      ) : null}
+    </div>
+  );
+}
