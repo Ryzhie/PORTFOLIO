@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { routeMeta, routePaths, siteConfig } from "@/content/site";
 import { projects } from "@/content/projects";
 import { writingEntries } from "@/content/writing";
+import { projectsRevised, routeRevised } from "@/lib/updated";
 
 const CHANGE_FREQUENCY: Record<string, "weekly" | "monthly"> = {
   "/": "weekly",
@@ -15,14 +16,20 @@ const CHANGE_FREQUENCY: Record<string, "weekly" | "monthly"> = {
 };
 
 /**
- * Every route and record the site publishes.
+ * Every route and record the site publishes, with `lastmod` from the day the
+ * file behind it changed (see `src/lib/updated.ts`). A sitemap without
+ * `lastmod` tells a crawler what exists; one with it also tells a crawler what
+ * is worth re-reading.
+ *
+ * The status-filter routes are gone with the register's apparatus: a filter
+ * that only ever showed one record was a URL nobody needed to land on.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string) => new URL(path, siteConfig.url).toString();
-
   return [
     ...routePaths.map((path) => ({
       url: url(path),
+      lastModified: routeRevised(path),
       changeFrequency: CHANGE_FREQUENCY[path],
       priority: routeMeta[path].priority,
     })),
@@ -36,11 +43,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...projects.map((project) => ({
       url: url(`/projects/${project.slug}`),
+      lastModified: projectsRevised,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
     ...writingEntries.map((entry) => ({
       url: url(`/writing/${entry.slug}`),
+      lastModified: entry.dateISO,
       changeFrequency: "yearly" as const,
       priority: 0.5,
     })),

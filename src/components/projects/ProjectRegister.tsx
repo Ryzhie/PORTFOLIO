@@ -20,7 +20,10 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
               {entry.summary}
             </span>
             <span className="mt-4 block text-caption text-ink-muted md:hidden">
-              {[entry.status, entry.category, entry.year].filter(Boolean).join(", ")}
+              {entry.status}
+              {entry.category ? `, ${entry.category}` : ""}
+              {entry.year ? ", " : ""}
+              {entry.year && <time dateTime={entry.year}>{entry.year}</time>}
             </span>
           </span>
           <span className="hidden shrink-0 text-right md:block">
@@ -33,9 +36,9 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
               </span>
             )}
             {entry.year && (
-              <span className="mt-1 block font-mono text-caption text-ink-muted">
+              <time dateTime={entry.year} className="mt-1 block font-mono text-caption text-ink-muted">
                 {entry.year}
-              </span>
+              </time>
             )}
           </span>
         </div>

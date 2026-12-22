@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/dates";
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { SearchHit, WritingSummary } from "@/lib/writing-search";
@@ -80,6 +81,7 @@ function ResultRow({ hit }: { hit: SearchHit }) {
           </p>
         )}
         <p className="mt-4 text-caption text-ink-secondary">
+          <time dateTime={record.date}>{formatDay(record.date)}</time>.{" "}
           {record.minutes} min read. {record.topic}.
         </p>
       </div>
@@ -104,6 +106,7 @@ function LeadEntry({ record }: { record: WritingSummary }) {
 
       <p className="mt-4 text-caption text-ink-secondary">
         {record.date}. {record.minutes} min read.{" "}
+        <time dateTime={record.date}>{formatDay(record.date)}</time>.{" "}
         {record.firstEntry ? "First entry." : `${record.topic}.`}
       </p>
     </a>

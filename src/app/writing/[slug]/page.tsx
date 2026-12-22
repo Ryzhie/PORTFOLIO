@@ -6,6 +6,7 @@ import {
   writingEntries,
 } from "@/content/writing";
 import { writingMetadata } from "@/content/site";
+import { formatDay } from "@/lib/dates";
 import { ArticleBody, headingId } from "@/components/writing/ArticleBody";
 import { ArticleSidebar } from "@/components/writing/ArticleSidebar";
 import { SourceStack } from "@/components/writing/SourceStack";
@@ -57,12 +58,6 @@ export default async function WritingDetailPage({
       ? writingEntries[position + 1]
       : undefined;
 
-  const meta = [
-    entry.date,
-    `${readingMinutes(entry)} min read`,
-    entry.firstEntry ? "First entry" : entry.topic,
-  ].join(". ");
-
   return (
     <div className="relative">
       <ReadingProgress />
@@ -85,7 +80,11 @@ export default async function WritingDetailPage({
             {entry.excerpt}
           </p>
 
-          <p className="mt-8 text-caption text-ink-secondary">{meta}.</p>
+          <p className="mt-8 text-caption text-ink-secondary">
+            <time dateTime={entry.dateISO}>{formatDay(entry.dateISO)}</time>.{" "}
+            {readingMinutes(entry)} min read.{" "}
+            {entry.firstEntry ? "First entry" : entry.topic}.
+          </p>
         </header>
 
         <div className="mt-8 border-t border-rule pt-8">

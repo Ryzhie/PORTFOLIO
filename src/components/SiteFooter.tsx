@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/content/site";
+import { formatDay } from "@/lib/dates";
+import { siteUpdated } from "@/lib/updated";
 import { MotionToggle } from "./interaction/MotionToggle";
 import { RyzheMark } from "./RyzheMark";
 import { ShortcutsToggle } from "./interaction/ShortcutsToggle";
@@ -56,10 +58,23 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-rule pt-4 text-caption text-ink-muted sm:flex-row sm:justify-between">
-          {/* Two names, one line: the alias is the layer and the person is
-              the credit. No middle dot — it is a meta string, and the comma
-              says the same thing in prose. */}
-          <p>© 2026 Rishi Patel, RYZHE</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-4">
+            <p>© 2026 Rishi Patel, RYZHE</p>
+            {/* The newest day any page's copy changed, read from git rather
+                than typed here — see src/lib/updated.ts. */}
+            {siteUpdated && (
+              <p>
+                Last updated{" "}
+                <time dateTime={siteUpdated}>{formatDay(siteUpdated)}</time>.{" "}
+                <Link
+                  href={siteConfig.feed.path}
+                  className="tap underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                >
+                  {siteConfig.feed.label}
+                </Link>
+              </p>
+            )}
+          </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <ShortcutsToggle />
             <MotionToggle />

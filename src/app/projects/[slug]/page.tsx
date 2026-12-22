@@ -65,9 +65,12 @@ export default async function ProjectDetailPage({
                 </span>
               )}
               {project.year && (
-                <span className="font-mono text-caption tracking-wide text-ink-muted">
+                <time
+                  dateTime={project.year}
+                  className="font-mono text-caption tracking-wide text-ink-muted"
+                >
                   {project.year}
-                </span>
+                </time>
               )}
               {unfiledMeta.length > 0 && (
                 <span className="text-caption text-ink-muted">

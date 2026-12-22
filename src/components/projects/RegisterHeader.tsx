@@ -1,3 +1,6 @@
+import { formatDay } from "@/lib/dates";
+import { projectsRevised } from "@/lib/updated";
+
 /**
  * Shared header for the project register and its filtered status routes.
  */
@@ -10,6 +13,14 @@ export function RegisterHeader() {
         record behind it says what exists to look at &mdash; a repository, a
         file, a photograph &mdash; or that nothing does yet.
       </p>
+      {/* A record's own date is its year, printed on its row. This is the day
+          the register itself last changed, which is a different fact. */}
+      {projectsRevised && (
+        <p className="text-caption text-ink-muted">
+          Register last revised{" "}
+          <time dateTime={projectsRevised}>{formatDay(projectsRevised)}</time>.
+        </p>
+      )}
     </header>
   );
 }

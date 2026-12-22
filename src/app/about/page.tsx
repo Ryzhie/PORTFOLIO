@@ -1,6 +1,8 @@
 import { metadataFor, siteConfig } from "@/content/site";
 import Link from "next/link";
 import { aboutPage } from "@/content/about";
+import { Revised } from "@/components/Revised";
+import { routeRevised } from "@/lib/updated";
 import { ContactDock } from "@/components/about/ContactDock";
 import { ProfileCard } from "@/components/about/ProfileCard";
 import { Margin } from "@/components/bits/Margin";
@@ -152,6 +154,21 @@ export default function AboutPage() {
         </div>
         <ContactDock />
       </section>
+
+      <footer className="mt-16 border-t border-rule pt-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <p className="text-small text-ink-muted">A living snapshot.</p>
+            <Revised iso={routeRevised("/about")} />
+          </div>
+          <Link
+            href="/profile"
+            className="tap link-dotted text-small text-ink-secondary"
+          >
+            The formal record — Rishi Patel
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }
