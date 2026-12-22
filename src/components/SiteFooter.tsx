@@ -5,6 +5,7 @@ import { siteUpdated } from "@/lib/updated";
 import { MotionToggle } from "./interaction/MotionToggle";
 import { RyzheMark } from "./RyzheMark";
 import { ShortcutsToggle } from "./interaction/ShortcutsToggle";
+import { SoundsToggle } from "./interaction/SoundsToggle";
 
 const PAGES = siteConfig.allPages.filter((p) => p.href !== "/");
 
@@ -78,6 +79,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <ShortcutsToggle />
             <MotionToggle />
+            <SoundsToggle />
           </div>
         </div>
       </div>

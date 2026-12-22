@@ -9,7 +9,6 @@ import { ghostMark } from "@/content/mark";
 import { LayeredWord } from "./LayeredWord";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
 import { SquishSwitch } from "./interaction/SquishSwitch";
-import { SoundToggle } from "./interaction/SoundToggle";
 import { GlassSurface } from "./shell/GlassSurface";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
@@ -152,7 +151,6 @@ export function SiteHeader() {
                 label="Paper theme"
               />
             </span>
-            <SoundToggle />
             <Magnet className="shell-action">
               <BorderGlow>
                 <a
