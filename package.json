@@ -11,7 +11,8 @@
     "check:contrast": "node scripts/contrast.mjs",
     "dates": "node scripts/content-dates.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
-    "check:cursor": "node scripts/check-cursor.mjs"
+    "check:cursor": "node scripts/check-cursor.mjs",
+    "check:meta": "node scripts/check-meta.mjs"
   },
   "dependencies": {
     "cannon-es": "^0.20.0",

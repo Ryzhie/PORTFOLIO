@@ -11,13 +11,19 @@ import { LiminalCanvas } from "@/components/gallery/LiminalCanvas";
 import { Bookshelf } from "@/components/library/Bookshelf";
 import { EmptyShelf } from "@/components/library/EmptyShelf";
 import { MeshField } from "@/components/shell/MeshField";
-import { siteConfig } from "@/content/site";
 import { foldText } from "@/lib/writing-search";
 import "@/components/library/bookshelf.css";
 import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 
 export const instant = false;
+
+/**
+ * The cabinet publishes its own record: title, description, canonical address
+ * and the generated Gallery card. Without this export the route inherited the
+ * root metadata — home's title, description, canonical and OG image.
+ */
+export const metadata = metadataFor("/gallery");
 
 /**
  * The cabinet.
@@ -56,7 +62,6 @@ export default async function GalleryPage({
   const shelfBooks = filterBooks(books, query);
   const tags = Array.from(new Set(writingEntries.map((entry) => entry.topic)));
   const photographs = loadGalleryPhotographs();
-  const instagram = siteConfig.links.find((link) => link.label === "Instagram");
 
   return (
     <div data-page="gallery" className="mx-auto max-w-page px-4 py-16 md:px-8">
@@ -157,61 +162,34 @@ export default async function GalleryPage({
         </section>
       </div>
 
-      {/* The photographs: his picks, filed under vault/gallery/. Until they
-          arrive the frame says so — nothing scraped from anywhere, no stand-in
-          image, no invented caption. */}
-      <section aria-labelledby="photographs-heading" className="page-section mt-16 pt-8">
-        <h2 id="photographs-heading" className="display sw-arrive text-heading text-ink scroll-mt-24">
-          Photographs
-        </h2>
-        <p className="mt-4 max-w-measure text-small text-ink-secondary">
-          The liminal photographs he keeps picking out — the frame holds a
-          larger canvas, and the canvas pans.
-        </p>
-        {photographs.length > 0 ? (
+      {/* The photographs: his picks, filed under vault/gallery/. The canvas
+          and its drop-in are built and documented in vault/README.md, so the
+          section renders the day a note lands there. Until then it renders
+          nothing: an empty album is clutter, and the note below says what
+          waits. Nothing is scraped, no stand-in image, no invented caption. */}
+      {photographs.length > 0 && (
+        <section aria-labelledby="photographs-heading" className="page-section mt-16 pt-8">
+          <h2 id="photographs-heading" className="display sw-arrive text-heading text-ink scroll-mt-24">
+            Photographs
+          </h2>
+          <p className="mt-4 max-w-measure text-small text-ink-secondary">
+            The liminal photographs he keeps picking out — the frame holds a
+            larger canvas, and the canvas pans.
+          </p>
           <div className="mt-8">
             <LiminalCanvas photographs={photographs} />
           </div>
-        ) : (
-          <div className="mt-8 border border-dashed border-rule-strong p-8">
-            <p className="max-w-brief text-small text-ink-secondary">
-              The photographs arrive when the picks are made.
-            </p>
-            {instagram && (
-              <a
-                href={instagram.href}
-                target="_blank"
-                rel="noreferrer"
-                className="link-dotted page-link tap mt-4 inline-block break-all text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors"
-              >
-                <bdi>{instagram.value}</bdi>
-              </a>
-            )}
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      {/* Curations — the taste ledger: channels he follows, films he likes.
-          The lists are his to supply; the slots say so. */}
-      <section aria-labelledby="curations-heading" className="page-section mt-16 pt-8">
-        <h2 id="curations-heading" className="display sw-arrive text-heading text-ink">
-          Curations
-        </h2>
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
-          <div className="border border-dashed border-rule-strong p-8">
-            <p className="text-title text-ink">Channels I follow</p>
-            <p className="mt-4 max-w-brief text-small text-ink-secondary">
-              The list lands here when it is written.
-            </p>
-          </div>
-          <div className="border border-dashed border-rule-strong p-8">
-            <p className="text-title text-ink">Films I like</p>
-            <p className="mt-4 max-w-brief text-small text-ink-secondary">
-              The list lands here when it is written.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* The shelves in reserve. The photograph canvas is wired above and
+          waits for vault/gallery/; the curations slots sit parked in
+          `GalleryCurations` until the lists exist to fill them. The cabinet
+          carries one honest note instead of two empty albums. */}
+      <p className="mt-16 max-w-measure text-small text-ink-secondary">
+        Two more shelves — photographs and curations — appear when there is
+        something real to file.
+      </p>
 
       <p className="page-rule mt-16 border-t pt-8 text-small text-ink-secondary">
         Reading as a habit sits with the cube, the guitar and the radio on the{" "}

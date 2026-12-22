@@ -26,7 +26,7 @@ vertically centred with the RYZHE wordmark as a centred mast at its head (the sk
 | `/` | Who RYZHE is; the hero portrait and the lede. | wordmark | Home | home (violet signal) | home.png |
 | `/about` | What RYZHE is, how the work gets done, where it is pointed. | About | About | about (ochre) | about.png |
 | `/explorations` | The master: the three.js desk (pause on exit unchanged), the notebook, then **the hobbies group** (`#hobbies`) — the cube's 15.876 record and gauge, the guitar's standing-wave words, the two drawing scans, the music section with the Spotify plate, the reading shelf, the video slot, the astronomy open slot. | Explorations | Explorations | explorations (moss) | explorations.png |
-| `/gallery` | The master: search bar (`?q=`, server-side, JavaScript-off safe) + subject tag chips (`?tag=`), the writing cards, **the Library as a panel of the same page** (`#library`) with the bookshelf and its two sections, the photograph canvas (`vault/gallery/`, empty until the picks land — honest note + Instagram link), and the Curations open slots. | Gallery | Gallery | gallery (the rose value the writing page held) | gallery.png |
+| `/gallery` | The master: search bar (`?q=`, server-side, JavaScript-off safe) + subject tag chips (`?tag=`), the writing cards, **the Library as a panel of the same page** (`#library`) with the bookshelf and its two sections, and one archive note where the empty albums stood — "Two more shelves — photographs and curations — appear when there is something real to file." The photograph canvas is wired and hidden: the section renders the day a note lands in `vault/gallery/` (drop-in documented in `vault/README.md`); the Curations slots sit parked in `src/components/gallery/GalleryCurations.tsx` until the lists exist. | Gallery | Gallery | gallery (the rose value the writing page held) | gallery.png |
 | `/gallery/writing/<slug>` | One finished piece; record views live under the gallery. | — | — | gallery | gallery-writing-what-the-timer-measures.png |
 | `/journey` | **My Journey** — the formal record reframed: the metal record card, education, the path so far, the certificates shelf (19 scans + the held-back note), the skills ledger with its levels, the direction. Nothing deleted. | Journey | Journey | journey (the slate value the profile page held) | journey.png |
 | `/socials` | **The card, in the shell.** The rail returns; the footer stands down (its Pages column would repeat the rail, its Elsewhere column the card's own rows). Plate, letter, Add to contacts, copy-link, Elsewhere rows, site rows (Gallery / Explorations / Journey), address stub. Phone: `instagram://` / `x://` attempted first on a coarse pointer with a platform UA hint, web fallback ~1.2 s. | Socials | Socials | socials (the blue value the card route held) | socials.png |
@@ -98,3 +98,9 @@ on the book it named. No old page URL 404s.
 - `check:cursor`: 10 routes × 2 widths; the certificate-scan sample scrolls
   `/journey#certificates-heading`.
 - `check:contrast`: 7 page hues × 2 themes, AA everywhere; orphan hue = failure.
+- `check:meta`: 11 routes against a live server; each route carries its own
+  `<title>`, `og:title`, canonical and generated card, no string repeats the
+  brand ("RYZHE — RYZHE …"), and every `og:image:alt` is the title the
+  `og:title` publishes. The seven masters assert `routeMeta` exactly; the
+  three records assert title, canonical and image and only require a
+  description that is not home's.

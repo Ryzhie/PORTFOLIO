@@ -117,23 +117,6 @@ const shareImages: Record<string, string> = {
   "/gallery/writing/what-the-timer-measures": "/og/gallery-writing-what-the-timer-measures.png",
 };
 
-/** The generated card for an index route, or the index card for a record. */
-export function shareImageFor(path: string, section?: RoutePath) {
-  const url =
-    shareImages[path] ??
-    (section ? shareImages[section] : undefined) ??
-    "/opengraph-image.png";
-  return {
-    url,
-    width: 1200,
-    height: 630,
-    alt: `${siteConfig.name} — ${path === "/" ? siteConfig.title : path}`,
-  };
-}
-
-/** The site-wide fallback card, still used by the root metadata. */
-export const shareImage = shareImageFor("/");
-
 /**
  * The feed link that goes in the head of every route, so a reader can subscribe
  * from any page rather than only from the one that lists the archive.
@@ -249,6 +232,35 @@ export function pageTitle(path: RoutePath): string {
 }
 
 /**
+ * The generated card for an index route, or the index card for a record. The
+ * alt is the title the route publishes — the card draws that route's title —
+ * and a record page passes the full title it already built. The brand is
+ * `siteName`, never repeated inside the alt: the home card used to carry
+ * "RYZHE — RYZHE — Rishi Patel".
+ */
+export function shareImageFor(path: string, section?: RoutePath, alt?: string) {
+  const url =
+    shareImages[path] ??
+    (section ? shareImages[section] : undefined) ??
+    "/opengraph-image.png";
+  const label =
+    alt ??
+    (path === "/" ? siteConfig.title : undefined) ??
+    (routeMeta[path as RoutePath] ? pageTitle(path as RoutePath) : undefined) ??
+    (section ? pageTitle(section) : undefined) ??
+    `${siteConfig.name} — ${path}`;
+  return {
+    url,
+    width: 1200,
+    height: 630,
+    alt: label,
+  };
+}
+
+/** The site-wide fallback card, still used by the root metadata. */
+export const shareImage = shareImageFor("/");
+
+/**
  * Metadata for one route: its own title and description, its canonical URL,
  * and the Open Graph and Twitter cards that point at the generated image in
  * `src/app/opengraph-image.png`.
@@ -301,7 +313,7 @@ export function projectMetadata(project: {
       url: path,
       title: fullTitle,
       description: project.summary,
-      images: [shareImageFor(path)],
+      images: [shareImageFor(path, undefined, fullTitle)],
     },
     twitter: {
       card: "summary_large_image",
@@ -333,7 +345,7 @@ export function writingMetadata(entry: {
       url: path,
       title: fullTitle,
       description: entry.excerpt,
-      images: [shareImageFor(path)],
+      images: [shareImageFor(path, undefined, fullTitle)],
     },
     twitter: {
       card: "summary_large_image",
