@@ -37,6 +37,13 @@
   .es {
     min-height: 32px;
   }
+
+  /* A finger aims at the rail, not at a 16px band around it: the track is the
+     hit area, so it takes the height the control already claims. The rail and
+     the thumb are centred, so nothing moves. */
+  .es-track {
+    height: 32px;
+  }
 }
 
 .es-track {

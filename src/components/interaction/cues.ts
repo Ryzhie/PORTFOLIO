@@ -22,7 +22,7 @@ export interface LiveToast extends ToastInput {
   id: number;
 }
 
-const CONTROL = "a, button, [role='button'], summary, input, select, textarea, label";
+const CONTROL = "a, button, [role='button'], [role='slider'], summary, input, select, textarea, label";
 
 export async function writeClipboard(text: string) {
   try {
@@ -59,8 +59,6 @@ export function useInteractionCues({
   const on = soundOn && !calm;
 
   useEffect(() => {
-    if (!on) return;
-
     const onDown = (event: PointerEvent) => {
       const node = event.target as Element | null;
       if (!node || typeof node.closest !== "function") return;
@@ -72,7 +70,7 @@ export function useInteractionCues({
     };
 
     const onOver = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (!on || event.pointerType !== "mouse") return;
       const node = event.target as Element | null;
       if (!node || typeof node.closest !== "function") return;
       if (!node.closest("header nav a, header a[href], header button")) return;
@@ -120,9 +118,22 @@ export function useInteractionCues({
   return { copy };
 }
 
-export function useFirstGesture(onFirst: () => void) {
+/**
+ * The page's first gesture does two things, and they cannot share an event.
+ *
+ * The engine starts on `pointerdown`, synchronously: iOS grants an AudioContext
+ * a start only from inside a trusted event, and a phone emits no hover, so the
+ * tap that lands is the only chance there is — deferring it even one render
+ * meant the first tap was always silent. The prefs change that mounts the
+ * header's sound control still happens on `pointerup`, for the reason below.
+ */
+export function useFirstGesture(onFirst: () => void, onPress?: () => void) {
   const fired = useRef(false);
   useEffect(() => {
+    const press = () => {
+      if (fired.current) return;
+      onPress?.();
+    };
     const fire = () => {
       if (fired.current) return;
       fired.current = true;
@@ -133,13 +144,17 @@ export function useFirstGesture(onFirst: () => void) {
     // out from under the pointer before the click was dispatched, so the first
     // click on a header link landed on the nav and went nowhere. pointerup is
     // still inside the gesture, so the audio unlock still counts.
+    document.addEventListener("pointerdown", press, { capture: true, passive: true });
+    document.addEventListener("touchstart", press, { capture: true, passive: true });
     document.addEventListener("pointerup", fire, { capture: true, once: true });
     document.addEventListener("keydown", fire, { capture: true, once: true });
     return () => {
+      document.removeEventListener("pointerdown", press, { capture: true });
+      document.removeEventListener("touchstart", press, { capture: true });
       document.removeEventListener("pointerup", fire, { capture: true });
       document.removeEventListener("keydown", fire, { capture: true });
     };
-  }, [onFirst]);
+  }, [onFirst, onPress]);
 }
 
 export function useSoundBridge(soundOn: boolean, calm: boolean) {
