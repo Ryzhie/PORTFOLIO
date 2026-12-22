@@ -389,6 +389,18 @@ vec2 imageUv(vec2 uv) {
   return (uv - 0.5) * uCover + 0.5 + uOffset;
 }
 
+/* imageUv gives the CSS window in top-down image fractions, the convention
+   the still's object-position uses. Two mirrors separate it from an image
+   texture: the frame's uv runs y-up while the window is read top-down, and
+   image textures (tImage, tReveal) are uploaded with ogl's default flipY, so
+   their texture space runs bottom-up. Mirror both here, once, for every
+   image-texture consumer. tTone and the diffusion canvas upload flipY:false
+   and keep top-down sampling. */
+vec2 imageSampleUv(vec2 uv) {
+  vec2 f = imageUv(vec2(uv.x, 1.0 - uv.y));
+  return vec2(f.x, 1.0 - f.y);
+}
+
 float within(vec2 p) {
   vec2 s = step(vec2(0.0), p) * step(p, vec2(1.0));
   return s.x * s.y;
@@ -440,7 +452,7 @@ void main() {
   } else if (uToneMap > 0.5) {
     level = quantize(vec3(gradeScalar(texture(tTone, sampleUv).r) * framed), t);
   } else {
-    vec4 s4 = textureLod(tImage, sampleUv, uLod);
+    vec4 s4 = textureLod(tImage, imageSampleUv(cellUv), uLod);
     vec3 base = mix(s4.rgb, s4.rgb * s4.a, uCutout);
     level = quantize(toned(mix(uMatte, base, framed)), t);
   }
@@ -448,17 +460,18 @@ void main() {
   vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
 
   vec2 photoUv = imageUv(vUv);
+  vec2 photoTex = imageSampleUv(vUv);
   vec3 photo;
   if (uCutout > 0.5) {
-    vec3 resolved = mix(uInk, texture(tImage, photoUv).rgb, texture(tImage, photoUv).a);
+    vec3 resolved = mix(uInk, texture(tImage, photoTex).rgb, texture(tImage, photoTex).a);
     if (uToneMap > 0.5) resolved = mix(uInk, uPaper, gradeScalar(texture(tTone, photoUv).r));
     if (uReveal > 0.5) {
-      vec4 rev = texture(tReveal, photoUv);
+      vec4 rev = texture(tReveal, photoTex);
       resolved = mix(resolved, rev.rgb, rev.a);
     }
     photo = mix(uInk, resolved, within(photoUv));
   } else {
-    vec3 raw = texture(tImage, photoUv).rgb;
+    vec3 raw = texture(tImage, photoTex).rgb;
     vec3 backdrop = mix(uInk, uPaper, toned(uMatte));
     float plain = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
     photo = mix(mix(uInk, backdrop, uKey), mix(raw, backdrop, plain), within(photoUv));
