@@ -2,7 +2,18 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getWritingBySlug, writingEntries } from "@/content/writing";
+import { writingMetadata } from "@/content/site";
 import { ScrollRuler } from "@/components/bits/ScrollRuler";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const entry = getWritingBySlug(slug);
+  return entry ? writingMetadata(entry) : {};
+}
 
 export function generateStaticParams() {
   return writingEntries.map((w) => ({ slug: w.slug }));

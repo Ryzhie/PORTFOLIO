@@ -1,8 +1,22 @@
+import type { Metadata, Viewport } from "next";
+
+/**
+ * Everything the site says about itself in one place: the name, the canonical
+ * origin, the contact routes, and the title and description each route
+ * publishes. A route imports from here instead of hard-coding a string, so a
+ * change of address or wording is a one-line edit.
+ */
+
 export const siteConfig = {
   name: "RYZHE",
   pronunciation: "rise",
   owner: "Rishi Patel",
+  title: "RYZHE — Rishi Patel",
   tagline: "Curiosity across disciplines, documented as it evolves.",
+  description:
+    "Rishi Patel's living archive: a running record of what he is building, reading and measuring across engineering, computing, physics and mathematics.",
+  url: "https://ryzhe.vercel.app",
+  locale: "en_GB",
   location: "United Kingdom",
   stage: "Year 12 Student · Sixth Form",
   nav: [
@@ -39,3 +53,209 @@ export const siteConfig = {
     },
   ],
 } as const;
+
+/**
+ * The 1200x630 card at `src/app/opengraph-image.png`. Every route names it
+ * explicitly: a page that declares its own `openGraph` replaces the one it
+ * would otherwise inherit, so the image has to travel with it.
+ */
+export const shareImage = {
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  alt: "RYZHE, the living archive of Rishi Patel, on a dark field of violet interference contours.",
+} as const;
+
+export type RoutePath = "/" | "/projects" | "/writing" | "/profile" | "/about";
+
+export const routeMeta: Record<
+  RoutePath,
+  { title: string; description: string; priority: number }
+> = {
+  "/": {
+    title: siteConfig.title,
+    description: siteConfig.description,
+    priority: 1,
+  },
+  "/projects": {
+    title: "Projects",
+    description:
+      "Field notes on practical work — local language models, an Arch daily driver, a jailbroken Kindle, bench practice — each labelled with how far it actually got.",
+    priority: 0.9,
+  },
+  "/writing": {
+    title: "Writing",
+    description:
+      "Essays and short notes, published when they are finished rather than to fill a page.",
+    priority: 0.7,
+  },
+  "/profile": {
+    title: "Profile",
+    description:
+      "The formal record: A-Level subjects, GCSE results, work experience, skills and the pathways under consideration.",
+    priority: 0.8,
+  },
+  "/about": {
+    title: "About",
+    description:
+      "What RYZHE is, the interests around it, and what is happening now.",
+    priority: 0.6,
+  },
+};
+
+export const routePaths = Object.keys(routeMeta) as RoutePath[];
+
+/** The title a route publishes, with the site name appended. */
+export function pageTitle(path: RoutePath): string {
+  return path === "/"
+    ? siteConfig.title
+    : `${routeMeta[path].title} — ${siteConfig.name}`;
+}
+
+/**
+ * Metadata for one route: its own title and description, its canonical URL,
+ * and the Open Graph and Twitter cards that point at the generated image in
+ * `src/app/opengraph-image.png`.
+ */
+export function metadataFor(path: RoutePath): Metadata {
+  const { title, description } = routeMeta[path];
+  const fullTitle = pageTitle(path);
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: path === "/" ? { absolute: title } : title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      url: path,
+      title: fullTitle,
+      description,
+      images: [shareImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images: [shareImage],
+    },
+  };
+}
+
+/** Metadata for one field note, so no two project pages share a title. */
+export function projectMetadata(project: {
+  slug: string;
+  title: string;
+  summary: string;
+}): Metadata {
+  const path = `/projects/${project.slug}`;
+  const fullTitle = `${project.title} — ${siteConfig.name}`;
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: project.title,
+    description: project.summary,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      url: path,
+      title: fullTitle,
+      description: project.summary,
+      images: [shareImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: project.summary,
+      images: [shareImage],
+    },
+  };
+}
+
+/** Metadata for one piece of writing. */
+export function writingMetadata(entry: {
+  slug: string;
+  title: string;
+  excerpt: string;
+}): Metadata {
+  const path = `/writing/${entry.slug}`;
+  const fullTitle = `${entry.title} — ${siteConfig.name}`;
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: entry.title,
+    description: entry.excerpt,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      url: path,
+      title: fullTitle,
+      description: entry.excerpt,
+      images: [shareImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: entry.excerpt,
+      images: [shareImage],
+    },
+  };
+}
+
+/**
+ * The root metadata every route inherits. The root layout should export this
+ * as its `metadata` so the canonical origin, the site name and the default
+ * card are set once.
+ */
+export const rootMetadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.title,
+    template: `%s — ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.owner, url: siteConfig.url }],
+  creator: siteConfig.owner,
+  publisher: siteConfig.owner,
+  formatDetection: { telephone: false, address: false, email: false },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+    url: "/",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [shareImage],
+  },
+};
+
+/** The two page grounds, for the browser chrome around the page. */
+export const themeColorByTheme = {
+  dark: "#07070A",
+  paper: "#F6F5F1",
+} as const;
+
+/**
+ * Viewport settings. The site's theme is a visitor choice stored in
+ * `localStorage`, not an OS preference, so the static `theme-color` is the
+ * default ground; the theme toggle should update the tag when it switches.
+ */
+export const siteViewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  colorScheme: "dark light",
+  themeColor: themeColorByTheme.dark,
+};

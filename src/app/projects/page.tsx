@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
+import { metadataFor } from "@/content/site";
 import { projects } from "@/content/projects";
 import { ProjectsFilterClient } from "@/components/ProjectsFilterClient";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description:
-    "A living archive of practical work, technical investigations, and ongoing experiments.",
-};
+export const metadata = metadataFor("/projects");
 
 export default function ProjectsPage() {
   return (
