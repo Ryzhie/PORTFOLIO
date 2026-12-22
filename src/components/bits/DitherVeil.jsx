@@ -341,6 +341,7 @@ uniform sampler2D tTone;
 uniform sampler2D tReveal;
 uniform vec2 uResolution;
 uniform vec2 uCover;
+uniform vec2 uOffset;
 uniform float uLod;
 uniform float uCell;
 uniform int uPattern;
@@ -385,7 +386,7 @@ float engraving(vec2 cell) {
 }
 
 vec2 imageUv(vec2 uv) {
-  return (uv - 0.5) * uCover + 0.5;
+  return (uv - 0.5) * uCover + 0.5 + uOffset;
 }
 
 float within(vec2 p) {
@@ -536,6 +537,7 @@ const DitherVeil = ({
   const settingsRef = useRef(null);
   const wakeRef = useRef(() => {});
   const wakeSignatureRef = useRef('');
+  const focusRef = useRef([0.5, 0.5]);
   const toneRef = useRef(tone);
 
   settingsRef.current = {
@@ -661,6 +663,7 @@ const DitherVeil = ({
       tReveal: { value: revealTexture },
       uResolution: { value: [1, 1] },
       uCover: { value: [1, 1] },
+      uOffset: { value: [0, 0] },
       uLod: { value: 0 },
       uCell: { value: 3 },
       uPattern: { value: 0 },
@@ -715,6 +718,16 @@ const DitherVeil = ({
     const applyLayout = () => {
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
+      /* The framing is a CSS decision: the plate sets --portrait-focus-x/y and
+         the still's object-position reads the same pair, so the field and the
+         still can never frame the drawing differently. Read it on every resize. */
+      const css = getComputedStyle(container);
+      const fx = parseFloat(css.getPropertyValue('--portrait-focus-x'));
+      const fy = parseFloat(css.getPropertyValue('--portrait-focus-y'));
+      focusRef.current = [
+        Number.isFinite(fx) ? fx / 100 : 0.5,
+        Number.isFinite(fy) ? fy / 100 : 0.5
+      ];
       renderer.setSize(width, height);
       viewUniforms.uResolution.value = [canvas.width, canvas.height];
       maskUniforms.uSize.value = [width, height];
@@ -752,6 +765,8 @@ const DitherVeil = ({
         s.contrast,
         s.brightness,
         s.fit,
+        focusRef.current[0].toFixed(3),
+        focusRef.current[1].toFixed(3),
         s.tone === 'alpha' ? 'tone' : 'rgb',
         cols,
         rows,
@@ -777,8 +792,11 @@ const DitherVeil = ({
       const source = s.tone === 'alpha' && toneMap ? toneMap : image;
       const w = cols / Math.max(cx, 0.0001);
       const h = rows / Math.max(cy, 0.0001);
+      const [fx, fy] = focusRef.current;
+      const ox = -(fx - 0.5) * (1 - cx) * w;
+      const oy = -(fy - 0.5) * (1 - cy) * h;
       samplerContext.clearRect(0, 0, cols, rows);
-      if (source) samplerContext.drawImage(source, (cols - w) / 2, (rows - h) / 2, w, h);
+      if (source) samplerContext.drawImage(source, (cols - w) / 2 + ox, (rows - h) / 2 + oy, w, h);
       const grade = (v) =>
         Math.pow(
           Math.min(1, Math.max(0, (v - 0.5) * s.contrast + 0.5 + s.brightness)),
@@ -886,6 +904,9 @@ const DitherVeil = ({
           image.naturalHeight,
           s.fit === 'contain'
         );
+        const [fx, fy] = focusRef.current;
+        const [cx, cy] = viewUniforms.uCover.value;
+        viewUniforms.uOffset.value = [(fx - 0.5) * (1 - cx), (fy - 0.5) * (1 - cy)];
       }
       let patternIndex = ORDERED[s.pattern] ?? 0;
       if (KERNELS[s.pattern]) {

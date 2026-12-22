@@ -879,21 +879,33 @@ summary,
   transform: translateY(-0.2em);
 }
 
-/* The plate sits on the right at the portrait's own aspect, and on a phone it
-   takes the top two thirds so the wordmark never crosses the face. */
+/* The plate sits on the right at the portrait's own aspect on a desktop. On a
+   phone the same drawing is reframed to a bust: the plate is its own shorter box
+   (wider than the drawing, so `cover` crops the lower body) and the focus pair
+   below shifts that crop up to the hairline and slightly right, so head, neck
+   and the top of the T-shirt sit in the frame instead of a floating face.
+   `--portrait-focus-x/y` are read by both the still's object-position and the
+   dither field, so the two can never frame the drawing differently. The desktop
+   plate keeps the portrait's own aspect and is unchanged. */
 .hero-plate {
   position: absolute;
   top: 0;
-  right: 0;
+  right: -3%;
   width: 100%;
-  height: 66%;
+  height: auto;
+  aspect-ratio: 1258 / 1000;
+  --portrait-focus-x: 50%;
+  --portrait-focus-y: 10%;
 }
 
 @media (min-width: 760px) {
   .hero-plate {
+    right: 0;
     height: 100%;
     width: auto;
     aspect-ratio: 1600 / 1551;
+    --portrait-focus-x: 50%;
+    --portrait-focus-y: 50%;
   }
 }
 
