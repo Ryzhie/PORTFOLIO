@@ -20,22 +20,40 @@ export const siteConfig = {
   locale: "en_GB",
   location: "United Kingdom",
   stage: "Year 12 student, Sixth Form",
-  // Four destinations. The wordmark carries the index; the profile is the
-  // record and the hobbies are the half of the site nobody grades.
-  nav: [
-    { href: "/projects", label: "Projects" },
-    { href: "/writing", label: "Writing" },
-    { href: "/hobbies", label: "Hobbies" },
-    { href: "/profile", label: "Profile" },
+  // The navigation is the two-layer identity, shown rather than explained:
+  // RYZHE is the personal and creative layer, Rishi Patel is the professional
+  // record inside it. One bar, two labelled groups, no ninth link — `/links`
+  // is the NFC landing page and lives in the footer only.
+  navGroups: [
+    {
+      label: "RYZHE",
+      links: [
+        { href: "/about", label: "About" },
+        { href: "/explorations", label: "Explorations" },
+        { href: "/writing", label: "Writing" },
+        { href: "/library", label: "Library" },
+        { href: "/hobbies", label: "Hobbies" },
+      ],
+    },
+    {
+      label: "Rishi Patel",
+      links: [
+        { href: "/projects", label: "Projects" },
+        { href: "/profile", label: "Profile" },
+      ],
+    },
   ],
   // The complete map, kept in the footer where an index belongs.
   allPages: [
     { href: "/", label: "Home" },
-    { href: "/projects", label: "Projects" },
+    { href: "/about", label: "About" },
+    { href: "/explorations", label: "Explorations" },
     { href: "/writing", label: "Writing" },
+    { href: "/library", label: "Library" },
     { href: "/hobbies", label: "Hobbies" },
+    { href: "/projects", label: "Projects" },
     { href: "/profile", label: "Profile" },
-    { href: "/about", label: "About RYZHE" },
+    { href: "/links", label: "Links" },
   ],
   links: [
     {
@@ -128,6 +146,41 @@ export const routeMeta: Record<
 };
 
 export const routePaths = Object.keys(routeMeta) as RoutePath[];
+
+/**
+ * The page each route draws its colour from. Every route carries a hue of its
+ * own inside one system; the hue itself lives in `globals.css` as `--hue-<key>`
+ * and is measured there by `npm run check:contrast`, which reads this map, so a
+ * route added without a hue fails the check instead of rendering in the
+ * fallback accent. Adding a route means adding a line here and a pair of
+ * measured hues there — that is the whole contract.
+ */
+export const pageKeys = {
+  "/": "home",
+  "/about": "about",
+  "/explorations": "explorations",
+  "/writing": "writing",
+  "/library": "library",
+  "/hobbies": "hobbies",
+  "/projects": "projects",
+  "/profile": "profile",
+  "/links": "links",
+} as const;
+
+export type PageKey = (typeof pageKeys)[keyof typeof pageKeys];
+
+/** Longest first, so `/projects/stata` finds `/projects` and never `/`. */
+const PAGE_ROUTES = (Object.entries(pageKeys) as [string, PageKey][])
+  .filter(([path]) => path !== "/")
+  .sort((a, b) => b[0].length - a[0].length);
+
+/** The page a pathname belongs to: a record page keeps the hue of its index. */
+export function pageKeyFor(pathname: string): PageKey {
+  for (const [path, key] of PAGE_ROUTES) {
+    if (pathname === path || pathname.startsWith(`${path}/`)) return key;
+  }
+  return "home";
+}
 
 /** The title a route publishes, with the site name appended. */
 export function pageTitle(path: RoutePath): string {

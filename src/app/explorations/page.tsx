@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { shareImage, siteConfig } from "@/content/site";
 import { ExplorationsIndex } from "@/components/explorations/ExplorationsIndex";
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
 export default function ExplorationsPage() {
   return (
     <div
-      style={{ "--page-hue": "var(--page-moss)" } as CSSProperties}
+      data-page="explorations"
       className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8"
     >
       <ExplorationsIndex />

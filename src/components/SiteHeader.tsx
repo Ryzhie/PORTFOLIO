@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { siteConfig } from "@/content/site";
+import { pageKeyFor, siteConfig } from "@/content/site";
 import { ghostMark } from "@/content/mark";
 import { LayeredWord } from "./LayeredWord";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
@@ -14,7 +14,7 @@ import { GlassSurface } from "./shell/GlassSurface";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
 
-const NAV_ITEMS = siteConfig.nav;
+const NAV_GROUPS = siteConfig.navGroups;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -34,6 +34,15 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  /* The hue the page is drawn in. It normally belongs on the route's own
+     wrapper, which is below this header, so the shell also declares it on the
+     document element: the header's active rule, and every component on a route
+     that has not carried `data-page` itself yet, then reads one property. */
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.page = pageKeyFor(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     setOpen(false);
@@ -83,21 +92,44 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={settled ? undefined : false}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={`tap relative text-small transition-colors ${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+          {/* Two layers, one bar. RYZHE is the person's own layer and it is set
+              quiet; Rishi Patel is the record inside it and it is set in the
+              display face at medium weight. The names do the explaining. */}
+          <nav aria-label="Primary" className="hidden items-baseline gap-8 lg:flex">
+            {NAV_GROUPS.map((group, groupIndex) => (
+              <div
+                key={group.label}
+                role="group"
+                aria-labelledby={`nav-group-${groupIndex}`}
+                className={`flex items-baseline gap-4 ${groupIndex > 0 ? "border-l border-rule pl-8" : ""}`}
               >
-                {item.label}
                 <span
-                  aria-hidden="true"
-                  className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
-                />
-              </Link>
+                  id={`nav-group-${groupIndex}`}
+                  className="text-caption whitespace-nowrap uppercase tracking-wide text-ink-muted"
+                >
+                  {group.label}
+                </span>
+                <ul className="flex items-baseline gap-4">
+                  {group.links.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        prefetch={settled ? undefined : false}
+                        aria-current={isActive(item.href) ? "page" : undefined}
+                        className={`tap relative whitespace-nowrap text-small transition-colors ${
+                          groupIndex > 0 ? "font-display font-medium " : ""
+                        }${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+                      >
+                        {item.label}
+                        <span
+                          aria-hidden="true"
+                          className={`page-mark absolute -bottom-1 left-0 h-px w-full origin-left transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </nav>
 
@@ -133,7 +165,7 @@ export function SiteHeader() {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="p-1 text-ink md:hidden"
+              className="p-1 text-ink lg:hidden"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -143,22 +175,39 @@ export function SiteHeader() {
         {open && (
           <nav
             id="site-menu"
-            className="shell-header__menu pb-4 pt-2 md:hidden"
+            className="shell-header__menu pb-4 pt-2 lg:hidden"
             aria-label="Mobile"
           >
-            <ul className="flex flex-col">
-              {siteConfig.allPages.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={pathname === item.href ? "page" : undefined}
-                    className={`block py-2 text-small ${pathname === item.href ? "text-ink" : "text-ink-muted"}`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {NAV_GROUPS.map((group, groupIndex) => (
+              <div
+                key={group.label}
+                role="group"
+                aria-labelledby={`menu-group-${groupIndex}`}
+                className={groupIndex > 0 ? "mt-4 border-t border-rule pt-4" : ""}
+              >
+                <p
+                  id={`menu-group-${groupIndex}`}
+                  className="text-caption uppercase tracking-wide text-ink-muted"
+                >
+                  {group.label}
+                </p>
+                <ul className="mt-2 flex flex-col">
+                  {group.links.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive(item.href) ? "page" : undefined}
+                        className={`block py-2 text-small ${
+                          groupIndex > 0 ? "font-display font-medium " : ""
+                        }${isActive(item.href) ? "text-ink" : "text-ink-muted"}`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
         )}
       </GlassSurface>
