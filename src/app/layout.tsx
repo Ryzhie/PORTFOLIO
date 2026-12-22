@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { rootMetadata, siteViewport } from "@/content/site";
+import { rootMetadata, siteViewport, themeColorByTheme } from "@/content/site";
 import "./globals.css";
 import "@/components/shell/shell.css";
 import "@/components/interaction/ElasticSlider.css";
@@ -20,7 +20,7 @@ export const viewport: Viewport = siteViewport;
  * chose paper gets a dark flash on every navigation. React effects run too
  * late for that, so this runs synchronously in the head.
  */
-const themeBoot = `(function(){try{var t=localStorage.getItem("ryzhe:theme");if(t!=="paper"&&t!=="dark")t="dark";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t==="paper"?"light":"dark";}catch(e){}})();`;
+const themeBoot = `(function(){try{var t=localStorage.getItem("ryzhe:theme");if(t!=="paper"&&t!=="dark")t="dark";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t==="paper"?"light":"dark";var c=t==="paper"?"${themeColorByTheme.paper}":"${themeColorByTheme.dark}";var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.setAttribute("name","theme-color");document.head.appendChild(m);}m.setAttribute("content",c);}catch(e){}})();`;
 
 export default function RootLayout({
   children,

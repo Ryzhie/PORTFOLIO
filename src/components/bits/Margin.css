@@ -59,9 +59,11 @@
   transition: color var(--dur-hover) ease, border-color var(--dur-hover) ease;
 }
 
-.mq-close:hover {
-  color: var(--text-ink);
-  border-color: var(--border-rule);
+@media (hover: hover) and (pointer: fine) {
+  .mq-close:hover {
+    color: var(--text-ink);
+    border-color: var(--border-rule);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

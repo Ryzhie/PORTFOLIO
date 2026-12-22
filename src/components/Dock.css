@@ -36,8 +36,10 @@
   display: none;
 }
 
-.dock-root:hover::before {
-  display: block;
+@media (hover: hover) and (pointer: fine) {
+  .dock-root:hover::before {
+    display: block;
+  }
 }
 
 .dock-root[data-side="bottom"] {
@@ -128,9 +130,14 @@
   font: inherit;
 }
 
-.dock-item:hover,
 .dock-item:focus-visible {
   z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-item:hover {
+    z-index: 1;
+  }
 }
 
 .dock-item[data-hop] .dock-label {
@@ -266,10 +273,16 @@
     transform 160ms var(--ease-out);
 }
 
-.dock-item:hover .dock-label,
 .dock-item:focus-visible .dock-label {
   opacity: 1;
   transform: translate(var(--label-hx), var(--label-hy));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-item:hover .dock-label {
+    opacity: 1;
+    transform: translate(var(--label-hx), var(--label-hy));
+  }
 }
 
 .dock-label[data-side="bottom"] {
@@ -461,4 +474,12 @@
 .dock-menu-list:focus-visible {
   outline: 2px solid var(--color-signal);
   outline-offset: 3px;
+}
+
+/* Magnification is a fine-pointer effect; on touch the dock is four links, and
+   a swipe that starts on it has to scroll the page. */
+@media (pointer: coarse) {
+  .dock-root {
+    touch-action: pan-y;
+  }
 }

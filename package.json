@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "check:contrast": "node scripts/contrast.mjs",
-    "dates": "node scripts/content-dates.mjs"
+    "dates": "node scripts/content-dates.mjs",
+    "check:mobile": "node scripts/check-mobile.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

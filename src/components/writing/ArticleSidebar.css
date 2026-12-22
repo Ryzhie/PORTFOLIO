@@ -44,8 +44,10 @@
   transition: color 180ms ease;
 }
 
-.article-nav-item a:hover {
-  color: var(--text-ink);
+@media (hover: hover) and (pointer: fine) {
+  .article-nav-item a:hover {
+    color: var(--text-ink);
+  }
 }
 
 .article-nav-item a[aria-current] {

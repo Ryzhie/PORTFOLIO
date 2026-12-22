@@ -82,10 +82,16 @@
     background-color var(--dur-hover) var(--ease-out);
 }
 
-.gi-icon:hover .gi-glass,
 .gi-icon:focus-visible .gi-glass {
   border-color: var(--border-strong);
   background: var(--bg-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gi-icon:hover .gi-glass {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
 }
 
 .gi-face {
@@ -133,10 +139,16 @@
     transform var(--dur-hover) var(--ease-out);
 }
 
-.gi-icon:hover .gi-label--hover,
 .gi-icon:focus-visible .gi-label--hover {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gi-icon:hover .gi-label--hover {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

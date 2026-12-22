@@ -12,7 +12,7 @@ export function ToastHost({
 }) {
   if (!toasts.length) return null;
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-66 flex flex-col-reverse items-end gap-2 sm:bottom-8 sm:right-8">
+    <div className="toast-host pointer-events-none fixed z-66 flex flex-col-reverse items-end gap-2">
       {toasts.map((toast) => (
         <SwipeToast
           key={toast.id}

@@ -214,8 +214,10 @@
   cursor: grabbing;
 }
 
-.ff[data-open] .ff-pill:hover {
-  scale: 1.05;
+@media (hover: hover) and (pointer: fine) {
+  .ff[data-open] .ff-pill:hover {
+    scale: 1.05;
+  }
 }
 
 .ff[data-open] .ff-pill:active {

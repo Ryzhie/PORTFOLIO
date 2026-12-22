@@ -14,16 +14,29 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.es:hover,
 .es[data-active],
 .es:focus-visible {
   color: var(--text-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .es:hover {
+    color: var(--text-ink);
+  }
 }
 
 .es-icon {
   display: inline-flex;
   flex: none;
   pointer-events: none;
+}
+
+/* A slider is dragged, not tapped: 24px is the floor for a target and the
+   wrong size for a track a thumb has to find. */
+@media (pointer: coarse) {
+  .es {
+    min-height: 32px;
+  }
 }
 
 .es-track {

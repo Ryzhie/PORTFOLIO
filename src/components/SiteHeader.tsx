@@ -171,7 +171,7 @@ export function SiteHeader() {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="p-1 text-ink lg:hidden"
+              className="shell-header__menu-button lg:hidden"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>

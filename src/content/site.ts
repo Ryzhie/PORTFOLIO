@@ -372,6 +372,15 @@ export const themeColorByTheme = themeColor as { dark: string; paper: string };
 export const siteViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  /* Zoom is a visitor's to use: neither `maximumScale` nor `userScalable` is
+     set, and no field on the site needs the iOS focus zoom suppressed.
+     `cover` lets the plate and the page paint under the notch and the home
+     indicator; the shell pads its content back out with `env()`. */
+  viewportFit: "cover",
+  /* Android shrinks the layout viewport for the keyboard rather than sliding
+     the page up behind it, so the field that takes focus stays where the
+     screen is. */
+  interactiveWidget: "resizes-content",
   colorScheme: "dark light",
   themeColor: themeColorByTheme.dark,
 };

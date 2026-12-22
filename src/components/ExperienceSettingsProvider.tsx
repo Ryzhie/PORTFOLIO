@@ -10,6 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { cue } from "./interaction/sound";
 import { usePrefs } from "./interaction/prefs";
+import themeColor from "../../theme-color.json";
 
 export type ThemeMode = "dark" | "paper";
 
@@ -87,6 +88,11 @@ export function ExperienceSettingsProvider({
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.style.colorScheme = theme === "paper" ? "light" : "dark";
+    // The status bar is painted from this tag, not from the page, so a phone
+    // in paper keeps a dark bar until the tag follows the theme.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "paper" ? themeColor.paper : themeColor.dark);
   }, [theme]);
 
   // Every tick in the app routes through the one interaction engine, so the

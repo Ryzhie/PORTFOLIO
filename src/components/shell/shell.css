@@ -96,6 +96,31 @@
   pointer-events: none;
 }
 
+/* ── the phone drops the two most expensive layers ────────────────────────
+   Frame deltas at 390x844, 3x, 4x CPU throttle, scrolling / from the top to
+   the foot. The first row is what both layers cost before this rule:
+
+     with both layers        p50 44ms  p90 124ms
+     without the rim         p50 32ms  p90  62ms
+     without rim and band    p50 18ms  p90  33ms
+     with this rule shipped  p50 21ms  p90  50ms
+
+   A displaced backdrop-filter over a scrolling page is re-rastered every
+   frame, and a 30px lens rim at phone scale is a detail nobody can see; the
+   frost below is what makes the bar glass, and it stays. The blur band's two
+   filtered layers go the same way: the third layer is the page colour itself,
+   so content still dissolves into the ground, and on a phone that gradient is
+   the whole visible effect. */
+@media (pointer: coarse) {
+  .glass-bend {
+    display: none;
+  }
+  .gb-layer[data-depth="1"],
+  .gb-layer[data-depth="2"] {
+    display: none;
+  }
+}
+
 /* Frosted, but opaque: without a backdrop to blur, translucency is a
    legibility bug rather than a material. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -201,7 +226,11 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 8px 8px 0;
+  /* The plate runs under the status bar and the notch, and the bar's own 8px
+     starts below them, so a notched phone never puts the wordmark under the
+     clock. Both insets resolve to 0px where the phone has neither. */
+  padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0
+    calc(8px + env(safe-area-inset-left));
 }
 
 .shell-header__plate {
@@ -230,6 +259,32 @@
 .shell-header__menu {
   padding-inline: calc(8px - 1px);
   border-top: 1px solid var(--border-rule);
+  /* Eleven routes at 44px outgrow a landscape phone. The menu scrolls inside
+     the plate instead of running off the bottom of the screen, where a sticky
+     header cannot be scrolled to reach it. */
+  max-height: calc(100vh - 72px - env(safe-area-inset-top));
+  max-height: calc(100dvh - 72px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The menu is the only way to the rest of the site on a phone, so a row is a
+   full-height target rather than a 38px line. */
+.shell-header__menu a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+/* A 44px target around an 18px glyph, pulled back by the half-difference so
+   the glyph keeps the bar's optical edge. */
+.shell-header__menu-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-right: calc((44px - 18px) / -2);
+  place-items: center;
+  color: var(--text-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

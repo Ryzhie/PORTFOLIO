@@ -124,10 +124,12 @@
   transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 
-.source-link:hover,
-.source-back:hover {
-  color: var(--color-signal);
-  text-decoration-color: var(--color-signal);
+@media (hover: hover) and (pointer: fine) {
+  .source-link:hover,
+  .source-back:hover {
+    color: var(--color-signal);
+    text-decoration-color: var(--color-signal);
+  }
 }
 
 .source-plain {

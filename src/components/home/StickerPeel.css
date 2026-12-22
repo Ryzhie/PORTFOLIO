@@ -43,9 +43,11 @@
   clip-path: inset(0 0 0 0);
 }
 
-.sticker-under:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-hover);
+@media (hover: hover) and (pointer: fine) {
+  .sticker-under:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
 }
 
 .sticker-under-name {
@@ -151,15 +153,25 @@
   transition: transform 320ms var(--ease-out);
 }
 
-.sticker:hover .sticker-face,
 .sticker:focus-within .sticker-face {
   transform: translate(-3px, -3px) rotate(-1.6deg);
 }
 
-.sticker:hover .sticker-curl,
+@media (hover: hover) and (pointer: fine) {
+  .sticker:hover .sticker-face {
+    transform: translate(-3px, -3px) rotate(-1.6deg);
+  }
+}
+
 .sticker:focus-within .sticker-curl,
 .sticker[data-peeled="true"] .sticker-curl {
   transform: scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sticker:hover .sticker-curl {
+    transform: scale(1);
+  }
 }
 
 /* Peeled: the sticker drops below the card it was covering, so the real link
@@ -180,5 +192,14 @@
   .sticker:hover .sticker-face,
   .sticker:focus-within .sticker-face {
     transform: none;
+  }
+}
+
+/* On a phone the drag is the wrong gesture for a thing sitting in the hero's
+   top-left: a thumb that lands here has to be able to scroll the page. A tap
+   still peels, which is the touch interaction anyway. */
+@media (pointer: coarse) {
+  .sticker-face {
+    touch-action: pan-y;
   }
 }

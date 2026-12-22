@@ -19,9 +19,11 @@
   transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
-.fold-send-button:hover {
-  border-color: var(--color-signal);
-  background: var(--bg-hover);
+@media (hover: hover) and (pointer: fine) {
+  .fold-send-button:hover {
+    border-color: var(--color-signal);
+    background: var(--bg-hover);
+  }
 }
 
 .fold-send-glyph {

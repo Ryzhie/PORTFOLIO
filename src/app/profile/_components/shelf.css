@@ -30,9 +30,14 @@
   transition: border-color 160ms ease;
 }
 
-.shelf-button:hover,
 .shelf-button:focus-visible {
   border-color: var(--border-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shelf-button:hover {
+    border-color: var(--border-strong);
+  }
 }
 
 .shelf-caption {
@@ -51,7 +56,11 @@
   margin: auto;
   width: min(94vw, 1080px);
   max-width: none;
+  /* 92vh is the height with the phone's address bar collapsed, so a dialog
+     sized against it runs past the bottom of the visible screen. The dvh
+     line wins where the browser has it; vh stays as the fallback. */
   max-height: 92vh;
+  max-height: 92dvh;
   padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
@@ -68,6 +77,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   max-height: 92vh;
+  max-height: 92dvh;
 }
 
 @media (min-width: 900px) {
@@ -92,6 +102,7 @@
   width: 100%;
   height: auto;
   max-height: 80vh;
+  max-height: 80dvh;
   object-fit: contain;
 }
 

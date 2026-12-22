@@ -10,7 +10,7 @@ const PAGES = siteConfig.allPages.filter((p) => p.href !== "/");
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-rule">
+    <footer className="site-footer border-t border-rule">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8">
         <div className="flex flex-col gap-16 md:flex-row md:justify-between">
           <div className="max-w-brief">
