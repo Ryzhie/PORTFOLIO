@@ -117,7 +117,7 @@ const shareImages: Record<string, string> = {
   "/projects": "/og/projects.png",
   "/profile": "/og/profile.png",
   "/links": "/og/links.png",
-  "/projects/strata": "/og/project-strata.png",
+  "/projects/krypt-on": "/og/project-krypt-on.png",
   "/projects/this-archive": "/og/project-this-archive.png",
   "/writing/what-the-timer-measures": "/og/writing-what-the-timer-measures.png",
 };

@@ -13,7 +13,7 @@ const ROUTES = [
   ["library", "/library"],
   ["hobbies", "/hobbies"],
   ["projects", "/projects"],
-  ["project-strata", "/projects/strata"],
+  ["project-krypt-on", "/projects/krypt-on"],
   ["project-this-archive", "/projects/this-archive"],
   ["profile", "/profile"],
   ["links", "/links"],

@@ -83,6 +83,8 @@ Which brings me to the rule this site runs on, and to why the writing here is sp
 
 Every claim sits at the level the evidence supports. Something I finished is described as finished. Something I am still learning is described as still learning. Something I tried once and abandoned is described as an experiment. It is a slower way to write about yourself, and it is the only one I have found that survives being read back a year later.
 
+The project I am building now keeps its own record on this site: [KRYPT//ON](/projects/krypt-on), an A-Level Computer Science NEA — in progress, with everything not yet evidenced left as an open slot rather than a claim.
+
 A benchmark is a measurement. So is a personal site. This is a record of where I have got to, kept honestly enough that the numbers in it mean something.
 
 [^1]: The three decimal places are the same error in miniature. A hand-timed solve carries a reaction delay of roughly a fifth of a second; the timer reports milliseconds because that is what the hardware can do. Recording 15.876 is fine as long as I remember that the last two digits are decoration. Most precision is like this: the instrument is more confident than the thing being measured.
