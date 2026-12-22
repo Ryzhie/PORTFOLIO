@@ -77,17 +77,27 @@ export interface ProjectEntry {
  */
 export const projects: ProjectEntry[] = [
   {
-    slug: "strata",
-    title: "Strata",
+    slug: "krypt-on",
+    title: "KRYPT//ON",
     status: "ongoing",
-    pendingDisclosure: false,
+    pendingDisclosure: true,
     summary:
-      "Strata is the project I'm working on now. I haven't written it up yet; here is what the record will need.",
+      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation. The project is still in progress, so this page records what can be responsibly shared while the system and its documentation continue to settle.",
+    motivation:
+      "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.",
+    nextSteps: [
+      "The system is still being built; the record follows the build.",
+      "Each part still open is filled when its evidence exists, and not before.",
+    ],
+    holding: {
+      missing:
+        "The system is being developed and its documentation is still settling; the link that belongs in this slot is filed when the evidence is.",
+    },
     needed: [
-      "What it does: a sentence or two on the problem, and what Strata does about it.",
-      "What it is built with: the languages, libraries and hardware it actually runs on.",
-      "What state it is in, and when it started.",
-      "Evidence: a repository link, a screenshot, a measurement or a log.",
+      "What problem it investigates: the real problem the NEA is built around, described here when it can be shared.",
+      "What it is built with: the languages and libraries it actually runs on, filed when the documentation settles.",
+      "Where the process stands: what investigating, analysing, designing, implementing, testing and evaluating have each produced, with the evidence for each stage.",
+      "Evidence: a repository link, a screenshot, a measurement or a log, each attached when there is something real to file.",
     ],
     tags: [],
     accentTone: "iris",

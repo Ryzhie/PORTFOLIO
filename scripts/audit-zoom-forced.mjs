@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE || "http://127.0.0.1:3111";
-const ROUTES = ["/", "/about", "/explorations", "/writing", "/writing/what-the-timer-measures", "/library", "/hobbies", "/projects", "/projects/strata", "/profile", "/links"];
+const ROUTES = ["/", "/about", "/explorations", "/writing", "/writing/what-the-timer-measures", "/library", "/hobbies", "/projects", "/projects/krypt-on", "/profile", "/links"];
 
 const browser = await chromium.launch();
 const report = { zoom: [], forced: [] };

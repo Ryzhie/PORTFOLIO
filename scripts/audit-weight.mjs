@@ -8,7 +8,7 @@ const ROUTES = [
   ["/", "/"], ["/about", "/about"], ["/explorations", "/explorations"],
   ["/writing", "/writing"], ["/writing/what-the-timer-measures", "/writing/what-the-timer-measures"],
   ["/library", "/library"], ["/hobbies", "/hobbies"], ["/projects", "/projects"],
-  ["/projects/strata", "/projects/strata"], ["/profile", "/profile"], ["/links", "/links"],
+  ["/projects/krypt-on", "/projects/krypt-on"], ["/profile", "/profile"], ["/links", "/links"],
 ];
 
 const browser = await chromium.launch();
