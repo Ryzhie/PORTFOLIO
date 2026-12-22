@@ -1,0 +1,116 @@
+/* The record card: brushed metal in the palette, lit by the pointer. */
+
+.metal {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background:
+    linear-gradient(
+      104deg,
+      var(--bg-surface) 0%,
+      var(--bg-elevated) 42%,
+      var(--bg-surface) 68%,
+      var(--bg-elevated) 100%
+    );
+  isolation: isolate;
+}
+
+.metal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    96deg,
+    color-mix(in oklab, var(--text-ink) 2%, transparent) 0,
+    color-mix(in oklab, var(--text-ink) 2%, transparent) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.9;
+}
+
+.metal-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background:
+    radial-gradient(
+      320px circle at var(--mx, 18%) var(--my, 12%),
+      color-mix(in oklab, var(--text-ink) 7%, transparent) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      118deg,
+      transparent 34%,
+      color-mix(in oklab, var(--text-ink) 4%, transparent) 48%,
+      transparent 62%
+    );
+}
+
+.metal[data-lit="true"] .metal-sheen {
+  opacity: 1;
+}
+
+.metal-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .metal-face {
+    padding: 32px;
+  }
+}
+
+.metal-body {
+  display: grid;
+  gap: 16px;
+  align-items: end;
+}
+
+@media (min-width: 640px) {
+  .metal-body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 32px;
+  }
+}
+
+.metal-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-rule);
+}
+
+@media (min-width: 640px) {
+  .metal-side {
+    align-items: flex-end;
+    padding-top: 0;
+    border-top: 0;
+    text-align: right;
+  }
+}
+
+.metal-mark {
+  display: inline-block;
+  width: 2px;
+  height: 2px;
+  padding: 3px;
+  border-radius: var(--radius-card);
+  background: var(--accent-data);
+  align-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metal-sheen {
+    transition: none;
+  }
+}

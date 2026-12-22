@@ -4,6 +4,13 @@ export const profileData = {
   headline:
     "Year 12 at Avanti House Sixth Form — mathematics, further mathematics, physics and computer science. This page is the formal layer of RYZHE: education, experience and skills, stated at their true level.",
   widerLayer: { label: "RYZHE", href: "/about", note: "the wider identity" },
+  record: {
+    role: "Mathematics, further mathematics, physics and computer science",
+    status: "Year 12, in progress",
+    school: "Avanti House Sixth Form",
+    id: "2026-12",
+    monogram: "RP",
+  },
   education: {
     current: {
       stage: "A-levels · Year 12 · ongoing",
@@ -74,43 +81,8 @@ export const profileData = {
       points: ["Attended two in-person sessions."],
     },
   ],
-  certificates: {
-    note: "Awards recorded as held. The original documents have not been audited against this page.",
-    entries: [
-      {
-        body: "United Kingdom Mathematics Trust",
-        award: "Bronze",
-        year: "2025",
-        detail: "Intermediate Mathematical Challenge",
-      },
-      {
-        body: "United Kingdom Mathematics Trust",
-        award: "Bronze",
-        year: "2025",
-        detail: "Senior Mathematical Challenge",
-      },
-      {
-        body: "United Kingdom Mathematics Trust",
-        award: "Bronze",
-        year: "2026",
-        detail: "Senior Mathematical Challenge",
-      },
-      {
-        body: "UK Bebras Computational Thinking Challenge",
-        award: "Distinction",
-        year: "2024",
-        detail: "",
-      },
-      {
-        body: "School & programme participation",
-        award: "Certificates held",
-        year: "",
-        detail: "Open evenings, debating and Future Leaders UK",
-      },
-    ],
-  },
   skills: {
-    note: "Levelled by use, not confidence. Turn a card to see its level and the evidence behind it. Nothing here claims established professional programming experience.",
+    note: "Levelled by use, not confidence. Each line sits in one of three bands on the same scale, and says what puts it there. Nothing here claims established professional programming experience.",
     groups: [
       {
         level: "Practised",

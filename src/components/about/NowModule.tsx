@@ -9,12 +9,9 @@ export function NowModule() {
     >
       <FadeIn className="md:col-span-4">
         <div>
-          <p className="font-mono text-caption tracking-wide text-accent">
-            {nowModule.index}
-          </p>
           <h2
             id="now-heading"
-            className="display mt-2 text-title text-ink sm:text-heading"
+            className="display text-title text-ink sm:text-heading"
           >
             {nowModule.title}
           </h2>
@@ -31,7 +28,7 @@ export function NowModule() {
               key={item.label}
               className="grid gap-2 py-4 sm:grid-cols-12 sm:gap-8"
             >
-              <dt className="font-mono text-caption uppercase tracking-wide text-accent sm:col-span-3">
+              <dt className="text-caption text-ink-muted sm:col-span-3">
                 {item.label}
               </dt>
               <dd className="text-small text-ink-secondary sm:col-span-9">
