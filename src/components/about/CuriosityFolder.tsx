@@ -1,7 +1,6 @@
 "use client";
 
 import FolderFloat from "@/components/FolderFloat";
-import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
 
 const THREADS = [
   "Mechatronics",
@@ -13,8 +12,6 @@ const THREADS = [
 ];
 
 export function CuriosityFolder() {
-  const { theme } = useExperienceSettings();
-  const paper = theme === "paper";
   return (
     <div className="mt-8 hidden sm:block">
       <p className="font-mono text-caption uppercase tracking-wide text-ink-muted">
@@ -29,12 +26,6 @@ export function CuriosityFolder() {
         height={136}
         spread={150}
         tilt={6}
-        folderColor={paper ? "#D9D7CE" : "#26262E"}
-        frontColor={paper ? "#E8E6DE" : "#30303A"}
-        paperColor={paper ? "#FFFFFF" : "#F2F1ED"}
-        itemColor={paper ? "#FFFFFF" : "#F2F1ED"}
-        itemTextColor="#12120F"
-        labelColor={paper ? "#12120F" : "#F2F1ED"}
       />
     </div>
   );
