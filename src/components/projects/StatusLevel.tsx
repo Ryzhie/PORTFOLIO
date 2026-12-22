@@ -39,10 +39,18 @@ const levelMeta: Record<ProjectStatus, { mark: MarkShape; progress?: number; col
   },
 };
 
-export function StatusLevel({ status, size = 13 }: { status: ProjectStatus; size?: number }) {
+export function StatusLevel({
+  status,
+  size = 13,
+  align = "start",
+}: {
+  status: ProjectStatus;
+  size?: number;
+  align?: "start" | "end";
+}) {
   const meta = levelMeta[status];
   return (
-    <WarmTooltip content={meta.explanation} side="top">
+    <WarmTooltip content={meta.explanation} side="top" align={align}>
       <span className="inline-flex cursor-help items-center gap-2 font-mono text-caption uppercase tracking-wide">
         <StatusMark
           mark={meta.mark}

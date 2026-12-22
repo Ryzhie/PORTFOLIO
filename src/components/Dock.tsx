@@ -21,6 +21,12 @@ export type DockMenuItem = {
 export type DockItemData = {
   icon?: React.ReactNode;
   label?: string;
+  /** Where the item goes. A dock item that navigates is a link, not a button. */
+  href?: string;
+  /** Open the href in a new tab, with the rel that goes with it. */
+  external?: boolean;
+  /** Spoken name when the visible label is deliberately short. */
+  ariaLabel?: string;
   onClick?: () => void;
   className?: string;
   active?: boolean;
@@ -102,7 +108,7 @@ type Motion = {
   gravity: number;
   hopping: boolean;
   drawn: string;
-  node: HTMLButtonElement | null;
+  node: HTMLElement | null;
 };
 
 type Actions = {
@@ -554,7 +560,7 @@ export default function Dock({
   style
 }: DockProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const itemRefs = useRef<(HTMLButtonElement | HTMLAnchorElement | null)[]>([]);
   const wakeRef = useRef<(() => void) | null>(null);
   const actionsRef = useRef<Actions | null>(null);
   const menuRef = useRef<MenuState | null>(null);
@@ -960,7 +966,7 @@ export default function Dock({
     pressRef.current = null;
   };
 
-  const startPress = (event: React.PointerEvent<HTMLButtonElement>, index: number) => {
+  const startPress = (event: React.PointerEvent<HTMLElement>, index: number) => {
     endPress();
     const target = event.currentTarget;
     const press: Press = { id: event.pointerId, x: event.clientX, y: event.clientY, timer: 0, cleanup: () => {} };
@@ -997,7 +1003,7 @@ export default function Dock({
     pressRef.current = press;
   };
 
-  const onItemKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const onItemKeyDown = (event: React.KeyboardEvent<HTMLElement>, index: number) => {
     const toward = { bottom: 'ArrowUp', top: 'ArrowDown', left: 'ArrowRight', right: 'ArrowLeft' }[side];
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10') || event.key === toward) {
       if (openMenu(index, 'keyboard')) event.preventDefault();
@@ -1039,23 +1045,35 @@ export default function Dock({
         } as React.CSSProperties
       }
     >
-      {items.map((item, index) =>
-        item?.separator ? (
-          <span
-            key={index}
-            className={SEPARATOR}
-            data-axis={vertical ? 'across' : 'along'}
-            aria-hidden="true"
-          />
-        ) : (
-          <button
+      {items.map((item, index) => {
+        if (item?.separator) {
+          return (
+            <span
+              key={index}
+              className={SEPARATOR}
+              data-axis={vertical ? 'across' : 'along'}
+              aria-hidden="true"
+            />
+          );
+        }
+        /* A link stays a link: screen readers announce it, and middle-click and
+           ⌘-click work. Only items with no destination stay buttons. */
+        const Tag = (item.href ? 'a' : 'button') as 'a';
+        return (
+          <Tag
             key={index}
             ref={node => {
               itemRefs.current[index] = node;
             }}
-            type="button"
             className={`${ITEM}${item.className ? ` ${item.className}` : ''}`}
-            aria-label={item.label}
+            {...(item.href
+              ? {
+                  href: item.href,
+                  target: item.external ? '_blank' : undefined,
+                  rel: item.external ? 'noreferrer' : undefined,
+                }
+              : { type: 'button' })}
+            aria-label={item.ariaLabel ?? item.label}
             aria-haspopup={item.menu?.length ? 'menu' : undefined}
             aria-expanded={item.menu?.length ? openIndex === index : undefined}
             data-open={openIndex === index ? '' : undefined}
@@ -1112,9 +1130,9 @@ export default function Dock({
                 {item.label}
               </span>
             ) : null}
-          </button>
-        )
-      )}
+          </Tag>
+        );
+      })}
       {menu ? (
         <DockMenu
           key={menu.id}

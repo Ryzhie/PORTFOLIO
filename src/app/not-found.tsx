@@ -86,7 +86,7 @@ export default function NotFound() {
 
       <p className="mt-16 max-w-brief text-small text-ink-muted">
         If a link on this site sent you here, write to{" "}
-        <a href={email.href} className="link-dotted text-ink">
+        <a href={email.href} className="link-dotted break-words text-ink">
           {email.value}
         </a>
         .

@@ -87,6 +87,7 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
           onChange={onChange}
           disabled={status === 'unlocked'}
           aria-describedby="gate-status"
+          aria-invalid={status === 'error' ? true : undefined}
         />
       </div>
 

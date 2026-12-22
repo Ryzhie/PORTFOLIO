@@ -88,7 +88,7 @@ const stateMark: Record<SectionState, string> = {
 const stateLabel: Record<SectionState, string> = {
   on: "text-ink-secondary",
   slot: "text-accent",
-  off: "text-ink-muted opacity-60",
+  off: "text-ink-muted",
 };
 
 export function RecordRuler({ entry }: { entry: ProjectEntry }) {
