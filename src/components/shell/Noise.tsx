@@ -19,13 +19,18 @@ import "./Noise.css";
  *    (canvas cannot resolve `var(--…)`, so `readTokens` resolves them).
  *    0.3 / 0.7 in favour of the faint tone, which is what the printed register
  *    wants: a few grains that catch light, more that only deepen.
- * 3. The tile's mean is the page colour, not mid-grey. The registry paints
+ * 3. No dust canvas is allocated when there is nothing to draw on it. The
+ *    registry sizes a full-viewport canvas on every mount regardless; with the
+ *    dust and the scratches both at 0 that is five megabytes of transparent
+ *    bitmap per page, so the element is parked at one pixel until a speck is
+ *    asked for.
+ * 4. The tile's mean is the page colour, not mid-grey. The registry paints
  *    around 0.5, which is right for a grain laid over a photograph and wrong
  *    over a near-black canvas: every speck composites as a lift, and the page
  *    turns to charcoal. Centring the distribution on `--bg-canvas` keeps the
  *    page's own value while leaving the spread intact, so the grain both
  *    darkens and lightens around it, and the theme change re-paints the tile.
- * 4. The tint Rishi asked for is a wash on the root: `--text-muted` at a few
+ * 5. The tint Rishi asked for is a wash on the root: `--text-muted` at a few
  *    percent, which lifts near-black and deepens paper by the same amount in
  *    each theme's own direction without introducing a colour. It is set by the
  *    shell, not here.
@@ -305,9 +310,19 @@ export function Noise({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = Math.max(1, root.clientWidth);
       height = Math.max(1, root.clientHeight);
+      const s = settingsRef.current;
+      if (s.dust <= 0 && s.scratches <= 0 && scratchList.length === 0) {
+        // Nothing to paint: keep the canvas at a single pixel rather than
+        // allocating the viewport at device resolution for an empty layer.
+        if (canvas.width !== 1 || canvas.height !== 1) {
+          canvas.width = 1;
+          canvas.height = 1;
+        }
+        return;
+      }
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      paintDust(settingsRef.current, 0);
+      paintDust(s, 0);
     };
 
     const tick = (now: number) => {
