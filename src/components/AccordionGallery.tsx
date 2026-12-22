@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, useCallback, CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { gsap } from 'gsap';
+import './AccordionGallery.css';
 
 export interface AccordionGalleryItem {
   image: string;
@@ -43,12 +44,8 @@ const DEFAULT_ITEMS: AccordionGalleryItem[] = [
 const AccordionGallery = ({
   items = DEFAULT_ITEMS,
   defaultIndex = 2,
-  accentColor = '#ffffff',
-  overlayColor = '#060010',
-  textColor = '#ffffff',
   height = 460,
   gap = 10,
-  radius = 16,
   expandRatio = 0.52,
   orientation = 'horizontal',
   duration = 0.6,
@@ -78,8 +75,6 @@ const AccordionGallery = ({
     typeof window !== 'undefined' && window.matchMedia
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false;
-
-  const overlayBg = `linear-gradient(180deg, transparent 45%, color-mix(in srgb, ${overlayColor} 78%, transparent) 100%), color-mix(in srgb, ${overlayColor} calc(var(--ag-dim, 0.35) * 100%), transparent)`;
 
   const applyLayout = useCallback(
     (animate: boolean) => {
@@ -209,7 +204,7 @@ const AccordionGallery = ({
   return (
     <div
       ref={rootRef}
-      className={`flex ${vertical ? 'flex-col' : 'flex-row'} w-full max-w-full [perspective:1400px] max-[520px]:!flex-col max-[520px]:[perspective:none] ${className}`}
+      className={`ag-root flex ${vertical ? 'flex-col' : 'flex-row'} w-full max-w-full ${className}`}
       style={{ gap: `${gap}px`, height: vertical ? `${Math.round(height * 1.6)}px` : `${height}px` }}
       role="list"
       aria-label="Image accordion gallery"
@@ -223,14 +218,8 @@ const AccordionGallery = ({
             ref={(el: HTMLElement | null) => {
               panelRefs.current[i] = el;
             }}
-            className="group relative block min-w-0 min-h-0 flex-[1_1_0] cursor-pointer overflow-hidden bg-[#0a0713] no-underline outline-transparent [transform-style:preserve-3d] [transform-origin:center] [box-shadow:0_10px_30px_-18px_rgba(0,0,0,0.8)] focus-visible:[box-shadow:0_0_0_2px_var(--ag-accent),0_10px_30px_-18px_rgba(0,0,0,0.8)] max-[520px]:min-h-21 max-[520px]:!transform-none"
-            style={
-              {
-                borderRadius: `${radius}px`,
-                '--ag-accent': accentColor,
-                willChange: 'flex-grow, transform'
-              } as CSSProperties
-            }
+            className="ag-panel group relative block min-w-0 min-h-0 cursor-pointer overflow-hidden rounded-card border border-rule bg-surface no-underline"
+            style={{ willChange: 'flex-grow, transform' } as CSSProperties}
             href={item.link || undefined}
             onClick={e => handleClick(i, e)}
             onMouseEnter={() => handleEnter(i)}
@@ -241,12 +230,12 @@ const AccordionGallery = ({
             aria-current={isActive ? 'true' : undefined}
             aria-label={item.label}
           >
-            <span className="absolute inset-0 overflow-hidden [border-radius:inherit]">
+            <span className="ag-clip absolute inset-0 overflow-hidden">
               <span
                 ref={(el: HTMLElement | null) => {
                   mediaRefs.current[i] = el;
                 }}
-                className="absolute top-1/2 left-1/2 [filter:grayscale(var(--ag-gray,1))]"
+                className="ag-media absolute top-1/2 left-1/2"
                 style={{
                   width: vertical ? '100%' : 'var(--ag-media-size, 320px)',
                   height: vertical ? 'var(--ag-media-size, 320px)' : '100%',
@@ -257,14 +246,10 @@ const AccordionGallery = ({
                   src={item.image}
                   alt={item.alt || item.label || ''}
                   draggable={false}
-                  className="block h-full w-full select-none object-cover [-webkit-user-drag:none]"
+                  className="ag-img block h-full w-full select-none object-cover"
                 />
               </span>
-              <span
-                className="pointer-events-none absolute inset-0"
-                style={{ background: overlayBg }}
-                aria-hidden="true"
-              />
+              <span className="ag-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
             </span>
             {showLabels && (
               <span
@@ -275,18 +260,13 @@ const AccordionGallery = ({
                   ref={(el: HTMLElement | null) => {
                     barRefs.current[i] = el;
                   }}
-                  className="h-6.5 w-0.75 flex-none rounded-card opacity-0"
-                  style={{
-                    background: accentColor,
-                    boxShadow: `0 0 12px color-mix(in srgb, ${accentColor} 60%, transparent)`
-                  }}
+                  className="ag-bar flex-none rounded-card bg-accent opacity-0"
                 />
                 <span
                   ref={(el: HTMLElement | null) => {
                     textRefs.current[i] = el;
                   }}
-                  className="overflow-hidden text-ellipsis whitespace-nowrap text-title font-semibold tracking-normal opacity-0 [text-shadow:0_2px_14px_rgba(0,0,0,0.55)]"
-                  style={{ color: textColor }}
+                  className="overflow-hidden text-ellipsis whitespace-nowrap text-title font-semibold tracking-normal text-ink opacity-0"
                 >
                   {item.label}
                 </span>

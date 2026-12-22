@@ -1,0 +1,142 @@
+/* ── GlassIcons ─────────────────────────────────────────────
+   Flat hairline tiles. The glass, refraction and drop shadow are gone; the
+   lift/press/parallax motion is still driven from JS through the transforms
+   on .gi-plate / .gi-glass / .gi-face.
+   Tokens only: no literal colours, no font sizes, no elevation. */
+
+.gi-root {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  box-sizing: border-box;
+  margin-inline: auto;
+  gap: var(--gi-row-gap) var(--gi-gap);
+  max-width: calc(var(--gi-columns) * var(--gi-size) + (var(--gi-columns) - 1) * var(--gi-gap));
+}
+
+.gi-icon {
+  position: relative;
+  margin: 0;
+  height: var(--gi-size);
+  width: var(--gi-size);
+  flex: none;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The ring is painted on the tile itself so it follows the rounded card. */
+.gi-icon:focus-visible {
+  outline: none;
+}
+
+.gi-icon:focus-visible .gi-face {
+  outline: 1px solid var(--color-signal);
+  outline-offset: 4px;
+}
+
+.gi-plate {
+  position: absolute;
+  z-index: 0;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  will-change: transform, opacity;
+}
+
+.gi-plate--tilt {
+  inset: 0;
+  transform-origin: bottom right;
+}
+
+.gi-plate--offset {
+  inset: 0;
+}
+
+.gi-plate--circle {
+  inset: 9%;
+}
+
+.gi-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  will-change: transform, opacity;
+  transition:
+    border-color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+
+.gi-icon:hover .gi-glass,
+.gi-icon:focus-visible .gi-glass {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.gi-face {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-card);
+  will-change: transform, opacity;
+}
+
+.gi-glyph {
+  display: grid;
+  place-items: center;
+  height: 40%;
+  width: 40%;
+  color: var(--gi-ink, var(--text-ink));
+}
+
+.gi-glyph > svg {
+  height: 100%;
+  width: 100%;
+}
+
+.gi-label {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.gi-label--always {
+  transform: translateX(-50%);
+}
+
+.gi-label--hover {
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity var(--dur-hover) var(--ease-out),
+    transform var(--dur-hover) var(--ease-out);
+}
+
+.gi-icon:hover .gi-label--hover,
+.gi-icon:focus-visible .gi-label--hover {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gi-glass,
+  .gi-label--hover {
+    transition: none;
+  }
+}

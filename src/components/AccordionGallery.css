@@ -1,0 +1,50 @@
+/* ── AccordionGallery ───────────────────────────────────────
+   Panel geometry the gallery animates with GSAP, plus the legibility scrim
+   over each certificate slip. Tokens only: no literal colours, no font sizes,
+   no elevation. */
+
+.ag-root {
+  perspective: 1400px;
+}
+
+.ag-panel {
+  flex: 1 1 0;
+  transform-style: preserve-3d;
+  transform-origin: center;
+}
+
+.ag-clip {
+  border-radius: inherit;
+}
+
+.ag-media {
+  filter: grayscale(var(--ag-gray, 1));
+}
+
+.ag-img {
+  -webkit-user-drag: none;
+}
+
+.ag-scrim {
+  background:
+    linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--bg-canvas) 78%, transparent) 100%),
+    color-mix(in srgb, var(--bg-canvas) calc(var(--ag-dim, 0.35) * 100%), transparent);
+}
+
+.ag-bar {
+  height: 26px;
+  width: 2px;
+}
+
+/* Narrow screens stack the slips; the turn has no meaning there. */
+@media (max-width: 520px) {
+  .ag-root {
+    flex-direction: column !important;
+    perspective: none;
+  }
+
+  .ag-panel {
+    min-height: 84px;
+    transform: none !important;
+  }
+}
