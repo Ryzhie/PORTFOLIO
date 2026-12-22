@@ -28,12 +28,15 @@ const FACES: Face[] = [
    the ink and the grid one step softer, which keeps the hierarchy edge > grid >
    face in both themes.
 
-   Paper needs a touch more of the same ink than dark to separate by the same
-   amount: the washes sit in the 65-88 lightness band against a 96 surface,
-   where the eye has less room than it does between 11 and 33 on near-black. */
+   Paper needs a wider spread of the same ink, and it needs the order inverted:
+   on dark the ink is the light, so the face that takes the most wash is the
+   lit one; on paper the ink is the shadow, so the same face takes the least.
+   The cube is then lit from above in both themes. Measured lightness steps
+   stay at or above the dark theme's in both directions. */
 const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--bg-canvas"] as const;
-const WASH = [0.06, 0.16, 0.3] as const;
-const LIGHT_GAIN = 1.15;
+const IDLE_SPEED = 0.075; // radians per second, slow enough to read as an object
+const WASH_DARK = [0.06, 0.16, 0.3] as const;
+const WASH_PAPER = [0.39, 0.23, 0.04] as const;
 
 const PITCH = 0.46;
 const QUARTER = Math.PI / 2;
@@ -86,10 +89,9 @@ export function CubeDrawing() {
       return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5;
     };
 
-    let wash = WASH.slice() as number[];
+    let wash: readonly number[] = WASH_DARK;
     const retone = () => {
-      const gain = lightSurface(colours[2]) ? LIGHT_GAIN : 1;
-      wash = WASH.map((a) => a * gain);
+      wash = lightSurface(colours[2]) ? WASH_PAPER : WASH_DARK;
     };
     let width = 0;
     let height = 0;
