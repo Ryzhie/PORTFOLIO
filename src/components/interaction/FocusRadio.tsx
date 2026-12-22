@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play, SlidersHorizontal } from "lucide-react";
 import { create, type FocusMusic, type StationName } from "@/lib/focus-music";
 import { setPrefs, usePrefs } from "./prefs";
 import { setEnabled, unlock } from "./sound";
+import "./RadioDock.css";
+
+const STATIONS: StationName[] = ["warm", "blue", "keys", "drift", "night"];
 
 const NAMES: Record<StationName, string> = {
   warm: "Warm",
@@ -13,46 +17,34 @@ const NAMES: Record<StationName, string> = {
   night: "Night",
 };
 
-const BEDS: Record<StationName, string> = {
-  warm: "rain",
-  blue: "fire",
-  keys: "forest",
-  drift: "wind",
-  night: "rain",
-};
-
 const TICKS = Array.from({ length: 41 }, (_, i) => i);
 
 /**
- * The focus radio. Five generative stations on one dial, static between them.
+ * The focus radio, pinned to the bottom of every route as the site's one
+ * player. Five generative stations on a dial, static between them, sharing the
+ * site's single mute via `prefs.sound`.
  *
- * It shares the site's single mute: `prefs.sound` gates both this and the uisfx
- * cues, so the header toggle and this dial can never disagree. Tuning while
- * sound is off turns it on, because that is a deliberate request for audio.
- * Nothing is created until the visitor tunes, and the engine refuses to make
- * sound before a gesture, so this cannot autoplay.
+ * Nothing touches Web Audio until the visitor presses play, tunes the dial or
+ * picks a station: `create()` registers a gesture listener and makes no
+ * context, and the engine itself refuses sound before a gesture. There is no
+ * rAF loop at all, so an idle dock costs nothing.
  */
-export function FocusRadio({ className = "" }: { className?: string }) {
+export function FocusRadio() {
   const prefs = usePrefs();
   const engine = useRef<FocusMusic | null>(null);
-  const canvas = useRef<HTMLCanvasElement | null>(null);
   const dial = useRef<HTMLDivElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
   const [pos, setPos] = useState(0);
-  const [station, setStation] = useState<StationName | null>(null);
   const [auto, setAuto] = useState(false);
-  const [vol, setVol] = useState(0.7);
   const [playing, setPlaying] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const soundOn = prefs.sound && !prefs.calm;
-  const stations = engine.current?.stations ?? (["warm", "blue", "keys", "drift", "night"] as StationName[]);
 
   useEffect(() => {
     const music = create({ volume: 0.7 });
     engine.current = music;
-    const off = music.onEnded(() => {
-      setStation(null);
-      setPlaying(false);
-    });
+    const off = music.onEnded(() => setPlaying(false));
     return () => {
       off();
       music.destroy();
@@ -62,55 +54,53 @@ export function FocusRadio({ className = "" }: { className?: string }) {
 
   /** One mute: turning the radio on turns the interface cues on with it. */
   const arm = useCallback(() => {
-    if (prefs.sound && !prefs.calm) return;
+    if (prefs.calm || prefs.sound) return;
     setPrefs({ sound: true, decided: true });
     setEnabled(true);
     void unlock();
-  }, [prefs.sound, prefs.calm]);
+  }, [prefs.calm, prefs.sound]);
 
   useEffect(() => {
     if (soundOn) return;
-    engine.current?.setAuto(false);
-    engine.current?.stop();
+    const music = engine.current;
+    if (!music) return;
+    music.setAuto(false);
+    music.stop();
     setAuto(false);
     setPlaying(false);
-    setStation(null);
   }, [soundOn]);
 
-  const nearest = useCallback(
-    (p: number) => {
-      const x = p * (stations.length - 1);
-      const i = Math.round(x);
-      return Math.abs(x - i) < 0.15 ? i : -1;
-    },
-    [stations.length]
-  );
+  const nearest = useCallback((p: number) => {
+    const x = p * (STATIONS.length - 1);
+    const i = Math.round(x);
+    return Math.abs(x - i) < 0.15 ? i : -1;
+  }, []);
 
   const tune = useCallback(
     (p: number) => {
-      arm();
       const next = Math.min(1, Math.max(0, p));
       setPos(next);
+      if (prefs.calm) return;
+      arm();
       const music = engine.current;
       if (!music) return;
       music.setAuto(false);
       setAuto(false);
       music.tune(next);
       setPlaying(music.playing);
-      setStation(music.current);
     },
-    [arm]
+    [arm, prefs.calm]
   );
 
   const jump = useCallback(
-    (i: number) => tune(i / (stations.length - 1)),
-    [stations.length, tune]
+    (i: number) => tune(i / (STATIONS.length - 1)),
+    [tune]
   );
 
   const onPointer = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       const box = dial.current?.getBoundingClientRect();
-      if (!box) return;
+      if (!box || box.width === 0) return;
       tune((event.clientX - box.left) / box.width);
     },
     [tune]
@@ -129,185 +119,130 @@ export function FocusRadio({ className = "" }: { className?: string }) {
     [pos, tune]
   );
 
-  const scan = useCallback(() => {
-    arm();
+  const togglePlay = useCallback(() => {
     const music = engine.current;
     if (!music) return;
-    const on = !music.auto;
-    if (on && !music.playing) jump(Math.max(0, nearest(pos)));
-    music.setAuto(on, { dwell: 24 });
-    setAuto(on);
-    setPlaying(music.playing);
-  }, [arm, jump, nearest, pos]);
-
-  const stop = useCallback(() => {
-    engine.current?.setAuto(false);
-    engine.current?.stop();
-    setAuto(false);
-    setPlaying(false);
-    setStation(null);
-  }, []);
+    if (music.playing) {
+      music.setAuto(false);
+      setAuto(false);
+      music.stop();
+      setPlaying(false);
+      return;
+    }
+    const i = nearest(pos);
+    const next =
+      i >= 0 ? pos : Math.round(pos * (STATIONS.length - 1)) / (STATIONS.length - 1);
+    tune(next);
+  }, [nearest, pos, tune]);
 
   useEffect(() => {
-    let raf = 0;
-    const bins = new Uint8Array(512);
-    const draw = () => {
-      raf = 0;
-      const music = engine.current;
-      if (music?.auto) {
-        const want = music.position;
-        setPos((p) => (Math.abs(want - p) > 0.002 ? want : p));
-        setStation(music.current);
-      }
-      const el = canvas.current;
-      const analyser = music?.analyser;
-      if (!el || !analyser || !music?.playing) {
-        if (el) el.getContext("2d")?.clearRect(0, 0, el.width, el.height);
-        // A silent, untuned radio has nothing to draw. Scanning still moves the
-        // dial, so only a stopped radio parks the loop.
-        if (music?.auto) raf = requestAnimationFrame(draw);
-        return;
-      }
-      const g = el.getContext("2d");
-      if (!g) return;
-      // Read through the canvas, not the root: the page's hue is inherited
-      // from the route wrapper, and this is the element that sits inside it.
-      const accent = getComputedStyle(el).getPropertyValue("--page-hue").trim();
-      analyser.getByteFrequencyData(bins);
-      g.clearRect(0, 0, el.width, el.height);
-      const n = 96;
-      const bw = el.width / n;
-      for (let i = 0; i < n; i++) {
-        const bin = Math.max(1, Math.round(Math.pow(80, i / n)));
-        const v = Math.pow(bins[bin] / 255, 2);
-        const bh = Math.max(1, v * el.height);
-        g.fillStyle = accent;
-        g.globalAlpha = 0.25 + v * 0.75;
-        g.fillRect(i * bw, el.height - bh, Math.max(1, bw - 2), bh);
-      }
-      g.globalAlpha = 1;
-      raf = requestAnimationFrame(draw);
+    if (!expanded) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setExpanded(false);
+      toggleRef.current?.focus();
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, auto]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [expanded]);
 
   const index = nearest(pos);
+  const selected = index >= 0 ? STATIONS[index] : null;
+  const name = selected ? NAMES[selected] : "Static";
 
   return (
-    <div className={`border border-rule bg-surface rounded-card ${className}`}>
-      <div className="flex items-baseline justify-between gap-4 border-b border-rule px-4 py-2">
-        <div className="font-mono text-heading text-ink">
-          {(93 + pos * 20).toFixed(1)}
-          <span className="ml-2 text-caption tracking-wide text-ink-muted">FM</span>
-        </div>
-        <div className="text-right text-caption text-ink-muted">
-          <b className="block text-small font-medium text-ink">
-            {index >= 0 ? NAMES[stations[index]] : "—"}
-          </b>
-          <span className="text-data">{index >= 0 ? BEDS[stations[index]] : "static"}</span>
-        </div>
-      </div>
-
-      <div className="px-4">
-        <div
-          ref={dial}
-          role="slider"
-          tabIndex={0}
-          aria-label="Tune the dial"
-          aria-valuemin={0}
-          aria-valuemax={1000}
-          aria-valuenow={Math.round(pos * 1000)}
-          aria-valuetext={index >= 0 ? NAMES[stations[index]] : "between stations"}
-          onPointerDown={(event) => {
-            event.currentTarget.setPointerCapture(event.pointerId);
-            onPointer(event);
-          }}
-          onPointerMove={(event) => {
-            if (event.buttons) onPointer(event);
-          }}
-          onKeyDown={onKey}
-          className="relative h-8 cursor-ew-resize touch-none border-b border-rule focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
+    <aside
+      className="radio-dock"
+      aria-label="Focus radio"
+      data-expanded={expanded ? "true" : "false"}
+      data-playing={playing ? "true" : "false"}
+      data-auto={auto ? "true" : undefined}
+    >
+      <div className="radio-dock__bar">
+        <button
+          type="button"
+          className="radio-dock__play"
+          onClick={togglePlay}
+          disabled={prefs.calm}
+          aria-label={playing ? "Pause radio" : selected ? `Play ${name}` : "Play radio"}
         >
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-between">
-            {TICKS.map((i) => (
-              <span
-                key={i}
-                className={`block w-px ${i % 10 === 0 ? "h-4 bg-rule-strong" : "h-2 bg-rule"}`}
-              />
+          {playing ? (
+            <Pause size={16} aria-hidden="true" />
+          ) : (
+            <Play size={16} aria-hidden="true" />
+          )}
+        </button>
+
+        <div className="radio-dock__station">
+          <span className="radio-dock__name text-small" aria-live="polite">
+            {name}
+          </span>
+        </div>
+
+        <button
+          ref={toggleRef}
+          type="button"
+          className="radio-dock__toggle"
+          onClick={() => setExpanded((open) => !open)}
+          aria-expanded={expanded}
+          aria-controls="radio-dock-panel"
+          aria-label={expanded ? "Hide radio dial" : "Show radio dial"}
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+        </button>
+
+        <div id="radio-dock-panel" className="radio-dock__panel">
+          <div
+            ref={dial}
+            role="slider"
+            tabIndex={0}
+            aria-label="Tune the dial"
+            aria-valuemin={0}
+            aria-valuemax={1000}
+            aria-valuenow={Math.round(pos * 1000)}
+            aria-valuetext={name}
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              onPointer(event);
+            }}
+            onPointerMove={(event) => {
+              if (event.buttons) onPointer(event);
+            }}
+            onKeyDown={onKey}
+            className="radio-dock__dial"
+          >
+            <div className="radio-dock__ticks" aria-hidden="true">
+              {TICKS.map((i) => (
+                <span
+                  key={i}
+                  className="radio-dock__tick"
+                  data-major={i % 10 === 0 ? "true" : undefined}
+                />
+              ))}
+            </div>
+            <div
+              className="radio-dock__cursor"
+              aria-hidden="true"
+              style={{ left: `${pos * 100}%` }}
+            />
+          </div>
+
+          <div className="radio-dock__stations">
+            {STATIONS.map((id, i) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => jump(i)}
+                aria-pressed={i === index}
+                data-active={i === index ? "true" : undefined}
+                className="radio-dock__station-btn text-caption tracking-wide uppercase"
+              >
+                {NAMES[id]}
+              </button>
             ))}
           </div>
-          <div
-            className="page-mark pointer-events-none absolute inset-y-0 w-px"
-            style={{ left: `${pos * 100}%` }}
-          />
         </div>
       </div>
-
-      <div className="flex justify-between px-4 py-2">
-        {stations.map((id, i) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => jump(i)}
-            aria-pressed={i === index}
-            className={`tap text-caption tracking-wide uppercase transition-colors ${
-              i === index ? "page-ink" : "text-ink-muted hover:text-ink"
-            }`}
-          >
-            {NAMES[id]}
-          </button>
-        ))}
-      </div>
-
-      {!soundOn && (
-        <p className="px-4 pb-2 text-caption text-ink-muted">
-          Sound is off. Tuning turns it on, and the header toggle turns it off again.
-        </p>
-      )}
-
-      <canvas ref={canvas} width={1400} height={64} aria-hidden="true" className="block h-8 w-full" />
-
-      <div className="flex flex-wrap items-center gap-4 border-t border-rule px-4 py-2">
-        <button
-          type="button"
-          onClick={scan}
-          aria-pressed={auto}
-          className={`border border-rule rounded-card px-4 py-2 text-small transition-colors ${
-            auto ? "page-edge page-ink" : "text-ink hover:bg-hover"
-          }`}
-        >
-          Scan
-        </button>
-        <label className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="text-caption text-ink-muted">Vol</span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={vol}
-            aria-label="Volume"
-            onChange={(event) => {
-              const v = Number(event.target.value);
-              setVol(v);
-              engine.current?.setVolume(v);
-            }}
-            className="page-accent h-8 min-w-0 flex-1 cursor-pointer"
-          />
-          <span className="min-w-8 text-right font-mono text-caption text-ink-muted">
-            {Math.round(vol * 100)}
-          </span>
-        </label>
-        <button
-          type="button"
-          onClick={stop}
-          disabled={!playing}
-          className="border border-rule rounded-card px-4 py-2 text-small text-ink transition-colors hover:bg-hover disabled:text-ink-muted"
-        >
-          Stop
-        </button>
-      </div>
-    </div>
+    </aside>
   );
 }

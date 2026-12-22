@@ -11,6 +11,7 @@ import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvi
 import { Noise } from "@/components/shell/Noise";
 import { ShellCursor } from "@/components/shell/ShellCursor";
 import { GradualBlur } from "@/components/shell/GradualBlur";
+import { FocusRadio } from "@/components/interaction/FocusRadio";
 
 export const metadata: Metadata = rootMetadata;
 export const viewport: Viewport = siteViewport;
@@ -99,6 +100,7 @@ export default function RootLayout({
               easing="ease-out"
               zIndex={40}
             />
+            <FocusRadio />
             <ShellCursor />
           </ExperienceSettingsProvider>
         </MotionProvider>
