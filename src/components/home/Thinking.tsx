@@ -21,7 +21,7 @@ export function Thinking() {
             <span className="thread-indent" aria-hidden="true" />
             <h2
               id="thinking-heading"
-              className="display max-w-brief text-display text-ink"
+              className="display sw-arrive max-w-brief text-display text-ink"
             >
               {thinking.title}
             </h2>
@@ -35,7 +35,7 @@ export function Thinking() {
                   className="thread-node mt-1"
                 />
                 <div className="thread-body">
-                  <h3 className="display max-w-brief text-heading text-ink">
+                  <h3 className="display sw-arrive max-w-brief text-heading text-ink">
                     {movement.title}
                   </h3>
                   <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">

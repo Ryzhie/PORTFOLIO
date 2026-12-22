@@ -37,7 +37,7 @@ function EntryHead({
   return (
     <>
       <LevelMark level={level} />
-      <h2 id={id} className="display mt-4 text-heading text-ink">
+      <h2 id={id} className="display sw-arrive mt-4 text-heading text-ink">
         {title}
       </h2>
       {hint ? <p className="mt-4 text-caption text-ink-muted">{hint}</p> : null}

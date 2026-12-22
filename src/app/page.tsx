@@ -67,7 +67,7 @@ export default function HomePage() {
           server-rendered underneath, so the hero is never an empty box before
           the canvas, or without it. */}
       <section className="relative isolate overflow-hidden border-b border-rule">
-        <div className="hero-plate -z-10">
+        <div className="hero-plate sw-depth -z-10">
           <DitherPortrait
             src={PORTRAIT.src}
             poster={PORTRAIT.poster}

@@ -3,6 +3,7 @@ import { rootMetadata, siteViewport, themeColorByTheme } from "@/content/site";
 import "./globals.css";
 import "@/components/shell/shell.css";
 import "@/components/interaction/ElasticSlider.css";
+import "@/components/scroll/scroll-weight.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MotionProvider } from "@/components/MotionProvider";
