@@ -9,6 +9,7 @@ import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvi
 import { Noise } from "@/components/shell/Noise";
 import { ShellCursor } from "@/components/shell/ShellCursor";
 import { NoContextMenu } from "@/components/shell/NoContextMenu";
+import { NoPageZoom } from "@/components/shell/NoPageZoom";
 import { GradualBlur } from "@/components/shell/GradualBlur";
 import { BootSequence } from "@/components/shell/BootSequence";
 import { FocusRadio } from "@/components/interaction/FocusRadio";
@@ -154,6 +155,7 @@ export default function RootLayout({
             <FocusRadio />
             <ShellCursor />
             <NoContextMenu />
+            <NoPageZoom />
           </ExperienceSettingsProvider>
         </MotionProvider>
       </body>
