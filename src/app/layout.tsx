@@ -4,8 +4,6 @@ import "./globals.css";
 import "@/components/shell/shell.css";
 import "@/components/interaction/ElasticSlider.css";
 import "@/components/scroll/scroll-weight.css";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { MotionProvider } from "@/components/MotionProvider";
 import { RouteFocus } from "@/components/shell/RouteFocus";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
@@ -91,18 +89,8 @@ export default function RootLayout({
 
         <MotionProvider>
           <ExperienceSettingsProvider>
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-surface focus:px-4 focus:py-2 focus:text-small focus:text-ink focus:rule-all"
-            >
-              Skip to main content
-            </a>
             <RouteFocus />
-            <SiteHeader />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
+            {children}
             {/* Registry GradualBlur, pinned to the viewport floor. `autoHide`
                 fades it out over the last band-height of scroll, so it is gone
                 before the footer's links arrive; the tint is the page colour,

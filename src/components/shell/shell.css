@@ -218,70 +218,235 @@
   }
 }
 
-/* ── header plate ─────────────────────────────────────────────
-   The glass has corners only where the plate ends, so the bar is inset
-   from the viewport edge: a machined pane, not a wall. */
+/* ── the spine ────────────────────────────────────────────────
+   The navigation is not a bar across the top of the page; it is the binding
+   down the left of it. On a wide screen it is a fixed rail: the wordmark at
+   its head, the eight routes read down its length as an index, the controls
+   at its foot like the keys of one instrument. Below 1200px the same rail
+   docks out of sight and draws in from the edge on demand — one list, one
+   order, one set of controls, rendered once.
 
-.shell-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  /* The plate runs under the status bar and the notch, and the bar's own 8px
-     starts below them, so a notched phone never puts the wordmark under the
-     clock. Both insets resolve to 0px where the phone has neither. */
-  padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0
-    calc(8px + env(safe-area-inset-left));
+   The page is offset by the rail's width instead of covered by it, so a
+   heading never sits under the spine. */
+
+:root {
+  --rail-w: 148px;
 }
 
-.shell-header__plate {
-  margin-inline: auto;
-  max-width: var(--container-page);
-}
-
-/* The logo sits on the same vertical as every heading below it. The bar's own
-   inset is the shell's 8px plus the plate's 1px hairline, so the padding
-   carries only the rest of the page gutter: 16px on a phone, 32px from 768 up,
-   where the plate's edge already starts on the page container. */
-.shell-header__bar {
-  display: flex;
-  height: 64px;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: calc(8px - 1px);
-}
-
-@media (min-width: 768px) {
-  .shell-header__bar {
-    padding-inline: calc(32px - 1px);
+@media (min-width: 1200px) {
+  body {
+    padding-left: var(--rail-w);
+  }
+  /* The skip link would otherwise open under the rail. */
+  .skip-link:focus {
+    left: calc(var(--rail-w) + 16px);
   }
 }
 
-.shell-header__menu {
-  padding-inline: calc(8px - 1px);
-  border-top: 1px solid var(--border-rule);
-  /* Eleven routes at 44px outgrow a landscape phone. The menu scrolls inside
-     the plate instead of running off the bottom of the screen, where a sticky
-     header cannot be scrolled to reach it. */
-  max-height: calc(100vh - 72px - env(safe-area-inset-top));
-  max-height: calc(100dvh - 72px - env(safe-area-inset-top));
+.rail {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: var(--rail-w);
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-rule);
+  box-shadow: inset -1px 0 0 color-mix(in oklab, var(--hw-spec) 60%, transparent);
 }
 
-/* The menu is the only way to the rest of the site on a phone, so a row is a
-   full-height target rather than a 38px line. */
-.shell-header__menu a {
+.rail__brand {
   display: flex;
-  min-height: 44px;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
 }
 
-/* A 44px target around an 18px glyph, pulled back by the half-difference so
-   the glyph keeps the bar's optical edge. The housing is the same machined key
-   as the audio cluster beside it (`.hw-key` supplies the face, the foot and the
-   one-pixel press), given the one 10px squircle radius and a hairline border so
-   it reads as part of the bar rather than a dropped-in control. */
-.shell-header__menu-button {
+.rail__word {
+  display: inline-flex;
+}
+
+.rail__nav {
+  flex: 1;
+  min-height: 0;
+}
+
+.rail__nav ul {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A row is a full-height target, not a line of type: 44px of spine per route,
+   so a thumb and the reticle both land on it without a `.tap` slop hack. */
+.rail__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  color: var(--text-muted);
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rail__link:hover {
+    color: var(--text-ink);
+    background-color: var(--bg-hover);
+  }
+}
+
+.rail__link[aria-current="page"] {
+  color: var(--text-ink);
+}
+
+/* The current route is a bar of the page's own hue in a milled slot — the same
+   mark the old header used, cut into the spine instead of printed on a plate. */
+.rail__tick {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 4px;
+  width: 3px;
+  height: 16px;
+  translate: 0 -50%;
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background-color: var(--page-hue);
+  box-shadow:
+    inset 0 1px 1px color-mix(in oklab, var(--hw-shade) 75%, transparent),
+    0 1px 0 color-mix(in oklab, var(--hw-spec) 80%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease-out);
+}
+
+.rail__link[aria-current="page"] .rail__tick {
+  opacity: 1;
+}
+
+.rail__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Stacked, not side by side: the rail is 148px, and the volume slider alone is
+   90px — two controls on one line overran the spine by 22px and rubbed a
+   scrollbar into it. */
+.rail__switches {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.rail__action {
+  display: block;
+}
+
+.rail__action .bgw,
+.rail__action a {
+  display: flex;
+}
+
+.rail__action a {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Below 1200px the rail is the drawer. It is `visibility: hidden` while shut,
+   so its links leave the tab order too; the transform and the visibility swap
+   share a clock, the latter delayed only on the way out. */
+@media (max-width: 1199px) {
+  .rail {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--dur-hover) var(--ease-out),
+      visibility 0s linear var(--dur-hover);
+  }
+  .rail[data-open="true"] {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform var(--dur-hover) var(--ease-out),
+      visibility 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail {
+    transition: none;
+  }
+}
+
+/* The scrim sits under the drawer and, like it, is phone-and-tablet only. */
+.rail-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: color-mix(in oklab, var(--bg-canvas) 58%, transparent);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+@media (min-width: 1200px) {
+  .rail-scrim {
+    display: none;
+  }
+}
+
+/* ── the docked bar ─────────────────────────────────────────────
+   Below 1200px the spine is folded into a slim top bar that carries the
+   wordmark and the one control that draws the rail back out. It is the same
+   neutral surface and hairline as the rail, so the two read as one object in
+   two positions. */
+
+.site-bar {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .site-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 56px;
+    padding-block: 0;
+    padding-inline: calc(16px + env(safe-area-inset-left)) calc(16px + env(safe-area-inset-right));
+    padding-top: env(safe-area-inset-top);
+    background-color: color-mix(in oklab, var(--bg-canvas) 88%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-rule);
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--hw-spec) 40%, transparent);
+  }
+}
+
+.site-bar__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* The trigger: a 44px machined key with a drawn glyph, pulled back by the
+   half-difference so the glyph keeps the bar's optical edge. */
+.site-bar__menu {
   display: grid;
   width: 44px;
   height: 44px;
@@ -289,70 +454,48 @@
   place-items: center;
   border: 1px solid var(--border-rule);
   border-radius: var(--radius-card);
+  corner-shape: squircle;
   color: var(--text-ink);
 }
 
-/* The mark is drawn, not imported: two rules at the optical weight and spacing
-   the bar already uses, sized in whole pixels so they stay crisp at 1x and 2x.
-   On open the top rule travels down and the bottom up until their centres meet,
-   then each rotates to a diagonal, all on the shell's own out-curve. */
-.shell-header__menu-glyph {
+/* Two rules at the optical weight the type uses, sized in whole pixels so they
+   stay crisp at 1x and 2x. On open the top rule travels down and the bottom
+   up until their centres meet, then each rotates to a diagonal. */
+.site-bar__glyph {
   position: relative;
   display: block;
   width: 18px;
   height: 10px;
 }
 
-.shell-header__menu-bar {
+.site-bar__bar {
   position: absolute;
   left: 0;
   width: 18px;
   height: 2px;
-  border-radius: 1px;
+  border-radius: var(--radius-card);
   background: currentColor;
   transform-origin: center;
   transition: transform var(--dur-hover) var(--ease-out);
 }
 
-.shell-header__menu-bar:first-child { top: 0; }
-.shell-header__menu-bar:last-child { top: 8px; }
+.site-bar__bar:first-child {
+  top: 0;
+}
+.site-bar__bar:last-child {
+  top: 8px;
+}
 
-.shell-header__menu-button[data-open="true"] .shell-header__menu-bar:first-child {
+.site-bar__menu[data-open="true"] .site-bar__bar:first-child {
   transform: translateY(4px) rotate(45deg);
 }
 
-.shell-header__menu-button[data-open="true"] .shell-header__menu-bar:last-child {
+.site-bar__menu[data-open="true"] .site-bar__bar:last-child {
   transform: translateY(-4px) rotate(-45deg);
 }
 
-/* The mobile menu is phone-only. The `lg:hidden` utility sits in Tailwind's
-   utilities layer, which this unlayered stylesheet outranks, so the grid
-   display above would otherwise keep the button visible on desktop; this
-   restates the breakpoint on the same unlayered rule. */
-@media (min-width: 1024px) {
-  .shell-header__menu-button {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .bgw[data-sweep] .bgw-ring {
-    animation: none;
-  }
-  .bgw-ring,
-  .glass-frost {
+  .site-bar__bar {
     transition: none;
-  }
-}
-
-/* The header's primary action is the only one that pulls, and it is not
-   worth a row on a phone. */
-.shell-action {
-  display: inline-block;
-}
-
-@media (max-width: 639px) {
-  .shell-action {
-    display: none;
   }
 }

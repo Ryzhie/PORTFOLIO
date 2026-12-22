@@ -20,30 +20,20 @@ export const siteConfig = {
   locale: "en_GB",
   location: "United Kingdom",
   stage: "Year 12 student, Sixth Form",
-  // The navigation is the two-layer identity, shown rather than explained:
-  // RYZHE is the personal and creative layer, Rishi Patel is the professional
-  // record inside it. One bar, two labelled groups. `/links` is the card Rishi
-  // hands over at a networking event, so it sits in the professional group
-  // under the name he gives there, as well as in the footer index.
-  navGroups: [
-    {
-      label: "RYZHE",
-      links: [
-        { href: "/about", label: "About" },
-        { href: "/explorations", label: "Explorations" },
-        { href: "/writing", label: "Writing" },
-        { href: "/library", label: "Library" },
-        { href: "/hobbies", label: "Hobbies" },
-      ],
-    },
-    {
-      label: "Rishi Patel",
-      links: [
-        { href: "/projects", label: "Projects" },
-        { href: "/profile", label: "Profile" },
-        { href: "/links", label: "Card" },
-      ],
-    },
+  // One flat list, one order. The header renders it once as the spine of the
+  // site and the footer renders its own index from `allPages`; nothing forks
+  // this list into a desktop copy and a mobile copy. `/links` is the card Rishi
+  // hands over at a networking event, so it is reachable from here like any
+  // page, but the card route itself draws no header at all.
+  navLinks: [
+    { href: "/about", label: "About" },
+    { href: "/explorations", label: "Explorations" },
+    { href: "/writing", label: "Writing" },
+    { href: "/library", label: "Library" },
+    { href: "/hobbies", label: "Hobbies" },
+    { href: "/projects", label: "Projects" },
+    { href: "/profile", label: "Profile" },
+    { href: "/links", label: "Card" },
   ],
   // The complete map, kept in the footer where an index belongs.
   allPages: [
