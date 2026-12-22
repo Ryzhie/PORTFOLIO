@@ -37,7 +37,7 @@ export function TurningOver() {
               >
                 {turning.title}
               </h2>
-              <p className="mt-4 max-w-measure text-body text-ink-secondary">
+              <p className="mt-8 max-w-measure text-body text-ink-secondary">
                 {turning.lede}
               </p>
             </div>
