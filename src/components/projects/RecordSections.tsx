@@ -6,10 +6,10 @@ import ScrollStack from "./reactbits/ScrollStack";
 import { ScrollStackItem } from "./reactbits/ScrollStack";
 import HalftoneReveal from "@/components/bits/HalftoneReveal";
 
-function SectionHeading({ spec }: { spec: SectionSpec }) {
+function SectionHeading({ label }: { label: string }) {
   return (
     <h2 className="font-mono text-caption uppercase tracking-wide text-ink-muted">
-      {spec.label}
+      {label}
     </h2>
   );
 }
@@ -28,6 +28,24 @@ function CountedList({ items }: { items: string[] }) {
           <span dir="auto" className="wrap-long">
             {item}
           </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** For lists that are not sequences: no count beside them, since a count
+ *  there would be chrome. */
+function PlainList({ items }: { items: string[] }) {
+  return (
+    <ul className="divide-y divide-rule">
+      {items.map((item, i) => (
+        <li
+          key={i}
+          dir="auto"
+          className="wrap-long py-2 text-small text-ink-secondary first:pt-0 last:pb-0"
+        >
+          {item}
         </li>
       ))}
     </ul>
@@ -74,6 +92,7 @@ function EvidenceItem({ entry }: { entry: ProjectEntry }) {
   if (entry.evidence && entry.evidence.length > 0) {
     return <EvidencePlates entry={entry} />;
   }
+  const caption = entry.unfiled?.evidence ?? evidenceCaption[entry.status];
   return (
     <div className="relative flex min-h-44 items-center justify-center overflow-hidden">
       <div
@@ -86,7 +105,7 @@ function EvidenceItem({ entry }: { entry: ProjectEntry }) {
           Awaiting evidence
         </span>
         <span className="mt-2 block text-small text-ink-secondary">
-          {evidenceCaption[entry.status]}
+          {caption}
         </span>
       </p>
     </div>
@@ -101,6 +120,9 @@ function RecordItem({
   entry: ProjectEntry;
 }) {
   let body: React.ReactNode = null;
+  // A part the entry has declared but not written yet renders its own line
+  // instead of disappearing, so the record reads as open rather than short.
+  const unfiled = entry.unfiled?.[spec.key];
 
   switch (spec.key) {
     case "objective":
@@ -126,6 +148,13 @@ function RecordItem({
     case "evidence":
       body = <EvidenceItem entry={entry} />;
       break;
+    case "results":
+      body = unfiled ? (
+        <p dir="auto" className="max-w-measure wrap-long text-small text-ink-secondary">
+          {unfiled}
+        </p>
+      ) : null;
+      break;
     case "reflection":
       body = entry.lessons ? <CountedList items={entry.lessons} /> : null;
       break;
@@ -136,12 +165,20 @@ function RecordItem({
       body = null;
   }
 
+  if (!body && unfiled) {
+    body = (
+      <p dir="auto" className="max-w-measure wrap-long text-small text-ink-secondary">
+        {unfiled}
+      </p>
+    );
+  }
+
   if (!body) return null;
 
   return (
     <ScrollStackItem>
       <div className="space-y-4">
-        <SectionHeading spec={spec} />
+        <SectionHeading label={spec.label} />
         {body}
       </div>
     </ScrollStackItem>
@@ -165,6 +202,14 @@ export function RecordSections({ entry }: { entry: ProjectEntry }) {
       {specs.map((spec) => (
         <RecordItem key={spec.key} spec={spec} entry={entry} />
       ))}
+      {entry.needed && entry.needed.length > 0 && (
+        <ScrollStackItem>
+          <div className="space-y-4">
+            <SectionHeading label="What this record needs" />
+            <PlainList items={entry.needed} />
+          </div>
+        </ScrollStackItem>
+      )}
     </ScrollStack>
   );
 }

@@ -71,19 +71,25 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
               {entry.summary}
             </span>
             <span className="mt-4 block text-caption text-ink-muted md:hidden">
-              {entry.status}, {entry.category}, {entry.year}
+              {[entry.status, entry.category, entry.year]
+                .filter(Boolean)
+                .join(", ")}
             </span>
           </span>
           <span className="hidden shrink-0 text-right md:block">
             <span className="flex justify-end">
               <StatusLevel status={entry.status} align="end" />
             </span>
-            <span className="mt-2 block font-mono text-caption tracking-wide text-ink-muted">
-              {entry.category}
-            </span>
-            <span className="mt-1 block font-mono text-caption text-ink-muted">
-              {entry.year}
-            </span>
+            {entry.category && (
+              <span className="mt-2 block font-mono text-caption tracking-wide text-ink-muted">
+                {entry.category}
+              </span>
+            )}
+            {entry.year && (
+              <span className="mt-1 block font-mono text-caption text-ink-muted">
+                {entry.year}
+              </span>
+            )}
           </span>
         </div>
       </Link>

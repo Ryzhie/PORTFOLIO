@@ -18,13 +18,26 @@ export interface ProjectEvidence {
   caption: string;
 }
 
+/** The eight parts every record is made of, in the order the ruler reads them. */
+export type RecordSectionKey =
+  | "objective"
+  | "background"
+  | "investigation"
+  | "implementation"
+  | "evidence"
+  | "results"
+  | "reflection"
+  | "next";
+
 export interface ProjectEntry {
   slug: string;
   index: string;
   title: string;
-  category: ProjectCategory;
+  /** Absent when the field is genuinely not known yet. The register says so
+   *  instead of filing a guess. */
+  category?: ProjectCategory;
   status: ProjectStatus;
-  year: string;
+  year?: string;
   pendingDisclosure: boolean;
   summary: string;
   overview?: string;
@@ -38,6 +51,12 @@ export interface ProjectEntry {
   evidence?: ProjectEvidence[];
   tags: string[];
   accentTone: string;
+  /** One honest line for a part of the record that exists but has not been
+   *  written yet. A listed part stays visible and renders the line, so a
+   *  record still being collected reads as open rather than broken. */
+  unfiled?: Partial<Record<RecordSectionKey, string>>;
+  /** What has to arrive for those parts to be filled. */
+  needed?: string[];
 }
 
 /**
@@ -48,8 +67,43 @@ export interface ProjectEntry {
  */
 export const projects: ProjectEntry[] = [
   {
-    slug: "local-models",
+    slug: "strata",
     index: "01",
+    title: "Strata",
+    status: "ongoing",
+    pendingDisclosure: false,
+    summary:
+      "The technical project I am working on now. The write-up is still to come, so the record holds the shape of it and names what each part is missing.",
+    unfiled: {
+      objective:
+        "Nothing written down yet. The record has the name and nothing about what Strata is for.",
+      background:
+        "No description, no start date and no history. The record starts from the name.",
+      investigation:
+        "No investigation on file. What the work had to solve has not been recorded.",
+      implementation:
+        "No stack on file. The tools Strata is built from have not been named for this record.",
+      evidence:
+        "No screenshot, repository link or measurement has been filed with this record.",
+      results:
+        "Nothing has been measured, so there is no result to report.",
+      reflection:
+        "Nothing to reflect on until the work itself is written down.",
+      next:
+        "A next step needs the description first.",
+    },
+    needed: [
+      "What it does: a sentence or two on the problem, and what Strata does about it.",
+      "What it is built with: the languages, libraries and hardware it actually runs on.",
+      "What state it is in, and when it started.",
+      "Evidence: a repository link, a screenshot, a measurement or a log.",
+    ],
+    tags: [],
+    accentTone: "iris",
+  },
+  {
+    slug: "local-models",
+    index: "02",
     title: "Local models on a laptop",
     category: "AI & Experiments",
     status: "ongoing",
@@ -78,7 +132,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     slug: "ryoku-daily-driver",
-    index: "02",
+    index: "03",
     title: "Arch as a daily driver",
     category: "Software",
     status: "ongoing",
@@ -102,7 +156,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     slug: "kindle-jailbreak",
-    index: "03",
+    index: "04",
     title: "Kindle, unsealed",
     category: "Engineering & Electronics",
     status: "completed",
@@ -124,7 +178,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     slug: "bench-practice",
-    index: "04",
+    index: "05",
     title: "Bench practice",
     category: "Robotics & Mechatronics",
     status: "experimental",
@@ -148,7 +202,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     slug: "this-archive",
-    index: "05",
+    index: "06",
     title: "This archive",
     category: "Software",
     status: "ongoing",
