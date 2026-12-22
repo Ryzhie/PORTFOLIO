@@ -23,6 +23,13 @@
     margin-left: 48px;
     transform: translateY(-50%);
   }
+
+  /* A notebook entry is tall: the object sits at the head of the page, on the
+     line of the question, rather than halfway down its findings. */
+  .af-slot-head {
+    top: 64px;
+    transform: none;
+  }
 }
 
 .af {

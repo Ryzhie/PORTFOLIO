@@ -21,7 +21,7 @@ export function Findings() {
           {findings.map((f) => (
             <li key={f.slug} className="border-b border-rule">
               <Link
-                href={`/projects/${f.slug}`}
+                href={f.href}
                 className="group flex flex-col gap-2 py-8 md:flex-row md:items-baseline md:justify-between md:gap-x-16"
               >
                 <span className="max-w-brief text-body text-ink-secondary transition-colors group-hover:text-ink md:text-title">

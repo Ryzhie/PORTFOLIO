@@ -10,9 +10,16 @@ export type ArtefactKind = "laptop" | "arm";
  * record's own words carry the meaning — so it is hidden from assistive
  * technology and only ever appears where a gutter exists.
  */
-export function Artefact({ kind }: { kind: ArtefactKind }) {
+export function Artefact({
+  kind,
+  align = "middle",
+}: {
+  kind: ArtefactKind;
+  /** A register row centres it on the row; a notebook page sets it at the head. */
+  align?: "middle" | "head";
+}) {
   return (
-    <span className="af-slot" aria-hidden="true">
+    <span className={`af-slot${align === "head" ? " af-slot-head" : ""}`} aria-hidden="true">
       {kind === "laptop" ? <Laptop /> : <Arm />}
     </span>
   );

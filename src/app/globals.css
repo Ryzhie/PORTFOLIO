@@ -161,6 +161,21 @@
   --spotlight-rgb: 74, 61, 143;
 }
 
+/* ── Page hues ───────────────────────────────────────────────
+   One hue per route, declared on that route's wrapper as `--page-hue`. The
+   neutrals, the type scale, the spacing and the radius stay global; only the
+   accent moves, so each page is the same instrument under a different light.
+   These are desaturated on purpose — ink that happens to be coloured — and
+   each clears 4.5:1 against --bg-canvas and --bg-surface in its own theme. */
+:root,
+[data-theme="dark"] {
+  --page-moss: #87A171;
+}
+
+[data-theme="paper"] {
+  --page-moss: #45603B;
+}
+
 /* ── Record paper ────────────────────────────────────────────
    A scanned document holds its own light: the record card and the certificate
    plates are the same paper in both themes, because print does not change
