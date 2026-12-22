@@ -22,8 +22,9 @@ export const siteConfig = {
   stage: "Year 12 student, Sixth Form",
   // The navigation is the two-layer identity, shown rather than explained:
   // RYZHE is the personal and creative layer, Rishi Patel is the professional
-  // record inside it. One bar, two labelled groups, no ninth link — `/links`
-  // is the NFC landing page and lives in the footer only.
+  // record inside it. One bar, two labelled groups. `/links` is the card Rishi
+  // hands over at a networking event, so it sits in the professional group
+  // under the name he gives there, as well as in the footer index.
   navGroups: [
     {
       label: "RYZHE",
@@ -40,6 +41,7 @@ export const siteConfig = {
       links: [
         { href: "/projects", label: "Projects" },
         { href: "/profile", label: "Profile" },
+        { href: "/links", label: "Card" },
       ],
     },
   ],

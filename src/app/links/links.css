@@ -1,15 +1,16 @@
 /* The card.
-   A printed calling card standing on the page ground: one stock, one inked
-   edge, a spot-colour plate with the signature cut out of it, the destinations
-   ruled on like a small table, and a perforated stub. Everything here is
-   layout and print texture; sizes, colours and radii come from the token set. */
+   A printed calling card standing on the page ground: one stock, an inked
+   plate with the signature cut out of it, two keys that sit like the raised
+   buttons on a card, the destinations ruled on like a small table, and a
+   perforated stub. Everything here is layout and print texture; sizes,
+   colours and radii come from the token set. */
 
 .links-page {
-  /* The page's own hue: the card's blue, distinct from the home violet. */
+  /* The page's own hue: the card's blue. */
   --page-hue: var(--hue-links);
   display: flex;
   justify-content: center;
-  padding: 16px 16px 64px;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {
@@ -34,10 +35,9 @@
    on one plate, the way a card is actually printed. The hue is never mixed
    down toward the ground — a quiet wash loses its chroma over near-black —
    so the plate is the card's one confident blue surface. The screen over it
-   is the site's halftone dot geometry at 3px, the same one the empty evidence
-   slot uses, so the plate reads as ink on stock rather than a filled
-   rectangle. */
-.links-ink {
+   is the site's halftone dot geometry, so the plate reads as ink on stock
+   rather than a filled rectangle. */
+.links-plate {
   position: relative;
   padding: 16px;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
@@ -47,10 +47,6 @@
     transparent 0.7px
   );
   background-size: 3px 3px;
-}
-
-.links-letter {
-  padding: 0 16px 16px;
 }
 
 /* The mark at 120px tall: above the `display` weight's ceiling and below the
@@ -64,8 +60,71 @@
 /* The mark is cut out of the plate to the card's stock: dark on the light
    blue of the dark theme, cream on the deep blue of paper. `--text-on-signal`
    is the measured on-hue pair, so the cut-out clears 4.5:1 in both themes. */
-.links-ink .links-mark {
+.links-plate .links-mark {
   color: var(--text-on-signal);
+}
+
+.links-letter {
+  padding: 16px 16px 8px;
+}
+
+/* ── the keys ─────────────────────────────────────────────────────────────
+   Save the contact, copy the link. They sit on the card like two raised
+   buttons: a hairline box, a press that sinks a pixel, no fill until hover. */
+.links-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.links-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background-color: transparent;
+  color: var(--text-ink);
+  font-family: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.links-key:hover,
+.links-key:focus-visible {
+  border-color: var(--page-hue);
+  background-color: var(--bg-hover);
+}
+
+.links-key:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A key travels; it does not shrink. The page's shared press is a scale, and
+   on a full-width card surface that reads as the card being squeezed, so the
+   card answers by going down a pixel instead. */
+.links-card .links-key:active {
+  transform: translateY(1px);
+}
+
+/* ── the groups ───────────────────────────────────────────────────────────
+   One label per list. It is the only uppercase on the card and it is the
+   site's own caption step, because a linktree with nine rows needs to say
+   which four leave the site and which four do not. */
+.links-group {
+  padding: 8px 16px 0;
+  border-top: 1px solid var(--border-rule);
+  color: var(--text-muted);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* ── the destinations ─────────────────────────────────────────────────────
@@ -78,12 +137,28 @@
 }
 
 .links-row {
-  display: block;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-height: 64px;
   padding: 8px 16px;
   border-top: 1px solid var(--border-rule);
   text-decoration: none;
   transition: background-color var(--dur-hover) ease;
+}
+
+/* The rule draws itself once, in the page's hue, then settles back to the
+   printed hairline it is sitting on. A rule is information the page already
+   carries, so the static state is the drawn one and the motion only shows it
+   arriving — if this never runs, nothing is missing. */
+.links-row::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background-color: var(--page-hue);
+  opacity: 0;
 }
 
 .links-row:hover,
@@ -96,6 +171,10 @@
    a 3px offset would spill onto the neighbouring rule. */
 .links-row:focus-visible {
   outline-offset: -2px;
+}
+
+.links-card .links-row:active {
+  transform: translateY(1px);
 }
 
 .links-value {
@@ -111,10 +190,116 @@
   color: var(--text-ink);
 }
 
+/* A destination the card cannot carry is still a row: same rule, same height,
+   no anchor and no hover, because a gap is information and a guess is not. */
+.links-row--empty {
+  cursor: default;
+}
+
+.links-row--empty .links-value {
+  color: var(--text-muted);
+}
+
 /* ── the stub ─────────────────────────────────────────────────────────────
    The tear-off strip: the card's own address, under a perforation. Printed
    cards carry the address that way, and a screenshot of this one should. */
 .links-stub {
   padding: 8px 16px 16px;
   border-top: 2px dotted var(--border-strong);
+}
+
+/* ── the entrance ─────────────────────────────────────────────────────────
+   Quiet, print-shaped, and over in under a second: the plate's screen settles
+   from a coarse dot to the printed 3px, the mark prints down onto it, and the
+   rules draw themselves in reading order. Pure CSS, so it starts before any
+   JavaScript and every animation is finished and removed by the time a thumb
+   reaches the card — no rAF, no loop, nothing running at idle. */
+@media (prefers-reduced-motion: no-preference) {
+  .links-plate {
+    animation: links-ink 560ms var(--ease-ink) both;
+  }
+
+  .links-mark {
+    animation: links-mark-in 520ms var(--ease-ink) 40ms backwards;
+  }
+
+  .links-row::before {
+    animation: links-ruling 520ms var(--ease-rule) backwards;
+  }
+
+  .links-card nav:nth-of-type(1) .links-row::before {
+    animation-delay: 120ms;
+  }
+  .links-card nav:nth-of-type(1) li:nth-child(2) .links-row::before {
+    animation-delay: 160ms;
+  }
+  .links-card nav:nth-of-type(1) li:nth-child(3) .links-row::before {
+    animation-delay: 200ms;
+  }
+  .links-card nav:nth-of-type(1) li:nth-child(4) .links-row::before {
+    animation-delay: 240ms;
+  }
+  .links-card nav:nth-of-type(1) li:nth-child(5) .links-row::before {
+    animation-delay: 280ms;
+  }
+
+  .links-card nav:nth-of-type(2) li:nth-child(1) .links-row::before {
+    animation-delay: 340ms;
+  }
+  .links-card nav:nth-of-type(2) li:nth-child(2) .links-row::before {
+    animation-delay: 380ms;
+  }
+  .links-card nav:nth-of-type(2) li:nth-child(3) .links-row::before {
+    animation-delay: 420ms;
+  }
+  .links-card nav:nth-of-type(2) li:nth-child(4) .links-row::before {
+    animation-delay: 460ms;
+  }
+}
+
+@keyframes links-ink {
+  from {
+    background-size: 5px 5px;
+  }
+  to {
+    background-size: 3px 3px;
+  }
+}
+
+@keyframes links-mark-in {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes links-ruling {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  25% {
+    transform: scaleX(0.25);
+    opacity: 1;
+  }
+  65% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* The press a reduced-motion reader still needs: nothing moves, the card
+   still answers, and the colour change carries the feedback on its own. */
+@media (prefers-reduced-motion: reduce) {
+  .links-card .links-key:active,
+  .links-card .links-row:active {
+    transform: none;
+    background-color: var(--bg-elevated);
+  }
 }
