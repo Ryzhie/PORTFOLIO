@@ -4,8 +4,8 @@
  *
  * Every object named here appears elsewhere on the site with its evidence —
  * the ThinkPad and the Kindle on /projects, the bench and the cube on /projects
- * and /hobbies. Strata is named without description because no description is
- * known: its entry on /projects owns the detail. Nothing is dated, and no
+ * and /hobbies. KRYPT//ON is named without detail because its documentation is
+ * still settling: its entry on /projects owns the record. Nothing is dated, and no
  * teacher, mentor or turning point is invented, because none of that is known.
  * Where a claim could be read as flattering, the true level is written beside
  * it.
@@ -59,7 +59,7 @@ export const aboutPage = {
     title: "What I’m trying to become",
     paragraphs: [
       "I keep pointing at mechatronics and embedded systems: the seam where *maths, physics and code meet* a physical object. It’s worth saying exactly where I am with it. I have driven steppers and servos, wired a power rail without killing it, and got an Arduino to do what I told it. I have not built a closed-loop system end to end, and the bench entry on this site says so.",
-      "Strata is the project I’m working on now. The field notes carry its record; this page only needs to say that it is the thing I am building.",
+      "KRYPT//ON is the project I’m working on now. The field notes carry its record; this page only needs to say that it is the thing I am building.",
       "The next step is small and specific — one machine that *senses, decides, moves, and reports* a measurement I can write down. After sixth form, degree apprenticeships sit alongside a degree in the same list and I haven’t chosen between them. Either way, what I want is more of this work with harder problems attached.",
     ],
     links: [

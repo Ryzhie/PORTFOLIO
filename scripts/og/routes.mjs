@@ -42,7 +42,7 @@ const ROUTES = [
   { name: "projects", title: "Projects", hue: HUES.projects, copy: "Field notes on practical work, each labelled with how far it actually got.", where: "ryzhe.vercel.app/projects" },
   { name: "profile", title: "Profile", hue: HUES.profile, copy: "The formal record: A-Level subjects, GCSE results, work experience and skills.", where: "ryzhe.vercel.app/profile" },
   { name: "links", title: "Links", hue: HUES.links, copy: "Rishi Patel's card: every contact route one tap away.", where: "ryzhe.vercel.app/links" },
-  { name: "project-strata", title: "Strata", hue: HUES.projects, copy: "Strata is the project I'm working on now.", where: "ryzhe.vercel.app/projects/strata" },
+  { name: "project-krypt-on", title: "KRYPT//ON", hue: HUES.projects, copy: "KRYPT//ON is the project I'm working on now.", where: "ryzhe.vercel.app/projects/krypt-on" },
   { name: "project-this-archive", title: "This archive", hue: HUES.projects, copy: "The site you're reading — built to hold a record of learning rather than a list of claims.", where: "ryzhe.vercel.app/projects/this-archive" },
   { name: "writing-what-the-timer-measures", title: "What the timer measures", hue: HUES.writing, copy: "A personal best of 15.876 seconds is a real measurement of something narrow.", where: "ryzhe.vercel.app/writing/what-the-timer-measures" },
 ];
