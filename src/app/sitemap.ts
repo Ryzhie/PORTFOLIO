@@ -10,6 +10,7 @@ const CHANGE_FREQUENCY: Record<string, "weekly" | "monthly"> = {
   "/hobbies": "monthly",
   "/profile": "monthly",
   "/about": "monthly",
+  "/links": "monthly",
 };
 
 /**
