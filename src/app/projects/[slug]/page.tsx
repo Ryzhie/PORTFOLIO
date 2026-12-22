@@ -39,6 +39,13 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
+  // Fields that were never filed say so in one line, rather than the header
+  // carrying three empty slots.
+  const unfiledMeta = [
+    project.category ? null : "Category",
+    project.year ? null : "year",
+  ].filter(Boolean);
+
   return (
     <article className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
       <Link
@@ -57,12 +64,21 @@ export default async function ProjectDetailPage({
           <header className="bg-surface p-8 space-y-4 md:p-8">
             <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
               <StatusLevel status={project.status} />
-              <span className="text-caption text-ink-muted">
-                {project.category}
-              </span>
-              <span className="font-mono text-caption tracking-wide text-ink-muted">
-                {project.year}
-              </span>
+              {project.category && (
+                <span className="text-caption text-ink-muted">
+                  {project.category}
+                </span>
+              )}
+              {project.year && (
+                <span className="font-mono text-caption tracking-wide text-ink-muted">
+                  {project.year}
+                </span>
+              )}
+              {unfiledMeta.length > 0 && (
+                <span className="text-caption text-ink-muted">
+                  {`${unfiledMeta.join(" and ")} not on file`}
+                </span>
+              )}
             </div>
 
             <h1 dir="auto" className="display wrap-long text-display text-ink md:text-display">
@@ -72,12 +88,14 @@ export default async function ProjectDetailPage({
               {project.summary}
             </p>
 
-            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 font-mono text-caption tracking-wide text-ink-muted">
-              <span className="uppercase tracking-wide">Tools</span>
-              <span dir="auto" className="wrap-long text-ink-secondary">
-                {project.tags.join(", ")}
-              </span>
-            </p>
+            {project.tags.length > 0 && (
+              <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 font-mono text-caption tracking-wide text-ink-muted">
+                <span className="uppercase tracking-wide">Tools</span>
+                <span dir="auto" className="wrap-long text-ink-secondary">
+                  {project.tags.join(", ")}
+                </span>
+              </p>
+            )}
           </header>
         </CrosshairFrame>
       </div>

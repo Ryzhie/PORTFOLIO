@@ -1,14 +1,6 @@
-import type { ProjectEntry } from "@/content/projects";
+import type { ProjectEntry, RecordSectionKey } from "@/content/projects";
 
-export type SectionKey =
-  | "objective"
-  | "background"
-  | "investigation"
-  | "implementation"
-  | "evidence"
-  | "results"
-  | "reflection"
-  | "next";
+export type SectionKey = RecordSectionKey;
 
 export type SectionState = "on" | "slot" | "off";
 
@@ -21,34 +13,51 @@ export interface SectionSpec {
 
 /**
  * The eight-part evidence structure. Every part is accounted for; the ruler
- * marks which parts are on record, which are open slots, and which this
- * entry simply does not have yet.
+ * marks which parts are on record, which are still to be written, and which
+ * this entry simply does not have.
+ *
+ * A part the entry declares in `unfiled` is a slot, not an absence: the
+ * record knows the part exists and has not been written yet.
  */
 export function sectionSpecs(entry: ProjectEntry): SectionSpec[] {
+  const state = (
+    key: SectionKey,
+    written: boolean,
+  ): SectionState => {
+    if (written) return "on";
+    return entry.unfiled?.[key] ? "slot" : "off";
+  };
+
   return [
     {
       key: "objective",
       abbr: "OBJ",
       label: "Objective",
-      state: entry.motivation ? "on" : "off",
+      state: state("objective", Boolean(entry.motivation)),
     },
     {
       key: "background",
       abbr: "BKG",
       label: "Background",
-      state: entry.overview ? "on" : "off",
+      state: state("background", Boolean(entry.overview)),
     },
     {
       key: "investigation",
       abbr: "INV",
       label: "Investigation",
-      state: entry.challenges && entry.challenges.length > 0 ? "on" : "off",
+      state: state(
+        "investigation",
+        Boolean(entry.challenges && entry.challenges.length > 0),
+      ),
     },
     {
       key: "implementation",
       abbr: "IMP",
       label: "Implementation",
-      state: entry.decisions && entry.decisions.length > 0 ? "on" : "off",
+      state: state(
+        "implementation",
+        Boolean(entry.decisions && entry.decisions.length > 0),
+      ),
     },
     {
       key: "evidence",
@@ -62,19 +71,25 @@ export function sectionSpecs(entry: ProjectEntry): SectionSpec[] {
       key: "results",
       abbr: "RSL",
       label: "Results",
-      state: "off",
+      state: state("results", false),
     },
     {
       key: "reflection",
       abbr: "RFL",
       label: "Reflection",
-      state: entry.lessons && entry.lessons.length > 0 ? "on" : "off",
+      state: state(
+        "reflection",
+        Boolean(entry.lessons && entry.lessons.length > 0),
+      ),
     },
     {
       key: "next",
       abbr: "NXT",
       label: "Next steps",
-      state: entry.nextSteps && entry.nextSteps.length > 0 ? "on" : "off",
+      state: state(
+        "next",
+        Boolean(entry.nextSteps && entry.nextSteps.length > 0),
+      ),
     },
   ];
 }
@@ -99,7 +114,7 @@ export function RecordRuler({ entry }: { entry: ProjectEntry }) {
     <div
       role="img"
       aria-label={`Record structure: ${specs
-        .map((s) => `${s.label} — ${s.state === "on" ? "on record" : s.state === "slot" ? "slot open, awaiting evidence" : "not on record"}`)
+        .map((s) => `${s.label} — ${s.state === "on" ? "on record" : s.state === "slot" ? "open slot, waiting on detail" : "not on record"}`)
         .join("; ")}`}
     >
       <ul className="flex items-start justify-between gap-1 border-y border-rule py-4">
@@ -125,7 +140,7 @@ export function RecordRuler({ entry }: { entry: ProjectEntry }) {
         </li>
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="block h-2 w-2 border border-rule-strong" />
-          awaiting evidence
+          waiting on detail
         </li>
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="block h-2 w-2 border border-transparent" />
