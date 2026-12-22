@@ -332,6 +332,21 @@ p, li, figcaption { text-wrap: pretty; }
    lede that runs to three lines and more on a phone. */
 .lede { line-height: 1.45; }
 
+/* A control that reads as 17–22px of type gets its 24×24 target back without
+   moving: the box grows, the type does not. This is the same slop SquishSwitch
+   already carries. Inline links inside a sentence are exempt from the rule and
+   are not given this class. */
+.tap { position: relative; }
+.tap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: max(24px, 100%);
+  transform: translateY(-50%);
+}
+
 /* ── specimen / figure framing ──────────────────────────────────────────── */
 .figure-frame {
   position: relative;

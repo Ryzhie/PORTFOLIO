@@ -51,7 +51,7 @@ export default function AboutPage() {
           <p className="text-small text-ink-muted">A living snapshot.</p>
           <Link
             href="/profile"
-            className="link-dotted text-small text-ink-secondary"
+            className="tap link-dotted text-small text-ink-secondary"
           >
             The formal record — Rishi Patel
           </Link>

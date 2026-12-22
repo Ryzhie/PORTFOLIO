@@ -90,7 +90,7 @@ export function SiteHeader() {
                 href={item.href}
                 prefetch={settled ? undefined : false}
                 aria-current={isActive(item.href) ? "page" : undefined}
-                className={`relative text-small transition-colors ${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+                className={`tap relative text-small transition-colors ${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
               >
                 {item.label}
                 <span
@@ -142,10 +142,7 @@ export function SiteHeader() {
 
         {open && (
           <nav
-<<<<<<< HEAD
             id="site-menu"
-=======
->>>>>>> dfde41d (Polish pass: one gutter, header on the page's vertical, article leading, a band for the measurement, and two loops that park)
             className="shell-header__menu pb-4 pt-2 md:hidden"
             aria-label="Mobile"
           >

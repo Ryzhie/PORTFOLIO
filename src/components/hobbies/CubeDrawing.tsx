@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+
+import "./cube.css";
 import { readTokens, watchTheme } from "@/lib/tokens";
 
 type Vec3 = [number, number, number];
@@ -166,8 +168,6 @@ export function CubeDrawing() {
       const dt = Math.min(0.05, (now - previous) / 1000);
       previous = now;
 
-      if (target === null && !dragging && spinning()) yaw += IDLE_SPEED * dt;
-
       if (target !== null) {
         const step = QUARTER * Math.min(1, dt / 0.09);
         if (Math.abs(target - yaw) <= step) {
@@ -237,22 +237,10 @@ export function CubeDrawing() {
     const intersection = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) visible = entry.isIntersecting;
-        // arriving on screen starts the turn; leaving it parks the loop
-        if (visible) {
-          wake();
-        } else {
-          cancelAnimationFrame(frame);
-          frame = 0;
-        }
       },
       { rootMargin: "80px" }
     );
     intersection.observe(wrapper);
-
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") wake();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMotionChange = () => {
@@ -285,7 +273,6 @@ export function CubeDrawing() {
       resizeObserver.disconnect();
       intersection.disconnect();
       motionQuery.removeEventListener("change", onMotionChange);
-      document.removeEventListener("visibilitychange", onVisibility);
       unwatch();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
@@ -301,7 +288,7 @@ export function CubeDrawing() {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="block h-full w-full touch-pan-y select-none"
+          className="cube-plate block h-full w-full touch-pan-y select-none"
         />
       </div>
       <div className="mt-4 flex items-center justify-between gap-4">

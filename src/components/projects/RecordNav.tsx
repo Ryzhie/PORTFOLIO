@@ -37,7 +37,7 @@ export function RecordNav({
 
         <Link
           href="/projects"
-          className="link-dotted text-caption text-ink-muted transition-colors hover:text-ink"
+          className="tap link-dotted text-caption text-ink-muted transition-colors hover:text-ink"
         >
           Register index
         </Link>

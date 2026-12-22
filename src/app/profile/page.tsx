@@ -298,7 +298,7 @@ export default function ProfilePage() {
         </p>
         <a
           href={mail.href}
-          className="link-dotted text-small text-ink-secondary"
+          className="tap link-dotted text-small text-ink-secondary"
         >
           {mail.value}
         </a>

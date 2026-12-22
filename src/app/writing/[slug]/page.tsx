@@ -71,7 +71,7 @@ export default async function WritingDetailPage({
       <article className="mx-auto max-w-rail px-4 py-16 md:px-8">
         <Link
           href="/writing"
-          className="text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          className="tap text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
         >
           All writing
         </Link>
@@ -81,11 +81,7 @@ export default async function WritingDetailPage({
             <WordStagger text={entry.title} />
           </h1>
 
-<<<<<<< HEAD
           <p dir="auto" className="lede mt-4 max-w-brief wrap-long text-title text-ink-secondary">
-=======
-          <p className="lede mt-4 max-w-brief text-title text-ink-secondary">
->>>>>>> dfde41d (Polish pass: one gutter, header on the page's vertical, article leading, a band for the measurement, and two loops that park)
             {entry.excerpt}
           </p>
 
@@ -103,7 +99,7 @@ export default async function WritingDetailPage({
         <footer className="mt-16 flex flex-wrap items-baseline justify-between gap-8 border-t border-rule pt-8">
           <Link
             href="/writing"
-            className="text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            className="tap text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
           >
             All writing
           </Link>

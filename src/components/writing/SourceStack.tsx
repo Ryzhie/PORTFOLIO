@@ -69,7 +69,7 @@ function SourceEntry({
             <p className="source-plain text-caption">{item.source.label}</p>
           ))}
 
-        <a className="source-back text-caption" href={`#ref-${item.id}`}>
+        <a className="source-back tap text-caption" href={`#ref-${item.id}`}>
           Return to the text
         </a>
       </div>

@@ -27,7 +27,7 @@ export function SiteFooter() {
                   <li key={c.href}>
                     <Link
                       href={c.href}
-                      className="text-small text-ink-secondary transition-colors hover:text-ink"
+                      className="tap text-small text-ink-secondary transition-colors hover:text-ink"
                     >
                       {c.label}
                     </Link>
@@ -44,7 +44,7 @@ export function SiteFooter() {
                       href={l.href}
                       target={l.href.startsWith("http") ? "_blank" : undefined}
                       rel={l.href.startsWith("http") ? "noreferrer" : undefined}
-                      className="text-small text-ink-secondary transition-colors hover:text-ink"
+                      className="tap text-small text-ink-secondary transition-colors hover:text-ink"
                     >
                       {l.label}
                     </a>

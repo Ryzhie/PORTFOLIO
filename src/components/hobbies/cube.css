@@ -1,0 +1,30 @@
+/* The object rests. A cube drawn in axonometry cannot be turned in the plane —
+   past a few degrees the top face reads as if it is being seen from underneath
+   — so the idle gesture is a slow rock: weight, not a spin. It runs on the
+   compositor, which is the point: the drawing is painted once and moved by the
+   GPU, so an idle page still schedules no frames of its own. */
+
+.cube-plate {
+  transform-origin: 50% 54%;
+  animation: cube-rest 19s ease-in-out infinite alternate;
+}
+
+@keyframes cube-rest {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+
+/* Someone who is looking at it closely, or dragging it, gets a still object. */
+.cube-plate:is(:hover, :focus-visible) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-plate {
+    animation: none;
+  }
+}
