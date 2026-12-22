@@ -7,6 +7,9 @@
 .writing-search-input {
   appearance: none;
   -webkit-appearance: none;
+  /* The field is the index's one substantial surface, so its ground takes the
+     page's hue — the archive is searched on tinted stock, not on grey. */
+  background-color: color-mix(in oklab, var(--page-hue) 10%, var(--bg-surface));
 }
 
 .writing-search-input::-webkit-search-decoration,

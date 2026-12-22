@@ -6,7 +6,9 @@ import { projectsRevised } from "@/lib/updated";
  */
 export function RegisterHeader() {
   return (
-    <header className="space-y-4 pb-8 md:pb-16">
+    /* The register opens on its own stock: the masthead is the page's one
+       substantial surface, so it takes the hue in the paper. */
+    <header className="page-plate space-y-4 px-4 py-8 md:px-8">
       <h1 className="display text-display page-ink md:text-mega">Projects</h1>
       <p className="max-w-measure text-small text-ink-secondary md:text-body">
         Things I&rsquo;m building. Each row says how far the work actually got, and the

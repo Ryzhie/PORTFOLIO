@@ -78,7 +78,9 @@ export default function ProfilePage() {
         className="page-section mt-16 pt-8"
       >
         <SectionHeading id="education-heading" title="Education" />
-        <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-0">
+        {/* The record's tables are the page's one substantial surface, so they
+            sit on the page's own stock: the hue in the paper, not a rule. */}
+        <div className="page-plate mt-8 grid gap-8 px-4 py-8 md:grid-cols-2 md:gap-0 md:px-8">
           <div className="md:pr-8">
             <h3 dir="auto" className="wrap-long text-title text-ink">
               {profileData.education.current.institution}

@@ -12,7 +12,9 @@
   padding: 32px 32px 0;
   border: 1px solid var(--border-rule-strong);
   border-top: 4px solid var(--page-hue, var(--color-signal));
-  background: var(--bg-surface);
+  /* The case's ground takes the page's hue: the shelf is the one substantial
+     surface the page owns, and the books stand on tinted stock. */
+  background: color-mix(in oklab, var(--page-hue, var(--color-signal)) 10%, var(--bg-surface));
 }
 
 /* One perspective per shelf, not one per case: every book on the shelf then

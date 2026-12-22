@@ -60,7 +60,17 @@
   border: 1px solid var(--border-rule);
   border-radius: var(--radius-card);
   font-variant-numeric: tabular-nums;
-  transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition:
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    translate 70ms var(--ease-out);
+}
+
+/* The strike: a digit lands in its cell and the cell seats 1px deeper into
+   its well for the length of the strike. Typed fast, the row dips cell by
+   cell — the row is being pressed one key at a time. */
+.gate-slot[data-struck="true"] {
+  translate: 0 1px;
 }
 
 .gate-slot[data-filled="true"] {
