@@ -23,17 +23,17 @@ import { newestDay } from "./dates";
 
 /** The files whose text is each route. Flip any one and the page changed. */
 const ROUTE_FILES: Record<RoutePath, readonly string[]> = {
-  "/": ["src/app/page.tsx", "src/content/site.ts"],
-  "/projects": ["src/app/projects/page.tsx", "src/content/projects.ts"],
-  "/writing": ["src/app/writing/page.tsx", "src/content/writing.ts"],
-  "/hobbies": ["src/app/hobbies/page.tsx", "src/content/hobbies.ts"],
+  "/": ["src/app/(site)/page.tsx", "src/content/site.ts"],
+  "/projects": ["src/app/(site)/projects/page.tsx", "src/content/projects.ts"],
+  "/writing": ["src/app/(site)/writing/page.tsx", "src/content/writing.ts"],
+  "/hobbies": ["src/app/(site)/hobbies/page.tsx", "src/content/hobbies.ts"],
   "/profile": [
-    "src/app/profile/page.tsx",
+    "src/app/(site)/profile/page.tsx",
     "src/content/profile.ts",
     "src/content/certificates.ts",
   ],
-  "/about": ["src/app/about/page.tsx", "src/content/about.ts"],
-  "/library": ["src/app/library/page.tsx", "src/content/library.ts"],
+  "/about": ["src/app/(site)/about/page.tsx", "src/content/about.ts"],
+  "/library": ["src/app/(site)/library/page.tsx", "src/content/library.ts"],
   "/links": ["src/app/links/page.tsx", "src/content/site.ts"],
 };
 

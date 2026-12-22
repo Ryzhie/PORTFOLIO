@@ -159,6 +159,19 @@
   color: var(--text-muted);
 }
 
+/* ── the shelf, filed under sections ────────────────────────────────────── */
+
+/* One case per section, in the order the page hands them over: a bookcase with
+   its shelves labelled, not a wall of spines. The gap matches the one between
+   two shelves inside a case. */
+.lib-section + .lib-section {
+  margin-block-start: 64px;
+}
+
+.lib-section__heading {
+  margin-block-end: 16px;
+}
+
 /* ── the open book ──────────────────────────────────────────────────────── */
 
 .lib-plates {
@@ -239,6 +252,18 @@
   margin-top: 16px;
   padding-top: 16px;
   border-block-start: 1px solid var(--border-rule);
+}
+
+/* The open slot: an entry whose review has not been written yet keeps its
+   place and says what it waits for, in the same dashed outline the empty
+   shelf draws for a book that has not arrived. */
+.lib-book__slot {
+  padding: 16px;
+  border: 2px dashed var(--page-hue, var(--color-signal));
+}
+
+.lib-book__slot p + p {
+  margin-block-start: 8px;
 }
 
 .lib-book .link-dotted:hover {
