@@ -35,7 +35,7 @@ evidence line.
   status: VERIFYING   # fast-forward half PASSED (verified); manifest half READY
 
 - id: RYZHE-CONTENT-001
-  title: Strata out; KRYPT//ON in when the facts exist
+  title: Strata out; KRYPT//ON in
   owner: content
   files:
     - src/content/projects.ts
@@ -51,8 +51,13 @@ evidence line.
     - phase 1 (unblocked): every Strata trace removed — record, about mention, shareImages,
       OG card file, generator route, both gate route lists, sitemap loc
     - the /projects register renders this-archive alone and reads as deliberate at one entry
-    - phase 2 (blocked): KRYPT//ON written only from Rishi's facts; nothing invented, the
-      true level stated, evidence attached in the record's own format
+    - phase 2 (UNBLOCKED 22 Dec 17:12, PROT-101 `swarm/krypton`): KRYPT//ON written only from
+      Rishi's facts; nothing invented, the true level stated, evidence attached in the record's
+      own format. The facts on hand are: OCR A-Level Computer Science NEA, ongoing,
+      process rather than prototype, project 01 in the register, disclosure pending. Still owed
+      and therefore unwritten: domain, framework, features, dates
+    - phase 1 and the gate-script half of REPO-001 land in the SAME batch, or the gates
+      false-alarm on a route list that no longer exists
   evidence_required:
     - rg strata → 0 hits in src and scripts; build green; sitemap 10 locs; gates pass on the
       shortened route list

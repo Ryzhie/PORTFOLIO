@@ -28,6 +28,8 @@ every other occurrence becomes a cross-link that carries information the page al
 - `/about` links to `/explorations#bench` — the anchor target on `/explorations` must be verified
   to exist when the entries render (`ExplorationsIndex` builds ids from entry slugs); a link to a
   missing anchor is a broken promise under this table's rules.
-- KRYPT//ON has **no facts yet** — nothing in the repo or the vault mentions it (rg `krypt` = 0
-  hits). No sentence, title, status or date may be written until Rishi supplies them
-  (evidence-first rule).
+- KRYPT//ON's facts **arrived 22 Dec 17:12** and are recorded here so the next thread does not
+  re-derive them: *OCR A-Level Computer Science NEA; ongoing; process rather than prototype;
+  project 01 in the register; disclosure pending.* Nothing else may be written — the domain, the
+  framework, any feature list and every date stay unwritten until Rishi supplies them
+  (evidence-first rule). RYZHE-CONTENT-001 phase 2 is unblocked on that basis (PROT-101).
