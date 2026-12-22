@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { siteConfig } from "@/content/site";
+import { RyzheMark } from "./RyzheMark";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
 import { SquishSwitch } from "./interaction/SquishSwitch";
 import { SoundToggle } from "./interaction/SoundToggle";
@@ -39,13 +40,17 @@ export function SiteHeader() {
         <div className="shell-header__bar">
           <Link
             href="/"
+            aria-label="RYZHE, said like rise — home"
             data-cursor-target=""
-            className="group flex items-baseline gap-2"
+            className="group flex items-center gap-2"
           >
             <span className="font-display text-title font-medium text-ink">
-              RYZHE
+              <RyzheMark className="h-8 w-auto text-ink" />
             </span>
-            <span className="text-caption text-ink-muted transition-colors group-hover:text-ink">
+            <span
+              aria-hidden="true"
+              className="text-caption text-ink-muted transition-colors group-hover:text-ink"
+            >
               /rise/
             </span>
           </Link>
