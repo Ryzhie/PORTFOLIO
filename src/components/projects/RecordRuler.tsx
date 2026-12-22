@@ -88,6 +88,8 @@ const stateMark: Record<SectionState, string> = {
 const stateLabel: Record<SectionState, string> = {
   on: "text-ink-secondary",
   slot: "text-accent",
+  // A dimmed 12 px label read 3.49:1 on the dark canvas. The mark beside it
+  // already carries the state, so the label only needs to be the quiet one.
   off: "text-ink-muted",
 };
 
