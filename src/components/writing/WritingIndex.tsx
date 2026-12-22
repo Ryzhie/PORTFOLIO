@@ -63,7 +63,7 @@ export function WritingIndex({
 }) {
   return (
     <div>
-      <h1 className="display text-mega text-ink">Writing</h1>
+      <h1 className="display text-mega page-ink">Writing</h1>
 
       <p className="mt-4 max-w-measure text-small text-ink-secondary">
         {total === 0

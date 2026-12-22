@@ -5,6 +5,7 @@
   overflow: hidden;
   aspect-ratio: 103 / 100;
   border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--page-hue);
   border-radius: var(--radius-card);
   background: var(--bg-elevated);
   isolation: isolate;

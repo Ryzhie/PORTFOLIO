@@ -40,7 +40,7 @@ export default function AboutPage() {
       {/* ── header ─────────────────────────────────────────── */}
       <header className="grid gap-8 md:grid-cols-12 md:items-end md:gap-16">
         <div className="md:col-span-7">
-          <h1 className="display text-mega text-ink">RYZHE</h1>
+          <h1 className="display text-mega page-ink">RYZHE</h1>
           <p className="mt-2 text-small text-ink-muted">
             {aboutPage.pronunciation}
           </p>

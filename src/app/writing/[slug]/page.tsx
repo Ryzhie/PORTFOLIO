@@ -72,7 +72,7 @@ export default async function WritingDetailPage({
         </Link>
 
         <header className="mt-8">
-          <h1 dir="auto" className="display wrap-long text-display text-ink">
+          <h1 dir="auto" className="display wrap-long text-display page-ink">
             <WordStagger text={entry.title} />
           </h1>
 

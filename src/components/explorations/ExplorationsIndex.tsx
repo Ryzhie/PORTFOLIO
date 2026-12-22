@@ -12,12 +12,17 @@ import {
  * resolved one steps back.
  */
 function StateWord({ state }: { state: ExplorationState }) {
-  const live = state === "open";
+  if (state === "open") {
+    return (
+      <p className="page-chip inline-block w-fit px-2 py-1 text-small">
+        {explorationStateLabel[state]}
+      </p>
+    );
+  }
 
   return (
     <p
-      className={`text-small ${state === "parked" ? "text-ink-secondary" : live ? "" : "text-ink-muted"}`}
-      style={live ? { color: "var(--page-hue)" } : undefined}
+      className={`text-small ${state === "parked" ? "text-ink-secondary" : "text-ink-muted"}`}
     >
       {explorationStateLabel[state]}
     </p>
@@ -134,7 +139,7 @@ export function ExplorationsIndex() {
   return (
     <div>
       <header className="pb-8 md:pb-16">
-        <h1 className="display text-display text-ink">Explorations</h1>
+        <h1 className="display text-display page-ink">Explorations</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
           Things I have taken to a bench to find out. Each entry keeps the
           question it started from, what was tried, what came back, and what is
@@ -155,7 +160,7 @@ export function ExplorationsIndex() {
           className="border-t"
           style={{
             borderTopColor: "var(--page-hue)",
-            borderTopWidth: "2px",
+            borderTopWidth: "4px",
           }}
         >
           {entries.map((entry) => (

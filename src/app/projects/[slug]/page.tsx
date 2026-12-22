@@ -77,7 +77,7 @@ export default async function ProjectDetailPage({
             )}
           </div>
 
-          <h1 dir="auto" className="display wrap-long text-display text-ink md:text-display">
+          <h1 dir="auto" className="display wrap-long text-display page-ink md:text-display">
             {project.title}
           </h1>
           <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">

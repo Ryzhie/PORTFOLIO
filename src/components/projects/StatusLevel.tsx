@@ -22,7 +22,7 @@ const levelMeta: Record<ProjectStatus, { mark: MarkShape; progress?: number; col
   ongoing: {
     mark: "running",
     progress: 0.55,
-    color: "var(--color-signal)",
+    color: "var(--page-hue)",
     explanation:
       "In daily use. The record grows as the work does — nothing here is final yet.",
   },

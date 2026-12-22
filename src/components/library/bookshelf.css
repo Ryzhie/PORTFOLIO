@@ -11,6 +11,7 @@
   overflow: clip;
   padding: 32px 32px 0;
   border: 1px solid var(--border-rule-strong);
+  border-top: 4px solid var(--page-hue, var(--color-signal));
   background: var(--bg-surface);
 }
 
@@ -258,7 +259,7 @@
   flex: 0 0 auto;
   width: 54px;
   height: 240px;
-  border: 1px dashed var(--border-strong);
+  border: 2px dashed var(--page-hue, var(--color-signal));
   transform: rotateY(-11deg);
 }
 

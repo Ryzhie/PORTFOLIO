@@ -129,7 +129,7 @@ export function SiteHeader() {
                         {item.label}
                         <span
                           aria-hidden="true"
-                          className={`page-mark absolute -bottom-1 left-0 h-px w-full origin-left transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
+                          className={`page-underline absolute -bottom-1 left-0 w-full origin-left transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
                         />
                       </Link>
                     </li>

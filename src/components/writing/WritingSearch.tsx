@@ -286,7 +286,7 @@ export function WritingSearch({
             enterKeyHint="search"
             aria-describedby={hintId}
             placeholder="Try “benchmark” or “Arch”"
-            className="writing-search-input page-edge h-16 w-full rounded-card border bg-surface px-4 pr-16 text-body text-ink placeholder:text-ink-muted"
+            className="writing-search-input page-edge h-16 w-full rounded-card border-2 bg-surface px-4 pr-16 text-body text-ink placeholder:text-ink-muted"
           />
 
           {searching && (
