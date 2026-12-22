@@ -1,3 +1,5 @@
+import type { ArtefactKind } from "@/components/projects/artefacts/Artefact";
+
 export type ProjectStatus =
   | "completed"
   | "ongoing"
@@ -38,6 +40,9 @@ export interface ProjectEntry {
   evidence?: ProjectEvidence[];
   tags: string[];
   accentTone: string;
+  /** The object that stands beside this record in the register's margin, if
+   *  there is a real one to draw. Only entries whose object exists claim it. */
+  artefact?: ArtefactKind;
 }
 
 /**
@@ -75,6 +80,7 @@ export const projects: ProjectEntry[] = [
     ],
     tags: ["Ollama", "Qwen", "Quantisation", "Linux"],
     accentTone: "iris",
+    artefact: "laptop",
   },
   {
     slug: "ryoku-daily-driver",
@@ -145,6 +151,7 @@ export const projects: ProjectEntry[] = [
     ],
     tags: ["Arduino", "Pi", "Steppers", "Power"],
     accentTone: "teal",
+    artefact: "arm",
   },
   {
     slug: "this-archive",

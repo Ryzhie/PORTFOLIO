@@ -4,6 +4,7 @@ import { projects, projectStatuses } from "@/content/projects";
 import { WarmTooltipGroup } from "./reactbits/WarmTooltip";
 import { StatusLevel } from "./StatusLevel";
 import { FigureCorners } from "./figureCorners";
+import { Artefact } from "./artefacts/Artefact";
 
 type FilterValue = "All" | ProjectStatus;
 
@@ -48,7 +49,7 @@ function StatusFilter({
 
 function RegisterRow({ entry }: { entry: ProjectEntry }) {
   return (
-    <li>
+    <li className="relative">
       <Link
         href={`/projects/${entry.slug}`}
         className="group block py-8 md:py-8"
@@ -86,6 +87,7 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
             </span>
           </span>
         </div>
+        {entry.artefact ? <Artefact kind={entry.artefact} /> : null}
       </Link>
     </li>
   );
