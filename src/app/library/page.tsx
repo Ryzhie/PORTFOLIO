@@ -5,6 +5,7 @@ import { books, libraryPage } from "@/content/library";
 import { Bookshelf } from "@/components/library/Bookshelf";
 import { EmptyShelf } from "@/components/library/EmptyShelf";
 import "@/components/library/bookshelf.css";
+import { CloudField } from "@/components/shell/CloudField";
 
 export const metadata: Metadata = metadataFor("/library");
 
@@ -13,6 +14,7 @@ export default function LibraryPage() {
 
   return (
     <div data-page="library" className="mx-auto max-w-page px-4 py-16 md:px-8">
+      <CloudField variant="library" />
       <header>
         <h1 className="display text-mega page-ink">Library</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">

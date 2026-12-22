@@ -1,5 +1,6 @@
 import { metadataFor, siteConfig } from "@/content/site";
 import { RyzheMark } from "@/components/RyzheMark";
+import { CloudField } from "@/components/shell/CloudField";
 import "./links.css";
 
 /**
@@ -32,7 +33,8 @@ export default function LinksPage() {
   const address = new URL(siteConfig.url).host;
 
   return (
-    <div className="links-page">
+    <div data-page="links" className="links-page">
+      <CloudField variant="links" />
       <section className="links-card" aria-labelledby="card-name">
         <div className="links-letter">
           <div className="links-ink">

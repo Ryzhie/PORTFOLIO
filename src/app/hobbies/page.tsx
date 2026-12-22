@@ -3,6 +3,7 @@ import { metadataFor } from "@/content/site";
 import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 import { LevelMark } from "@/components/hobbies/LevelMark";
+import { CloudField } from "@/components/shell/CloudField";
 import { CubeDrawing } from "@/components/hobbies/CubeDrawing";
 import { SolveGauge } from "@/components/hobbies/SolveGauge";
 import { StringHarmonics } from "@/components/hobbies/StringHarmonics";
@@ -48,6 +49,7 @@ function EntryHead({
 export default function HobbiesPage() {
   return (
     <div data-page="hobbies" className="mx-auto max-w-page px-4 py-16 md:px-8">
+      <CloudField variant="hobbies" />
       <header>
         <h1 className="display text-mega page-ink">Hobbies</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
