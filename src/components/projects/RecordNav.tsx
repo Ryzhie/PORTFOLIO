@@ -27,7 +27,7 @@ export function RecordNav({
             className="group max-w-brief text-small text-ink-secondary transition-colors hover:text-accent"
           >
             <span className="block text-caption text-ink-muted">Previous record</span>
-            <span className="mt-1 block text-ink transition-colors group-hover:text-accent">
+            <span dir="auto" className="mt-1 block wrap-long text-ink transition-colors group-hover:text-accent">
               {prev.index} {prev.title}
             </span>
           </Link>
@@ -48,7 +48,7 @@ export function RecordNav({
             className="group max-w-brief text-small text-ink-secondary transition-colors hover:text-accent sm:text-right"
           >
             <span className="block text-caption text-ink-muted">Next record</span>
-            <span className="mt-1 block text-ink transition-colors group-hover:text-accent">
+            <span dir="auto" className="mt-1 block wrap-long text-ink transition-colors group-hover:text-accent">
               {next.index} {next.title}
             </span>
           </Link>

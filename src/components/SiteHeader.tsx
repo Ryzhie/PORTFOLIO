@@ -22,6 +22,11 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  /* Sibling routes are prefetched, but not from the viewport: a first-time
+     visitor was paying to parse the next route's chunk — and /profile's carries
+     a whole animation library — before reading a word. Armed after `load`, the
+     prefetch costs nothing and a navigation is still instant. */
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -44,6 +49,13 @@ export function SiteHeader() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
+
+  useEffect(() => {
+    const arm = () => setSettled(true);
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
+    return () => window.removeEventListener("load", arm);
+  }, []);
 
   const isActive = (href: string) => pathname.startsWith(href);
 
@@ -76,6 +88,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={settled ? undefined : false}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={`tap relative text-small transition-colors ${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
               >

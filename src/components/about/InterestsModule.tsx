@@ -1,4 +1,5 @@
 import { interestsModule } from "@/content/about";
+import { isFilled } from "@/content/shape";
 import { CuriosityFolder } from "./CuriosityFolder";
 
 export function InterestsModule() {
@@ -23,6 +24,12 @@ export function InterestsModule() {
       </div>
 
       <div className="md:col-span-8">
+        {!isFilled(interestsModule.groups) ? (
+          <p className="border-t border-rule pt-4 text-small text-ink-muted">
+            Nothing listed yet. The interests that survive a year of being
+            written down will appear here; the rest were enthusiasm.
+          </p>
+        ) : (
         <div className="grid gap-8 sm:grid-cols-3">
           {interestsModule.groups.map((group) => (
             <div key={group.name} className="border-t border-rule pt-4">
@@ -39,13 +46,16 @@ export function InterestsModule() {
                       aria-hidden="true"
                       className="mt-2 h-1 w-1 shrink-0 rounded-card bg-accent"
                     />
-                    <span>{item}</span>
+                    <span dir="auto" className="wrap-long">
+                      {item}
+                    </span>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

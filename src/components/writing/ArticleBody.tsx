@@ -51,7 +51,8 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
             return (
               <p
                 key={i}
-                className={isLede ? "lede text-title text-ink" : "mt-6"}
+                dir="auto"
+                className={isLede ? "lede wrap-long text-title text-ink" : "mt-6 wrap-long"}
               >
                 {renderInline(block.text, seen)}
               </p>
@@ -72,7 +73,7 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
                 >
                   {String(section).padStart(2, "0")}
                 </span>
-                <span className="display text-heading text-ink">
+                <span dir="auto" className="display wrap-long text-heading text-ink">
                   {block.text}
                 </span>
               </h2>
@@ -82,11 +83,11 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
           case "quote":
             return (
               <blockquote key={i} className="my-8 border-y border-rule py-8">
-                <p className="display text-heading text-ink">
+                <p dir="auto" className="display wrap-long text-heading text-ink">
                   {block.text}
                 </p>
                 {block.attribution && (
-                  <footer className="mt-4 text-caption text-ink-secondary">
+                  <footer dir="auto" className="mt-4 text-caption text-ink-secondary">
                     {block.attribution}
                   </footer>
                 )}
@@ -97,7 +98,8 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
             return (
               <aside
                 key={i}
-                className="my-8 border-l border-rule-strong pl-4 text-small text-ink-secondary"
+                dir="auto"
+                className="my-8 border-l border-rule-strong pl-4 text-small text-ink-secondary wrap-long"
               >
                 {renderInline(block.text, seen)}
               </aside>
@@ -112,7 +114,9 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
                       aria-hidden="true"
                       className="mt-4 h-px w-3.5 shrink-0 bg-rule-strong"
                     />
-                    <span>{renderInline(item, seen)}</span>
+                    <span dir="auto" className="wrap-long">
+                      {renderInline(item, seen)}
+                    </span>
                   </li>
                 ))}
               </ul>

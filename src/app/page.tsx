@@ -1,6 +1,5 @@
 import Link from "next/link";
 import DitherVeil from "@/components/bits/DitherVeil";
-import { AnimatedContent } from "@/components/bits/AnimatedContent";
 import { DecryptedText } from "@/components/bits/DecryptedText";
 import { metadataFor, siteConfig } from "@/content/site";
 import VariableProximity from "@/components/home/VariableProximity";
@@ -24,6 +23,13 @@ const PORTRAIT = {
   srcSet: "/portrait/halftone-800.webp 800w, /portrait/halftone-1600.webp 1600w",
 };
 
+/* Measured, not assumed: this source is a dot screen whose bytes are mostly
+   its alpha, so AVIF comes out *larger* than the tuned WebP (188 KB against
+   193 KB at 800, 693 KB against 497 KB at 1600) and re-encoding WebP at any
+   quality lands on the same 194 KB. The hero's weight was not the encoding,
+   it was the second request — the plate used to load this same file again
+   through `new Image()`. */
+
 export default function HomePage() {
   return (
     <div>
@@ -38,6 +44,7 @@ export default function HomePage() {
             src={PORTRAIT.src}
             poster={PORTRAIT.poster}
             posterSrcSet={PORTRAIT.srcSet}
+            posterPriority
             alt="Illustrated portrait of Rishi Patel, shaded in halftone with a rim light traced along the silhouette."
             pixelSize={2}
             contrast={3.6}
@@ -120,18 +127,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AnimatedContent>
-        <Findings />
-      </AnimatedContent>
-      <AnimatedContent>
-        <Measured />
-      </AnimatedContent>
-      <AnimatedContent>
-        <Contents />
-      </AnimatedContent>
-      <AnimatedContent>
-        <Contact />
-      </AnimatedContent>
+      <Findings />
+      <Measured />
+      <Contents />
+      <Contact />
     </div>
   );
 }

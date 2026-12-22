@@ -1,6 +1,69 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
+   RYZHE · two faces, self-hosted
+   Served from /fonts so the preload in layout.tsx can point at a real URL:
+   the display face is on the critical path and must start with the document,
+   the mono face is caption chrome and must not compete with it. Both carry the
+   metric overrides that keep a swap from shifting a line.
+   Bricolage stays variable because the hero paragraph animates its weight axis
+   (400 → 570); the mono is instanced at 400, the only weight it ever sets.
+   ──────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial");
+  ascent-override: 88.21%;
+  descent-override: 25.61%;
+  line-gap-override: 0%;
+  size-adjust: 105.43%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Arial");
+  ascent-override: 75.79%;
+  descent-override: 22.29%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
    RYZHE · closed token set
    This is the only file allowed to hold literal colours, font sizes, radii
    and measures. Everything else uses the utilities generated here.
@@ -31,9 +94,9 @@
   --color-accent-hover: var(--color-signal-hover);
   --color-data: var(--accent-data);
 
-  --font-display: var(--font-bricolage), "Helvetica Neue", sans-serif;
-  --font-sans: var(--font-bricolage), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", "Helvetica Neue", sans-serif;
+  --font-sans: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
 
   /* Five type sizes, two display clamps. Nothing below 12px. */
   --text-caption: 0.75rem;
@@ -174,6 +237,14 @@ body {
   border: 1px solid var(--border-strong); border-radius: var(--radius-card);
   font-family: var(--font-mono); font-size: var(--text-caption); line-height: 1;
   color: var(--text-secondary);
+}
+
+/* Content text that may arrive without a break opportunity: a URL, a git
+   hash, a long compound, a CJK or RTL run. Without this the line punches out
+   of its column and is clipped at the page edge; `anywhere` also lets a flex
+   or grid child shrink below its longest word instead of widening the row. */
+.wrap-long {
+  overflow-wrap: anywhere;
 }
 
 .dither-grid {
@@ -370,7 +441,9 @@ a.button:active,
 @media (prefers-reduced-motion: no-preference) {
   .word-rise {
     animation: word-rise 620ms var(--ease-out) both;
-    animation-delay: calc(var(--word-index, 0) * 55ms);
+    /* Capped: a long title must not hold its own words invisible for the
+       nine seconds a 200-word one would take at 55ms a word. */
+    animation-delay: calc(min(var(--word-index, 0), 20) * 55ms);
   }
 }
 @keyframes word-rise {

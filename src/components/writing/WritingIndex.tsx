@@ -30,11 +30,14 @@ function countLabel(count: number) {
 function LeadEntry({ entry }: { entry: WritingEntry }) {
   return (
     <Link href={`/writing/${entry.slug}`} className="group block">
-      <h2 className="display text-display text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent">
+      <h2
+        dir="auto"
+        className="display wrap-long text-display text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent"
+      >
         {entry.title}
       </h2>
 
-      <p className="mt-4 max-w-brief text-small text-ink-secondary">
+      <p dir="auto" className="mt-4 max-w-brief wrap-long text-small text-ink-secondary">
         {entry.excerpt}
       </p>
 
@@ -58,10 +61,13 @@ function EntryRow({ entry }: { entry: WritingEntry }) {
       </div>
 
       <div>
-        <h3 className="display text-title text-ink transition-colors group-hover:text-accent">
+        <h3
+          dir="auto"
+          className="display wrap-long text-title text-ink transition-colors group-hover:text-accent"
+        >
           {entry.title}
         </h3>
-        <p className="mt-2 max-w-measure text-small text-ink-secondary">
+        <p dir="auto" className="mt-2 max-w-measure wrap-long text-small text-ink-secondary">
           {entry.excerpt}
         </p>
         <p className="mt-4 text-caption text-ink-secondary">

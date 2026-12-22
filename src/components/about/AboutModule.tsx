@@ -1,4 +1,5 @@
 import { aboutModule } from "@/content/about";
+import { isFilled } from "@/content/shape";
 
 export function AboutModule() {
   return (
@@ -18,25 +19,35 @@ export function AboutModule() {
       </div>
 
       <div className="md:col-span-8">
-        <div className="prose-archive text-small text-ink-secondary">
+        <div className="prose-archive wrap-long text-small text-ink-secondary">
           {aboutModule.paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i} dir="auto">
+              {p}
+            </p>
           ))}
         </div>
 
         <h3 className="mt-8 text-title text-ink">
           {aboutModule.thinking.title}
         </h3>
-        <div className="mt-4 grid gap-x-8 gap-y-8 sm:grid-cols-2">
-          {aboutModule.thinking.items.map((item) => (
-            <div key={item.label} className="border-t border-rule pt-4">
-              <h4 className="text-small text-ink">{item.label}</h4>
-              <p className="mt-2 max-w-brief text-small text-ink-muted">
-                {item.text}
-              </p>
-            </div>
-          ))}
-        </div>
+        {!isFilled(aboutModule.thinking.items) ? (
+          <p className="mt-8 border-t border-rule pt-4 text-small text-ink-muted">
+            Nothing written here yet.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+            {aboutModule.thinking.items.map((item) => (
+              <div key={item.label} className="border-t border-rule pt-4">
+                <h4 dir="auto" className="wrap-long text-small text-ink">
+                  {item.label}
+                </h4>
+                <p dir="auto" className="mt-2 max-w-brief wrap-long text-small text-ink-muted">
+                  {item.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

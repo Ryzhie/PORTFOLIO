@@ -51,7 +51,9 @@ function SourceEntry({
       </button>
 
       <div className="source-body text-small" id={`note-body-${item.id}`}>
-        <p>{item.text}</p>
+        <p dir="auto" className="wrap-long">
+          {item.text}
+        </p>
 
         {item.source &&
           (item.source.href ? (

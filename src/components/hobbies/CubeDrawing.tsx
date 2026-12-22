@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-import "./cube.css";
 import { readTokens, watchTheme } from "@/lib/tokens";
 
 type Vec3 = [number, number, number];
@@ -184,13 +183,17 @@ export function CubeDrawing() {
       }
     };
 
-    /* The drawing turns while someone is turning it, and then it stops: a
-       still object on a page is not a screen saver, and an idle page owes the
-       machine no frames. */
+    /* The drawing turns on its own when it is on screen and the tab is in
+       front, and stops the moment either is untrue. An off-screen object owes
+       the machine nothing, and a background tab owes it less. */
+    const spinning = () => visible && !reduced && document.visibilityState === "visible";
+
     const tick = (now: number) => {
       frame = 0;
       const dt = Math.min(0.05, (now - previous) / 1000);
       previous = now;
+
+      if (target === null && !dragging && spinning()) yaw += IDLE_SPEED * dt;
 
       if (target !== null) {
         const step = QUARTER * Math.min(1, dt / 0.09);
@@ -203,7 +206,7 @@ export function CubeDrawing() {
       }
 
       if (visible) draw();
-      if (target !== null || dragging) frame = requestAnimationFrame(tick);
+      if (target !== null || dragging || spinning()) frame = requestAnimationFrame(tick);
     };
 
     const wake = () => {
@@ -261,10 +264,22 @@ export function CubeDrawing() {
     const intersection = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) visible = entry.isIntersecting;
+        // arriving on screen starts the turn; leaving it parks the loop
+        if (visible) {
+          wake();
+        } else {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
       },
       { rootMargin: "80px" }
     );
     intersection.observe(wrapper);
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") wake();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     retone();
@@ -300,6 +315,7 @@ export function CubeDrawing() {
       resizeObserver.disconnect();
       intersection.disconnect();
       motionQuery.removeEventListener("change", onMotionChange);
+      document.removeEventListener("visibilitychange", onVisibility);
       unwatch();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
@@ -315,7 +331,7 @@ export function CubeDrawing() {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="cube-plate block h-full w-full touch-pan-y select-none"
+          className="block h-full w-full touch-pan-y select-none"
         />
       </div>
       <div className="mt-4 flex items-center justify-between gap-4">

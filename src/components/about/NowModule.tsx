@@ -1,4 +1,5 @@
 import { nowModule } from "@/content/about";
+import { isFilled } from "@/content/shape";
 
 export function NowModule() {
   return (
@@ -21,6 +22,11 @@ export function NowModule() {
       </div>
 
       <div className="md:col-span-8">
+        {!isFilled(nowModule.items) ? (
+          <p className="border-y border-rule py-4 text-small text-ink-muted">
+            Nothing to report this month.
+          </p>
+        ) : (
         <dl className="divide-y divide-rule border-y border-rule">
           {nowModule.items.map((item) => (
             <div
@@ -30,12 +36,13 @@ export function NowModule() {
               <dt className="text-caption text-ink-muted sm:col-span-3">
                 {item.label}
               </dt>
-              <dd className="text-small text-ink-secondary sm:col-span-9">
+              <dd dir="auto" className="wrap-long text-small text-ink-secondary sm:col-span-9">
                 {item.value}
               </dd>
             </div>
           ))}
         </dl>
+        )}
       </div>
     </section>
   );

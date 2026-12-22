@@ -64,7 +64,7 @@ export function ReflectiveCard({
         </p>
         <div className="metal-body">
           <div className="min-w-0">
-            <h1 className="display text-heading text-ink">{name}</h1>
+            <h1 dir="auto" className="display wrap-long text-heading text-ink">{name}</h1>
             <p className="mt-2 max-w-brief text-small text-ink-secondary">
               {role}
             </p>

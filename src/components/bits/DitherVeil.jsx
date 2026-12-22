@@ -88,6 +88,8 @@ const DitherVeil = ({
   src,
   poster,
   posterSrcSet,
+  posterSources = null,
+  posterPriority = false,
   alt = '',
   pixelSize = 2,
   contrast = 1.15,
@@ -152,6 +154,9 @@ const DitherVeil = ({
     canvas.className = 'dither-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d', { alpha: false });
+    // No 2d context (a locked-down browser, a GPU blocklist): the poster plate
+    // underneath is the hero, and nothing above it is allowed to throw.
+    if (!ctx) return undefined;
 
     let bw = 2;
     let bh = 2;
@@ -437,10 +442,14 @@ const DitherVeil = ({
       moved = false;
     };
 
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => {
-      image = img;
+    // The poster is already in the document with the ladder candidate this
+    // viewport needs, so the plate is built from that element: one request, one
+    // decode, and the plate and the poster can never disagree. `src` remains the
+    // fallback for a caller that renders no poster.
+    let spawned = null;
+    const adopt = (source) => {
+      if (!source || !source.naturalWidth) return;
+      image = source;
       layout();
       if (motionless) {
         stillPlate();
@@ -450,7 +459,16 @@ const DitherVeil = ({
       intro = 0;
       wake();
     };
-    img.src = src;
+    const posterEl = container.querySelector('img.dither-poster');
+    if (posterEl) {
+      if (posterEl.complete) adopt(posterEl);
+      else posterEl.addEventListener('load', () => adopt(posterEl), { once: true });
+    } else {
+      spawned = new Image();
+      spawned.decoding = 'async';
+      spawned.onload = () => adopt(spawned);
+      spawned.src = src;
+    }
 
     let resizeTimer = 0;
     const resizeObserver = new ResizeObserver(() => {
@@ -539,7 +557,7 @@ const DitherVeil = ({
       listenersOff();
       reduce.removeEventListener('change', syncMotion);
       fine.removeEventListener('change', syncMotion);
-      img.onload = null;
+      if (spawned) spawned.onload = null;
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
   }, [src]);
@@ -551,14 +569,20 @@ const DitherVeil = ({
       style={style}
     >
       {poster ? (
-        <img
-          className="dither-poster"
-          src={poster}
-          srcSet={posterSrcSet}
-          sizes="100vw"
-          alt={alt}
-          decoding="async"
-        />
+        <picture>
+          {(posterSources ?? []).map((source) => (
+            <source key={source.type} type={source.type} srcSet={source.srcSet} sizes={source.sizes ?? '100vw'} />
+          ))}
+          <img
+            className="dither-poster"
+            src={poster}
+            srcSet={posterSrcSet}
+            sizes="100vw"
+            alt={alt}
+            decoding="async"
+            fetchPriority={posterPriority ? 'high' : undefined}
+          />
+        </picture>
       ) : null}
     </div>
   );

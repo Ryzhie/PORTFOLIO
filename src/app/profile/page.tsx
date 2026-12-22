@@ -7,6 +7,7 @@ import { ToolGlass } from "./_components/ToolGlass";
 import { CertificateShelf } from "./_components/CertificateShelf";
 import { ReflectiveCard } from "./_components/ReflectiveCard";
 import { SloshGauge, type SloshLevel } from "./_components/SloshGauge";
+import { isFilled } from "@/content/shape";
 
 export const metadata = metadataFor("/profile");
 
@@ -82,45 +83,57 @@ export default function ProfilePage() {
         <SectionHeading id="education-heading" title="Education" />
         <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-0">
           <div className="md:pr-8">
-            <h3 className="text-title text-ink">
+            <h3 dir="auto" className="wrap-long text-title text-ink">
               {profileData.education.current.institution}
             </h3>
             <p className="mt-2 text-small text-ink-muted">
               Harrow, London. A-levels in progress.
             </p>
-            <ul className="mt-8 space-y-4">
-              {profileData.education.current.subjects.map((s) => (
-                <li key={s.subject} className="flex items-baseline gap-4">
-                  <span className="w-16 shrink-0 font-mono text-caption text-ink-muted">
-                    {s.board}
-                  </span>
-                  <span className="text-small text-ink-secondary">
-                    {s.subject}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {!isFilled(profileData.education.current.subjects) ? (
+              <p className="mt-8 text-small text-ink-muted">
+                No subjects recorded yet.
+              </p>
+            ) : (
+              <ul className="mt-8 space-y-4">
+                {profileData.education.current.subjects.map((s) => (
+                  <li key={s.subject} className="flex items-baseline gap-4">
+                    <span className="w-16 shrink-0 font-mono text-caption text-ink-muted">
+                      {s.board}
+                    </span>
+                    <span dir="auto" className="wrap-long text-small text-ink-secondary">
+                      {s.subject}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="md:border-l md:border-rule md:pl-8">
             <h3 className="text-title text-ink">GCSEs</h3>
             <p className="mt-2 text-small text-ink-muted">
               {profileData.education.gcse.note}
             </p>
-            <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">
-              {profileData.education.gcse.results.map((r) => (
-                <li
-                  key={r.subject}
-                  className="flex items-baseline justify-between gap-4 border-b border-rule py-2"
-                >
-                  <span className="min-w-0 text-small text-ink-secondary">
-                    {r.subject}
-                  </span>
-                  <span className="font-mono text-small text-ink">
-                    {r.grade}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {!isFilled(profileData.education.gcse.results) ? (
+              <p className="mt-8 text-small text-ink-muted">
+                No grades recorded yet.
+              </p>
+            ) : (
+              <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">
+                {profileData.education.gcse.results.map((r) => (
+                  <li
+                    key={r.subject}
+                    className="flex items-baseline justify-between gap-4 border-b border-rule py-2"
+                  >
+                    <span dir="auto" className="min-w-0 wrap-long text-small text-ink-secondary">
+                      {r.subject}
+                    </span>
+                    <span className="shrink-0 font-mono text-small text-ink">
+                      {r.grade}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </section>
@@ -131,18 +144,27 @@ export default function ProfilePage() {
       >
         <SectionHeading id="experience-heading" title="Experience" />
         <div className="mt-8">
+          {!isFilled(profileData.experience) && (
+            <p className="border-b border-rule py-4 text-small text-ink-muted">
+              Nothing recorded here yet.
+            </p>
+          )}
           {profileData.experience.map((exp) => (
             <article
               key={exp.organisation}
               className="border-b border-rule py-8 first:pt-2"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-                <h3 className="text-title text-ink">{exp.organisation}</h3>
-                <p className="font-mono text-caption text-ink-muted">
+                <h3 dir="auto" className="min-w-0 wrap-long text-title text-ink">
+                  {exp.organisation}
+                </h3>
+                <p className="shrink-0 font-mono text-caption text-ink-muted">
                   {exp.period}
                 </p>
               </div>
-              <p className="mt-1 text-small text-data">{exp.role}</p>
+              <p dir="auto" className="mt-1 wrap-long text-small text-data">
+                {exp.role}
+              </p>
               <ul className="mt-4 space-y-2">
                 {exp.points.map((pt, i) => (
                   <li
@@ -153,7 +175,9 @@ export default function ProfilePage() {
                       aria-hidden="true"
                       className="mt-2 h-1 w-1 shrink-0 rounded-card bg-accent"
                     />
-                    <span>{pt}</span>
+                    <span dir="auto" className="wrap-long">
+                      {pt}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -172,7 +196,13 @@ export default function ProfilePage() {
           note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
         />
         <div className="mt-8">
-          <CertificateShelf />
+          {certificates.length === 0 ? (
+            <p className="text-small text-ink-muted">
+              No scan has been filed on this page yet.
+            </p>
+          ) : (
+            <CertificateShelf />
+          )}
         </div>
       </section>
 
@@ -185,6 +215,11 @@ export default function ProfilePage() {
           title="Skills"
           note={profileData.skills.note}
         />
+        {!isFilled(SKILLS) ? (
+          <p className="mt-8 text-small text-ink-muted">
+            No skill has been levelled yet.
+          </p>
+        ) : (
         <ul className="mt-8">
           {SKILLS.map((skill, index) => {
             const id = `skill-${index}`;
@@ -194,10 +229,10 @@ export default function ProfilePage() {
                 className="skill-row"
               >
                 <div className="min-w-0">
-                  <h3 id={id} className="text-small text-ink">
+                  <h3 id={id} dir="auto" className="wrap-long text-small text-ink">
                     {skill.name}
                   </h3>
-                  <p className="mt-1 text-caption text-ink-muted">
+                  <p dir="auto" className="mt-1 wrap-long text-caption text-ink-muted">
                     {skill.evidence}
                   </p>
                 </div>
@@ -211,6 +246,7 @@ export default function ProfilePage() {
             );
           })}
         </ul>
+        )}
         <div className="mt-16 border-t border-rule pt-8">
           <h3 className="text-small text-ink-muted">
             The bench, as glyphs
@@ -230,16 +266,23 @@ export default function ProfilePage() {
           title="Direction"
           note={profileData.direction.note}
         />
+        {!isFilled(profileData.aspirations) ? (
+          <p className="mt-8 text-small text-ink-muted">
+            Nothing under consideration yet.
+          </p>
+        ) : (
         <ul className="mt-8 flex flex-wrap gap-2">
           {profileData.aspirations.map((area) => (
             <li
               key={area}
-              className="rule-all bg-surface px-4 py-2 text-caption text-ink-secondary"
+              dir="auto"
+              className="rule-all max-w-full bg-surface px-4 py-2 text-caption text-ink-secondary wrap-long"
             >
               {area}
             </li>
           ))}
         </ul>
+        )}
       </section>
 
       <footer className="mt-16 flex flex-col gap-4 border-t border-rule py-8 sm:flex-row sm:items-baseline sm:justify-between">

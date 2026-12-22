@@ -20,7 +20,11 @@ export async function generateMetadata({
 }
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  // A dynamic route needs at least one prerendered param, and the register is
+  // allowed to be empty. The placeholder resolves to notFound().
+  return projects.length > 0
+    ? projects.map((p) => ({ slug: p.slug }))
+    : [{ slug: "no-records" }];
 }
 
 export default async function ProjectDetailPage({
@@ -61,16 +65,18 @@ export default async function ProjectDetailPage({
               </span>
             </div>
 
-            <h1 className="display text-display text-ink md:text-display">
+            <h1 dir="auto" className="display wrap-long text-display text-ink md:text-display">
               {project.title}
             </h1>
-            <p className="max-w-measure text-body text-ink-secondary">
+            <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
               {project.summary}
             </p>
 
             <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 font-mono text-caption tracking-wide text-ink-muted">
               <span className="uppercase tracking-wide">Tools</span>
-              <span className="text-ink-secondary">{project.tags.join(", ")}</span>
+              <span dir="auto" className="wrap-long text-ink-secondary">
+                {project.tags.join(", ")}
+              </span>
             </p>
           </header>
         </CrosshairFrame>

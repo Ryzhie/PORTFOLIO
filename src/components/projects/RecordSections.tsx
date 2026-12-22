@@ -25,7 +25,9 @@ function CountedList({ items }: { items: string[] }) {
           <span aria-hidden="true" className="pt-1 font-mono text-caption text-ink-muted">
             {String(i + 1).padStart(2, "0")}
           </span>
-          <span>{item}</span>
+          <span dir="auto" className="wrap-long">
+            {item}
+          </span>
         </li>
       ))}
     </ul>
@@ -59,7 +61,7 @@ function EvidencePlates({ entry }: { entry: ProjectEntry }) {
             />
             <HalftoneReveal src={item.src} mode="mono" />
           </div>
-          <figcaption className="border-t border-rule px-4 py-2 font-mono text-caption uppercase tracking-wide text-ink-muted">
+          <figcaption dir="auto" className="wrap-long border-t border-rule px-4 py-2 font-mono text-caption uppercase tracking-wide text-ink-muted">
             {item.caption}
           </figcaption>
         </figure>
@@ -103,14 +105,14 @@ function RecordItem({
   switch (spec.key) {
     case "objective":
       body = entry.motivation ? (
-        <p className="max-w-measure text-body text-ink md:text-title">
+        <p dir="auto" className="max-w-measure wrap-long text-body text-ink md:text-title">
           {entry.motivation}
         </p>
       ) : null;
       break;
     case "background":
       body = entry.overview ? (
-        <p className="max-w-measure text-small text-ink-secondary">
+        <p dir="auto" className="max-w-measure wrap-long text-small text-ink-secondary">
           {entry.overview}
         </p>
       ) : null;
