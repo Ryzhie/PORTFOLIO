@@ -15,7 +15,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import type { WritingBlock, WritingEntry, WritingKind, WritingNote } from "./writing";
-import type { Book, BookLink } from "./library";
+import type { Book, BookLink, BookSection } from "./library";
 import type { ExplorationEntry, ExplorationHolding, ExplorationState } from "./explorations";
 
 type Raw = string | boolean | null | Raw[] | { [key: string]: Raw };
@@ -799,7 +799,18 @@ function loadVault(vaultRoot: string): {
     } else if (folder === "library") {
       checkKeys(
         data,
-        ["slug", "title", "author", "read", "review", "links", "cover", "order"],
+        [
+          "slug",
+          "title",
+          "author",
+          "section",
+          "about",
+          "read",
+          "review",
+          "links",
+          "cover",
+          "order",
+        ],
         file,
         errors,
       );
@@ -810,9 +821,21 @@ function loadVault(vaultRoot: string): {
       }
       const title = requiredString(data, "title", file, errors);
       const author = requiredString(data, "author", file, errors);
+      const sectionValue = requiredString(data, "section", file, errors);
+      let section: BookSection | undefined;
+      if (sectionValue !== undefined) {
+        if (sectionValue === "non-fiction" || sectionValue === "fiction") {
+          section = sectionValue;
+        } else {
+          errors.push(
+            `${file}: field "section" must be "non-fiction" or "fiction", got "${sectionValue}"`,
+          );
+        }
+      }
+      const about = optionalString(data, "about", file, errors);
       const read = optionalString(data, "read", file, errors);
       const review = stringList(data, "review", file, errors, {
-        required: true,
+        required: false,
         allowEmpty: false,
       });
       let links: BookLink[] | undefined;
@@ -853,9 +876,11 @@ function loadVault(vaultRoot: string): {
         }
       }
       const order = optionalOrder(data, file, errors);
-      if (slug && title && author && review) {
-        const book: Book = { slug, title, author, review };
+      if (slug && title && author && section) {
+        const book: Book = { slug, title, author, section };
+        if (about !== undefined) book.about = about;
         if (read !== undefined) book.read = read;
+        if (review && review.length > 0) book.review = review;
         if (links && links.length > 0) book.links = links;
         if (cover) book.cover = cover;
         libraryDrafts.push({ file, order, book });
@@ -1021,9 +1046,11 @@ function loadVault(vaultRoot: string): {
   const books: Book[] = [];
   for (const draft of libraryDrafts) {
     const book = draft.book;
-    book.review = book.review.map((paragraph, index) =>
-      resolveWikilinks(paragraph, draft.file, `review[${index}]`, notes, errors, "plain"),
-    );
+    if (book.review) {
+      book.review = book.review.map((paragraph, index) =>
+        resolveWikilinks(paragraph, draft.file, `review[${index}]`, notes, errors, "plain"),
+      );
+    }
     if (book.links) {
       book.links = book.links.map((link, index) => ({
         label: resolveWikilinks(link.label, draft.file, `links[${index}].label`, notes, errors, "plain"),

@@ -189,7 +189,7 @@ export const routeMeta: Record<
   "/library": {
     title: "Library",
     description:
-      "Books Rishi has read, each with his review of it — what it argued, what he kept, where he disagreed — and links to anything he wrote about them.",
+      "The reading list, shelved under non-fiction and fiction. Each entry carries the book and an open slot for Rishi's review of it, which fills as he writes it.",
     priority: 0.7,
   },
   "/hobbies": {

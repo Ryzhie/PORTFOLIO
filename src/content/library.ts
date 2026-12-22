@@ -1,27 +1,16 @@
 /**
- * The library: the books worth keeping, and what each one left behind.
+ * The library: the books on the shelf, and what each one leaves behind.
  *
  * One array is the whole system. The shelf, the cover plate and the review all
- * read from `books`, so adding a book is adding one object here and nothing
- * else:
+ * read from `books`, so adding a book is adding one markdown note in
+ * `vault/library/` and nothing else.
  *
- *   {
- *     slug: "the-book",            // the anchor, the plate id, the spine seed
- *     title: "The Book",
- *     author: "Its Author",
- *     read: "March 2026",          // optional, only when it is known
- *     review: [
- *       "What it argued, in my own words.",
- *       "Where it did not hold up.",
- *     ],
- *     links: [{ label: "The post about it", href: "/writing/the-book" }],
- *     cover: { src: "/library/the-book.webp", alt: "…" },  // optional
- *   }
- *
- * Nothing in this file is invented. The array is empty because Rishi has not
- * sent the reading list yet, and an empty shelf that says so is worth more than
- * a full one that lies. Optional fields stay absent until the fact exists, and
- * the components render nothing in their place rather than a placeholder.
+ * Nothing in this file is invented. An entry carries what the author gave —
+ * the title, the author, the section and a factual line about the work itself
+ * — and the review stays an open slot until he writes it: the plate states
+ * what the slot waits for rather than filling it with a plausible sentence.
+ * Optional fields stay absent until the fact exists, and the components render
+ * nothing in their place rather than a placeholder.
  */
 
 import { loadBooks } from "./vault";
@@ -32,15 +21,34 @@ export type BookLink = {
   href: string;
 };
 
+/**
+ * The two sections the shelf is filed under. The loader accepts exactly these
+ * values, so a typo in a note fails the build instead of splitting the shelf.
+ */
+export type BookSection = "non-fiction" | "fiction";
+
+/** The words a section prints on the page. */
+export const sectionLabels: Record<BookSection, string> = {
+  "non-fiction": "Non-fiction",
+  fiction: "Fiction",
+};
+
+/** The sections in the order the page files them. */
+export const sectionOrder: BookSection[] = ["non-fiction", "fiction"];
+
 export type Book = {
   /** Stable id: the anchor, the plate's id, the seed for the spine's height. */
   slug: string;
   title: string;
   author: string;
+  /** Which section of the shelf the book stands in. Required by the loader. */
+  section: BookSection;
+  /** One factual line about the work itself — what it is, not what he thought. */
+  about?: string;
   /** When he read it, in his words. Omitted until he says. */
   read?: string;
-  /** His review, one string per paragraph. This is the point of the entry. */
-  review: string[];
+  /** His review, one string per paragraph. An open slot until he writes it. */
+  review?: string[];
   /** Anything he made about the book elsewhere: a post, a LinkedIn piece. */
   links?: BookLink[];
   /** A photograph of the cover, if one exists. Without it the plate is type. */
@@ -48,18 +56,17 @@ export type Book = {
 };
 
 export const libraryPage = {
-  lede: "Every book on this shelf comes with my review: what it argued, what I kept, and where I disagreed. Where I wrote something longer about it, the entry points to that as well.",
+  lede: "The books I've put on the shelf, in the order I listed them. Each entry carries the book and an open slot for my review of it — why it's here and what I took from it — filed here as I write it.",
   shelf: {
-    heading: "Nothing on the shelf yet.",
-    body: "I have not written this list. An entry is one book and my review of it, and the shelf fills as I read.",
+    heading: "Nothing on the shelf.",
+    body: "An entry is one book, its section and my review of it. The shelf fills as I file entries.",
     waiting: "First entry to come",
-    order: "In the order I read them",
+    order: "Non-fiction, then fiction, in the order I listed them",
   },
 } as const;
 
 /**
- * The shelf, read from `vault/library/*.md` at build time. Empty until Rishi
- * sends the list — the page renders an honest empty state at zero entries and
- * the shelf itself at one or more.
+ * The shelf, read from `vault/library/*.md` at build time. The page renders an
+ * honest empty state at zero entries and the shelf itself at one or more.
  */
 export const books: Book[] = loadBooks();

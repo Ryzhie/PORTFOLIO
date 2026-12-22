@@ -200,7 +200,7 @@ export default function HobbiesPage() {
         </div>
       </section>
 
-      {/* Reading — the shelf exists; the list does not. */}
+      {/* Reading — the shelf exists; the books are on /library, the notes are owed. */}
       <section
         aria-labelledby="reading-heading"
         className="page-section mt-16 pt-8"

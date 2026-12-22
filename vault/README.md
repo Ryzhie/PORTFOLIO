@@ -92,8 +92,10 @@ Create a file in `library/`, named after the slug.
 slug: the-book
 title: The Book
 author: Its Author
-read: March 2026
+section: fiction
 order: 1
+about: A factual line about the work itself — what it is, not what you thought of it.
+read: March 2026
 review:
   - What it argued, in my own words.
   - Where it did not hold up.
@@ -111,7 +113,9 @@ cover:
 | `slug` | yes | the anchor and the plate id |
 | `title` | yes | the book's title |
 | `author` | yes | the author |
-| `review` | yes | a list of paragraphs, one string each. This is the entry |
+| `section` | yes | `non-fiction` or `fiction`. The shelf files entries under these two sections; anything else fails the build |
+| `review` | no | a list of paragraphs, one string each. Until it exists the plate prints an open slot saying what it waits for; an empty list is a build error |
+| `about` | no | one factual line about the work itself, printed under the author |
 | `read` | no | when you read it, in your words. Leave it off until you know |
 | `links` | no | a list of `label` and `href` pairs |
 | `cover` | no | `src` and `alt`. `src` is a path under `public/`, e.g. `/library/the-book.webp` |
