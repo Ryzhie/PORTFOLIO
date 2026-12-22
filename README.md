@@ -33,6 +33,7 @@ The cost is visible: five project records, one essay, evidence slots that are mo
 | `/projects/status/[status]` | The same register filtered to one level (`completed`, `ongoing`, `experimental`, `planned`). Generated so a filtered view is a real URL. |
 | `/writing` | The archive of written pieces. It is allowed to be short; an empty index is a deliberate state, not a broken one. |
 | `/writing/[slug]` | One piece. Long pieces get a section rail and a reading-progress rule; every title is server-rendered text, never revealed by script. |
+| `/hobbies` | The other half of the name: a cube you can turn, a string you can pluck, the certificate scans, the shelf, the radio, the slot for what is not finished. Each entry carries its true level, not an achievement. |
 | `/profile` | The record: education, GCSE results, experience, certificates, skills, the direction under consideration. |
 | `/about` | RYZHE as an identity: what the name carries, the interests around it, what is happening now. |
 | `/404` | Everything the archive actually holds, listed, instead of an apology. |
