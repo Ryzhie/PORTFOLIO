@@ -28,15 +28,21 @@ The cost is visible: five project records, one essay, evidence slots that are mo
 | Route | What it is for |
 | --- | --- |
 | `/` | The entry. The name on a dithered field, one paragraph about who is writing, and the way in. |
-| `/projects` | The register: five field notes, filterable by status. |
-| `/projects/[slug]` | One record in eight parts — objective, background, investigation, implementation, evidence, results, reflection, next steps — with a ruler above it showing which parts are on record and which are still slots. |
-| `/projects/status/[status]` | The same register filtered to one level (`completed`, `ongoing`, `experimental`, `planned`). Generated so a filtered view is a real URL. |
-| `/writing` | The archive of written pieces. It is allowed to be short; an empty index is a deliberate state, not a broken one. |
-| `/writing/[slug]` | One piece. Long pieces get a section rail and a reading-progress rule; every title is server-rendered text, never revealed by script. |
-| `/hobbies` | The other half of the name: a cube you can turn, a string you can pluck, the certificate scans, the shelf, the radio, the slot for what is not finished. Each entry carries its true level, not an achievement. |
-| `/profile` | The record: education, GCSE results, experience, certificates, skills, the direction under consideration. |
 | `/about` | RYZHE as an identity: what the name carries, the interests around it, what is happening now. |
-| `/404` | Everything the archive actually holds, listed, instead of an apology. |
+| `/explorations` | The master for open questions: the desk, and the hobbies with no mark scheme beneath it — the cube, the radio, the scans, the shelf's neighbours. |
+| `/gallery` | The master for the writing and the shelf: one server-side search over essays and books, tag chips from the entries' own topics, the bookshelf as a panel of the same page. |
+| `/journey` | The record, reframed as a route: education, GCSE results, experience, certificates, skills, the direction under consideration. |
+| `/socials` | The card. One object, one sentence, every destination the site has, with add-to-contacts and copy-link on top. Printed rather than interfaced. |
+| `/projects` | The register: field notes on practical work, filterable by status. |
+| `/projects/[slug]` | One record in eight parts, with a ruler above it showing which parts are on record and which are still slots. |
+| `/projects/status/[status]` | The same register filtered to one level (`completed`, `ongoing`, `experimental`, `planned`). Generated so a filtered view is a real URL. |
+| `/gallery/writing/[slug]` | One piece. Long pieces get a section rail and a reading-progress rule; every title is server-rendered text, never revealed by script. |
+| `/gate` | The inside view: the parts of the system that are still being built. |
+
+The five masters are `/about`, `/explorations`, `/gallery`, `/journey` and `/projects`; `/socials` is
+the card and reaches the rest through the footer. The pre-v2 addresses are 301s and stay that way:
+`/hobbies` → `/explorations#hobbies`, `/writing` → `/gallery`, `/writing/[slug]` →
+`/gallery/writing/[slug]`, `/library` → `/gallery#library`, `/profile` → `/journey`, `/links` → `/socials`.
 
 The table is the set as it stands; routes and their metadata are declared in `src/content/site.ts`, so adding one is an entry there plus a folder in `src/app/`.
 
