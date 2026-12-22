@@ -125,7 +125,7 @@ export function WritingIndex({ entries }: { entries: WritingEntry[] }) {
 
       <p className="mt-4 max-w-measure text-small text-ink-secondary">
         {entries.length === 0
-          ? "I would rather this page be empty than padded. Everything here is written from my own notes, checked against what I can actually show, and published when it is finished."
+          ? "Everything here is written from my own notes, checked against what I can actually show, and published when it is finished."
           : "Essays and notes, published when they are finished."}
       </p>
 

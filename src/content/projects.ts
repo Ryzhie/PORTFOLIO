@@ -115,14 +115,13 @@ export const projects: ProjectEntry[] = [
     year: "2026",
     pendingDisclosure: false,
     summary:
-      "The site you're reading — built to hold a record of learning rather than a list of claims.",
+      "The site you're reading — a record kept as I go, with the evidence filed next to the claim.",
     overview:
       "Next.js, TypeScript and a local content layer, so every entry here is a file I can edit rather than a dashboard I have to log into. The rule for the whole site: if it isn't true yet, it says how far it got.",
     motivation:
-      "Most personal sites are a résumé with animations. I wanted something that stays useful after the first application cycle.",
+      "I wanted something that stays useful after the first application cycle.",
     nextSteps: [
       "Publish one entry per finished experiment, with the evidence attached.",
-      "Keep the writing section empty until there is something worth reading in it.",
     ],
     tags: ["Next.js", "TypeScript", "Design"],
     accentTone: "iris",

@@ -25,8 +25,8 @@ export default function GatePage() {
         Six digits stand between you and the archive.
       </h1>
       <p className="mt-8 max-w-brief text-small text-ink-secondary">
-        The build behind this door is still being worked on. Once the code is
-        right the door is remembered on this device for thirty days.
+        The build behind this door is still being worked on. Enter the code and
+        this device remembers it for thirty days.
       </p>
 
       <div className="mt-16">

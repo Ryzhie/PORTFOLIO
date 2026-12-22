@@ -8,8 +8,7 @@ export function RegisterHeader() {
       <p className="max-w-measure text-small text-ink-secondary md:text-body">
         Practical work, each entry filed with how far it actually got.
         Completed means finished and observed. Ongoing means in daily use.
-        Experimental means the direction is under test. Nothing here claims a
-        result it hasn&rsquo;t produced.
+        Experimental means the direction is under test.
       </p>
     </header>
   );

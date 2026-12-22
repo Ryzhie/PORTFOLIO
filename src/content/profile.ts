@@ -2,7 +2,7 @@ export const profileData = {
   name: "Rishi Patel",
   location: "Harrow, London",
   headline:
-    "Year 12 at Avanti House Sixth Form — mathematics, further mathematics, physics and computer science. This page is the formal layer of RYZHE: education, experience and skills, stated at their true level.",
+    "Year 12 at Avanti House Sixth Form — mathematics, further mathematics, physics and computer science. The formal record: education, experience and skills, each at the level the evidence supports.",
   widerLayer: { label: "RYZHE", href: "/about", note: "the wider identity" },
   record: {
     role: "Mathematics, further mathematics, physics and computer science",
@@ -82,7 +82,7 @@ export const profileData = {
     },
   ],
   skills: {
-    note: "Levelled by use, not confidence. Each line sits in one of three bands on the same scale, and says what puts it there. Nothing here claims established professional programming experience.",
+    note: "Each skill sits in one of three bands on the same scale, and the line beneath says what puts it there. The band comes from use, not confidence. None of it is professional experience.",
     groups: [
       {
         level: "Practised",
