@@ -54,6 +54,18 @@ export const siteConfig = {
   ],
 } as const;
 
+/**
+ * The 1200x630 card at `src/app/opengraph-image.png`. Every route names it
+ * explicitly: a page that declares its own `openGraph` replaces the one it
+ * would otherwise inherit, so the image has to travel with it.
+ */
+export const shareImage = {
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  alt: "RYZHE, the living archive of Rishi Patel, on a dark field of violet interference contours.",
+} as const;
+
 export type RoutePath = "/" | "/projects" | "/writing" | "/profile" | "/about";
 
 export const routeMeta: Record<
@@ -97,7 +109,7 @@ export const routePaths = Object.keys(routeMeta) as RoutePath[];
 export function pageTitle(path: RoutePath): string {
   return path === "/"
     ? siteConfig.title
-    : `${routeMeta[path].title} · ${siteConfig.name}`;
+    : `${routeMeta[path].title} — ${siteConfig.name}`;
 }
 
 /**
@@ -121,11 +133,13 @@ export function metadataFor(path: RoutePath): Metadata {
       url: path,
       title: fullTitle,
       description,
+      images: [shareImage],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
+      images: [shareImage],
     },
   };
 }
@@ -137,7 +151,7 @@ export function projectMetadata(project: {
   summary: string;
 }): Metadata {
   const path = `/projects/${project.slug}`;
-  const fullTitle = `${project.title} · ${siteConfig.name}`;
+  const fullTitle = `${project.title} — ${siteConfig.name}`;
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -151,11 +165,13 @@ export function projectMetadata(project: {
       url: path,
       title: fullTitle,
       description: project.summary,
+      images: [shareImage],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: project.summary,
+      images: [shareImage],
     },
   };
 }
@@ -167,7 +183,7 @@ export function writingMetadata(entry: {
   excerpt: string;
 }): Metadata {
   const path = `/writing/${entry.slug}`;
-  const fullTitle = `${entry.title} · ${siteConfig.name}`;
+  const fullTitle = `${entry.title} — ${siteConfig.name}`;
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -181,11 +197,13 @@ export function writingMetadata(entry: {
       url: path,
       title: fullTitle,
       description: entry.excerpt,
+      images: [shareImage],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: entry.excerpt,
+      images: [shareImage],
     },
   };
 }
@@ -199,7 +217,7 @@ export const rootMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: siteConfig.title,
-    template: `%s · ${siteConfig.name}`,
+    template: `%s — ${siteConfig.name}`,
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
@@ -214,11 +232,13 @@ export const rootMetadata: Metadata = {
     url: "/",
     title: siteConfig.title,
     description: siteConfig.description,
+    images: [shareImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.title,
     description: siteConfig.description,
+    images: [shareImage],
   },
 };
 

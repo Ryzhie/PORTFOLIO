@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import DitherVeil from "@/components/bits/DitherVeil";
 import { FadeIn } from "@/components/FadeIn";
-import { siteConfig } from "@/content/site";
+import { metadataFor, siteConfig } from "@/content/site";
 import { profileData } from "@/content/profile";
 import { projects } from "@/content/projects";
 
@@ -33,6 +33,8 @@ const NOW = [
     link: "Why these",
   },
 ];
+
+export const metadata = metadataFor("/");
 
 export default function HomePage() {
   const featured = projects.filter((p) => !p.pendingDisclosure).slice(0, 3);

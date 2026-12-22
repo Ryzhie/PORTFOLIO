@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { metadataFor } from "@/content/site";
 import { AboutModule } from "@/components/about/AboutModule";
 import { InterestsModule } from "@/components/about/InterestsModule";
 import { NowModule } from "@/components/about/NowModule";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "The story of RYZHE, evolving interests beyond formal qualifications, and a living Now snapshot.",
-};
+export const metadata = metadataFor("/about");
 
 export default function AboutPage() {
   return (

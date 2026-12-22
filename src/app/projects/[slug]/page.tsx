@@ -2,8 +2,19 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getProjectBySlug, projects } from "@/content/projects";
+import { projectMetadata } from "@/content/site";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CrosshairFrame } from "@/components/bits/CrosshairFrame";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const project = getProjectBySlug(slug);
+  return project ? projectMetadata(project) : {};
+}
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));

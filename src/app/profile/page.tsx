@@ -1,15 +1,11 @@
-import type { Metadata } from "next";
+import { metadataFor } from "@/content/site";
 import Link from "next/link";
 import { profileData } from "@/content/profile";
 import { AccordionRow } from "@/components/bits/AccordionRow";
 import { SpotlightCard } from "@/components/bits/SpotlightCard";
 import { ThermalSlip } from "@/components/bits/ThermalSlip";
 
-export const metadata: Metadata = {
-  title: "Rishi Patel — Profile",
-  description:
-    "Formal professional profile of Rishi Patel: education, experience, skills, and career aspirations.",
-};
+export const metadata = metadataFor("/profile");
 
 export default function ProfilePage() {
   return (

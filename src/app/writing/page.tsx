@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
+import { metadataFor } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "Writing",
-  description:
-    "Notes and essays by Rishi Patel, published when they are finished rather than to fill a page.",
-};
+export const metadata = metadataFor("/writing");
 
 export default function WritingPage() {
   return (

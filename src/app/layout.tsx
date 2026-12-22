@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
+import { rootMetadata, siteViewport } from "@/content/site";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -18,14 +19,8 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "RYZHE — Rishi Patel",
-    template: "%s · RYZHE",
-  },
-  description:
-    "RYZHE (pronounced 'rise') is Rishi Patel's living archive — a running record of what he is building, reading, measuring and trying to understand across engineering, computing, physics and mathematics.",
-};
+export const metadata: Metadata = rootMetadata;
+export const viewport: Viewport = siteViewport;
 
 export default function RootLayout({
   children,
