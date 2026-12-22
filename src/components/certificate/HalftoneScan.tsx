@@ -1,0 +1,188 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import HalftoneReveal from "@/components/bits/HalftoneReveal";
+import { readTokens, watchTheme } from "@/lib/tokens";
+import "./halftone-scan.css";
+
+/**
+ * A document as a halftone plate: the real scan prints as a dot screen, and the
+ * dots swell open into the scan itself under a pointer or a tap.
+ *
+ * The scan is an <img> in the server HTML and stays there for good — with
+ * JavaScript off, before hydration and on any machine without WebGL2 the
+ * visitor reads the document. The plate only covers it with the screen once the
+ * browser has proved it can draw one, the plate is near the viewport, and the
+ * visitor has not asked for reduced motion.
+ */
+
+const INK = "--doc-ink";
+const PAPER = "--doc-paper";
+
+type Colours = { ink: string; paper: string };
+
+let webgl2: boolean | null = null;
+
+const canReveal = () => {
+  if (webgl2 === null) {
+    const probe = document.createElement("canvas").getContext("webgl2");
+    webgl2 = !!probe;
+    probe?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return webgl2;
+};
+
+/**
+ * Browsers drop the oldest WebGL context once a page holds too many (Chromium's
+ * ceiling is sixteen), and a dropped context leaves an empty plate where a
+ * document should be. Nineteen plates will reach that ceiling in a tall window,
+ * so plates share a fixed pool and a plate without a slot stays a plain scan.
+ * Measured peak before the pool: eighteen live contexts at 1280x1600.
+ */
+const SLOTS = 12;
+let live = 0;
+const waiting = new Set<() => void>();
+
+const takeSlot = () => {
+  if (live >= SLOTS) return false;
+  live += 1;
+  return true;
+};
+
+const releaseSlot = () => {
+  live = Math.max(0, live - 1);
+  for (const retry of [...waiting]) queueMicrotask(retry);
+};
+
+export function HalftoneScan({
+  src,
+  alt,
+  width,
+  height,
+  aspect,
+  className,
+  children,
+}: {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  aspect?: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const hostRef = useRef<HTMLSpanElement>(null);
+  const nearRef = useRef(false);
+  const holdsRef = useRef(false);
+  const introRef = useRef(false);
+  const [armed, setArmed] = useState(false);
+  const [colours, setColours] = useState<Colours | null>(null);
+  const [printed, setPrinted] = useState(false);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const sync = () => {
+      const wants = nearRef.current && !still.matches && canReveal();
+      if (wants && !holdsRef.current) {
+        if (!takeSlot()) return;
+        holdsRef.current = true;
+        setArmed(true);
+      } else if (!wants && holdsRef.current) {
+        holdsRef.current = false;
+        setArmed(false);
+        releaseSlot();
+      }
+    };
+
+    const retry = () => sync();
+    waiting.add(retry);
+
+    const enter = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        nearRef.current = true;
+        sync();
+      },
+      { rootMargin: "0px" }
+    );
+    const leave = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) return;
+        nearRef.current = false;
+        sync();
+      },
+      { rootMargin: "120px 0px" }
+    );
+    enter.observe(host);
+    leave.observe(host);
+    still.addEventListener("change", sync);
+
+    return () => {
+      enter.disconnect();
+      leave.disconnect();
+      still.removeEventListener("change", sync);
+      waiting.delete(retry);
+      if (holdsRef.current) {
+        holdsRef.current = false;
+        releaseSlot();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!armed) return;
+    const read = () => setColours({ ink: readTokens([INK], "black")[0], paper: readTokens([PAPER], "white")[0] });
+    read();
+    introRef.current = true;
+    // A WebGL canvas is opaque black until its first frame, so the screen stays
+    // hidden for that frame and the document keeps the plate until there is a
+    // print to put over it.
+    const first = requestAnimationFrame(() => setPrinted(true));
+    const unwatch = watchTheme(read);
+    return () => {
+      cancelAnimationFrame(first);
+      unwatch();
+    };
+  }, [armed]);
+
+  return (
+    <span
+      ref={hostRef}
+      className={["scan", className].filter(Boolean).join(" ")}
+      style={aspect ? { aspectRatio: aspect } : undefined}
+    >
+      <img
+        className="scan-image"
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+      />
+      {armed && colours ? (
+        <span className="scan-print" data-printed={printed ? "on" : undefined}>
+          <HalftoneReveal
+            src={src}
+            fit="contain"
+            mode="mono"
+            shape="dot"
+            cellSize={6}
+            angle={45}
+            revealRadius={160}
+            softness={0.6}
+            linger={1.2}
+            inkColor={colours.ink}
+            paperColor={colours.paper}
+            intro={!introRef.current}
+          />
+        </span>
+      ) : null}
+      {children}
+    </span>
+  );
+}

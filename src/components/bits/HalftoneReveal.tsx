@@ -1,14 +1,32 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from "react";
 
-export type HalftoneRevealMode = 'mono' | 'duotone' | 'color';
+import "./HalftoneReveal.css";
 
-export type HalftoneRevealShape = 'dot' | 'ellipse' | 'square' | 'diamond' | 'line' | 'cross';
+/**
+ * ReactBits HalftoneReveal, from the registry build
+ * (reactbits.dev/r/HalftoneReveal-JS-CSS), typed and kept as it ships.
+ *
+ * Three deviations from the registry source, all deliberate:
+ *   - `src` is required. The registry defaults to an Unsplash photograph, and a
+ *     stock image is the one thing this site must never fall back to.
+ *   - the three colour props default to the live token values rather than the
+ *     registry's literal hex, because literal colours are outside the design
+ *     set. Anything passed as `inkColor` must already be a resolved colour:
+ *     canvas cannot read `var(--token)`, and a string it cannot parse leaves
+ *     the previous fillStyle in place.
+ *   - teardown releases the GL context. The registry drops its programs but
+ *     leaves the context alive, which caps how many plates can be armed at once.
+ */
+
+export type HalftoneRevealMode = "mono" | "duotone" | "color";
+
+export type HalftoneRevealShape = "dot" | "ellipse" | "square" | "diamond" | "line" | "cross";
 
 export interface HalftoneRevealProps {
   src: string;
-  fit?: 'contain' | 'cover';
+  fit?: "contain" | "cover";
   mode?: HalftoneRevealMode;
   shape?: HalftoneRevealShape;
   cellSize?: number;
@@ -34,7 +52,7 @@ export interface HalftoneRevealProps {
 }
 
 type Settings = {
-  fit: 'contain' | 'cover';
+  fit: "contain" | "cover";
   mode: number;
   shape: number;
   cellSize: number;
@@ -57,7 +75,12 @@ type Settings = {
   intro: boolean;
 };
 
-type MaskTarget = { texture: WebGLTexture | null; framebuffer: WebGLFramebuffer | null; width: number; height: number };
+type MaskTarget = {
+  texture: WebGLTexture | null;
+  framebuffer: WebGLFramebuffer | null;
+  width: number;
+  height: number;
+};
 
 const VERTEX = `#version 300 es
 in vec2 aPosition;
@@ -349,6 +372,11 @@ const MASK_SCALE = 0.5;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+const token = (name: string, fallback: string) =>
+  typeof window === "undefined"
+    ? fallback
+    : getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+
 const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -366,7 +394,7 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string) => {
   if (!vertex || !fragment || !program) return null;
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
-  gl.bindAttribLocation(program, 0, 'aPosition');
+  gl.bindAttribLocation(program, 0, "aPosition");
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
@@ -383,7 +411,7 @@ const locate = (gl: WebGL2RenderingContext, program: WebGLProgram, names: string
 
 const wanderAt = (t: number, w: number, h: number): [number, number] => [
   w * (0.5 + 0.32 * Math.sin(t * 0.53) + 0.08 * Math.sin(t * 1.31 + 0.6)),
-  h * (0.5 + 0.27 * Math.sin(t * 0.71 + 1.1) + 0.07 * Math.cos(t * 1.57))
+  h * (0.5 + 0.27 * Math.sin(t * 0.71 + 1.1) + 0.07 * Math.cos(t * 1.57)),
 ];
 
 const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement) => {
@@ -393,8 +421,8 @@ const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement)
   context.clearRect(0, 0, size, size);
   context.drawImage(image, 0, 0, size, size);
   const data = context.getImageData(0, 0, size, size).data;
-  const sum: number[] = [0, 0, 0];
-  const squares: number[] = [0, 0, 0];
+  const sum = [0, 0, 0];
+  const squares = [0, 0, 0];
   let count = 0;
   let clear = 0;
   for (let y = 0; y < size; y++) {
@@ -418,15 +446,15 @@ const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement)
 
 const HalftoneReveal = ({
   src,
-  fit = 'cover',
-  mode = 'mono',
-  shape = 'dot',
+  fit = "cover",
+  mode = "mono",
+  shape = "dot",
   cellSize = 6,
   angle = 45,
   dotScale = 1,
-  inkColor = undefined,
-  accentColor = undefined,
-  paperColor = undefined,
+  inkColor,
+  accentColor,
+  paperColor,
   contrast = 1.1,
   brightness = 0,
   invert = false,
@@ -439,18 +467,12 @@ const HalftoneReveal = ({
   wander = false,
   clickBurst = true,
   intro = true,
-  className = '',
-  style
+  className = "",
+  style,
 }: HalftoneRevealProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
-  // Colours stay unset at the surface: they are read from the theme tokens at
-  // draw time, so the plate follows dark and paper and never carries a literal.
-  const token = (name: string, fallback: string) =>
-    typeof window === "undefined"
-      ? fallback
-      : getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
   const settings: Settings = {
     fit,
     mode: MODES[mode] ?? 0,
@@ -458,9 +480,9 @@ const HalftoneReveal = ({
     cellSize: clamp(cellSize, 2, 80),
     angle,
     dotScale: clamp(dotScale, 0.2, 2),
-    inkColor: inkColor ?? token("--text-ink", ""),
-    accentColor: accentColor ?? token("--color-signal", ""),
-    paperColor: paperColor ?? token("--bg-canvas", ""),
+    inkColor: inkColor ?? token("--text-ink", "black"),
+    accentColor: accentColor ?? token("--color-signal", "black"),
+    paperColor: paperColor ?? token("--bg-canvas", "white"),
     contrast,
     brightness,
     invert,
@@ -472,7 +494,7 @@ const HalftoneReveal = ({
     reverse,
     wander,
     clickBurst,
-    intro
+    intro,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -480,12 +502,12 @@ const HalftoneReveal = ({
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
+    const gl = canvas?.getContext("webgl2", {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
-      preserveDrawingBuffer: false
+      preserveDrawingBuffer: false,
     });
     if (!container || !canvas || !gl) return undefined;
 
@@ -493,43 +515,43 @@ const HalftoneReveal = ({
     const viewProgram = link(gl, VIEW);
     if (!maskProgram || !viewProgram) return undefined;
     const maskUniforms = locate(gl, maskProgram, [
-      'uPrevious',
-      'uTexture',
-      'uView',
-      'uFrom',
-      'uTo',
-      'uRadius',
-      'uSoftness',
-      'uStrength',
-      'uFade'
+      "uPrevious",
+      "uTexture",
+      "uView",
+      "uFrom",
+      "uTo",
+      "uRadius",
+      "uSoftness",
+      "uStrength",
+      "uFade",
     ]);
     const viewUniforms = locate(gl, viewProgram, [
-      'uImage',
-      'uMask',
-      'uResolution',
-      'uView',
-      'uDpr',
-      'uFrame',
-      'uTexels',
-      'uMode',
-      'uShape',
-      'uCell',
-      'uAngle',
-      'uScale',
-      'uInk',
-      'uAccent',
-      'uPaper',
-      'uContrast',
-      'uBrightness',
-      'uInvert',
-      'uRough',
-      'uShift',
-      'uMatte',
-      'uKey',
-      'uReverse',
-      'uIntro',
-      'uBursts',
-      'uBurstWidth'
+      "uImage",
+      "uMask",
+      "uResolution",
+      "uView",
+      "uDpr",
+      "uFrame",
+      "uTexels",
+      "uMode",
+      "uShape",
+      "uCell",
+      "uAngle",
+      "uScale",
+      "uInk",
+      "uAccent",
+      "uPaper",
+      "uContrast",
+      "uBrightness",
+      "uInvert",
+      "uRough",
+      "uShift",
+      "uMatte",
+      "uKey",
+      "uReverse",
+      "uIntro",
+      "uBursts",
+      "uBurstWidth",
     ]);
 
     const vao = gl.createVertexArray();
@@ -541,7 +563,7 @@ const HalftoneReveal = ({
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
 
-    const floatMask = !!gl.getExtension('EXT_color_buffer_float');
+    const floatMask = !!gl.getExtension("EXT_color_buffer_float");
     const imageTexture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, imageTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
@@ -573,8 +595,8 @@ const HalftoneReveal = ({
     };
     let masks = [createMask(2, 2), createMask(2, 2)];
 
-    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const colorCache = new Map<string, number[]>();
     const bursts: { x: number; y: number; start: number }[] = [];
     const burstData = new Float32Array(MAX_BURSTS * 4);
@@ -590,47 +612,36 @@ const HalftoneReveal = ({
       introStart: 0,
       presence: 0,
       drift: 0,
-      trailUntil: 0
+      trailUntil: 0,
     };
     let raf = 0;
     let last = 0;
     let visible = true;
     let alive = true;
 
-    // A canvas ignores `var()`, so a token passed in as a custom property has
-    // to be read back off the live element before it can be drawn. Resolved
-    // values are cached per theme and the cache is dropped when `data-theme`
-    // changes, so a theme switch repaints in the new ink.
-    const resolveColor = (value: string, depth = 0): string => {
-      const trimmed = value.trim();
-      const reference = /^var\(\s*(--[A-Za-z0-9-]+)\s*(?:,\s*([^)]*))?\)$/.exec(trimmed);
-      if (!reference) return /^[0-9a-f]{3,8}$/i.test(trimmed) ? `#${trimmed}` : trimmed;
-      const resolved = getComputedStyle(container).getPropertyValue(reference[1]).trim();
-      if (!resolved) return reference[2]?.trim() || 'currentcolor';
-      return depth > 4 ? resolved : resolveColor(resolved, depth + 1);
-    };
-
     const toRgb = (value: string): number[] => {
-      const color = resolveColor(value);
-      const cached = colorCache.get(color);
+      const cached = colorCache.get(value);
       if (cached) return cached;
       let rgb = [0, 0, 0];
-      if (probe && color) {
+      if (probe && value) {
         probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = 'black';
-        probe.fillStyle = color;
+        probe.fillStyle = "black";
+        probe.fillStyle = /^[0-9a-f]{3,8}$/i.test(value) ? `#${value}` : value;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
         rgb = [r / 255, g / 255, b / 255];
       }
-      colorCache.set(color, rgb);
+      colorCache.set(value, rgb);
       return rgb;
     };
 
-    const frameRect = (s: Settings) => {
+    const frameRect = (s: Settings): [number, number, number, number] => {
       const { image, width, height } = state;
       if (!image) return [0, 0, width, height];
-      const scale = (s.fit === 'cover' ? Math.max : Math.min)(width / image.naturalWidth, height / image.naturalHeight);
+      const scale = (s.fit === "cover" ? Math.max : Math.min)(
+        width / image.naturalWidth,
+        height / image.naturalHeight
+      );
       const w = image.naturalWidth * scale;
       const h = image.naturalHeight * scale;
       return [(width - w) / 2, (height - h) / 2, w, h];
@@ -693,7 +704,8 @@ const HalftoneReveal = ({
     const drawView = (s: Settings, now: number) => {
       const [fx, fy, fw, fh] = frameRect(s);
       const image = state.image;
-      const intro = !image ? 0 : !s.intro || reduce ? 1 : Math.min(1, (now - state.introStart) / 1000 / INTRO_SECONDS);
+      const intro =
+        !image || !s.intro || reduce ? 1 : Math.min(1, (now - state.introStart) / 1000 / INTRO_SECONDS);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(viewProgram);
       gl.activeTexture(gl.TEXTURE0);
@@ -797,8 +809,8 @@ const HalftoneReveal = ({
     };
 
     const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.decoding = 'async';
+    image.crossOrigin = "anonymous";
+    image.decoding = "async";
     image.onload = () => {
       if (!alive) return;
       gl.bindTexture(gl.TEXTURE_2D, imageTexture);
@@ -806,7 +818,7 @@ const HalftoneReveal = ({
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      const sampler = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const sampler = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       if (sampler) {
         try {
           const edge = measureEdge(sampler, image);
@@ -842,7 +854,7 @@ const HalftoneReveal = ({
     };
     const onDown = (event: PointerEvent) => {
       onMove(event);
-      if (!settingsRef.current.clickBurst || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      if (!settingsRef.current.clickBurst || (event.pointerType === "mouse" && event.button !== 0)) return;
       bursts.push({ x: pointer.x, y: pointer.y, start: performance.now() });
       if (bursts.length > MAX_BURSTS) bursts.shift();
     };
@@ -851,21 +863,12 @@ const HalftoneReveal = ({
       wake();
     };
 
-    container.addEventListener('pointermove', onMove, { passive: true });
-    container.addEventListener('pointerenter', onMove, { passive: true });
-    container.addEventListener('pointerdown', onDown, { passive: true });
-    container.addEventListener('pointerleave', onLeave, { passive: true });
-    container.addEventListener('pointercancel', onLeave, { passive: true });
-    document.addEventListener('visibilitychange', onVisibility);
-    const themeWatcher = new MutationObserver(() => {
-      colorCache.clear();
-      wake();
-    });
-    themeWatcher.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme']
-    });
-
+    container.addEventListener("pointermove", onMove, { passive: true });
+    container.addEventListener("pointerenter", onMove, { passive: true });
+    container.addEventListener("pointerdown", onDown, { passive: true });
+    container.addEventListener("pointerleave", onLeave, { passive: true });
+    container.addEventListener("pointercancel", onLeave, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
@@ -890,21 +893,21 @@ const HalftoneReveal = ({
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       image.onload = null;
-      themeWatcher.disconnect();
       resizeObserver.disconnect();
       intersection.disconnect();
-      container.removeEventListener('pointermove', onMove);
-      container.removeEventListener('pointerenter', onMove);
-      container.removeEventListener('pointerdown', onDown);
-      container.removeEventListener('pointerleave', onLeave);
-      container.removeEventListener('pointercancel', onLeave);
-      document.removeEventListener('visibilitychange', onVisibility);
+      container.removeEventListener("pointermove", onMove);
+      container.removeEventListener("pointerenter", onMove);
+      container.removeEventListener("pointerdown", onDown);
+      container.removeEventListener("pointerleave", onLeave);
+      container.removeEventListener("pointercancel", onLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
       masks.forEach(destroyMask);
       gl.deleteTexture(imageTexture);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(maskProgram);
       gl.deleteProgram(viewProgram);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [src]);
 
@@ -913,21 +916,8 @@ const HalftoneReveal = ({
   });
 
   return (
-    <div
-      ref={containerRef}
-      className={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
-      style={style}
-    >
-      {/* Static plate beneath the canvas so the figure is never blank before
-          the halftone is drawn. */}
-      <img
-        src={src}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 block h-full w-full object-cover grayscale"
-        decoding="async"
-      />
-      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" aria-hidden="true" />
+    <div ref={containerRef} className={`halftone-reveal${className ? ` ${className}` : ""}`} style={style}>
+      <canvas ref={canvasRef} className="halftone-reveal-canvas" aria-hidden="true" />
     </div>
   );
 };

@@ -1,13 +1,13 @@
 /**
  * Reading the live token values, for the parts of the page that draw in a
- * canvas. Canvas cannot resolve `var(--…)`, so the two instrument panels read
- * the computed value once and re-read it whenever the theme attribute changes.
+ * canvas. Canvas cannot resolve `var(--…)`, so every canvas reads the computed
+ * value once and re-reads it whenever the theme attribute changes.
  */
 
-export function readTokens(names: readonly string[]): string[] {
-  if (typeof window === "undefined") return names.map(() => "transparent");
+export function readTokens(names: readonly string[], fallback = "transparent"): string[] {
+  if (typeof window === "undefined") return names.map(() => fallback);
   const style = getComputedStyle(document.documentElement);
-  return names.map((name) => style.getPropertyValue(name).trim() || "transparent");
+  return names.map((name) => style.getPropertyValue(name).trim() || fallback);
 }
 
 /** Calls `fn` whenever the document's theme attribute or class list changes. */

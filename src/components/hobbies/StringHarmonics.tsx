@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { readTokens, watchTheme } from "./tokens";
+import { readTokens, watchTheme } from "@/lib/tokens";
 import "./string.css";
 
 const MODES = 8;

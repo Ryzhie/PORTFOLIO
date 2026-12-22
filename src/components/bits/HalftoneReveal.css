@@ -1,0 +1,19 @@
+/* The registry sheet, with one addition: the canvas never takes a pointer, so
+   the container underneath it keeps the movement and a click on a plate still
+   belongs to whatever the plate sits in. */
+
+.halftone-reveal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.halftone-reveal-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
