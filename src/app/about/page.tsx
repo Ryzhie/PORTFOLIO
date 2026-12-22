@@ -1,36 +1,68 @@
-import { metadataFor } from "@/content/site";
+import { metadataFor, siteConfig } from "@/content/site";
 import Link from "next/link";
-import { aboutModule } from "@/content/about";
-import { AboutModule } from "@/components/about/AboutModule";
-import { InterestsModule } from "@/components/about/InterestsModule";
-import { NowModule } from "@/components/about/NowModule";
+import { aboutPage } from "@/content/about";
 import { ContactDock } from "@/components/about/ContactDock";
 import { ProfileCard } from "@/components/about/ProfileCard";
 import { Margin } from "@/components/bits/Margin";
 
 export const metadata = metadataFor("/about");
 
+const mail = siteConfig.links[0];
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="mt-16 grid gap-8 border-t border-rule pt-16 md:grid-cols-12"
+    >
+      <div className="md:col-span-4">
+        <h2 id={id} className="display text-title text-ink sm:text-heading">
+          {title}
+        </h2>
+      </div>
+      <div className="md:col-span-8">{children}</div>
+    </section>
+  );
+}
+
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-page px-4 py-16 md:px-8">
       {/* fixed to the viewport, so its place in the tree is only a tab stop */}
       <Margin />
+
       {/* ── header ─────────────────────────────────────────── */}
       <header className="grid gap-8 md:grid-cols-12 md:items-end md:gap-16">
         <div className="md:col-span-7">
           <h1 className="display text-mega text-ink">RYZHE</h1>
           <p className="mt-2 text-small text-ink-muted">
-            {aboutModule.pronunciation}
+            {aboutPage.pronunciation}
           </p>
-          <p className="mt-8 max-w-measure text-body text-ink-secondary">
-            This is the identity layer: what the name carries, how the person
-            behind it thinks, and what is currently being chased. The grades
-            and the experience sit on{" "}
-            <Link href="/profile" className="link-dotted text-ink">
-              the formal record
-            </Link>
-            .
+          <p className="prose-archive mt-8 text-body text-ink-secondary">
+            {aboutPage.identity.lede}
           </p>
+          <p className="prose-archive mt-4 max-w-measure text-small text-ink-muted">
+            {aboutPage.identity.note}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-4">
+            {aboutPage.identity.links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="link-dotted tap text-small text-ink-secondary hover:text-ink"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
         </div>
         <div className="md:col-span-5 md:pb-2">
           <ProfileCard
@@ -41,23 +73,85 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <AboutModule />
-      <InterestsModule />
-      <NowModule />
+      {/* ── the story ──────────────────────────────────────── */}
+      <Section id="story-heading" title={aboutPage.story.title}>
+        <div className="prose-archive space-y-4 text-body text-ink-secondary">
+          {aboutPage.story.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      </Section>
 
-      {/* ── closing ────────────────────────────────────────── */}
-      <footer className="mt-16 border-t border-rule pt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <p className="text-small text-ink-muted">A living snapshot.</p>
-          <Link
-            href="/profile"
-            className="tap link-dotted text-small text-ink-secondary"
-          >
-            The formal record — Rishi Patel
-          </Link>
+      {/* ── how I work ─────────────────────────────────────── */}
+      <Section id="method-heading" title={aboutPage.method.title}>
+        <div className="grid gap-8 sm:grid-cols-2">
+          {aboutPage.method.items.map((item) => (
+            <div key={item.title} className="border-t border-rule pt-4">
+              <h3 className="display text-title text-ink">{item.title}</h3>
+              <p className="mt-2 max-w-brief text-small text-ink-muted">
+                {item.text}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ── direction ──────────────────────────────────────── */}
+      <Section id="direction-heading" title={aboutPage.direction.title}>
+        <div className="prose-archive space-y-4 text-body text-ink-secondary">
+          {aboutPage.direction.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-4">
+          {aboutPage.direction.links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="link-dotted tap text-small text-ink-secondary hover:text-ink"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* ── exchange ───────────────────────────────────────── */}
+      <section
+        aria-labelledby="exchange-heading"
+        className="mt-16 border-t border-rule pt-16"
+      >
+        <h2
+          id="exchange-heading"
+          className="display text-heading text-ink md:max-w-rail md:text-display"
+        >
+          {aboutPage.exchange.line}
+        </h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-12">
+          <div className="prose-archive space-y-4 text-body text-ink-secondary md:col-span-8 md:col-start-5">
+            {aboutPage.exchange.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <p>
+              <a
+                href={mail.href}
+                className="link-dotted tap text-ink hover:text-accent"
+              >
+                {mail.value}
+              </a>
+            </p>
+            <div className="flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-4">
+              <Link
+                href={aboutPage.exchange.link.href}
+                className="link-dotted tap text-small text-ink-secondary hover:text-ink"
+              >
+                {aboutPage.exchange.link.label}
+              </Link>
+            </div>
+          </div>
         </div>
         <ContactDock />
-      </footer>
+      </section>
     </div>
   );
 }
