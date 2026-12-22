@@ -21,6 +21,7 @@ import {
   type AnimationPlaybackControls,
   type MotionStyle
 } from 'motion/react';
+import './FlipCard.css';
 
 export type FlipCardAxis = 'x' | 'y';
 
@@ -87,20 +88,14 @@ const FlipCard: React.FC<FlipCardProps> = ({
   dragDistance = 0,
   tilt = true,
   tiltMax = 12,
-  glare = true,
-  glareOpacity = 0.22,
   hoverScale = 1.03,
   perspective = 1100,
   stiffness = 170,
   damping = 20,
   width = 300,
   height = 400,
-  radius = 22,
-  background = '#1c1c1e',
-  color = '#f5f5f5',
-  shadow = true,
-  shadowColor = '#000000',
-  shadowOpacity = 0.45,
+  background = 'var(--bg-surface)',
+  color = 'var(--text-ink)',
   disabled = false,
   ariaLabel = 'Flip card',
   className = ''
@@ -121,19 +116,11 @@ const FlipCard: React.FC<FlipCardProps> = ({
   const tiltX = useSpring(0, TILT_SPRING);
   const tiltY = useSpring(0, TILT_SPRING);
   const lift = useSpring(1, LIFT_SPRING);
-  const sheen = useSpring(0, LIFT_SPRING);
-  const gx = useSpring(50, TILT_SPRING);
-  const gy = useSpring(50, TILT_SPRING);
 
   const sumX = useTransform([turn, tiltX], ([t, x]: number[]) => t + x);
   const sumY = useTransform([turn, tiltY], ([t, y]: number[]) => t + y);
   const turnY = useMotionTemplate`perspective(${perspective}px) scale(${lift}) rotateX(${tiltX}deg) rotateY(${sumY}deg)`;
   const turnX = useMotionTemplate`perspective(${perspective}px) scale(${lift}) rotateY(${tiltY}deg) rotateX(${sumX}deg)`;
-  const facing = useTransform(turn, t => Math.abs(Math.cos((t * Math.PI) / 180)));
-  const spread = useTransform(facing, f => 0.08 + 0.92 * f);
-  const shade = useTransform(facing, f => 0.1 + 0.9 * f * f);
-  const gxPct = useMotionTemplate`${gx}%`;
-  const gyPct = useMotionTemplate`${gy}%`;
 
   const settle = (to: number, velocity: number, instant: boolean) => {
     spin.current?.stop();
@@ -153,7 +140,6 @@ const FlipCard: React.FC<FlipCardProps> = ({
   const rest = () => {
     tiltX.set(0);
     tiltY.set(0);
-    sheen.set(0);
     lift.set(1);
   };
 
@@ -200,7 +186,6 @@ const FlipCard: React.FC<FlipCardProps> = ({
         lift.set(hoverScale);
         tiltX.set(0);
         tiltY.set(0);
-        sheen.set(0);
       }
       const bounds = e.currentTarget.getBoundingClientRect();
       const span = dragDistance > 0 ? dragDistance : Math.max(1, axis === 'x' ? bounds.height : bounds.width);
@@ -217,9 +202,6 @@ const FlipCard: React.FC<FlipCardProps> = ({
     const py = clamp((e.clientY - r.top) / r.height, 0, 1);
     tiltX.set((0.5 - py) * 2 * tiltMax);
     tiltY.set((px - 0.5) * 2 * tiltMax);
-    gx.set(px * 100);
-    gy.set(py * 100);
-    sheen.set(1);
   };
   const release = (e: PointerEvent<HTMLDivElement>, cancelled: boolean) => {
     const g = grip.current;
@@ -255,10 +237,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
   };
 
   const rotorStyle = {
-    transform: axis === 'x' ? turnX : turnY,
-    '--fc-gx': gxPct,
-    '--fc-gy': gyPct,
-    '--fc-sheen': sheen
+    transform: axis === 'x' ? turnX : turnY
   } as MotionStyle;
 
   return (
@@ -269,7 +248,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
       aria-pressed={shown}
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
-      className={`group relative inline-block max-w-full cursor-pointer touch-pan-y select-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--fc-ink)_46%,transparent)] [width:var(--fc-w)] [height:var(--fc-h)] [border-radius:var(--fc-radius)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] data-[axis=x]:touch-pan-x data-[draggable]:cursor-grab data-[dragging]:cursor-grabbing data-[disabled]:cursor-default data-[disabled]:opacity-60 ${className}`}
+      className={`fc-root relative inline-block max-w-full cursor-pointer touch-pan-y select-none ${className}`}
       data-axis={axis}
       data-draggable={draggable && !disabled && !reduce ? '' : undefined}
       data-dragging={dragging ? '' : undefined}
@@ -291,50 +270,19 @@ const FlipCard: React.FC<FlipCardProps> = ({
       onDragStart={e => e.preventDefault()}
       style={
         {
-          '--fc-w': `${width}px`,
-          '--fc-h': `${height}px`,
-          '--fc-radius': `${radius}px`,
+          width: `${width}px`,
+          height: `${height}px`,
           '--fc-bg': background,
-          '--fc-ink': color,
-          '--fc-shadow': shadowColor,
-          '--fc-shadow-o': shadowOpacity,
-          '--fc-glare': glareOpacity
+          '--fc-ink': color
         } as CSSProperties
       }
     >
-      {shadow ? (
-        <motion.span
-          className="pointer-events-none absolute [inset:12%_9%_-5%] [border-radius:var(--fc-radius)] [background:color-mix(in_srgb,var(--fc-shadow)_calc(var(--fc-shadow-o)*100%),transparent)] [filter:blur(22px)]"
-          aria-hidden="true"
-          style={axis === 'x' ? { scaleY: spread, opacity: shade } : { scaleX: spread, opacity: shade }}
-        />
-      ) : null}
-      <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? undefined : rotorStyle}>
-        <div
-          className="absolute inset-0 overflow-hidden [border-radius:var(--fc-radius)] [background:var(--fc-bg)] after:pointer-events-none after:absolute after:inset-0 after:rounded-card [color:var(--fc-ink)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [&_img]:[-webkit-user-drag:none] group-data-[fade]:opacity-0 group-data-[fade]:[backface-visibility:visible] group-data-[fade]:[-webkit-backface-visibility:visible] motion-reduce:transition-none group-data-[fade=front]:opacity-100!"
-          aria-hidden={shown}
-          inert={shown}
-        >
+      <motion.div className="fc-rotor" style={reduce ? undefined : rotorStyle}>
+        <div className="fc-face fc-face--front" aria-hidden={shown} inert={shown}>
           {front}
-          {glare ? (
-            <span
-              className="pointer-events-none absolute inset-0 [opacity:var(--fc-sheen,0)] [background:radial-gradient(circle_farthest-side_at_var(--fc-gx,50%)_var(--fc-gy,50%),rgba(255,255,255,var(--fc-glare))_0%,rgba(255,255,255,calc(var(--fc-glare)*0.76))_12%,rgba(255,255,255,calc(var(--fc-glare)*0.5))_26%,rgba(255,255,255,calc(var(--fc-glare)*0.28))_42%,rgba(255,255,255,calc(var(--fc-glare)*0.12))_60%,rgba(255,255,255,calc(var(--fc-glare)*0.04))_78%,rgba(255,255,255,0)_100%)]"
-              aria-hidden="true"
-            />
-          ) : null}
         </div>
-        <div
-          className="absolute inset-0 overflow-hidden [border-radius:var(--fc-radius)] [background:var(--fc-bg)] after:pointer-events-none after:absolute after:inset-0 after:rounded-card [color:var(--fc-ink)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [&_img]:[-webkit-user-drag:none] group-data-[fade]:opacity-0 group-data-[fade]:[backface-visibility:visible] group-data-[fade]:[-webkit-backface-visibility:visible] motion-reduce:transition-none [transform:rotateY(180deg)] group-data-[axis=x]:[transform:rotateX(180deg)] group-data-[fade]:[transform:none]! group-data-[fade=back]:opacity-100!"
-          aria-hidden={!shown}
-          inert={!shown}
-        >
+        <div className="fc-face fc-face--back" aria-hidden={!shown} inert={!shown}>
           {back}
-          {glare ? (
-            <span
-              className="pointer-events-none absolute inset-0 [opacity:var(--fc-sheen,0)] [background:radial-gradient(circle_farthest-side_at_var(--fc-gx,50%)_var(--fc-gy,50%),rgba(255,255,255,var(--fc-glare))_0%,rgba(255,255,255,calc(var(--fc-glare)*0.76))_12%,rgba(255,255,255,calc(var(--fc-glare)*0.5))_26%,rgba(255,255,255,calc(var(--fc-glare)*0.28))_42%,rgba(255,255,255,calc(var(--fc-glare)*0.12))_60%,rgba(255,255,255,calc(var(--fc-glare)*0.04))_78%,rgba(255,255,255,0)_100%)]"
-              aria-hidden="true"
-            />
-          ) : null}
         </div>
       </motion.div>
     </div>
