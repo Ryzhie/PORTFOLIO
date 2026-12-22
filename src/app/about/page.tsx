@@ -5,7 +5,7 @@ import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 import { ContactDock } from "@/components/about/ContactDock";
 import { ProfileCard } from "@/components/about/ProfileCard";
-import { CloudField } from "@/components/shell/CloudField";
+import { MeshField } from "@/components/shell/MeshField";
 
 export const metadata = metadataFor("/about");
 
@@ -38,7 +38,7 @@ function Section({
 export default function AboutPage() {
   return (
     <div data-page="about" className="mx-auto max-w-page px-4 py-16 md:px-8">
-      <CloudField variant="about" />
+      <MeshField variant="about" />
       {/* ── header ─────────────────────────────────────────── */}
       <header className="grid gap-8 md:grid-cols-12 md:items-end md:gap-16">
         <div className="md:col-span-7">

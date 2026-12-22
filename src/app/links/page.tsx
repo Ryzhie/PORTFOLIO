@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { metadataFor, siteConfig } from "@/content/site";
 import { RyzheMark } from "@/components/RyzheMark";
-import { CloudField } from "@/components/shell/CloudField";
+import { MeshField } from "@/components/shell/MeshField";
 import { CopyLink } from "./CopyLink";
 import "./links.css";
 
@@ -52,7 +52,7 @@ export default function LinksPage() {
 
   return (
     <div data-page="links" className="links-page">
-      <CloudField variant="links" />
+      <MeshField variant="links" />
       <section className="links-card" aria-labelledby="card-name">
         {/* The plate carries the mark, and the photo sits in its corner the way
             a portrait is glued to a printed card. The file is a crop of the

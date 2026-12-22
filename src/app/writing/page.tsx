@@ -2,7 +2,7 @@ import { metadataFor } from "@/content/site";
 import { writingEntries } from "@/content/writing";
 import { buildSearchRecords, searchWriting } from "@/lib/writing-search";
 import { WritingIndex } from "@/components/writing/WritingIndex";
-import { CloudField } from "@/components/shell/CloudField";
+import { MeshField } from "@/components/shell/MeshField";
 
 export const metadata = metadataFor("/writing");
 
@@ -37,7 +37,7 @@ export default async function WritingPage({
 
   return (
     <div data-page="writing" className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
-      <CloudField variant="writing" />
+      <MeshField variant="writing" />
       <WritingIndex hits={hits} total={records.length} query={query} />
     </div>
   );
