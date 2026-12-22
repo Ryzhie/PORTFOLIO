@@ -339,6 +339,15 @@ export const rootMetadata: Metadata = {
   creator: siteConfig.owner,
   publisher: siteConfig.owner,
   formatDetection: { telephone: false, address: false, email: false },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.name,
+    statusBarStyle: "black-translucent",
+  },
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+  },
   alternates: alternatesFor("/"),
   openGraph: {
     type: "website",
