@@ -176,7 +176,7 @@ export function SquishSwitch({
       <span
         ref={trackRef}
         aria-hidden="true"
-        className="relative block border border-rule-strong transition-colors duration-300 group-data-[held]/squish:border-accent/60"
+        className="relative block border border-rule-strong transition-colors duration-300 group-data-[held]/squish:border-accent"
         style={{
           width,
           height,

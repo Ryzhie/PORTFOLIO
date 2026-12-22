@@ -32,7 +32,7 @@ export function ReadingProgress() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-55 h-0.5"
     >
       <div
         className="h-full origin-left bg-accent transition-transform duration-150 ease-out"

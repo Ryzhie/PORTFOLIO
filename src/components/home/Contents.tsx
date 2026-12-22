@@ -3,7 +3,7 @@ import { projects } from "@/content/projects";
 import { writingEntries } from "@/content/writing";
 
 export function Contents() {
-  const published = writingEntries.filter((w) => w.status === "published").length;
+  const published = writingEntries.length;
 
   const doors = [
     {
@@ -29,30 +29,30 @@ export function Contents() {
 
   return (
     <section aria-labelledby="contents-heading" className="border-b border-rule">
-      <div className="mx-auto max-w-[1180px] px-6 py-16 md:px-10 md:py-24">
+      <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
         <h2
           id="contents-heading"
-          className="display max-w-[24ch] text-[clamp(1.9rem,3.6vw,3rem)] text-ink"
+          className="display max-w-brief text-display text-ink"
         >
           Start anywhere.
         </h2>
-        <p className="mt-5 max-w-[58ch] text-[15px] leading-relaxed text-ink-secondary">
+        <p className="mt-4 max-w-measure text-small text-ink-secondary">
           Three sections that do not depend on each other. The archive runs from
           2025 to now, and everything in it sits at the level it actually
           reached: finished, ongoing, or still an experiment.
         </p>
 
-        <ul className="mt-12 border-t border-rule">
+        <ul className="mt-16 border-t border-rule">
           {doors.map((door) => (
             <li key={door.href} className="border-b border-rule">
               <Link
                 href={door.href}
-                className="group grid gap-y-3 py-8 md:grid-cols-[15rem_minmax(0,1fr)] md:items-baseline md:gap-x-12"
+                className="group grid gap-y-4 py-8 md:grid-cols-[15rem_minmax(0,1fr)] md:items-baseline md:gap-x-16"
               >
-                <span className="display text-[clamp(1.7rem,2.8vw,2.2rem)] text-ink transition-colors group-hover:text-accent">
+                <span className="display text-display text-ink transition-colors group-hover:text-accent">
                   {door.title}
                 </span>
-                <span className="max-w-[58ch] text-[15px] leading-relaxed text-ink-secondary">
+                <span className="max-w-measure text-small text-ink-secondary">
                   {door.description}
                 </span>
               </Link>

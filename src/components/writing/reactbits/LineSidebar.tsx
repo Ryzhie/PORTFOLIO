@@ -204,7 +204,7 @@ const LineSidebar = ({
             ref={el => {
               itemRefs.current[index] = el;
             }}
-            className={`relative before:absolute before:-inset-x-12 before:-inset-y-[6px] before:content-[''] ${tickClass}`}
+            className={`relative before:absolute before:-inset-x-16 before:-inset-y-2 before:content-[''] ${tickClass}`}
           >
             {showMarker && (
               <span
@@ -216,10 +216,10 @@ const LineSidebar = ({
               href={hrefs?.[index] ?? '#'}
               aria-current={activeIndex === index ? 'true' : undefined}
               onClick={() => handleClick(index, label)}
-              className="relative inline-flex cursor-pointer items-baseline leading-[1.2] [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))]"
+              className="relative inline-flex cursor-pointer items-baseline [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))]"
             >
               {showIndex && (
-                <span className="mr-[0.6rem] font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)]">
+                <span className="mr-2 font-mono text-small [opacity:calc(0.55+var(--effect,0)*0.45)]">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               )}

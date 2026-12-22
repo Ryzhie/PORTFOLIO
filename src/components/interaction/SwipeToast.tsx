@@ -207,13 +207,13 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
             .filter(Boolean)
             .join(" ")}
         >
-          <span className="flex h-5 w-5 flex-none items-center justify-center border border-accent/40 text-accent" aria-hidden="true">
+          <span className="flex h-5 w-5 flex-none items-center justify-center border border-accent text-accent" aria-hidden="true">
             <Check className="h-3 w-3" />
           </span>
           <span className="min-w-0 flex-auto">
-            <span className="block text-[13px] leading-snug text-ink">{title}</span>
+            <span className="block text-small text-ink">{title}</span>
             {description && (
-              <span className="mt-0.5 block text-[11px] text-ink-muted">
+              <span className="mt-1 block text-caption text-ink-muted">
                 {description}
               </span>
             )}
@@ -229,7 +229,7 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
           <i
             ref={fuse}
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-accent/60"
+            className="pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-accent"
           />
         </motion.div>
       </div>

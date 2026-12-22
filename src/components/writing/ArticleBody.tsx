@@ -27,7 +27,7 @@ function renderInline(text: string, seen: Set<number>): ReactNode {
           href={`#note-${id}`}
           id={isFirst ? `ref-${id}` : undefined}
           aria-label={`Note ${id}`}
-          className="ml-0.5 scroll-mt-28 font-mono text-[0.62em] text-accent no-underline hover:underline"
+          className="ml-1 scroll-mt-28 font-mono text-caption text-accent no-underline hover:underline"
         >
           {id}
         </a>
@@ -42,7 +42,7 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
   let paragraph = 0;
 
   return (
-    <div className="max-w-[64ch] text-[18px] leading-[1.72] text-ink-secondary">
+    <div className="max-w-measure text-body text-ink-secondary">
       {blocks.map((block, i) => {
         switch (block.type) {
           case "paragraph": {
@@ -68,15 +68,15 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
               <h2
                 key={i}
                 id={headingId(block.text)}
-                className="mt-14 mb-5 flex scroll-mt-24 items-baseline gap-3"
+                className="mt-16 mb-4 flex scroll-mt-24 items-baseline gap-4"
               >
                 <span
                   aria-hidden="true"
-                  className="text-[12px] tabular-nums text-ink-secondary"
+                  className="text-caption tabular-nums text-ink-secondary"
                 >
                   {String(section).padStart(2, "0")}
                 </span>
-                <span className="display text-[26px] text-ink">
+                <span className="display text-heading text-ink">
                   {block.text}
                 </span>
               </h2>
@@ -85,12 +85,12 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
 
           case "quote":
             return (
-              <blockquote key={i} className="my-11 border-y border-rule py-7">
-                <p className="display text-[26px] leading-[1.3] text-ink">
+              <blockquote key={i} className="my-8 border-y border-rule py-8">
+                <p className="display text-heading text-ink">
                   {block.text}
                 </p>
                 {block.attribution && (
-                  <footer className="mt-3 text-[12px] text-ink-secondary">
+                  <footer className="mt-4 text-caption text-ink-secondary">
                     {block.attribution}
                   </footer>
                 )}
@@ -101,7 +101,7 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
             return (
               <aside
                 key={i}
-                className="my-9 border-l border-rule-strong pl-5 text-[15px] leading-[1.7] text-ink-secondary"
+                className="my-8 border-l border-rule-strong pl-4 text-small text-ink-secondary"
               >
                 {renderInline(block.text, seen)}
               </aside>
@@ -109,12 +109,12 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
 
           case "list":
             return (
-              <ul key={i} className="my-6 space-y-3">
+              <ul key={i} className="my-8 space-y-4">
                 {block.items.map((item, j) => (
-                  <li key={j} className="flex gap-3.5">
+                  <li key={j} className="flex gap-4">
                     <span
                       aria-hidden="true"
-                      className="mt-[0.85em] h-px w-3.5 shrink-0 bg-rule-strong"
+                      className="mt-4 h-px w-3.5 shrink-0 bg-rule-strong"
                     />
                     <span>{renderInline(item, seen)}</span>
                   </li>

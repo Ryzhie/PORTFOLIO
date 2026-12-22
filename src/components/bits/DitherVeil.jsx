@@ -826,7 +826,15 @@ const DitherVeil = ({
     };
   }, [src]);
 
-  return <div ref={containerRef} className={`dither-veil ${className}`.trim()} style={style} />;
+  return (
+    <div ref={containerRef} className={`dither-veil ${className}`.trim()} style={style}>
+      {/* Static plate: the hero is legible before the field is drawn, and stays
+          legible if WebGL is unavailable. */}
+      {src ? (
+        <img src={src} alt="" aria-hidden="true" className="dither-poster" decoding="async" />
+      ) : null}
+    </div>
+  );
 };
 
 export default DitherVeil;

@@ -16,8 +16,8 @@ export function CuriosityFolder() {
   const { theme } = useExperienceSettings();
   const paper = theme === "paper";
   return (
-    <div className="mt-10 hidden sm:block">
-      <p className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted">
+    <div className="mt-8 hidden sm:block">
+      <p className="font-mono text-caption uppercase tracking-wide text-ink-muted">
         Open threads
       </p>
       <FolderFloat

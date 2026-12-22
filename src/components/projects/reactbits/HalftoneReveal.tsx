@@ -888,6 +888,15 @@ const HalftoneReveal = ({
       className={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
       style={style}
     >
+      {/* Static plate beneath the canvas so the figure is never blank before
+          the halftone is drawn. */}
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 block h-full w-full object-cover grayscale"
+        decoding="async"
+      />
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" aria-hidden="true" />
     </div>
   );

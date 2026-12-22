@@ -100,16 +100,16 @@ export function RecordRuler({ entry }: { entry: ProjectEntry }) {
         .map((s) => `${s.label} — ${s.state === "on" ? "on record" : s.state === "slot" ? "slot open, awaiting evidence" : "not on record"}`)
         .join("; ")}`}
     >
-      <ul className="flex items-start justify-between gap-1 border-y border-rule py-3">
+      <ul className="flex items-start justify-between gap-1 border-y border-rule py-4">
         {specs.map((s) => (
-          <li key={s.key} className="flex flex-col items-center gap-1.5">
+          <li key={s.key} className="flex flex-col items-center gap-2">
             <span
               aria-hidden="true"
               className={`block h-2 w-2 border ${stateMark[s.state]}`}
             />
             <span
               aria-hidden="true"
-              className={`font-mono text-[8.5px] tracking-[0.08em] ${stateLabel[s.state]}`}
+              className={`font-mono text-caption tracking-wide ${stateLabel[s.state]}`}
             >
               {s.abbr}
             </span>
@@ -118,7 +118,7 @@ export function RecordRuler({ entry }: { entry: ProjectEntry }) {
       </ul>
       <p
         aria-hidden="true"
-        className="pt-1.5 text-right font-mono text-[8.5px] uppercase tracking-[0.1em] text-ink-muted"
+        className="pt-2 text-right font-mono text-caption uppercase tracking-wide text-ink-muted"
       >
         ■ on record · □ awaiting evidence · — not on record
       </p>

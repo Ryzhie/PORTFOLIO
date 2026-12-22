@@ -52,7 +52,7 @@ export function GlideSelect({
   ariaLabel = "Filter",
   placeholder = "All",
   align = "left",
-  className = "",
+  className="",
 }: GlideSelectProps) {
   const items = options.map(norm);
   const selected = items.findIndex((item) => item.value === value);
@@ -234,7 +234,7 @@ export function GlideSelect({
           else open(true);
         }}
         onKeyDown={onTriggerKey}
-        className="flex h-8 cursor-pointer items-center gap-2 border border-rule bg-transparent px-2.5 text-[12px] text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink aria-expanded:border-accent/60 aria-expanded:text-ink"
+        className="flex h-8 cursor-pointer items-center gap-2 border border-rule bg-transparent px-2 text-caption text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink aria-expanded:border-accent aria-expanded:text-ink"
       >
         <span className={selected < 0 ? "text-ink-muted" : "text-ink"}>
           {selected >= 0 ? items[selected].label : placeholder}
@@ -265,7 +265,7 @@ export function GlideSelect({
             id={`${id}-list`}
             role="listbox"
             aria-label={ariaLabel}
-            className="relative grid touch-none gap-px"
+            className="relative grid touch-none gap-0"
             onPointerDown={onListDown}
             onPointerMove={onListMove}
             onPointerUp={onListUp}
@@ -303,7 +303,7 @@ export function GlideSelect({
               >
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {item.tag && (
-                  <span className="shrink-0 font-mono text-[10px] text-ink-muted">
+                  <span className="shrink-0 font-mono text-caption text-ink-muted">
                     {item.tag}
                   </span>
                 )}

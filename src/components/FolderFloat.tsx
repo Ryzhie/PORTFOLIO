@@ -400,7 +400,7 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
 
   return (
     <div
-      className={`group relative inline-block text-[13px] leading-none font-medium [width:var(--ff-w)] [padding-top:var(--ff-tab)] [font-family:inherit] ${className}`}
+      className={`group relative inline-block text-small font-medium [width:var(--ff-w)] [padding-top:var(--ff-tab)] [font-family:inherit] ${className}`}
       data-open={open ? '' : undefined}
       data-live={live ? '' : undefined}
       data-physics={physics ? '' : undefined}
@@ -465,23 +465,23 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
       <style>{STYLE}</style>
       <div className="relative [width:var(--ff-w)] [height:var(--ff-h)]">
         <span
-          className="absolute inset-0 z-0 shadow-[0_8px_18px_-5px_rgb(0_0_0/0.24)] [border-radius:var(--ff-r)] [background:var(--ff-back)] [transform:perspective(600px)_rotateX(8deg)] [transform-origin:50%_100%] before:absolute before:top-[calc(-1*var(--ff-tab))] before:left-0 before:h-[calc(var(--ff-tab)+var(--ff-r))] before:w-[42%] before:[border-radius:var(--ff-r)_var(--ff-r)_0_0] before:[background:inherit] before:content-['']"
+          className="absolute inset-0 z-0 [border-radius:var(--ff-r)] [background:var(--ff-back)] [transform:perspective(600px)_rotateX(8deg)] [transform-origin:50%_100%] before:absolute before:top-[calc(-1*var(--ff-tab))] before:left-0 before:h-[calc(var(--ff-tab)+var(--ff-r))] before:w-[42%] before:[border-radius:var(--ff-r)_var(--ff-r)_0_0] before:[background:inherit] before:content-['']"
           aria-hidden="true"
         />
         <span
-          className="absolute top-[10%] right-[8%] left-[8%] z-[1] h-1/2 rounded-[9px] [background:var(--ff-paper)] shadow-[0_-1px_4px_rgb(0_0_0/0.12)] [transform:translateY(4px)_rotate(-3deg)] [transition:transform_var(--ff-close)_var(--ff-ease-out)] group-data-[open]:[transform:translateY(-8px)_rotate(-5deg)] group-data-[open]:[transition-duration:var(--ff-open)] before:absolute before:inset-0 before:rounded-[inherit] before:[background:var(--ff-paper)] before:[transform:translateY(5px)_rotate(6deg)] before:shadow-[0_-1px_5px_rgb(0_0_0/0.18)] after:absolute after:top-3 after:left-3 after:h-[3px] after:w-2/5 after:rounded-full after:bg-black/15 after:[transform:rotate(6deg)] motion-reduce:[transform:none]! motion-reduce:transition-none!"
+          className="absolute top-[10%] right-[8%] left-[8%] z-1 h-1/2 rounded-card [background:var(--ff-paper)] [transform:translateY(4px)_rotate(-3deg)] [transition:transform_var(--ff-close)_var(--ff-ease-out)] group-data-[open]:[transform:translateY(-8px)_rotate(-5deg)] group-data-[open]:[transition-duration:var(--ff-open)] before:absolute before:inset-0 before:rounded-card before:[background:var(--ff-paper)] before:[transform:translateY(5px)_rotate(6deg)] after:absolute after:top-4 after:left-4 after:h-0.75 after:w-2/5 after:rounded-card after:bg-canvas after:[transform:rotate(6deg)] motion-reduce:[transform:none]! motion-reduce:transition-none!"
           aria-hidden="true"
         />
         <span
-          className="absolute right-0 bottom-0 left-0 z-[2] box-border flex h-[76%] flex-col justify-end gap-[5px] px-4 py-3.5 [border-radius:var(--ff-r)] [background:linear-gradient(180deg,color-mix(in_srgb,var(--ff-front)_92%,#fff),var(--ff-front)_60%)] [color:var(--ff-label)] shadow-[inset_0_1px_0_light-dark(rgb(255_255_255/0.18),transparent),inset_0_0_0_1px_light-dark(rgb(0_0_0/0.06),transparent),0_-5px_12px_rgb(0_0_0/0.14),0_2px_3px_rgb(0_0_0/0.12)] [transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] [transform-origin:50%_100%] [transition:transform_var(--ff-open)_var(--ff-ease-out)] group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-angle)))] motion-reduce:group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] motion-reduce:[transition:opacity_200ms_ease]"
+          className="absolute right-0 bottom-0 left-0 z-2 box-border flex h-[76%] flex-col justify-end gap-1 px-4 py-4 [border-radius:var(--ff-r)] [background:linear-gradient(180deg,color-mix(in_srgb,var(--ff-front)_92%,#fff),var(--ff-front)_60%)] [color:var(--ff-label)] [transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] [transform-origin:50%_100%] [transition:transform_var(--ff-open)_var(--ff-ease-out)] group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-angle)))] motion-reduce:group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] motion-reduce:[transition:opacity_200ms_ease]"
           aria-hidden="true"
         >
-          <span className="truncate text-[14px] font-medium tracking-[-0.02em]">{label}</span>
-          <span className="truncate text-[12px] opacity-70">{sub}</span>
+          <span className="truncate text-small font-medium tracking-tight">{label}</span>
+          <span className="truncate text-caption opacity-70">{sub}</span>
         </span>
         <button
           type="button"
-          className="absolute right-0 bottom-0 left-0 z-[3] m-0 h-full cursor-pointer border-0 bg-transparent p-0 outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current/50 [border-radius:var(--ff-r)] [-webkit-tap-highlight-color:transparent]"
+          className="absolute right-0 bottom-0 left-0 z-3 m-0 h-full cursor-pointer border-0 bg-transparent p-0 outline-transparent focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current [border-radius:var(--ff-r)] [-webkit-tap-highlight-color:transparent]"
           ref={buttonRef}
           aria-expanded={open}
           aria-label={`${label}, ${sub}`}
@@ -490,7 +490,7 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
       </div>
       <div
         ref={anchorRef}
-        className="absolute top-[var(--ff-tab)] left-1/2 z-[1] h-0 w-0 group-data-[open]:before:absolute group-data-[open]:before:top-[calc(-1*(var(--ff-lift)+120px))] group-data-[open]:before:left-[calc(-1*(var(--ff-spread)+100px))] group-data-[open]:before:h-[calc(var(--ff-lift)+120px)] group-data-[open]:before:w-[calc(2*var(--ff-spread)+200px)] group-data-[open]:before:content-['']"
+        className="absolute top-[var(--ff-tab)] left-1/2 z-1 h-0 w-0 group-data-[open]:before:absolute group-data-[open]:before:top-[calc(-1*(var(--ff-lift)+120px))] group-data-[open]:before:left-[calc(-1*(var(--ff-spread)+100px))] group-data-[open]:before:h-[calc(var(--ff-lift)+120px)] group-data-[open]:before:w-[calc(2*var(--ff-spread)+200px)] group-data-[open]:before:content-['']"
       >
         {list.map((item, i) => {
           const p = pos[i];
@@ -501,7 +501,7 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
                 pillRefs.current[i] = el;
               }}
               type="button"
-              className="pointer-events-none absolute top-0 left-1/2 m-0 h-[34px] cursor-pointer rounded-[11px] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current/60 group-data-[live]:touch-none border-0 px-3.5 whitespace-nowrap opacity-0 shadow-[0_4px_12px_rgba(0,0,0,0.14)] outline-none [background:var(--ff-item)] [color:var(--ff-item-ink)] [font:inherit] [transform:translate(-50%,44px)_scale(0.6)] [transform-origin:50%_50%] [-webkit-tap-highlight-color:transparent] [transition:transform_var(--ff-close)_var(--ff-ease-out)_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5),opacity_160ms_ease_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5+var(--ff-close)*0.45),scale_160ms_var(--ff-ease-out)] group-data-[open]:pointer-events-auto group-data-[open]:opacity-100 group-data-[open]:[transform:translate(calc(-50%+var(--x)),var(--y))_rotate(var(--r))_scale(1)] group-data-[open]:[transition:transform_var(--ff-open)_var(--ff-spring)_calc(var(--i)*var(--ff-stagger)),opacity_160ms_ease_calc(var(--i)*var(--ff-stagger)),scale_160ms_var(--ff-ease-out)] group-data-[live]:cursor-grab group-data-[live]:[transition:scale_160ms_var(--ff-ease-out)] data-[drag]:cursor-grabbing! group-data-[open]:hover:[scale:1.05] group-data-[open]:active:[scale:0.97] motion-safe:data-[pop]:[animation:folder-float-pop_320ms_var(--ff-ease-out)] motion-reduce:[transition:opacity_200ms_ease] motion-reduce:group-data-[open]:[transition:opacity_200ms_ease_calc(var(--i)*var(--ff-stagger))]"
+              className="pointer-events-none absolute top-0 left-1/2 m-0 h-8.5 cursor-pointer rounded-card focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current group-data-[live]:touch-none border-0 px-4 whitespace-nowrap opacity-0 outline-transparent [background:var(--ff-item)] [color:var(--ff-item-ink)] [font:inherit] [transform:translate(-50%,44px)_scale(0.6)] [transform-origin:50%_50%] [-webkit-tap-highlight-color:transparent] [transition:transform_var(--ff-close)_var(--ff-ease-out)_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5),opacity_160ms_ease_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5+var(--ff-close)*0.45),scale_160ms_var(--ff-ease-out)] group-data-[open]:pointer-events-auto group-data-[open]:opacity-100 group-data-[open]:[transform:translate(calc(-50%+var(--x)),var(--y))_rotate(var(--r))_scale(1)] group-data-[open]:[transition:transform_var(--ff-open)_var(--ff-spring)_calc(var(--i)*var(--ff-stagger)),opacity_160ms_ease_calc(var(--i)*var(--ff-stagger)),scale_160ms_var(--ff-ease-out)] group-data-[live]:cursor-grab group-data-[live]:[transition:scale_160ms_var(--ff-ease-out)] data-[drag]:cursor-grabbing! group-data-[open]:hover:[scale:1.05] group-data-[open]:active:[scale:0.97] motion-safe:data-[pop]:[animation:folder-float-pop_320ms_var(--ff-ease-out)] motion-reduce:[transition:opacity_200ms_ease] motion-reduce:group-data-[open]:[transition:opacity_200ms_ease_calc(var(--i)*var(--ff-stagger))]"
               tabIndex={open ? 0 : -1}
               aria-hidden={!open}
               data-pop={popped === i ? '' : undefined}

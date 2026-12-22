@@ -43,7 +43,7 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 hero-foot"
         />
 
-        <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-16 pt-32 md:px-8 md:pb-24">
+        <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-16 pt-32 md:px-8 md:pb-32">
           <FadeIn delay={0.06}>
             <h1 className="display text-mega text-ink">RYZHE</h1>
           </FadeIn>

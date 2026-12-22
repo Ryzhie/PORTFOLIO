@@ -32,9 +32,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-colors duration-300 ${
-        scrolled ? "border-b border-rule bg-canvas" : "border-b border-transparent"
-      }`}
+      className={`sticky top-0 z-50 transition-colors duration-300 ${ scrolled ? "border-b border-rule bg-canvas" : "border-b border-transparent" }`}
     >
       <div className="mx-auto flex h-16 max-w-page items-center justify-between px-4 md:px-8">
         <Link href="/" className="group flex items-baseline gap-2">
@@ -52,24 +50,18 @@ export function SiteHeader() {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`relative text-small transition-colors ${
-                isActive(item.href)
-                  ? "text-ink"
-                  : "text-ink-muted hover:text-ink"
-              }`}
+              className={`relative text-small transition-colors ${ isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink" }`}
             >
               {item.label}
               <span
                 aria-hidden="true"
-                className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${
-                  isActive(item.href) ? "scale-x-100" : "scale-x-0"
-                }`}
+                className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${ isActive(item.href) ? "scale-x-100" : "scale-x-0" }`}
               />
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <span className="flex items-center gap-2">
             <span className="text-ink-muted" aria-hidden="true">
               {theme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
@@ -109,9 +101,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`block py-2 text-small ${
-                    pathname === item.href ? "text-ink" : "text-ink-muted"
-                  }`}
+                  className={`block py-2 text-small ${ pathname === item.href ? "text-ink" : "text-ink-muted" }`}
                 >
                   {item.label}
                 </Link>

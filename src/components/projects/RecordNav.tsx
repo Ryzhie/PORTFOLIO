@@ -16,8 +16,8 @@ export function RecordNav({
       : undefined;
 
   return (
-    <footer className="mt-12 border-t border-rule pt-5 md:mt-16">
-      <p className="text-center font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted">
+    <footer className="mt-16 border-t border-rule pt-4 md:mt-16">
+      <p className="text-center font-mono text-caption uppercase tracking-wide text-ink-muted">
         — End of record {entry.index} —
       </p>
       <nav
@@ -27,7 +27,7 @@ export function RecordNav({
         {prev ? (
           <Link
             href={`/projects/${prev.slug}`}
-            className="link-dotted font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted transition-colors hover:text-ink"
+            className="link-dotted font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
           >
             ← {prev.index} {prev.title}
           </Link>
@@ -36,14 +36,14 @@ export function RecordNav({
         )}
         <Link
           href="/projects"
-          className="link-dotted font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted transition-colors hover:text-ink"
+          className="link-dotted font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
         >
           Register index
         </Link>
         {next ? (
           <Link
             href={`/projects/${next.slug}`}
-            className="link-dotted font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted transition-colors hover:text-ink"
+            className="link-dotted font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
           >
             {next.index} {next.title} →
           </Link>

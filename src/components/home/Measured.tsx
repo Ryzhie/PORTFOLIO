@@ -1,4 +1,3 @@
-import CountUp from "./CountUp";
 import { StickerPeel } from "./StickerPeel";
 
 export function Measured() {
@@ -7,20 +6,14 @@ export function Measured() {
       aria-labelledby="measured-caption"
       className="border-b border-rule"
     >
-      <div className="mx-auto max-w-[1180px] px-6 py-16 md:px-10 md:py-20">
-        <div className="grid gap-x-12 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+      <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-16">
+        <div className="grid gap-x-16 gap-y-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
           <div>
-            <p className="display flex items-baseline text-[clamp(3.6rem,10vw,7rem)] leading-none text-ink">
-              <CountUp
-                to={15.876}
-                from={0}
-                decimals={3}
-                duration={1.6}
-                className="tabular-nums"
-              />
+            <p className="display flex items-baseline text-mega text-ink">
+              <span className="tabular-nums">15.876</span>
               <span
                 aria-hidden="true"
-                className="ml-1 text-[0.4em] text-ink-muted"
+                className="ml-1 text-caption text-ink-muted"
               >
                 s
               </span>
@@ -28,7 +21,7 @@ export function Measured() {
             </p>
             <p
               id="measured-caption"
-              className="mt-5 max-w-[44ch] text-[15px] leading-relaxed text-ink-secondary"
+              className="mt-4 max-w-brief text-small text-ink-secondary"
             >
               Best single solve, timed to the millisecond. It is the only figure
               here I measured rather than was handed.

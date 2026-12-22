@@ -11,7 +11,7 @@ export function MotionToggle() {
 
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="text-[11px] text-ink-muted">
+      <span className="text-caption text-ink-muted">
         {reduced ? "Motion (set by your system)" : "Motion"}
       </span>
       <SquishSwitch

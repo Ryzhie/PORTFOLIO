@@ -582,19 +582,19 @@ function DockMenu({
                   }}
                 >
                   {checks ? (
-                    <span className="flex w-[14px] flex-none items-center justify-center">
+                    <span className="flex w-3.5 flex-none items-center justify-center">
                       {row.checked ? <CheckGlyph /> : null}
                     </span>
                   ) : null}
                   {row.icon ? (
-                    <span className="mr-px flex flex-none items-center justify-center text-[15px]">{row.icon}</span>
+                    <span className="mr-0 flex flex-none items-center justify-center text-small">{row.icon}</span>
                   ) : null}
                   <span className="min-w-0 flex-1 overflow-hidden text-ellipsis">{row.label}</span>
                   {row.shortcut ? (
-                    <span className={`ml-[18px] flex-none ${lit ? 'text-white/70' : MUTED}`}>{row.shortcut}</span>
+                    <span className={`ml-4 flex-none ${lit ? 'text-white/70' : MUTED}`}>{row.shortcut}</span>
                   ) : null}
                   {submenu ? (
-                    <span className={`ml-[14px] flex flex-none ${lit ? 'text-inherit' : MUTED}`}>
+                    <span className={`ml-4 flex flex-none ${lit ? 'text-inherit' : MUTED}`}>
                       <ChevronGlyph />
                     </span>
                   ) : null}

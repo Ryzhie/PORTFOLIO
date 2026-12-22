@@ -26,7 +26,7 @@ export function ContactDock() {
   }));
 
   return (
-    <div className="relative h-[124px] w-full">
+    <div className="relative h-31 w-full">
       <Dock
         items={items}
         position="bottom"

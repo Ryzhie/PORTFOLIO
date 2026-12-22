@@ -35,18 +35,18 @@ export default function NotFound() {
   const email = siteConfig.links[0];
 
   return (
-    <div className="mx-auto max-w-[1180px] px-6 py-20 md:px-10 md:py-28">
-      <h1 className="display max-w-[18ch] text-[clamp(2.5rem,7vw,4.75rem)] text-ink">
+    <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
+      <h1 className="display max-w-brief text-mega text-ink">
         Nothing is filed at this address.
       </h1>
 
-      <p className="mt-6 max-w-[54ch] text-[15px] leading-relaxed text-ink-secondary">
+      <p className="mt-8 max-w-brief text-small text-ink-secondary">
         The link may be out of date, or the address may have a typo. Everything
         the archive holds is one of the pages below.
       </p>
 
       <DodgeField
-        className="mt-10 border-y border-rule"
+        className="mt-8 border-y border-rule"
         fieldHeight={132}
         reach={64}
         radius={130}
@@ -58,23 +58,23 @@ export default function NotFound() {
       >
         <Link
           href="/"
-          className="inline-flex items-center border border-rule-strong bg-surface px-5 py-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
+          className="inline-flex items-center border border-rule-strong bg-surface px-4 py-4 text-small text-ink transition-colors hover:border-accent hover:text-accent"
         >
           Back to the index
         </Link>
       </DodgeField>
 
-      <ul className="mt-6">
+      <ul className="mt-8">
         {SECTIONS.map((section) => (
           <li key={section.href} className="border-b border-rule">
             <Link
               href={section.href}
-              className="group grid gap-1 py-5 md:grid-cols-[11rem_1fr] md:items-baseline md:gap-x-6"
+              className="group grid gap-1 py-4 md:grid-cols-[11rem_1fr] md:items-baseline md:gap-x-8"
             >
-              <span className="text-lg text-ink transition-colors group-hover:text-accent">
+              <span className="text-title text-ink transition-colors group-hover:text-accent">
                 {section.label}
               </span>
-              <span className="max-w-[62ch] text-sm leading-relaxed text-ink-muted">
+              <span className="max-w-measure text-small text-ink-muted">
                 {section.note}
               </span>
             </Link>
@@ -82,7 +82,7 @@ export default function NotFound() {
         ))}
       </ul>
 
-      <p className="mt-12 max-w-[52ch] text-sm leading-relaxed text-ink-muted">
+      <p className="mt-16 max-w-brief text-small text-ink-muted">
         If a link on this site sent you here, write to{" "}
         <a href={email.href} className="link-dotted text-ink">
           {email.value}

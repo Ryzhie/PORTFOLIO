@@ -52,8 +52,8 @@ export function ThermalSlip() {
           ))}
         </ul>
 
-        <div className="border-t border-dashed border-rule-strong pt-4 text-center space-y-1.5">
-          <p className="text-[10px] tracking-[0.35em] text-ink-muted/70">
+        <div className="border-t border-dashed border-rule-strong pt-4 text-center space-y-2">
+          <p className="text-caption tracking-wide text-ink-muted">
             ||||| || |||| ||| ||||| | ||||
           </p>
         </div>

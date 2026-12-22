@@ -23,7 +23,7 @@ const sectionOrder = [
 
 function SectionHeading({ spec }: { spec: SectionSpec }) {
   return (
-    <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+    <h2 className="font-mono text-caption uppercase tracking-wide text-ink-muted">
       <span className="text-accent" aria-hidden="true">
         §{String(specNo(spec)).padStart(2, "0")}
       </span>{" "}
@@ -38,9 +38,9 @@ function CountedList({ items }: { items: string[] }) {
       {items.map((item, i) => (
         <li
           key={i}
-          className="grid grid-cols-[2rem_1fr] gap-3 py-2.5 text-sm leading-relaxed text-ink-secondary first:pt-0 last:pb-0"
+          className="grid grid-cols-[2rem_1fr] gap-4 py-2 text-small text-ink-secondary first:pt-0 last:pb-0"
         >
-          <span aria-hidden="true" className="pt-0.5 font-mono text-[10px] text-ink-muted">
+          <span aria-hidden="true" className="pt-1 font-mono text-caption text-ink-muted">
             {String(i + 1).padStart(2, "0")}
           </span>
           <span>{item}</span>
@@ -77,7 +77,7 @@ function EvidencePlates({ entry }: { entry: ProjectEntry }) {
               className="h-full w-full"
             />
           </div>
-          <figcaption className="border-t border-rule px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em] text-ink-muted">
+          <figcaption className="border-t border-rule px-4 py-2 font-mono text-caption uppercase tracking-wide text-ink-muted">
             {item.caption}
           </figcaption>
         </figure>
@@ -97,11 +97,11 @@ function EvidenceItem({ entry }: { entry: ProjectEntry }) {
         className="dither-grid pointer-events-none absolute inset-0 text-ink-muted opacity-20"
       />
       <FigureCorners />
-      <p className="relative max-w-[42ch] px-6 py-8 text-center">
-        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+      <p className="relative max-w-brief px-8 py-8 text-center">
+        <span className="block font-mono text-caption uppercase tracking-wide text-accent">
           Awaiting evidence
         </span>
-        <span className="mt-2 block text-sm leading-relaxed text-ink-secondary">
+        <span className="mt-2 block text-small text-ink-secondary">
           {evidenceCaption[entry.status]}
         </span>
       </p>
@@ -121,14 +121,14 @@ function RecordItem({
   switch (spec.key) {
     case "objective":
       body = entry.motivation ? (
-        <p className="max-w-[58ch] text-base leading-[1.6] text-ink md:text-lg">
+        <p className="max-w-measure text-body text-ink md:text-title">
           {entry.motivation}
         </p>
       ) : null;
       break;
     case "background":
       body = entry.overview ? (
-        <p className="max-w-[62ch] text-[15px] leading-[1.7] text-ink-secondary">
+        <p className="max-w-measure text-small text-ink-secondary">
           {entry.overview}
         </p>
       ) : null;

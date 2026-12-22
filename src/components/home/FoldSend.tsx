@@ -322,7 +322,7 @@ export default function FoldSend({
           }}
         >
           <motion.span
-            className="block pl-[9px] whitespace-nowrap overflow-hidden text-ellipsis leading-[1.4]"
+            className="block pl-2 whitespace-nowrap overflow-hidden text-ellipsis"
             style={{ width: 'max-content', maxWidth: Math.max(0, width - glyph - 24) }}
             key={done || failed ? text : label}
             initial={reduce || pending ? false : { opacity: 0, y: 5 }}
@@ -333,7 +333,7 @@ export default function FoldSend({
           </motion.span>
         </motion.span>
       </span>
-      <span className="absolute w-[1px] h-[1px] overflow-hidden [clip-path:inset(50%)] whitespace-nowrap" role="status">
+      <span className="absolute w-0.25 h-0.25 overflow-hidden [clip-path:inset(50%)] whitespace-nowrap" role="status">
         {pending ? pendingLabel : done ? successLabel : failed ? 'Send failed' : ''}
       </span>
     </motion.button>

@@ -245,7 +245,7 @@ const DodgeField: React.FC<DodgeFieldProps> = ({
       : (children ?? (
           <button
             type="button"
-            className="m-0 inline-flex h-12 shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--df-ink)_8%,transparent),transparent),0_4px_8px_rgb(0_0_0/6%)] cursor-pointer touch-manipulation items-center justify-center rounded-full border-0 px-6 text-[15px] leading-none font-medium tracking-[-0.012em] select-none [font-family:inherit] [-webkit-tap-highlight-color:transparent] [background:color-mix(in_srgb,var(--df-ink)_8%,transparent)] [color:color-mix(in_srgb,var(--df-ink)_88%,transparent)] [transition:transform_160ms_var(--df-ease-out),background-color_220ms_ease,color_220ms_ease] active:[transform:scale(0.97)] motion-reduce:active:[transform:none] motion-reduce:[transition:background-color_220ms_ease,color_220ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:color-mix(in_srgb,var(--df-ink)_100%,transparent)] group-data-[relented=true]:[color:var(--df-ink)] group-data-[relented=true]:hover:[color:var(--df-ink)] group-data-[caught=true]:[background:var(--df-ink)] group-data-[caught=true]:[color:var(--df-contrast)] group-data-[caught=true]:hover:[color:var(--df-contrast)] focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:[outline-color:color-mix(in_srgb,var(--df-ink)_60%,transparent)]"
+            className="m-0 inline-flex h-12 cursor-pointer touch-manipulation items-center justify-center rounded-card border-0 px-8 text-small font-medium tracking-tight select-none [font-family:inherit] [-webkit-tap-highlight-color:transparent] [background:color-mix(in_srgb,var(--df-ink)_8%,transparent)] [color:color-mix(in_srgb,var(--df-ink)_88%,transparent)] [transition:transform_160ms_var(--df-ease-out),background-color_220ms_ease,color_220ms_ease] active:[transform:scale(0.97)] motion-reduce:active:[transform:none] motion-reduce:[transition:background-color_220ms_ease,color_220ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:color-mix(in_srgb,var(--df-ink)_100%,transparent)] group-data-[relented=true]:[color:var(--df-ink)] group-data-[relented=true]:hover:[color:var(--df-ink)] group-data-[caught=true]:[background:var(--df-ink)] group-data-[caught=true]:[color:var(--df-contrast)] group-data-[caught=true]:hover:[color:var(--df-contrast)] focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:[outline-color:color-mix(in_srgb,var(--df-ink)_60%,transparent)]"
             aria-label={taunts[index]}
           >
             <span className="grid">
@@ -291,7 +291,7 @@ const DodgeField: React.FC<DodgeFieldProps> = ({
         {content}
       </motion.div>
       {!fine && notice ? (
-        <p className="pointer-events-none absolute inset-x-0 bottom-3 m-0 text-center text-[12px] [color:color-mix(in_srgb,var(--df-ink)_55%,transparent)]">
+        <p className="pointer-events-none absolute inset-x-0 bottom-4 m-0 text-center text-caption [color:color-mix(in_srgb,var(--df-ink)_55%,transparent)]">
           {notice}
         </p>
       ) : null}

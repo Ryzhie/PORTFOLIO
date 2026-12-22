@@ -10,7 +10,7 @@ import { ArticleBody, headingId } from "@/components/writing/ArticleBody";
 import { ArticleNotes } from "@/components/writing/ArticleNotes";
 import { ArticleSections } from "@/components/writing/ArticleSections";
 import { ReadingProgress } from "@/components/writing/ReadingProgress";
-import SplitText from "@/components/writing/reactbits/SplitText";
+import { WordStagger } from "@/components/writing/WordStagger";
 
 export async function generateMetadata({
   params,
@@ -67,35 +67,27 @@ export default async function WritingDetailPage({
       <ReadingProgress />
       {showSections && <ArticleSections sections={sections} />}
 
-      <article className="mx-auto max-w-[760px] px-6 py-12 md:px-10 md:py-16">
+      <article className="mx-auto max-w-rail px-8 py-16 md:px-8 md:py-16">
         <Link
           href="/writing"
-          className="text-[12px] text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          className="text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
         >
           All writing
         </Link>
 
-        <header className="mt-10">
-          <SplitText
-            text={entry.title}
-            tag="h1"
-            splitType="words"
-            effect="rise"
-            trigger="load"
-            textAlign="left"
-            delay={55}
-            duration={0.85}
-            className="display -mb-[0.1em] pb-[0.1em] text-[clamp(2.2rem,5.4vw,3.4rem)] text-ink"
-          />
+        <header className="mt-8">
+          <h1 className="display text-display text-ink">
+            <WordStagger text={entry.title} />
+          </h1>
 
-          <p className="mt-5 max-w-[52ch] text-[20px] leading-[1.5] text-ink-secondary">
+          <p className="mt-4 max-w-brief text-title text-ink-secondary">
             {entry.excerpt}
           </p>
 
-          <p className="mt-6 text-[12px] text-ink-secondary">{meta}.</p>
+          <p className="mt-8 text-caption text-ink-secondary">{meta}.</p>
         </header>
 
-        <div className="mt-8 border-t border-rule pt-10">
+        <div className="mt-8 border-t border-rule pt-8">
           <ArticleBody blocks={entry.body} />
         </div>
 
@@ -103,10 +95,10 @@ export default async function WritingDetailPage({
           <ArticleNotes notes={entry.notes} />
         )}
 
-        <footer className="mt-16 flex flex-wrap items-baseline justify-between gap-6 border-t border-rule pt-8">
+        <footer className="mt-16 flex flex-wrap items-baseline justify-between gap-8 border-t border-rule pt-8">
           <Link
             href="/writing"
-            className="text-[12px] text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            className="text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
           >
             All writing
           </Link>
@@ -114,9 +106,9 @@ export default async function WritingDetailPage({
           {next && (
             <Link
               href={`/writing/${next.slug}`}
-              className="group max-w-[36ch] text-right text-[15px] text-ink-secondary transition-colors hover:text-accent"
+              className="group max-w-brief text-right text-small text-ink-secondary transition-colors hover:text-accent"
             >
-              <span className="block text-[12px]">Next</span>
+              <span className="block text-caption">Next</span>
               <span className="mt-1 block text-ink transition-colors group-hover:text-accent">
                 {next.title}
               </span>
