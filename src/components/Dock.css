@@ -1,0 +1,419 @@
+/* Dock — /about magnification dock.
+   Geometry that the pointer physics measures (base, thickness, pad, reach,
+   round, gap) arrives from the component as custom properties; everything here
+   is layout, state and colour. No elevation: one hairline edge, flat surfaces. */
+
+.dock-root {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  box-sizing: border-box;
+  gap: var(--dock-gap);
+  padding: var(--dock-pad);
+  outline: 1px solid var(--border-strong);
+  outline-offset: -1px;
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  touch-action: none;
+  transition:
+    translate 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.dock-root[data-hidden] {
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    translate 360ms cubic-bezier(0.55, 0, 0.75, 0.15),
+    opacity 240ms ease 100ms;
+}
+
+/* The halo that keeps magnification alive as the pointer approaches. */
+.dock-root::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  display: none;
+}
+
+.dock-root:hover::before {
+  display: block;
+}
+
+.dock-root[data-side="bottom"] {
+  bottom: var(--dock-edge);
+  left: 50%;
+  height: var(--dock-thickness);
+  align-items: flex-end;
+  transform: translateX(-50%);
+}
+.dock-root[data-side="bottom"]::before {
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--dock-reach) + 8px);
+}
+.dock-root[data-side="bottom"][data-hidden] {
+  translate: 0 calc(100% + var(--dock-edge));
+}
+
+.dock-root[data-side="top"] {
+  top: var(--dock-edge);
+  left: 50%;
+  height: var(--dock-thickness);
+  align-items: flex-start;
+  transform: translateX(-50%);
+}
+.dock-root[data-side="top"]::before {
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: calc(var(--dock-reach) + 8px);
+}
+.dock-root[data-side="top"][data-hidden] {
+  translate: 0 calc(-100% - var(--dock-edge));
+}
+
+.dock-root[data-side="left"] {
+  left: var(--dock-edge);
+  top: 50%;
+  width: var(--dock-thickness);
+  flex-direction: column;
+  align-items: flex-start;
+  transform: translateY(-50%);
+}
+.dock-root[data-side="left"]::before {
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: calc(var(--dock-reach) + 8px);
+}
+.dock-root[data-side="left"][data-hidden] {
+  translate: calc(-100% - var(--dock-edge)) 0;
+}
+
+.dock-root[data-side="right"] {
+  right: var(--dock-edge);
+  top: 50%;
+  width: var(--dock-thickness);
+  flex-direction: column;
+  align-items: flex-end;
+  transform: translateY(-50%);
+}
+.dock-root[data-side="right"]::before {
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: calc(var(--dock-reach) + 8px);
+}
+.dock-root[data-side="right"][data-hidden] {
+  translate: calc(100% + var(--dock-edge)) 0;
+}
+
+.dock-item {
+  position: relative;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+  user-select: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  outline: none;
+  color: var(--text-ink);
+  width: var(--dock-base);
+  height: var(--dock-base);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  font: inherit;
+}
+
+.dock-item:hover,
+.dock-item:focus-visible {
+  z-index: 1;
+}
+
+.dock-item[data-hop] .dock-label {
+  opacity: 0;
+}
+
+.dock-tile {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dock-base);
+  height: var(--dock-base);
+  transform-origin: top left;
+}
+
+.dock-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  border-radius: var(--radius-card);
+}
+
+.dock-face[data-face="tile"] {
+  overflow: hidden;
+  box-sizing: border-box;
+  outline: 1px solid var(--border-rule);
+  outline-offset: -1px;
+  background: var(--bg-surface);
+}
+
+.dock-item:focus-visible .dock-face {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+.dock-badge {
+  pointer-events: none;
+  position: absolute;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-card);
+  color: var(--text-on-signal);
+  background: var(--color-signal);
+}
+
+.dock-badge[data-shape="count"] {
+  top: calc(var(--dock-base) * (0.1465 * var(--dock-round) - 0.19));
+  right: calc(var(--dock-base) * (0.1465 * var(--dock-round) - 0.19));
+  height: calc(var(--dock-base) * 0.38);
+  min-width: calc(var(--dock-base) * 0.38);
+  padding: 0 calc(var(--dock-base) * 0.1);
+  line-height: calc(var(--dock-base) * 0.38);
+}
+
+.dock-badge[data-shape="dot"] {
+  top: calc(var(--dock-base) * (0.1465 * var(--dock-round) - 0.11));
+  right: calc(var(--dock-base) * (0.1465 * var(--dock-round) - 0.11));
+  height: calc(var(--dock-base) * 0.22);
+  width: calc(var(--dock-base) * 0.22);
+}
+
+.dock-indicator {
+  pointer-events: none;
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-card);
+  background: var(--color-signal);
+}
+
+.dock-indicator[data-side="bottom"] {
+  left: 50%;
+  margin-left: -2px;
+  top: calc(100% + max(var(--dock-pad) / 2, 5px) - 2px);
+}
+.dock-indicator[data-side="top"] {
+  left: 50%;
+  margin-left: -2px;
+  bottom: calc(100% + max(var(--dock-pad) / 2, 5px) - 2px);
+}
+.dock-indicator[data-side="left"] {
+  top: 50%;
+  margin-top: -2px;
+  right: calc(100% + max(var(--dock-pad) / 2, 5px) - 2px);
+}
+.dock-indicator[data-side="right"] {
+  top: 50%;
+  margin-top: -2px;
+  left: calc(100% + max(var(--dock-pad) / 2, 5px) - 2px);
+}
+
+.dock-separator {
+  flex: none;
+  align-self: center;
+  border-radius: var(--radius-card);
+  background: var(--color-rule-strong);
+}
+
+.dock-separator[data-axis="across"] {
+  height: 1px;
+  width: calc(var(--dock-base) * 0.72);
+}
+
+.dock-separator[data-axis="along"] {
+  height: calc(var(--dock-base) * 0.72);
+  width: 1px;
+}
+
+.dock-label {
+  pointer-events: none;
+  position: absolute;
+  white-space: nowrap;
+  padding: 4px 8px;
+  font-weight: 500;
+  line-height: 1;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  color: var(--text-ink);
+  opacity: 0;
+  transform: translate(var(--label-x), var(--label-y));
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.dock-item:hover .dock-label,
+.dock-item:focus-visible .dock-label {
+  opacity: 1;
+  transform: translate(var(--label-hx), var(--label-hy));
+}
+
+.dock-label[data-side="bottom"] {
+  left: 50%;
+  bottom: calc(100% + 12px);
+  --label-x: -50%;
+  --label-y: 4px;
+  --label-hx: -50%;
+  --label-hy: 0;
+}
+.dock-label[data-side="top"] {
+  left: 50%;
+  top: calc(100% + 12px);
+  --label-x: -50%;
+  --label-y: -4px;
+  --label-hx: -50%;
+  --label-hy: 0;
+}
+.dock-label[data-side="left"] {
+  top: 50%;
+  left: calc(100% + 12px);
+  --label-x: -4px;
+  --label-y: -50%;
+  --label-hx: 0;
+  --label-hy: -50%;
+}
+.dock-label[data-side="right"] {
+  top: 50%;
+  right: calc(100% + 12px);
+  --label-x: 4px;
+  --label-y: -50%;
+  --label-hx: 0;
+  --label-hy: -50%;
+}
+
+/* ── menu ──────────────────────────────────────────────────────────────── */
+
+.dock-menu {
+  visibility: hidden;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  line-height: 1;
+  color: var(--text-ink);
+}
+
+.dock-menu-plate {
+  pointer-events: none;
+  position: absolute;
+  inset: -9px;
+  background: var(--bg-elevated);
+}
+
+.dock-menu-outline {
+  pointer-events: none;
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: calc(100% + 18px);
+  height: calc(100% + 18px);
+  overflow: visible;
+}
+
+.dock-menu-edge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1px;
+}
+
+.dock-menu-list {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  min-width: 172px;
+  max-width: 280px;
+  flex-direction: column;
+  padding: 5px;
+  outline: none;
+}
+
+.dock-menu-highlight {
+  pointer-events: none;
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 0;
+  height: 24px;
+  border-radius: var(--radius-card);
+  background: var(--color-signal);
+  opacity: 0;
+  transition:
+    transform 160ms cubic-bezier(0.3, 0.8, 0.3, 1),
+    height 160ms cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 120ms ease;
+}
+
+.dock-menu-row {
+  position: relative;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  height: 24px;
+  width: 100%;
+  cursor: default;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  padding-left: 7px;
+  padding-right: 10px;
+  text-align: left;
+  outline: none;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dock-menu-row[data-active] {
+  color: var(--text-on-signal);
+}
+
+.dock-menu-row[data-muted] {
+  color: var(--text-muted);
+}
+
+.dock-menu-hint {
+  color: var(--text-muted);
+}
+
+.dock-menu-row[data-active] .dock-menu-hint {
+  color: var(--text-on-signal);
+}
+
+.dock-menu-separator {
+  margin: 5px 10px;
+  height: 1px;
+  flex: none;
+  background: var(--color-rule-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-root,
+  .dock-root[data-hidden],
+  .dock-label,
+  .dock-menu-highlight {
+    transition: none;
+  }
+}

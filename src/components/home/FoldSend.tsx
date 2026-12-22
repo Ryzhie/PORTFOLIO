@@ -2,6 +2,8 @@
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
+import './FoldSend.css';
+
 export interface FoldSendProps {
   onSend?: () => void | Promise<void>;
   onSuccess?: () => void;
@@ -46,13 +48,8 @@ export default function FoldSend({
   pendingLabel = 'Sending',
   successLabel = 'Sent',
   retryLabel = 'Try again',
-  background = '#242426',
-  color = '#fafafa',
-  successColor = '#8cd8b6',
-  errorColor = '#f29b91',
   width = 166,
   height = 50,
-  radius = 15,
   foldDuration = 480,
   flightDuration = 570,
   resetDelay = 1700,
@@ -147,7 +144,7 @@ export default function FoldSend({
   return (
     <motion.button
       type="button"
-      className={`relative inline-flex items-center justify-center max-w-full box-border [padding:0_12px] border-0 bg-transparent [outline-offset:3px] appearance-none [font-family:inherit] font-medium leading-none tracking-[-.02em] select-none [touch-action:manipulation] isolate focus-visible:[outline:1px_solid_color-mix(in_srgb,currentColor_45%,transparent)] ${className ? ` ${className}` : ''}`}
+      className={`fs-button${className ? ` ${className}` : ''}`}
       data-state={stage}
       disabled={disabled}
       aria-label={failed ? `Send failed. ${retryLabel}` : text}
@@ -156,10 +153,9 @@ export default function FoldSend({
       onClick={send}
       style={
         {
-          color,
           width,
           height,
-          borderRadius: Math.min(height / 2, radius),
+          borderRadius: 'var(--radius-card)',
           fontSize: Math.min(18, Math.max(13, height * 0.295)),
           cursor: disabled ? 'not-allowed' : pending ? 'progress' : done ? 'default' : 'pointer',
           opacity: disabled ? 0.5 : 1
@@ -171,36 +167,26 @@ export default function FoldSend({
     >
       <motion.span
         aria-hidden="true"
-        className="absolute h-full max-w-full pointer-events-none [box-shadow:0_1px_2px_#0000000a,0_0_0_1px_light-dark(#0000000e,transparent)]"
-        style={{ background }}
+        className="fs-plate"
         initial={false}
         animate={{
           width: pending
             ? height + 12
             : done
               ? Math.min(width, height + 37 + successLabel.length * height * 0.145)
-              : width,
-          borderRadius: pending ? Math.min(height / 2, radius + 4) : Math.min(height / 2, radius)
+              : width
         }}
         transition={{ duration: weight, ease, delay: collapseDelay }}
       />
-      <span
-        className="relative flex items-center justify-center min-w-0 max-w-full pointer-events-none"
-        aria-hidden="true"
-      >
-        <span
-          className="relative grid place-items-center shrink-0 [perspective:160px]"
-          style={{ width: glyph, height: glyph }}
-        >
+      <span className="fs-body" aria-hidden="true">
+        <span className="fs-glyph" style={{ width: glyph, height: glyph }}>
           {failed || done ? (
             <motion.svg
               key="status"
-              className="block w-full h-full [overflow:visible]"
+              className="fs-mark fs-status"
+              data-tone={failed ? 'error' : 'success'}
               viewBox="0 0 32 32"
               fill="none"
-              stroke={failed ? errorColor : successColor}
-              strokeLinecap="round"
-              strokeLinejoin="round"
               strokeWidth="2.6"
               initial={reduce ? false : { scale: 0.65, rotate: failed ? -120 : -10, opacity: 0 }}
               animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -222,11 +208,9 @@ export default function FoldSend({
               {flying && !reduce && (
                 <svg
                   aria-hidden="true"
-                  className="block absolute inset-0 w-full h-full [overflow:visible]"
+                  className="fs-trail"
                   viewBox="0 0 32 32"
                   fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
                 >
                   {[0, 1].map(i => (
                     <motion.path
@@ -246,7 +230,7 @@ export default function FoldSend({
               )}
               <motion.span
                 key="plane"
-                className="absolute inset-0 block [transform-style:preserve-3d]"
+                className="fs-plane"
                 initial={reduce ? false : { scale: 0.86, opacity: 0 }}
                 animate={
                   flying && !reduce
@@ -271,13 +255,10 @@ export default function FoldSend({
                 }
               >
                 <motion.svg
-                  className="block w-full h-full [overflow:visible]"
+                  className="fs-mark"
                   viewBox="0 0 32 32"
                   fill="none"
-                  stroke="currentColor"
                   strokeWidth="2.15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
                   initial={false}
                   animate={
                     stage === 'fold' && !reduce
@@ -306,13 +287,12 @@ export default function FoldSend({
           )}
         </span>
         <motion.span
-          className="block min-w-0 overflow-hidden"
+          className="fs-label-clip"
           initial={false}
           animate={{
             width: pending ? 0 : 'auto',
             opacity: pending ? 0 : 1,
-            x: pending ? -6 : 0,
-            filter: pending && !reduce ? 'blur(3px)' : 'blur(0px)'
+            x: pending ? -6 : 0
           }}
           transition={{
             duration: weight,
@@ -322,7 +302,7 @@ export default function FoldSend({
           }}
         >
           <motion.span
-            className="block pl-2 whitespace-nowrap overflow-hidden text-ellipsis"
+            className="fs-label"
             style={{ width: 'max-content', maxWidth: Math.max(0, width - glyph - 24) }}
             key={done || failed ? text : label}
             initial={reduce || pending ? false : { opacity: 0, y: 5 }}
@@ -333,7 +313,7 @@ export default function FoldSend({
           </motion.span>
         </motion.span>
       </span>
-      <span className="absolute w-0.25 h-0.25 overflow-hidden [clip-path:inset(50%)] whitespace-nowrap" role="status">
+      <span className="fs-announce" role="status">
         {pending ? pendingLabel : done ? successLabel : failed ? 'Send failed' : ''}
       </span>
     </motion.button>

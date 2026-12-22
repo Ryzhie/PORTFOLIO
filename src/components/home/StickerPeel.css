@@ -1,0 +1,37 @@
+/* StickerPeel — the source-peel sticker on the home page.
+   The die-cut corner keeps its clip path (set inline from the geometry) and the
+   peel keeps lifting from the bottom-right corner under the pointer; the curl is
+   paper, not glass, so it is one flat face inside the hairline. */
+
+.sp-peel {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 48px;
+  width: 48px;
+  transform-origin: bottom right;
+  transform: scale(0.92);
+  opacity: 0;
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  transition:
+    transform 300ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+}
+
+.sp-root:hover .sp-peel,
+.sp-root:active .sp-peel {
+  transform: scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-peel {
+    transition: none;
+  }
+  .sp-root:hover .sp-peel,
+  .sp-root:active .sp-peel {
+    transform: none;
+  }
+}

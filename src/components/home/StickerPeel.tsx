@@ -1,4 +1,5 @@
 import { siteConfig } from "@/content/site";
+import "./StickerPeel.css";
 
 /**
  * StickerPeel — ReactBits (reactbits.dev/animations/sticker-peel), simplified.
@@ -6,12 +7,12 @@ import { siteConfig } from "@/content/site";
  * The official component renders the peel in WebGL2 with drag, throw and swing
  * physics. Here it is one die-cut sticker with a corner that lifts under the
  * pointer: the gesture stays, the simulation goes. No image asset, no canvas,
- * no client JavaScript — the curl is a clipped gradient on a transform.
+ * no client JavaScript — the curl is a clipped face on a transform.
  */
 export function StickerPeel({ className="" }: { className?: string }) {
   return (
     <div
-      className={`group relative w-44 select-none ${className}`}
+      className={`sp-root relative w-44 select-none ${className}`}
       style={{ transform: "rotate(-2.6deg)" }}
     >
       <div
@@ -32,13 +33,8 @@ export function StickerPeel({ className="" }: { className?: string }) {
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-0 h-12 w-12 origin-bottom-right scale-0neg31 transition-transform duration-300 ease-out group-hover:scale-100 group-active:scale-100"
-        style={{
-          clipPath: "polygon(100% 0, 100% 100%, 0 100%)",
-          background:
-            "linear-gradient(215deg, color-mix(in oklab, var(--text-ink) 80%, var(--bg-canvas)) 0%, color-mix(in oklab, var(--text-ink) 58%, var(--bg-canvas)) 52%, color-mix(in oklab, var(--text-ink) 34%, var(--bg-canvas)) 100%)",
-          filter: "drop-shadow(-4px -4px 6px rgba(0,0,0,0.55))",
-        }}
+        className="sp-peel pointer-events-none"
+        style={{ clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }}
       />
     </div>
   );
