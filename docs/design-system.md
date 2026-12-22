@@ -36,7 +36,7 @@ Line height belongs to the size token. That is why `leading-*` is a build failur
 
 Nothing is smaller than 12px. There is no caption-of-a-caption, and if a label cannot survive at 12px it is not worth printing.
 
-Two faces: **Bricolage Grotesque** (`font-display`, `font-sans`) for everything readable, **JetBrains Mono** (`font-mono`) for real data — grades, times, dates, keys, addresses. Mono is the data face. It is not a decoration for labels; see the chrome ban in §5. Weights: normal, medium, semibold, bold. Letter-spacing: `tighter`, `tight`, `normal`, `wide`, with display tracking owned by `.display`.
+Two faces: **Archivo** (`font-display`) for the wordmark and every heading, **Bricolage Grotesque** (`font-sans`) for everything readable, **JetBrains Mono** (`font-mono`) for real data — grades, times, dates, keys, addresses. Mono is the data face. It is not a decoration for labels; see the chrome ban in §5. Weights: normal, medium, semibold, bold. Letter-spacing: `tighter`, `tight`, `normal`, `wide`, with display tracking owned by `.display`.
 
 ### Space — six steps
 
