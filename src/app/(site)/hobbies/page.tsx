@@ -160,7 +160,7 @@ export default function HobbiesPage() {
                     href={scan.image}
                     target="_blank"
                     rel="noreferrer"
-                    className="link-dotted page-link absolute bottom-0 right-0 border-l border-t border-rule bg-canvas px-4 py-2 text-small text-ink"
+                    className="link-dotted page-link absolute bottom-0 right-0 inline-flex min-h-11 items-center border-l border-t border-rule bg-canvas px-4 py-2 text-small text-ink"
                   >
                     Open the scan
                   </a>

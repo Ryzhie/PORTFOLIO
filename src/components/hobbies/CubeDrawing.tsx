@@ -344,7 +344,7 @@ export function CubeDrawing() {
         <button
           ref={buttonRef}
           type="button"
-          className="page-edge-hover rounded-card border border-rule-strong px-4 py-2 text-small text-ink-secondary transition-colors hover:text-ink"
+          className="page-edge-hover inline-flex min-h-11 items-center rounded-card border border-rule-strong px-4 py-2 text-small text-ink-secondary transition-colors hover:text-ink"
         >
           Quarter turn
         </button>

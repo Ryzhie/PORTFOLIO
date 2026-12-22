@@ -30,8 +30,8 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  max-width: 720px;
-  min-height: 52px;
+  max-width: 728px;
+  min-height: 60px;
   padding: 8px;
   box-sizing: border-box;
   border: 1px solid var(--border-rule);
@@ -55,12 +55,13 @@
 /* .hw-key — the transport sits proud of the panel and travels one pixel when
    it is pressed, which is the whole of the press affordance here. */
 .radio-dock__play {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--border-rule);
   border-radius: var(--radius-card);
@@ -81,6 +82,14 @@
 .radio-dock__play:active:not(:disabled) {
   translate: 0 1px;
   box-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--bg-canvas) 60%, transparent);
+}
+
+/* The transport is 44px: it sits in the bottom thumb zone on every page, so it
+   is the control that spends Fitts's law, not one to leave at 36px. */
+.radio-dock__play::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -122,12 +131,13 @@
 }
 
 .radio-dock__toggle {
+  position: relative;
   display: none;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--radius-card);
@@ -146,6 +156,14 @@
 .radio-dock__toggle[aria-expanded="true"] {
   border-color: var(--color-signal);
   color: var(--color-signal);
+}
+
+/* The dial trigger shares the bottom thumb zone with the transport, so it is
+   44px too. */
+.radio-dock__toggle::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 .radio-dock__panel {

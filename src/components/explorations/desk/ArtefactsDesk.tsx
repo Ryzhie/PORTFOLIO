@@ -192,7 +192,7 @@ export function ArtefactsDesk() {
                 onPointerEnter={warmBoxes}
                 onFocus={warmBoxes}
                 onClick={(e) => open(artefact.id, e.currentTarget.getBoundingClientRect())}
-                className="mt-auto inline-flex min-h-8 w-fit cursor-pointer items-center rounded-card px-4 text-small font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-default disabled:opacity-45 page-chip"
+                className="mt-auto inline-flex min-h-11 w-fit cursor-pointer items-center rounded-card px-4 text-small font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-default disabled:opacity-45 page-chip"
               >
                 {artefact.action}
               </button>
