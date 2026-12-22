@@ -51,6 +51,6 @@ export const markWeights = {
  * only reads as handwriting at about 18%, and the hero has room to carry more.
  */
 export const ghostMark = {
-  offsetEm: { x: -0.1, y: -0.125 },
+  offsetEm: { x: 0.24, y: 0.19 },
   opacity: { header: 0.18, hero: 0.26 },
 } as const;

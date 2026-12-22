@@ -44,12 +44,13 @@ export default function HomePage() {
 
         <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-16 pt-32 md:px-8 md:pb-32">
           <FadeIn delay={0.06}>
-            {/* The ghost is twice the wordmark's line height, so the heading
-                carries the space its ink needs instead of the mark being cut
-                short: 0.65em keeps the copy below clear at every clamp size. */}
+            {/* The ghost is twice the wordmark's line height and now sits lower,
+                so the heading carries the space its ink needs instead of the
+                mark being cut short: 1em keeps the copy below clear at every
+                clamp size (measured, not guessed). */}
             <h1
               className="display text-mega text-ink"
-              style={{ marginBottom: "0.65em" }}
+              style={{ marginBottom: "1em" }}
             >
               <LayeredWord
                 opacity={ghostMark.opacity.hero}
