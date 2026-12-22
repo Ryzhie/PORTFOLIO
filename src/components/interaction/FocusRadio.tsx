@@ -26,8 +26,8 @@ const TICKS = Array.from({ length: 41 }, (_, i) => i);
 /**
  * The focus radio. Five generative stations on one dial, static between them.
  *
- * It shares the site's single mute: `prefs.sound` gates both this and the uisfx
- * cues, so the header toggle and this dial can never disagree. Tuning while
+ * It shares the site's single mute: `prefs.sound` gates both this and the site's
+ * cue engine, so the header toggle and this dial can never disagree. Tuning while
  * sound is off turns it on, because that is a deliberate request for audio.
  * Nothing is created until the visitor tunes, and the engine refuses to make
  * sound before a gesture, so this cannot autoplay.

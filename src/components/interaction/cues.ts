@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CueName } from "uisfx";
+import type { CueName } from "./sound";
 import { cue, setEnabled, unlock } from "./sound";
 
 export interface ToastInput {
