@@ -1,837 +1,564 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget } from 'ogl';
 
 import './DitherVeil.css';
 
-const DEFAULT_SRC = 'https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop';
+/**
+ * DitherVeil — forked from the ogl build that was here before this wave.
+ *
+ * What the fork keeps: the props every caller already passes, the CSS contract,
+ * the static poster underneath (the server HTML is never an empty box), the rim
+ * band that resolves the image colour *through* the dither, the intro stamp and
+ * the click burst.
+ *
+ * What the fork replaces: the WebGL2 renderer. Measured against the source it
+ * had to show, the shader pipeline (ogl + two fragment programs + a float render
+ * target) bought the hero nothing that canvas2d cannot do — and canvas2d costs a
+ * tenth of the bytes. The engine is the one PROT-17 proved in mock-a-veil.html:
+ * a Floyd–Steinberg plate at CSS-pixel cell size, a reveal mask painted with a
+ * soft radius, and an 8×8 ordered screen deciding where the rim happens.
+ *
+ * Requirements this file owns:
+ * - the canvas is authored in CSS-pixel cells, so the backing store never scales
+ *   with devicePixelRatio — it is bounded by the CSS area at any DPR (≤ 2 is the
+ *   cap everyone else works to; this is tighter and does not lose the dither);
+ * - the rAF loop stops when the trail has decayed, when the plate is off screen
+ *   and when the tab is hidden: zero frames in an idle second;
+ * - on a coarse pointer or under reduced motion it prints one still plate and
+ *   never installs a listener — the reveal is a pointer-fine affordance;
+ * - the poster <img> is server-rendered and stays underneath, so a canvas that
+ *   never loads still shows the portrait.
+ */
 
-const ORDERED = { bayer: 0, noise: 1, lines: 2 };
-
-const KERNELS = {
-  atkinson: [
-    [1, 0, 1 / 8],
-    [2, 0, 1 / 8],
-    [-1, 1, 1 / 8],
-    [0, 1, 1 / 8],
-    [1, 1, 1 / 8],
-    [0, 2, 1 / 8]
-  ],
-  floyd: [
-    [1, 0, 7 / 16],
-    [-1, 1, 3 / 16],
-    [0, 1, 5 / 16],
-    [1, 1, 1 / 16]
-  ]
-};
-
-const MASK_SCALE = 0.5;
-const MAX_BURSTS = 4;
-const BURST_SECONDS = 1.2;
-const HOLD = 1.6;
-const INTRO_MS = 1100;
-
-const readToken = name => {
-  if (typeof window === 'undefined') return '';
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-};
-
-const hexToRgb = hex => {
-  let h = String(hex || '').replace('#', '');
-  if (h.length === 3) h = h.replace(/./g, c => c + c);
-  const n = parseInt(h.slice(0, 6), 16);
-  return Number.isNaN(n) ? [0, 0, 0] : [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-};
-
-const fitScale = (w, h, iw, ih, contain) => {
-  const ratio = w / h / (iw / ih);
-  if (contain) return ratio > 1 ? [ratio, 1] : [1, 1 / ratio];
-  return ratio > 1 ? [1, 1 / ratio] : [ratio, 1];
-};
-
-const wanderAt = (t, w, h) => [
-  w * (0.5 + 0.33 * Math.sin(t * 0.53) + 0.08 * Math.sin(t * 1.31 + 0.6)),
-  h * (0.5 + 0.28 * Math.sin(t * 0.71 + 1.1) + 0.07 * Math.cos(t * 1.57))
-];
-
-const measureEdge = (context, image) => {
-  const size = 32;
-  context.canvas.width = size;
-  context.canvas.height = size;
-  context.drawImage(image, 0, 0, size, size);
-  const data = context.getImageData(0, 0, size, size).data;
-  const sum = [0, 0, 0];
-  const squares = [0, 0, 0];
-  let count = 0;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (x > 0 && y > 0 && x < size - 1 && y < size - 1) continue;
-      for (let c = 0; c < 3; c++) {
-        const v = data[(y * size + x) * 4 + c] / 255;
-        sum[c] += v;
-        squares[c] += v * v;
+const BAYER = (() => {
+  const table = new Float32Array(64);
+  for (let y = 0; y < 8; y += 1) {
+    for (let x = 0; x < 8; x += 1) {
+      let value = 0;
+      for (let bit = 0; bit < 3; bit += 1) {
+        value |= (((x >> bit) & 1) ^ ((y >> bit) & 1)) << (2 * bit);
       }
-      count++;
+      table[y * 8 + x] = (value + 0.5) / 64;
     }
   }
-  const matte = [sum[0] / count, sum[1] / count, sum[2] / count];
-  const spread =
-    matte.reduce((total, mean, c) => total + Math.sqrt(Math.max(0, squares[c] / count - mean * mean)), 0) / 3;
-  return { matte, plain: spread < 0.06 };
+  return table;
+})();
+
+const FLOOR = 0.004;
+const RIM_GATE = 0.32;
+
+const hexToRgb = (hex, fallback) => {
+  let value = String(hex || '').trim().replace('#', '');
+  if (value.length === 3) value = value.replace(/./g, (c) => c + c);
+  const parsed = parseInt(value.slice(0, 6), 16);
+  if (!Number.isFinite(parsed)) return fallback;
+  return [(parsed >> 16) & 255, (parsed >> 8) & 255, parsed & 255];
 };
 
-let blueNoise = null;
+const pack = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
 
-const getBlueNoise = () => {
-  if (blueNoise) return blueNoise;
-  const size = 64;
-  const n = size * size;
-  const wrap = size - 1;
-  const taps = [];
-  for (let dy = -6; dy <= 6; dy++) {
-    for (let dx = -6; dx <= 6; dx++) taps.push(dx, dy, Math.exp(-(dx * dx + dy * dy) / 4.5));
-  }
-  const energy = new Float32Array(n);
-  const on = new Uint8Array(n);
-  const splat = (i, sign) => {
-    const x = i % size;
-    const y = (i - x) / size;
-    for (let k = 0; k < taps.length; k += 3) {
-      energy[((y + taps[k + 1]) & wrap) * size + ((x + taps[k]) & wrap)] += sign * taps[k + 2];
-    }
-  };
-  const find = (state, highest) => {
-    let best = 0;
-    let value = highest ? -Infinity : Infinity;
-    for (let i = 0; i < n; i++) {
-      if (on[i] !== state) continue;
-      if (highest ? energy[i] > value : energy[i] < value) {
-        value = energy[i];
-        best = i;
-      }
-    }
-    return best;
-  };
-  let seed = 7;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  const initial = Math.round(n * 0.1);
-  for (let placed = 0; placed < initial; ) {
-    const i = Math.floor(random() * n);
-    if (on[i]) continue;
-    on[i] = 1;
-    splat(i, 1);
-    placed++;
-  }
-  for (let guard = 0; guard < n; guard++) {
-    const cluster = find(1, true);
-    on[cluster] = 0;
-    splat(cluster, -1);
-    const gap = find(0, false);
-    on[gap] = 1;
-    splat(gap, 1);
-    if (gap === cluster) break;
-  }
-  const seedOn = on.slice();
-  const seedEnergy = energy.slice();
-  const rank = new Uint16Array(n);
-  for (let r = initial - 1; r >= 0; r--) {
-    const cluster = find(1, true);
-    on[cluster] = 0;
-    splat(cluster, -1);
-    rank[cluster] = r;
-  }
-  on.set(seedOn);
-  energy.set(seedEnergy);
-  for (let r = initial; r < n; r++) {
-    const gap = find(0, false);
-    on[gap] = 1;
-    splat(gap, 1);
-    rank[gap] = r;
-  }
-  const data = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    const v = Math.floor((rank[i] / n) * 256);
-    data[i * 4] = v;
-    data[i * 4 + 1] = v;
-    data[i * 4 + 2] = v;
-    data[i * 4 + 3] = 255;
-  }
-  blueNoise = data;
-  return data;
-};
-
-const diffuse = (pixels, cols, rows, kernel, levels, rgb, grade) => {
-  const channels = rgb ? 3 : 1;
-  const values = new Float32Array(cols * rows * channels);
-  for (let i = 0; i < cols * rows; i++) {
-    const r = pixels[i * 4] / 255;
-    const g = pixels[i * 4 + 1] / 255;
-    const b = pixels[i * 4 + 2] / 255;
-    if (rgb) {
-      values[i * 3] = grade(r);
-      values[i * 3 + 1] = grade(g);
-      values[i * 3 + 2] = grade(b);
-    } else {
-      values[i] = grade(0.2126 * r + 0.7152 * g + 0.0722 * b);
-    }
-  }
-  const steps = levels - 1;
-  const out = new Uint8Array(cols * rows * 4);
-  for (let y = 0; y < rows; y++) {
+const diffuse = (lum, w, h) => {
+  const bits = new Uint8Array(w * h);
+  const buffer = Float32Array.from(lum);
+  for (let y = 0; y < h; y += 1) {
     const dir = y & 1 ? -1 : 1;
-    for (let i = 0; i < cols; i++) {
-      const x = dir > 0 ? i : cols - 1 - i;
-      const p = y * cols + x;
-      for (let c = 0; c < channels; c++) {
-        const old = values[p * channels + c];
-        const q = Math.min(steps, Math.max(0, Math.round(old * steps))) / steps;
-        const err = old - q;
-        const byte = Math.round(q * 255);
-        if (rgb) out[p * 4 + c] = byte;
-        else out[p * 4] = out[p * 4 + 1] = out[p * 4 + 2] = byte;
-        for (let k = 0; k < kernel.length; k++) {
-          const nx = x + kernel[k][0] * dir;
-          const ny = y + kernel[k][1];
-          if (nx < 0 || nx >= cols || ny >= rows) continue;
-          values[(ny * cols + nx) * channels + c] += err * kernel[k][2];
-        }
+    for (let step = 0; step < w; step += 1) {
+      const x = dir > 0 ? step : w - 1 - step;
+      const index = y * w + x;
+      const old = buffer[index];
+      const next = old > 0.5 ? 1 : 0;
+      bits[index] = next;
+      const error = (old - next) * 0.9375;
+      const ahead = x + dir;
+      const below = y + 1;
+      if (ahead >= 0 && ahead < w) buffer[y * w + ahead] += error * (7 / 16);
+      if (below < h) {
+        if (ahead >= 0 && ahead < w) buffer[below * w + ahead] += error * (3 / 16);
+        buffer[below * w + x] += error * (5 / 16);
+        const behind = x - dir;
+        if (behind >= 0 && behind < w) buffer[below * w + behind] += error * (1 / 16);
       }
-      out[p * 4 + 3] = 255;
     }
   }
-  return out;
+  return bits;
 };
-
-const vertex = `#version 300 es
-in vec2 position;
-in vec2 uv;
-out vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = vec4(position, 0.0, 1.0);
-}
-`;
-
-const maskFragment = `#version 300 es
-precision highp float;
-
-uniform sampler2D tPrev;
-uniform vec2 uSize;
-uniform vec2 uFrom;
-uniform vec2 uTo;
-uniform float uRadius;
-uniform float uSoftness;
-uniform float uStrength;
-uniform float uFade;
-uniform float uHold;
-
-in vec2 vUv;
-out vec4 fragColor;
-
-float strokeDistance(vec2 p, vec2 a, vec2 b) {
-  vec2 ab = b - a;
-  float h = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
-  return length(p - a - ab * h);
-}
-
-void main() {
-  vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uSize;
-  float trail = max(texture(tPrev, vUv).r - uFade, 0.0);
-  float band = max(uRadius * uSoftness, 1.0) * uHold;
-  float d = strokeDistance(p, uFrom, uTo);
-  trail = max(trail, clamp((uRadius - d) / band, 0.0, 1.0) * uStrength);
-  fragColor = vec4(trail, 0.0, 0.0, 1.0);
-}
-`;
-
-const viewFragment = `#version 300 es
-precision highp float;
-precision highp int;
-
-uniform sampler2D tImage;
-uniform sampler2D tMask;
-uniform sampler2D tNoise;
-uniform sampler2D tDiffused;
-uniform vec2 uResolution;
-uniform vec2 uCover;
-uniform float uLod;
-uniform float uCell;
-uniform int uPattern;
-uniform int uPalette;
-uniform float uLevels;
-uniform vec3 uInk;
-uniform vec3 uPaper;
-uniform vec3 uRimColor;
-uniform float uRim;
-uniform float uContrast;
-uniform float uBrightness;
-uniform float uReverse;
-uniform float uIntro;
-uniform float uHold;
-uniform vec3 uMatte;
-uniform float uKey;
-uniform vec2 uSize;
-uniform vec4 uBursts[4];
-uniform float uBurstWidth;
-
-in vec2 vUv;
-out vec4 fragColor;
-
-float bayer(vec2 cell) {
-  ivec2 p = ivec2(mod(cell, 8.0));
-  int v = p.x ^ p.y;
-  int m = ((v & 1) << 5) | ((p.y & 1) << 4) | ((v & 2) << 2) | ((p.y & 2) << 1) | ((v & 4) >> 1) | ((p.y & 4) >> 2);
-  return (float(m) + 0.5) / 64.0;
-}
-
-float blueNoise(vec2 cell) {
-  return (texelFetch(tNoise, ivec2(mod(cell, 64.0)), 0).r * 255.0 + 0.5) / 256.0;
-}
-
-float engraving(vec2 cell) {
-  float period = 6.0;
-  float f = (mod(cell.x + cell.y, period) + 0.5) / period;
-  return clamp(abs(f * 2.0 - 1.0) + (bayer(cell) - 0.5) * (2.0 / period), 0.0, 1.0);
-}
-
-vec2 imageUv(vec2 uv) {
-  return (uv - 0.5) * uCover + 0.5;
-}
-
-float within(vec2 p) {
-  vec2 s = step(vec2(0.0), p) * step(p, vec2(1.0));
-  return s.x * s.y;
-}
-
-vec3 grade(vec3 c) {
-  return pow(clamp((c - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0), vec3(1.6));
-}
-
-float shockwave(vec2 p) {
-  float value = 0.0;
-  for (int i = 0; i < 4; i++) {
-    vec4 burst = uBursts[i];
-    if (burst.w <= 0.0) continue;
-    float offset = distance(p, burst.xy) - burst.z;
-    float edge = offset > 0.0 ? offset / (uBurstWidth * 0.35) : -offset / uBurstWidth;
-    value = max(value, clamp(1.0 - edge, 0.0, 1.0) * burst.w);
-  }
-  return value;
-}
-
-vec3 toned(vec3 c) {
-  return uPalette == 1 ? grade(c) : grade(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))));
-}
-
-vec3 quantize(vec3 v, float t) {
-  float steps = max(uLevels - 1.0, 1.0);
-  vec3 s = v * steps;
-  vec3 base = floor(s);
-  return min(base + step(vec3(t), s - base), vec3(steps)) / steps;
-}
-
-void main() {
-  vec2 px = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
-  vec2 cell = floor(px / uCell);
-  vec2 center = (cell + 0.5) * uCell;
-  vec2 cellUv = vec2(center.x / uResolution.x, 1.0 - center.y / uResolution.y);
-
-  vec2 sampleUv = imageUv(cellUv);
-  float framed = within(sampleUv);
-  vec3 level;
-  if (uPattern == 3) {
-    level = texelFetch(tDiffused, ivec2(cell), 0).rgb;
-  } else {
-    vec3 c = mix(uMatte, textureLod(tImage, sampleUv, uLod).rgb, framed);
-    float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
-    level = quantize(toned(c), t);
-  }
-
-  vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
-  vec3 backdrop = mix(uInk, uPaper, toned(uMatte));
-  vec2 photoUv = imageUv(vUv);
-  vec3 raw = texture(tImage, photoUv).rgb;
-  float plain = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
-  vec3 photo = mix(mix(uInk, backdrop, uKey), mix(raw, backdrop, plain), within(photoUv));
-
-  vec2 point = vec2(cellUv.x, 1.0 - cellUv.y) * uSize;
-  float mask = max(clamp(texture(tMask, cellUv).r * uHold, 0.0, 1.0), shockwave(point));
-  float shown = mix(mask, 1.0 - mask, uReverse);
-  float order = bayer(cell.yx);
-  float low = order * (1.0 - uRim);
-  color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
-  color = mix(color, photo, step(low + uRim, shown));
-
-  vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
-  float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
-  float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  fragColor = vec4(mix(uInk, color, appear), 1.0);
-}
-`;
 
 const DitherVeil = ({
-  src = DEFAULT_SRC,
-  fit = 'contain',
-  pattern = 'floyd',
+  src,
+  poster,
+  posterSrcSet,
+  alt = '',
   pixelSize = 2,
-  levels = 2,
-  palette = 'duotone',
-  inkColor = null,
-  paperColor = null,
   contrast = 1.15,
   brightness = 0,
   revealRadius = 200,
   softness = 0.6,
-  linger = 1,
-  rimColor = null,
-  rim = 0,
-  reverse = false,
-  wander = false,
+  blur = 0,
+  gamma = 1,
+  linger = 1.1,
+  rim = 0.035,
   clickBurst = true,
   className = '',
-  style = {}
+  style = undefined,
 }) => {
   const containerRef = useRef(null);
   const settingsRef = useRef(null);
-  const wakeRef = useRef(() => {});
 
-  useEffect(() => {
-    /* Colours come from the token file, never from a literal here. */
-    settingsRef.current = {
-      fit,
-      pattern,
-      pixelSize,
-      levels,
-      palette,
-      inkColor: inkColor ?? readToken('--bg-canvas'),
-      paperColor: paperColor ?? readToken('--color-signal'),
-      contrast,
-      brightness,
-      revealRadius,
-      softness,
-      linger,
-      rimColor: rimColor ?? readToken('--accent-data'),
-      rim,
-      reverse,
-      wander,
-      clickBurst
-    };
-    wakeRef.current();
-  });
+  settingsRef.current = {
+    pixelSize,
+    contrast,
+    brightness,
+    revealRadius,
+    softness,
+    linger,
+    rim,
+    blur,
+    gamma,
+    clickBurst,
+  };
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: false, antialias: false });
-    const gl = renderer.gl;
-    const canvas = gl.canvas;
-    canvas.style.display = 'block';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    container.appendChild(canvas);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let motionless = reduce.matches || !fine.matches;
 
-    const floatMask = renderer.isWebgl2 && !!renderer.getExtension('EXT_color_buffer_float');
-    const geometry = new Triangle(gl);
+    // The plate is drawn from the live tokens, so it inverts with the theme —
+    // and the theme can change under a mounted hero, so the colours are re-read
+    // and the plate rebuilt rather than baked in at mount.
+    let ink = [7, 7, 10];
+    let paper = [138, 124, 216];
+    let rimInk = [75, 163, 195];
+    let cInk = pack(...ink);
+    let cPaper = pack(...paper);
+    let cRim = pack(...rimInk);
 
-    const dataTexture = () =>
-      new Texture(gl, {
-        image: new Uint8Array(4),
-        width: 1,
-        height: 1,
-        generateMipmaps: false,
-        flipY: false,
-        minFilter: gl.NEAREST,
-        magFilter: gl.NEAREST
-      });
-    const imageTexture = new Texture(gl, { minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR });
-    const noiseTexture = dataTexture();
-    const diffusedTexture = dataTexture();
-
-    const createMask = (w, h) =>
-      new RenderTarget(gl, {
-        width: w,
-        height: h,
-        depth: false,
-        type: floatMask ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
-        internalFormat: floatMask ? gl.RGBA16F : gl.RGBA,
-        minFilter: gl.LINEAR,
-        magFilter: gl.LINEAR
-      });
-    const destroyMask = target => {
-      gl.deleteFramebuffer(target.buffer);
-      gl.deleteTexture(target.texture.texture);
+    const readTokens = () => {
+      const tokens = getComputedStyle(container);
+      const read = (name) => tokens.getPropertyValue(name).trim();
+      ink = hexToRgb(read('--bg-canvas'), ink);
+      paper = hexToRgb(read('--color-signal'), paper);
+      rimInk = hexToRgb(read('--accent-data'), rimInk);
+      cInk = pack(ink[0], ink[1], ink[2]);
+      cPaper = pack(paper[0], paper[1], paper[2]);
+      cRim = pack(rimInk[0], rimInk[1], rimInk[2]);
     };
-    let masks = [createMask(2, 2), createMask(2, 2)];
+    readTokens();
 
-    const maskUniforms = {
-      tPrev: { value: masks[0].texture },
-      uSize: { value: [1, 1] },
-      uFrom: { value: [0, 0] },
-      uTo: { value: [0, 0] },
-      uRadius: { value: 1 },
-      uSoftness: { value: 0.5 },
-      uStrength: { value: 0 },
-      uFade: { value: 1 },
-      uHold: { value: HOLD }
-    };
-    const viewUniforms = {
-      tImage: { value: imageTexture },
-      tMask: { value: masks[0].texture },
-      tNoise: { value: noiseTexture },
-      tDiffused: { value: diffusedTexture },
-      uResolution: { value: [1, 1] },
-      uCover: { value: [1, 1] },
-      uLod: { value: 0 },
-      uCell: { value: 3 },
-      uPattern: { value: 0 },
-      uPalette: { value: 0 },
-      uLevels: { value: 2 },
-      uInk: { value: [0, 0, 0] },
-      uPaper: { value: [1, 1, 1] },
-      uRimColor: { value: [1, 1, 1] },
-      uRim: { value: 0 },
-      uContrast: { value: 1 },
-      uBrightness: { value: 0 },
-      uReverse: { value: 0 },
-      uIntro: { value: 0 },
-      uHold: { value: HOLD },
-      uMatte: { value: [0, 0, 0] },
-      uKey: { value: 0 },
-      uSize: { value: [1, 1] },
-      uBursts: { value: Array.from({ length: MAX_BURSTS * 4 }, () => 0) },
-      uBurstWidth: { value: 60 }
-    };
-    const program = (fragment, uniforms) =>
-      new Program(gl, { vertex, fragment, uniforms, depthTest: false, depthWrite: false });
-    const maskMesh = new Mesh(gl, { geometry, program: program(maskFragment, maskUniforms) });
-    const viewMesh = new Mesh(gl, { geometry, program: program(viewFragment, viewUniforms) });
+    const canvas = document.createElement('canvas');
+    canvas.className = 'dither-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    const ctx = canvas.getContext('2d', { alpha: false });
 
-    const sampler = document.createElement('canvas');
-    const samplerContext = sampler.getContext('2d', { willReadFrequently: true });
-
-    let image = null;
-    let introStart = 0;
-    let diffusedKey = '';
-    let diffusionBlocked = false;
-    let width = 1;
-    let height = 1;
-    let visible = true;
+    let bw = 2;
+    let bh = 2;
+    let bits = null;
+    let photo = null;
+    let mask = new Float32Array(4);
+    let frame = null;
+    let box = [0, 0, 1, 1];
+    let ready = false;
     let raf = 0;
-    let last = performance.now();
-    let trailUntil = 0;
-    let presence = 0;
-    let drift = 0;
-    const pointer = { x: 0, y: 0, inside: false, fresh: true, placed: false };
-    const brush = { x: 0, y: 0, px: 0, py: 0 };
-    const bursts = [];
+    let last = 0;
+    let intro = 1;
+    let introStart = 0;
+    let target = null;
+    let moved = false;
+    let dirty = null;
+    let visible = true;
+    let image = null;
+    let cellCss = 2;
+    let placed = false;
+    const brush = { x: 0, y: 0 };
 
-    let resizePending = false;
-    const applyLayout = () => {
-      width = Math.max(1, container.clientWidth);
-      height = Math.max(1, container.clientHeight);
-      renderer.setSize(width, height);
-      viewUniforms.uResolution.value = [canvas.width, canvas.height];
-      maskUniforms.uSize.value = [width, height];
-      viewUniforms.uSize.value = [width, height];
-      const mw = Math.max(2, Math.round(width * MASK_SCALE));
-      const mh = Math.max(2, Math.round(height * MASK_SCALE));
-      if (mw !== masks[0].width || mh !== masks[0].height) {
-        const previous = masks;
-        masks = [createMask(mw, mh), createMask(mw, mh)];
-        maskUniforms.tPrev.value = previous[0].texture;
-        maskUniforms.uStrength.value = 0;
-        maskUniforms.uFade.value = 0;
-        renderer.render({ scene: maskMesh, target: masks[0] });
-        previous.forEach(destroyMask);
-      }
-      if (!pointer.placed) {
-        pointer.x = width / 2;
-        pointer.y = height / 2;
-      }
+    const radius = () => {
+      const rect = container.getBoundingClientRect();
+      const want = settingsRef.current.revealRadius;
+      return Math.max(120, Math.min(want, Math.min(rect.width, rect.height) * 0.29));
     };
 
-    const layout = () => {
-      resizePending = true;
-      wake();
+    const markDirty = (x0, y0, x1, y1) => {
+      const cx0 = Math.max(0, Math.floor(x0));
+      const cy0 = Math.max(0, Math.floor(y0));
+      const cx1 = Math.min(bw, Math.ceil(x1));
+      const cy1 = Math.min(bh, Math.ceil(y1));
+      if (cx1 <= cx0 || cy1 <= cy0) return;
+      if (!dirty) {
+        dirty = { x0: cx0, y0: cy0, x1: cx1, y1: cy1 };
+        return;
+      }
+      dirty.x0 = Math.min(dirty.x0, cx0);
+      dirty.y0 = Math.min(dirty.y0, cy0);
+      dirty.x1 = Math.max(dirty.x1, cx1);
+      dirty.y1 = Math.max(dirty.y1, cy1);
     };
 
-    const updateDiffusion = (cell, s) => {
-      if (!image || !samplerContext) return;
-      const cols = Math.ceil(canvas.width / cell);
-      const rows = Math.ceil(canvas.height / cell);
-      const key = [
-        s.pattern,
-        s.levels,
-        s.palette,
-        s.contrast,
-        s.brightness,
-        s.fit,
-        cols,
-        rows,
-        canvas.width,
-        canvas.height
-      ].join('|');
-      if (key === diffusedKey) return;
-      diffusedKey = key;
-      const [cx, cy] = viewUniforms.uCover.value;
-      const iw = image.naturalWidth;
-      const ih = image.naturalHeight;
-      sampler.width = cols;
-      sampler.height = rows;
-      samplerContext.imageSmoothingEnabled = true;
-      samplerContext.imageSmoothingQuality = 'high';
-      const [mr, mg, mb] = viewUniforms.uMatte.value;
-      samplerContext.fillStyle = `rgb(${mr * 255}, ${mg * 255}, ${mb * 255})`;
-      samplerContext.fillRect(0, 0, cols, rows);
-      const sx = (0.5 - 0.5 * cx) * iw;
-      const sy = (0.5 - 0.5 * cy) * ih;
-      const sw = ((cols * cell) / canvas.width) * cx * iw;
-      const sh = ((rows * cell) / canvas.height) * cy * ih;
-      const x0 = Math.max(sx, 0);
-      const y0 = Math.max(sy, 0);
-      const x1 = Math.min(sx + sw, iw);
-      const y1 = Math.min(sy + sh, ih);
-      if (x1 > x0 && y1 > y0) {
-        samplerContext.drawImage(
-          image,
-          x0,
-          y0,
-          x1 - x0,
-          y1 - y0,
-          ((x0 - sx) / sw) * cols,
-          ((y0 - sy) / sh) * rows,
-          ((x1 - x0) / sw) * cols,
-          ((y1 - y0) / sh) * rows
-        );
-      }
-      const grade = v => Math.pow(Math.min(1, Math.max(0, (v - 0.5) * s.contrast + 0.5 + s.brightness)), 1.6);
-      const pixels = samplerContext.getImageData(0, 0, cols, rows).data;
-      diffusedTexture.image = diffuse(pixels, cols, rows, KERNELS[s.pattern], s.levels, s.palette === 'rgb', grade);
-      diffusedTexture.width = cols;
-      diffusedTexture.height = rows;
-      diffusedTexture.needsUpdate = true;
-    };
-
-    const frame = now => {
-      raf = 0;
-      if (resizePending) {
-        resizePending = false;
-        applyLayout();
-      }
-      const s = settingsRef.current;
-      if (!s) return;
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-      last = now;
-
-      const wanderOn = s.wander && !reducedMotion;
-      let targetX = pointer.x;
-      let targetY = pointer.y;
-      if (!pointer.inside && wanderOn) {
-        drift = Math.min(1, drift + dt / 1.2);
-        const [wx, wy] = wanderAt(now / 1000, width, height);
-        const k = drift * drift * (3 - 2 * drift);
-        targetX += (wx - targetX) * k;
-        targetY += (wy - targetY) * k;
-      } else {
-        drift = 0;
-      }
-
-      presence += ((pointer.inside || wanderOn ? 1 : 0) - presence) * (1 - Math.exp(-dt / 0.16));
-
-      if (pointer.fresh) {
-        brush.x = brush.px = targetX;
-        brush.y = brush.py = targetY;
-        pointer.fresh = false;
-      } else {
-        const follow = 1 - Math.exp(-dt / 0.035);
-        brush.x += (targetX - brush.x) * follow;
-        brush.y += (targetY - brush.y) * follow;
-      }
-
-      const burstData = viewUniforms.uBursts.value;
-      burstData.fill(0);
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        if ((now - bursts[i].start) / 1000 >= BURST_SECONDS) bursts.splice(i, 1);
-      }
-      bursts.forEach((b, i) => {
-        const k = Math.max(0, (now - b.start) / 1000 / BURST_SECONDS);
-        const reach =
-          Math.hypot(Math.max(b.x, width - b.x), Math.max(b.y, height - b.y)) + viewUniforms.uBurstWidth.value;
-        burstData[i * 4] = b.x;
-        burstData[i * 4 + 1] = b.y;
-        burstData[i * 4 + 2] = reach * Math.sin((k * Math.PI) / 2);
-        burstData[i * 4 + 3] = 1 - k * k * k;
-      });
-
-      if (presence > 0.002) trailUntil = now + s.linger * 1000 + 150;
-
-      const minFade = floatMask ? 0 : 1.5 / 255;
-      const fade = s.linger > 0 ? dt / s.linger : 1;
-      maskUniforms.tPrev.value = masks[0].texture;
-      maskUniforms.uFrom.value = [brush.px, brush.py];
-      maskUniforms.uTo.value = [brush.x, brush.y];
-      maskUniforms.uRadius.value = s.revealRadius * (0.45 + 0.55 * presence);
-      maskUniforms.uSoftness.value = s.softness;
-      maskUniforms.uStrength.value = presence;
-      maskUniforms.uFade.value = Math.max(fade, minFade);
-      viewUniforms.uBurstWidth.value = Math.max(60, s.revealRadius * 0.9);
-      renderer.render({ scene: maskMesh, target: masks[1] });
-      masks.reverse();
-      brush.px = brush.x;
-      brush.py = brush.y;
-
-      const cell = Math.max(1, Math.round(s.pixelSize * renderer.dpr));
-      if (image) {
-        viewUniforms.uCover.value = fitScale(
-          canvas.width,
-          canvas.height,
-          image.naturalWidth,
-          image.naturalHeight,
-          s.fit === 'contain'
-        );
-      }
-      let patternIndex = ORDERED[s.pattern] ?? 0;
-      if (KERNELS[s.pattern]) {
-        patternIndex = 0;
-        if (image && !diffusionBlocked) {
-          try {
-            updateDiffusion(cell, s);
-            patternIndex = 3;
-          } catch {
-            diffusionBlocked = true;
-          }
+    const stamp = (cx, cy, reach, strength) => {
+      const r = reach / cellCss;
+      const cellX = cx / cellCss;
+      const cellY = cy / cellCss;
+      const band = Math.max(r * 0.62, 1);
+      const x0 = Math.max(0, Math.floor(cellX - r));
+      const x1 = Math.min(bw - 1, Math.ceil(cellX + r));
+      const y0 = Math.max(0, Math.floor(cellY - r));
+      const y1 = Math.min(bh - 1, Math.ceil(cellY + r));
+      for (let y = y0; y <= y1; y += 1) {
+        const dy = y - cellY;
+        for (let x = x0; x <= x1; x += 1) {
+          const dx = x - cellX;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance > r) continue;
+          const value = Math.min(1, (r - distance) / band) * strength;
+          const index = y * bw + x;
+          if (value > mask[index]) mask[index] = value;
         }
       }
-      if (patternIndex === 1 && noiseTexture.width !== 64) {
-        noiseTexture.image = getBlueNoise();
-        noiseTexture.width = 64;
-        noiseTexture.height = 64;
-        noiseTexture.needsUpdate = true;
+      markDirty(x0, y0, x1 + 1, y1 + 1);
+    };
+
+    const drawRect = (rect) => {
+      if (!bits || !frame) return;
+      const out = new Uint32Array(frame.data.buffer);
+      const rimAmount = Math.min(Math.max(settingsRef.current.rim, 0), 0.95);
+      for (let y = rect.y0; y < rect.y1; y += 1) {
+        const row = y * bw;
+        for (let x = rect.x0; x < rect.x1; x += 1) {
+          const index = row + x;
+          const level = mask[index];
+          const order = BAYER[(y & 7) * 8 + (x & 7)];
+          const low = order * (1 - rimAmount);
+          let colour = bits[index] ? cPaper : cInk;
+          // The rim is the edge of the opening, not a contour of the whole
+          // trail: gating it to the bright part keeps the decaying stamp from
+          // drawing concentric rings across the plate.
+          if (rimAmount > 0 && level >= low && level > RIM_GATE) colour = cRim;
+          if (level >= low + rimAmount) colour = photo[index];
+          out[index] = colour;
+        }
+      }
+      ctx.putImageData(frame, 0, 0, rect.x0, rect.y0, rect.x1 - rect.x0, rect.y1 - rect.y0);
+    };
+
+    const fullRect = () => ({ x0: 0, y0: 0, x1: bw, y1: bh });
+
+    const layout = () => {
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height || !image) return;
+      const settings = settingsRef.current;
+      const narrow = rect.width < 760;
+      cellCss = Math.max(1, narrow ? settings.pixelSize + 1 : settings.pixelSize);
+      bw = Math.max(2, Math.round(rect.width / cellCss));
+      bh = Math.max(2, Math.round(rect.height / cellCss));
+      canvas.width = bw;
+      canvas.height = bh;
+      mask = new Float32Array(bw * bh);
+      frame = ctx.createImageData(bw, bh);
+
+      const iw = image.naturalWidth || 1;
+      const ih = image.naturalHeight || 1;
+      const fill = narrow ? 0.66 : 1;
+      const scale = (bh * fill) / ih;
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = narrow ? (bw - dw) / 2 : bw - dw * 0.94;
+      const dy = narrow ? 26 : 6;
+      box = [dx, dy, dw, dh];
+
+      const plate = document.createElement('canvas');
+      plate.width = bw;
+      plate.height = bh;
+      // Not filled with ink first: the plate is read back with its alpha intact,
+      // because the figure's coverage is what decides where the screen happens
+      // at all. The ground is painted by the dither, not by a background fill.
+      const plateCtx = plate.getContext('2d', { willReadFrequently: true });
+      // A source that is itself a dot screen beats against this one: drawn once
+      // straight into the plate, its lattice aliases into worms and the face
+      // flattens to one tone. Averaging it down to a third of the target size
+      // first (one source dot per pixel, more with `blur`) recovers the tone
+      // field underneath the dots; a smooth source needs none of it.
+      const reduction = 3;
+      const mini = document.createElement('canvas');
+      mini.width = Math.max(2, Math.round(dw / reduction));
+      mini.height = Math.max(2, Math.round(dh / reduction));
+      const miniCtx = mini.getContext('2d', { willReadFrequently: true });
+      if (settings.blur > 0) miniCtx.filter = `blur(${settings.blur}px)`;
+      miniCtx.drawImage(image, 0, 0, mini.width, mini.height);
+      plateCtx.drawImage(mini, dx, dy, dw, dh);
+      const data = plateCtx.getImageData(0, 0, bw, bh).data;
+
+      const lum = new Float32Array(bw * bh);
+      photo = new Uint32Array(bw * bh);
+      for (let i = 0, p = 0; i < lum.length; i += 1, p += 4) {
+        const r0 = data[p];
+        const g0 = data[p + 1];
+        const b0 = data[p + 2];
+        // The portrait's own coverage is the screen: nothing outside the
+        // silhouette is screened at all, so the plate reads as ink with the
+        // figure dotted into it in either theme. Without this the paper theme's
+        // light ground would map to "paper" and the whole plate would invert.
+        const coverage = data[p + 3] / 255;
+        const l = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255;
+        const graded = Math.min(
+          1,
+          Math.max(0, (l - 0.5) * settings.contrast + 0.5 + settings.brightness)
+        );
+        const toned = settings.gamma === 1 ? graded : Math.pow(graded, settings.gamma);
+        lum[i] = coverage * toned;
+        photo[i] = pack(
+          Math.round(ink[0] + (r0 - ink[0]) * coverage),
+          Math.round(ink[1] + (g0 - ink[1]) * coverage),
+          Math.round(ink[2] + (b0 - ink[2]) * coverage)
+        );
+      }
+      bits = diffuse(lum, bw, bh);
+      ready = true;
+      dirty = fullRect();
+      drawRect(fullRect());
+      if (!canvas.parentNode) container.appendChild(canvas);
+      canvas.setAttribute('data-ready', '');
+    };
+
+    const stillPlate = () => {
+      if (!ready) return;
+      mask.fill(0);
+      const [bx, by, bwid, bhei] = box;
+      stamp(
+        (bx + bwid * 0.52) * cellCss,
+        (by + bhei * 0.26) * cellCss,
+        210,
+        1
+      );
+      drawRect(fullRect());
+      dirty = null;
+    };
+
+    const frameLoop = (now) => {
+      raf = 0;
+      if (!ready || motionless || !visible) return;
+      const settings = settingsRef.current;
+      const dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+
+      if (target && moved) {
+        const ease = 1 - Math.exp(-dt / 34);
+        brush.x += (target[0] - brush.x) * ease;
+        brush.y += (target[1] - brush.y) * ease;
+        stamp(brush.x, brush.y, radius(), 1);
       }
 
-      const texelsPerPixel = image ? (viewUniforms.uCover.value[0] * image.naturalWidth) / canvas.width : 1;
-      viewUniforms.tMask.value = masks[0].texture;
-      viewUniforms.uCell.value = cell;
-      viewUniforms.uLod.value = Math.log2(Math.max(cell * texelsPerPixel, 1));
-      viewUniforms.uPattern.value = patternIndex;
-      viewUniforms.uPalette.value = s.palette === 'rgb' ? 1 : 0;
-      viewUniforms.uLevels.value = Math.max(2, Math.round(s.levels));
-      viewUniforms.uInk.value = hexToRgb(s.inkColor);
-      viewUniforms.uPaper.value = hexToRgb(s.paperColor);
-      viewUniforms.uRimColor.value = hexToRgb(s.rimColor);
-      viewUniforms.uRim.value = Math.min(Math.max(s.rim, 0), 0.95);
-      viewUniforms.uContrast.value = s.contrast;
-      viewUniforms.uBrightness.value = s.brightness;
-      viewUniforms.uReverse.value = s.reverse ? 1 : 0;
-      const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
-      viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
-      renderer.render({ scene: viewMesh });
+      if (intro < 1) {
+        intro = Math.min(1, (now - introStart) / 1150);
+        const eased = 1 - Math.pow(1 - intro, 3);
+        stamp(
+          (box[0] + box[2] * 0.52) * cellCss,
+          (box[1] + box[3] * 0.26) * cellCss,
+          40 + eased * 300,
+          0.9 - eased * 0.35
+        );
+      }
 
-      const busy =
-        pointer.inside || wanderOn || presence > 0.002 || bursts.length > 0 || now < trailUntil || (image && intro < 1);
-      if (busy && visible) raf = requestAnimationFrame(frame);
+      let peak = 0;
+      if (dirty) {
+        const decay = Math.pow(0.9, dt / 16.667);
+        for (let y = dirty.y0; y < dirty.y1; y += 1) {
+          const row = y * bw;
+          for (let x = dirty.x0; x < dirty.x1; x += 1) {
+            const index = row + x;
+            let value = mask[index] * decay;
+            if (value < FLOOR) value = 0;
+            else if (value > peak) peak = value;
+            mask[index] = value;
+          }
+        }
+        drawRect(dirty);
+      }
+
+      const settling = peak > 0 || intro < 1 || (target && moved);
+      moved = false;
+      if (settling) {
+        raf = requestAnimationFrame(frameLoop);
+      } else {
+        dirty = null;
+        last = 0;
+      }
     };
 
     const wake = () => {
-      if (raf || !visible) return;
-      last = performance.now();
-      raf = requestAnimationFrame(frame);
+      if (raf || !ready || motionless || !visible || document.hidden) return;
+      last = 0;
+      raf = requestAnimationFrame(frameLoop);
     };
-    wakeRef.current = wake;
+
+    const locate = (event) => {
+      const rect = container.getBoundingClientRect();
+      return [event.clientX - rect.left, event.clientY - rect.top];
+    };
+
+    const within = (event) => {
+      const rect = container.getBoundingClientRect();
+      return (
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      );
+    };
+
+    const onMove = (event) => {
+      if (!within(event)) {
+        target = null;
+        return;
+      }
+      target = locate(event);
+      if (!placed) {
+        brush.x = target[0];
+        brush.y = target[1];
+        placed = true;
+      }
+      moved = true;
+      wake();
+    };
+
+    const onDown = (event) => {
+      if (!settingsRef.current.clickBurst || !within(event)) return;
+      const point = locate(event);
+      brush.x = point[0];
+      brush.y = point[1];
+      stamp(point[0], point[1], radius() * 1.5, 1);
+      moved = true;
+      wake();
+    };
+
+    const onLeave = () => {
+      target = null;
+      moved = false;
+    };
 
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.decoding = 'async';
     img.onload = () => {
       image = img;
-      imageTexture.image = img;
-      try {
-        if (samplerContext) {
-          const edge = measureEdge(samplerContext, img);
-          viewUniforms.uMatte.value = edge.matte;
-          viewUniforms.uKey.value = edge.plain ? 1 : 0;
-        }
-      } catch {}
+      layout();
+      if (motionless) {
+        stillPlate();
+        return;
+      }
       introStart = performance.now();
+      intro = 0;
       wake();
     };
     img.src = src;
 
-    const locate = e => {
-      const rect = container.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-      pointer.placed = true;
-    };
-    const onMove = e => {
-      locate(e);
-      if (!pointer.inside) {
-        pointer.inside = true;
-        pointer.fresh = true;
-      }
-      wake();
-    };
-    const onLeave = () => {
-      pointer.inside = false;
-      wake();
-    };
-    const onDown = e => {
-      onMove(e);
-      if (!settingsRef.current?.clickBurst || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      bursts.push({ x: pointer.x, y: pointer.y, start: performance.now() });
-      if (bursts.length > MAX_BURSTS) bursts.shift();
-    };
-    // Window-level so overlay content above the canvas still drives the reveal.
-    const within = e => {
-      const r = container.getBoundingClientRect();
-      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    };
-    const onWindowMove = e => { if (within(e)) onMove(e); else if (pointer.inside) onLeave(); };
-    const onWindowDown = e => { if (within(e)) onDown(e); };
-    window.addEventListener('pointermove', onWindowMove, { passive: true });
-    window.addEventListener('pointerdown', onWindowDown, { passive: true });
-    window.addEventListener('pointercancel', onLeave, { passive: true });
-
+    let resizeTimer = 0;
     const resizeObserver = new ResizeObserver(() => {
-      layout();
-      wake();
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!image) return;
+        layout();
+        if (motionless) stillPlate();
+        wake();
+      }, 160);
     });
     resizeObserver.observe(container);
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      if (visible) wake();
+      else {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
+    intersection.observe(container);
+
+    const themeObserver = new MutationObserver(() => {
+      readTokens();
+      if (!image) return;
+      layout();
+      if (motionless) stillPlate();
       wake();
     });
-    intersectionObserver.observe(container);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
 
-    layout();
-    wake();
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else {
+        wake();
+      }
+    };
+
+    const listeners = () => {
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerdown', onDown, { passive: true });
+      window.addEventListener('pointercancel', onLeave, { passive: true });
+      document.addEventListener('pointerleave', onLeave);
+      document.addEventListener('visibilitychange', onVisibility);
+    };
+
+    const listenersOff = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointercancel', onLeave);
+      document.removeEventListener('pointerleave', onLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+
+    const syncMotion = () => {
+      motionless = reduce.matches || !fine.matches;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (motionless) {
+        listenersOff();
+        stillPlate();
+      } else {
+        listeners();
+        intro = 1;
+        if (ready) drawRect(fullRect());
+        wake();
+      }
+    };
+
+    if (!motionless) listeners();
+    reduce.addEventListener('change', syncMotion);
+    fine.addEventListener('change', syncMotion);
 
     return () => {
       cancelAnimationFrame(raf);
-      wakeRef.current = () => {};
+      clearTimeout(resizeTimer);
       resizeObserver.disconnect();
-      intersectionObserver.disconnect();
+      intersection.disconnect();
+      themeObserver.disconnect();
+      listenersOff();
+      reduce.removeEventListener('change', syncMotion);
+      fine.removeEventListener('change', syncMotion);
       img.onload = null;
-      window.removeEventListener('pointermove', onWindowMove);
-      window.removeEventListener('pointerdown', onWindowDown);
-      window.removeEventListener('pointercancel', onLeave);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
   }, [src]);
 
   return (
-    <div ref={containerRef} className={`dither-veil ${className}`.trim()} style={style}>
-      {/* Static plate: the hero is legible before the field is drawn, and stays
-          legible if WebGL is unavailable. */}
-      {src ? (
-        <img src={src} alt="" aria-hidden="true" className="dither-poster" decoding="async" />
+    <div
+      ref={containerRef}
+      className={["dither-veil", className].filter(Boolean).join(" ")}
+      style={style}
+    >
+      {poster ? (
+        <img
+          className="dither-poster"
+          src={poster}
+          srcSet={posterSrcSet}
+          sizes="100vw"
+          alt={alt}
+          decoding="async"
+        />
       ) : null}
     </div>
   );

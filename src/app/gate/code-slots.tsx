@@ -1,0 +1,108 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+
+import { verifyGate } from './actions';
+import './code-slots.css';
+
+/**
+ * CodeSlots — ReactBits (reactbits.dev/text-animations/code-slots), re-cut.
+ *
+ * Six slots, one real input behind them: the field a screen reader meets is a
+ * single labelled input with `one-time-code` autocomplete and a numeric keypad,
+ * not six unlabelled boxes to tab through. The slots are the display, and they
+ * are the only thing the effect is allowed to own; `status` drives success and
+ * failure, and `onComplete` verifies against the server rather than in the
+ * browser, where the answer would be readable.
+ */
+
+const LENGTH = 6;
+
+type Status = 'idle' | 'checking' | 'error' | 'unlocked';
+
+export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
+  const [digits, setDigits] = useState('');
+  const [status, setStatus] = useState<Status>(alreadyOpen ? 'unlocked' : 'idle');
+  const [message, setMessage] = useState(
+    alreadyOpen ? 'The door is already open on this device.' : ''
+  );
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const complete = async (code: string) => {
+    setStatus('checking');
+    setMessage('Checking.');
+    const result = await verifyGate(code);
+    setMessage(result.message);
+    if (result.ok) {
+      setStatus('unlocked');
+      return;
+    }
+    setStatus('error');
+    setDigits('');
+    inputRef.current?.focus();
+  };
+
+  const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (status === 'unlocked' || status === 'checking') return;
+    const next = event.target.value.replace(/\D/g, '').slice(0, LENGTH);
+    setDigits(next);
+    if (status === 'error') setStatus('idle');
+    if (next.length === LENGTH) void complete(next);
+  };
+
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (digits.length === LENGTH && status !== 'checking') void complete(digits);
+  };
+
+  return (
+    <form className="gate" data-status={status} onSubmit={onSubmit}>
+      <label className="gate-label text-caption text-ink-muted" htmlFor="gate-code">
+        Six digits
+      </label>
+
+      <div className="gate-row">
+        {Array.from({ length: LENGTH }, (_, index) => (
+          <span
+            key={index}
+            className="gate-slot display text-heading text-ink"
+            data-filled={digits[index] ? 'true' : 'false'}
+            aria-hidden="true"
+          >
+            {digits[index] ?? ''}
+          </span>
+        ))}
+        <input
+          id="gate-code"
+          ref={inputRef}
+          className="gate-input text-body"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoCapitalize="off"
+          spellCheck={false}
+          maxLength={LENGTH}
+          value={digits}
+          onChange={onChange}
+          disabled={status === 'unlocked'}
+          aria-describedby="gate-status"
+        />
+      </div>
+
+      <p id="gate-status" role="status" className="gate-message text-small text-ink-secondary">
+        {message}
+      </p>
+
+      {status === 'unlocked' ? (
+        <Link href="/" className="gate-enter text-small text-ink">
+          Enter the archive
+        </Link>
+      ) : (
+        <button type="submit" className="gate-submit text-small text-ink" disabled={digits.length !== LENGTH}>
+          Open
+        </button>
+      )}
+    </form>
+  );
+}

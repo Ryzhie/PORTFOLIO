@@ -48,13 +48,9 @@ export default function NotFound() {
       <DodgeField
         className="mt-8 border-y border-rule"
         fieldHeight={132}
-        reach={64}
-        radius={130}
-        patience={2}
-        fleeDuration={120}
-        returnDuration={560}
-        inkColor="var(--text-ink)"
-        contrastColor="var(--bg-canvas)"
+        reach={72}
+        radius={140}
+        patience={4}
       >
         <Link
           href="/"

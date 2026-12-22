@@ -1,37 +1,184 @@
-/* StickerPeel — the source-peel sticker on the home page.
-   The die-cut corner keeps its clip path (set inline from the geometry) and the
-   peel keeps lifting from the bottom-right corner under the pointer; the curl is
-   paper, not glass, so it is one flat face inside the hairline. */
+/* StickerPeel — a die-cut sticker in CSS. No canvas, no WebGL, no library.
+   The face lifts on hover and focus, drags with a pointer, and peels away to
+   leave the real source link it was covering. */
 
-.sp-peel {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  height: 48px;
-  width: 48px;
-  transform-origin: bottom right;
-  transform: scale(0.92);
-  opacity: 0;
-  border-left: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
-  background: var(--bg-canvas);
-  transition:
-    transform 300ms var(--ease-out),
-    opacity 300ms var(--ease-out);
+.sticker {
+  position: relative;
+  width: 320px;
+  height: 120px;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.sp-root:hover .sp-peel,
-.sp-root:active .sp-peel {
+.sticker[data-dragging="true"] {
+  z-index: 2;
+}
+
+/* The thing behind it: a real anchor, rendered on the server. */
+.sticker-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 16px 8px 128px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text-ink);
+  text-decoration: none;
+  /* At rest the card is only as wide as the sticker covering it, so nothing
+     peeks out from underneath. Peeling wipes the rest of it open. */
+  clip-path: inset(0 calc(100% - 120px) 0 0);
+  transition:
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    clip-path 420ms var(--ease-out);
+}
+
+.sticker[data-peeled="true"] .sticker-under,
+.sticker:has(.sticker-under:focus-visible) .sticker-under {
+  clip-path: inset(0 0 0 0);
+}
+
+.sticker-under:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.sticker-under-name {
+  display: block;
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+.sticker-under-note {
+  display: block;
+  max-width: 30ch;
+  color: var(--text-muted);
+}
+
+/* The sticker itself. */
+.sticker-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  transform-origin: 100% 100%;
+  transition: transform 420ms var(--ease-out);
+  z-index: 1;
+}
+
+.sticker[data-dragging="true"] .sticker-face {
+  transition: none;
+  cursor: grabbing;
+}
+
+/* The cut margin: one hairline of paper around the print. */
+.sticker-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-rule);
+}
+
+.sticker-print {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+}
+
+.sticker-word {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text-ink);
+}
+
+.sticker-line {
+  color: var(--text-secondary);
+  text-wrap: balance;
+}
+
+/* Gloss: one diagonal sweep across the print, brightest at the cut edge. */
+.sticker-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    148deg,
+    color-mix(in oklab, var(--text-ink) 14%, transparent) 0%,
+    transparent 34%,
+    transparent 66%,
+    color-mix(in oklab, var(--text-ink) 5%, transparent) 100%
+  );
+}
+
+/* The curled corner. */
+.sticker-curl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  border-bottom-right-radius: var(--radius-card);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    215deg,
+    color-mix(in oklab, var(--text-ink) 34%, var(--bg-canvas)) 0%,
+    color-mix(in oklab, var(--text-ink) 12%, var(--bg-canvas)) 100%
+  );
+  transform: scale(0.35);
+  transform-origin: 100% 100%;
+  transition: transform 320ms var(--ease-out);
+}
+
+.sticker:hover .sticker-face,
+.sticker:focus-within .sticker-face {
+  transform: translate(-3px, -3px) rotate(-1.6deg);
+}
+
+.sticker:hover .sticker-curl,
+.sticker:focus-within .sticker-curl,
+.sticker[data-peeled="true"] .sticker-curl {
   transform: scale(1);
-  opacity: 1;
+}
+
+/* Peeled: the sticker drops below the card it was covering, so the real link
+   is left whole and the sticker is still there to be re-stuck. The same peel
+   happens when the link underneath takes focus, so the keyboard is never
+   looking at a covered link. */
+.sticker[data-peeled="true"] .sticker-face,
+.sticker:has(.sticker-under:focus-visible) .sticker-face {
+  transform: translate(-8px, 118px) rotate(-6deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-peel {
+  .sticker-face,
+  .sticker-curl,
+  .sticker-under {
     transition: none;
   }
-  .sp-root:hover .sp-peel,
-  .sp-root:active .sp-peel {
+  .sticker:hover .sticker-face,
+  .sticker:focus-within .sticker-face {
     transform: none;
   }
 }

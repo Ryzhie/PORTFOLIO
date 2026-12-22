@@ -249,6 +249,9 @@
   pointer-events: none;
   position: absolute;
   white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 4px 8px;
   font-weight: 500;
   line-height: 1;
@@ -300,6 +303,38 @@
   --label-y: -50%;
   --label-hx: 0;
   --label-hy: -50%;
+}
+
+/* A bottom or top label is centred on its item, so the outermost two of a dock
+   that spans the column run past the viewport edge on a phone — the contact
+   labels are up to 280px wide and the dock is 230px. Pin the first label's left
+   edge and the last label's right edge to their own item instead. */
+.dock-item:first-child .dock-label[data-side="bottom"],
+.dock-item:first-child .dock-label[data-side="top"] {
+  left: 0;
+  --label-x: 0px;
+  --label-hx: 0px;
+}
+
+.dock-item:last-child .dock-label[data-side="bottom"],
+.dock-item:last-child .dock-label[data-side="top"] {
+  left: auto;
+  right: 0;
+  --label-x: 0px;
+  --label-hx: 0px;
+}
+
+/* The inner labels are still centred on their item, so cap the box well inside
+   the gauge on a phone rather than letting the text set its own width. Wrapping
+   keeps the whole string; the label is a hover affordance, so two lines cost
+   nothing. */
+@media (max-width: 480px) {
+  .dock-label[data-side="bottom"],
+  .dock-label[data-side="top"] {
+    white-space: normal;
+    max-width: min(280px, 56vw);
+    text-align: center;
+  }
 }
 
 /* ── menu ──────────────────────────────────────────────────────────────── */

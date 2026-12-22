@@ -1,302 +1,118 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+
 import './DodgeField.css';
 
-export type DodgeAxis = 'both' | 'x' | 'y';
-export type DodgeWall = 'clamp' | 'bounce';
-export type DodgeFieldState = { dodges: number; gave: boolean; caught: boolean; fleeing: boolean };
+/**
+ * DodgeField — ours, not the registry's.
+ *
+ * The survey measured the library at 45.2 KB (framer-motion springs, taunt
+ * rotation, catch handling, a motion template per axis). The whole gesture is
+ * one listener, a distance test and a transform, so that is what this is: four
+ * dodges, then it gives up and stays put.
+ *
+ * Two escapes are non-negotiable. On a coarse pointer the field is inert — a
+ * button that runs from a finger cannot be pressed. Under the keyboard it
+ * relents the moment it takes focus, because a control that flees the tab key
+ * is a trap, not a joke.
+ */
 
-export interface DodgeFieldProps {
-  children?: ReactNode | ((state: DodgeFieldState) => ReactNode);
-  taunts?: string[];
-  notice?: string;
-  inkColor?: string;
-  contrastColor?: string;
-  fieldHeight?: number;
+const INSET = 12;
+
+export function DodgeField({
+  children,
+  patience = 4,
+  reach = 72,
+  radius = 140,
+  fieldHeight = 132,
+  className,
+}: {
+  children: ReactNode;
+  patience?: number;
   reach?: number;
   radius?: number;
-  falloff?: number;
-  fleeDuration?: number;
-  returnDuration?: number;
-  returnBounce?: number;
-  axis?: DodgeAxis;
-  wall?: DodgeWall;
-  patience?: number;
-  disabled?: boolean;
-  onDodge?: (count: number) => void;
-  onRelent?: () => void;
-  onCatch?: () => void;
+  fieldHeight?: number;
   className?: string;
-  style?: CSSProperties;
-}
-
-interface Live {
-  reach: number;
-  radius: number;
-  falloff: number;
-  fleeDuration: number;
-  returnDuration: number;
-  returnBounce: number;
-  axis: DodgeAxis;
-  wall: DodgeWall;
-  still: boolean;
-  inside: boolean;
-  reduce: boolean | null;
-}
-
-const COUNT_LINE = 0.55;
-const DEAD_ZONE = 6;
-const CAUGHT_HOLD_MS = 760;
-const INSET = 12;
-const DEFAULT_TAUNTS = ['Catch me', 'Nope', 'Too slow', 'Almost', 'Okay, okay'];
-
-const wallIt = (t: number, room: number, wall: DodgeWall) => {
-  if (wall === 'bounce') {
-    if (t > room) return Math.max(-room, 2 * room - t);
-    if (t < -room) return Math.min(room, -2 * room - t);
-    return t;
-  }
-  return Math.min(room, Math.max(-room, t));
-};
-const bearingOf = (dx: number, dy: number, d: number, axis: DodgeAxis) => {
-  if (axis === 'x') return { x: Math.sign(dx) || 1, y: 0 };
-  if (axis === 'y') return { x: 0, y: Math.sign(dy) || 1 };
-  return { x: dx / d, y: dy / d };
-};
-
-const DodgeField: React.FC<DodgeFieldProps> = ({
-  children,
-  taunts = DEFAULT_TAUNTS,
-  notice = '',
-  inkColor = 'var(--text-ink)',
-  contrastColor = 'var(--bg-canvas)',
-  fieldHeight = 240,
-  reach = 72,
-  radius = 120,
-  falloff = 2,
-  fleeDuration = 130,
-  returnDuration = 620,
-  returnBounce = 0.1,
-  axis = 'both',
-  wall = 'clamp',
-  patience = 4,
-  disabled = false,
-  onDodge,
-  onRelent,
-  onCatch,
-  className = '',
-  style
-}) => {
-  const fieldRef = useRef<HTMLDivElement>(null);
-  const moverRef = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const transform = useMotionTemplate`translate(${x}px, ${y}px)`;
-  const reduce = useReducedMotion();
-  const [fine, setFine] = useState(true);
-  const [inside, setInside] = useState(false);
+}) {
+  const field = useRef<HTMLDivElement>(null);
+  const mover = useRef<HTMLDivElement>(null);
   const [dodges, setDodges] = useState(0);
-  const [caught, setCaught] = useState(false);
-  const gave = dodges >= Math.max(1, patience);
-  const still = gave || caught || disabled || !!reduce;
-
-  const pointer = useRef<{ x: number; y: number } | null>(null);
-  const bearing = useRef({ x: 1, y: 0 });
+  const relented = dodges >= patience;
+  const live = useRef({ relented, radius, reach });
+  live.current = { relented, radius, reach };
   const armed = useRef(true);
   const room = useRef({ x: 0, y: 0 });
-  const raf = useRef(0);
-  const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const live = useRef<Live>({} as Live);
-  live.current = {
-    reach,
-    radius,
-    falloff,
-    fleeDuration,
-    returnDuration,
-    returnBounce,
-    axis,
-    wall,
-    still,
-    inside,
-    reduce
-  };
 
   useEffect(() => {
-    const field = fieldRef.current;
-    const mover = moverRef.current;
-    if (!field || !mover) return undefined;
+    const seat = field.current;
+    const box = mover.current;
+    if (!seat || !box) return undefined;
     const measure = () => {
       room.current = {
-        x: Math.max(0, (field.clientWidth - mover.offsetWidth) / 2 - INSET),
-        y: Math.max(0, (field.clientHeight - mover.offsetHeight) / 2 - INSET)
+        x: Math.max(0, (seat.clientWidth - box.offsetWidth) / 2 - INSET),
+        y: Math.max(0, (seat.clientHeight - box.offsetHeight) / 2 - INSET),
       };
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(field);
-    observer.observe(mover);
+    observer.observe(seat);
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
-  const frame = useCallback(() => {
-    raf.current = 0;
-    const field = fieldRef.current;
-    const p = pointer.current;
-    const L = live.current;
-    if (!field) return;
-    const rect = field.getBoundingClientRect();
-    const zoom = rect.width / (field.offsetWidth || rect.width) || 1;
-    const dx = p ? (p.x - (rect.left + rect.width / 2)) / zoom : Infinity;
-    const dy = p ? (p.y - (rect.top + rect.height / 2)) / zoom : Infinity;
-    const d = Math.hypot(dx, dy);
-    const isInside = d <= L.radius;
-    if (!isInside && !L.inside) return;
-    if (!L.still) {
-      if (d < L.radius * COUNT_LINE) {
-        if (armed.current) {
-          armed.current = false;
-          setDodges(n => n + 1);
-        }
-      } else if (d > L.radius) {
+  useEffect(() => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!fine.matches || reduce.matches) return undefined;
+
+    const onMove = (event: PointerEvent) => {
+      const seat = field.current;
+      const box = mover.current;
+      if (!seat || !box || live.current.relented) return;
+      const rect = seat.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      const distance = Math.hypot(dx, dy);
+
+      if (distance > live.current.radius) {
         armed.current = true;
+        return;
       }
-    }
-    if (Number.isFinite(d) && d > DEAD_ZONE) bearing.current = bearingOf(dx, dy, d, L.axis);
-    const flee = isInside && !L.still ? (1 - d / L.radius) ** L.falloff : 0;
-    const tx = wallIt(-bearing.current.x * flee * L.reach, room.current.x, L.wall);
-    const ty = wallIt(-bearing.current.y * flee * L.reach, room.current.y, L.wall);
-    if (L.reduce) {
-      x.jump(0);
-      y.jump(0);
-    } else {
-      const cfg =
-        flee > 0
-          ? { type: 'spring' as const, duration: L.fleeDuration / 1000, bounce: 0 }
-          : { type: 'spring' as const, duration: L.returnDuration / 1000, bounce: L.returnBounce };
-      animate(x, tx, cfg);
-      animate(y, ty, cfg);
-    }
-    if (isInside !== L.inside) setInside(isInside);
-  }, [x, y]);
-
-  useEffect(() => {
-    const query = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const sync = () => setFine(query.matches);
-    sync();
-    query.addEventListener('change', sync);
-    if (!fine || disabled) return () => query.removeEventListener('change', sync);
-    const tick = () => {
-      if (!raf.current) raf.current = requestAnimationFrame(frame);
-    };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      pointer.current = { x: e.clientX, y: e.clientY };
-      tick();
-    };
-    const onLeave = () => {
-      pointer.current = null;
-      tick();
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('scroll', tick, { passive: true, capture: true });
-    document.addEventListener('pointerleave', onLeave);
-    window.addEventListener('blur', onLeave);
-    return () => {
-      query.removeEventListener('change', sync);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('scroll', tick, { capture: true });
-      document.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('blur', onLeave);
-      cancelAnimationFrame(raf.current);
-      raf.current = 0;
-    };
-  }, [disabled, frame, fine]);
-
-  useEffect(() => {
-    if (!raf.current) raf.current = requestAnimationFrame(frame);
-  }, [still, frame]);
-  useEffect(() => {
-    if (dodges) onDodge?.(dodges);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dodges]);
-  useEffect(() => {
-    if (gave) onRelent?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gave]);
-  useEffect(() => () => clearTimeout(hold.current), []);
-
-  const handleClick = () => {
-    setCaught(true);
-    onCatch?.();
-    clearTimeout(hold.current);
-    hold.current = setTimeout(() => {
-      setCaught(false);
-      setDodges(0);
+      if (!armed.current) return;
       armed.current = false;
-    }, CAUGHT_HOLD_MS);
-  };
 
-  const state: DodgeFieldState = { dodges, gave, caught, fleeing: inside && !still };
-  const index = gave || caught ? taunts.length - 1 : Math.min(dodges, Math.max(0, taunts.length - 2));
-  const content =
-    typeof children === 'function'
-      ? children(state)
-      : (children ?? (
-          <button
-            type="button"
-            className="df-target m-0 inline-flex h-12 cursor-pointer touch-manipulation items-center justify-center rounded-card px-8 text-small font-medium tracking-tight select-none"
-            aria-label={taunts[index]}
-          >
-            <span className="grid">
-              {taunts.map((taunt, i) => (
-                <span
-                  key={`${taunt}-${i}`}
-                  className="df-word"
-                  data-active={i === index ? 'true' : 'false'}
-                  aria-hidden="true"
-                >
-                  {taunt}
-                </span>
-              ))}
-            </span>
-          </button>
-        ));
+      const bearing = distance < 1 ? 1 : distance;
+      const pressure = 1 - distance / live.current.radius;
+      const push = live.current.reach * (0.35 + pressure);
+      const x = Math.min(room.current.x, Math.max(-room.current.x, (-dx / bearing) * push));
+      const y = Math.min(room.current.y, Math.max(-room.current.y, (-dy / bearing) * push));
+      box.style.transform = `translate(${x}px, ${y}px)`;
+      setDodges((count) => count + 1);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+
+  useEffect(() => {
+    if (!relented || !mover.current) return;
+    mover.current.style.transform = '';
+  }, [relented]);
 
   return (
     <div
-      ref={fieldRef}
-      className={`df-field relative grid w-full place-items-center ${className}`}
-      data-coarse={fine ? undefined : ''}
-      data-flat={reduce ? '' : undefined}
-      style={
-        {
-          '--df-ink': inkColor,
-          '--df-contrast': contrastColor,
-          '--df-height': `${fieldHeight}px`,
-          ...style
-        } as CSSProperties
-      }
+      ref={field}
+      className={["dodge-field", className].filter(Boolean).join(" ")}
+      data-relented={relented ? 'true' : 'false'}
+      style={{ minHeight: `${fieldHeight}px` }}
+      onFocus={() => setDodges((count) => Math.max(count, patience))}
     >
-      <motion.div
-        ref={moverRef}
-        className="df-mover group inline-grid"
-        style={{ transform }}
-        data-fled={inside && !still ? 'true' : 'false'}
-        data-relented={gave ? 'true' : 'false'}
-        data-caught={caught ? 'true' : 'false'}
-        onClick={handleClick}
-      >
-        {content}
-      </motion.div>
-      {!fine && notice ? (
-        <p className="pointer-events-none absolute inset-x-0 bottom-4 m-0 text-center text-caption text-ink-muted">
-          {notice}
-        </p>
-      ) : null}
+      <div ref={mover} className="dodge-mover">
+        {children}
+      </div>
     </div>
   );
-};
+}
 
 export default DodgeField;
