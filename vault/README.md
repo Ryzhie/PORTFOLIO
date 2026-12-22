@@ -79,6 +79,7 @@ A sentence with a footnote.[^1]
 - `- item` makes a list item.
 - `[^1]` in the text and `[^1]: text` at the end makes a footnote. Every reference needs a definition and every definition needs a reference.
 - `[[note-name]]` links to another note in the vault. See below.
+- `![[image.png]]` or `![[image.png|alt text]]` on its own line places an image from `attachments/`. Standard `![alt text](image.png)` works too. See Images below.
 
 Bold, italics and other markdown formatting are not rendered; the text is shown as typed. Links, footnotes, quotes, asides, headings, lists and wikilinks are.
 
@@ -178,6 +179,7 @@ The build stops, with the file and field named, when:
 - a slug is not lowercase letters, digits and single hyphens
 - two notes share a slug or a file name
 - a wikilink points at a note that does not exist
+- an image points at a file that is not in `attachments/`, or is not on its own line
 - a footnote reference has no definition, or a definition is never referenced
 - a writing note has an empty body, or a library/exploration note has a body
 - the frontmatter is missing or not closed
@@ -190,7 +192,9 @@ Obsidian plugins are how you write, not how the site reads. The site reads plain
 
 ## Images
 
-Put images for your notes in `attachments/` and embed them in Obsidian as usual. The site does not serve `attachments/` directly. For a book cover that appears on `/library`, put the image in `public/library/` and set `cover.src` to `/library/<file>`.
+Put images for your notes in `attachments/` and embed them in Obsidian as usual. On its own line, `![[image.png]]` or `![[image.png|alt text]]` places the image in the note; standard `![alt text](image.png)` works too. The site serves the file at `/attachments/image.png`, so the image appears without copying it anywhere else. A reference to a file that is not in `attachments/` fails the build and names the note and the image.
+
+For a book cover that appears on `/library`, put the image in `public/library/` and set `cover.src` to `/library/<file>`.
 
 ## Pushing
 

@@ -8,6 +8,11 @@
  * last edited. Git knows that, so this script asks git and writes the answers
  * to `src/content/revisions.ts`.
  *
+ * The vault markdown under `vault/{writing,library,explorations}` is copy too,
+ * so it is dated the same way. A note's own `date` field is the author's claim
+ * about publication; the git date recorded here is the record of when the file
+ * changed, and the two are never substituted for one another.
+ *
  * It dates **files, not events**. "src/content/projects.ts changed on 22
  * December" is a claim about the file. It is not a claim that any project did
  * anything that day, and nothing downstream is allowed to present it that way.
@@ -34,7 +39,23 @@ function walk(dir) {
   });
 }
 
-/** The files whose text is the site: the copy, and the routes that arrange it. */
+/** Vault markdown, ignoring the same dot/underscore entries the loader ignores. */
+function walkVault(dir) {
+  let entries;
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  return entries.flatMap((name) => {
+    if (name.startsWith(".") || name.startsWith("_")) return [];
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return walkVault(path);
+    return path.endsWith(".md") ? [path] : [];
+  });
+}
+
+/** The files whose text is the site: the copy, the vault notes, and the routes that arrange them. */
 const files = [
   ...walk(join(ROOT, "src/content")).filter(
     (path) => path.endsWith(".ts") && !path.endsWith("revisions.ts"),
@@ -42,6 +63,9 @@ const files = [
   ...walk(join(ROOT, "src/app")).filter((path) => path.endsWith("/page.tsx")),
   // Copy that lives beside its component rather than in the content layer.
   join(ROOT, "src/components/home/findings.ts"),
+  ...["writing", "library", "explorations"].flatMap((folder) =>
+    walkVault(join(ROOT, "vault", folder)),
+  ),
 ]
   .map((path) => path.slice(ROOT.length))
   .sort();

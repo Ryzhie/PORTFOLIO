@@ -7,7 +7,8 @@ export type WritingBlock =
   | { type: "heading"; text: string }
   | { type: "quote"; text: string; attribution?: string }
   | { type: "aside"; text: string }
-  | { type: "list"; items: string[] };
+  | { type: "list"; items: string[] }
+  | { type: "image"; src: string; alt: string };
 
 export interface WritingNote {
   id: number;
@@ -51,7 +52,9 @@ function bodyText(entry: WritingEntry): string {
   const parts: string[] = [];
   for (const block of entry.body) {
     if (block.type === "list") parts.push(...block.items);
-    else parts.push(block.text);
+    else if (block.type === "image") {
+      if (block.alt) parts.push(block.alt);
+    } else parts.push(block.text);
   }
   for (const note of entry.notes ?? []) parts.push(note.text);
   return parts.join(" ");

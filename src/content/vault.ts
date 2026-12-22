@@ -325,6 +325,26 @@ function walkMarkdown(dir: string, vaultRoot: string): string[] {
   return files;
 }
 
+function walkAttachments(dir: string, root: string): string[] {
+  let entries: string[];
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  const files: string[] = [];
+  for (const entry of entries.sort()) {
+    if (entry.startsWith(".") || entry.startsWith("_")) continue;
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) {
+      files.push(...walkAttachments(path, root));
+    } else {
+      files.push(relative(root, path).split(sep).join("/"));
+    }
+  }
+  return files;
+}
+
 function readVault(vaultRoot: string, errors: string[]): ParsedFile[] {
   const files: ParsedFile[] = [];
   for (const folder of ["writing", "library", "explorations"]) {
@@ -448,6 +468,7 @@ function optionalOrder(
 function parseWritingBody(
   body: string,
   file: string,
+  attachments: string[],
   errors: string[],
 ): { blocks: WritingBlock[]; footnotes: Map<number, string> } {
   const lines = body.split("\n");
@@ -477,6 +498,19 @@ function parseWritingBody(
   while (i < content.length) {
     const line = content[i];
     if (!line.trim()) {
+      i += 1;
+      continue;
+    }
+    const trimmed = line.trim();
+    const embed = /^!\[\[([^\[\]]+)\]\]$/.exec(trimmed);
+    const markdownImage = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
+    if (embed || markdownImage) {
+      const inner = embed ? embed[1] : "";
+      const target = embed ? inner.split("|")[0] : markdownImage![2];
+      const rawAlt = embed ? inner.split("|").slice(1).join("|") : markdownImage![1];
+      const alt = /^\d+(?:x\d+)?$/.test(rawAlt.trim()) ? "" : rawAlt.trim();
+      const src = resolveAttachment(target, file, `body line ${i + 1}`, attachments, errors);
+      if (src) blocks.push({ type: "image", src, alt });
       i += 1;
       continue;
     }
@@ -542,6 +576,9 @@ function parseWritingBody(
       !/^>\s?/.test(content[i]) &&
       !/^[-*]\s+/.test(content[i])
     ) {
+      if (/!\[\[|!\[[^\]]*\]\(/.test(content[i])) {
+        errors.push(`${file}: image embeds must be on their own line`);
+      }
       paragraph.push(content[i].trim());
       i += 1;
     }
@@ -576,6 +613,39 @@ function resolveWikilinks(
     }
     return mode === "link" ? `[${label}](${note.route})` : label;
   });
+}
+
+function resolveAttachment(
+  target: string,
+  file: string,
+  field: string,
+  attachments: string[],
+  errors: string[],
+): string | undefined {
+  const cleaned = target
+    .trim()
+    .replace(/^\.?\//, "")
+    .replace(/^attachments\//, "");
+  if (!cleaned) {
+    errors.push(`${file}: field "${field}": empty attachment reference`);
+    return undefined;
+  }
+  const matches = cleaned.includes("/")
+    ? attachments.filter((path) => path === cleaned)
+    : attachments.filter((path) => path.split("/").pop() === cleaned);
+  if (matches.length === 0) {
+    errors.push(
+      `${file}: field "${field}": attachment "${target.trim()}" not found in vault/attachments`,
+    );
+    return undefined;
+  }
+  if (matches.length > 1) {
+    errors.push(
+      `${file}: field "${field}": attachment "${target.trim()}" is ambiguous (${matches.join(", ")})`,
+    );
+    return undefined;
+  }
+  return `/attachments/${matches[0].split("/").map(encodeURIComponent).join("/")}`;
 }
 
 function collectFootnoteRefs(text: string): number[] {
@@ -650,6 +720,10 @@ function loadVault(vaultRoot: string): {
   const errors: string[] = [];
   const files = readVault(vaultRoot, errors);
   const notes = buildNotesRegistry(files, errors);
+  const attachments = walkAttachments(
+    join(vaultRoot, "attachments"),
+    join(vaultRoot, "attachments"),
+  );
 
   const writingDrafts: WritingDraft[] = [];
   const libraryDrafts: LibraryDraft[] = [];
@@ -704,7 +778,7 @@ function loadVault(vaultRoot: string): {
           firstEntry = data.firstEntry;
         }
       }
-      const { blocks, footnotes } = parseWritingBody(body, file, errors);
+      const { blocks, footnotes } = parseWritingBody(body, file, attachments, errors);
       if (blocks.length === 0) {
         errors.push(`${file}: body is empty; a writing note needs at least one paragraph`);
       }
@@ -898,6 +972,7 @@ function loadVault(vaultRoot: string): {
     const referenced = new Set<number>();
     const blocks: WritingBlock[] = draft.blocks.map((block, index) => {
       const field = `body[${index}]`;
+      if (block.type === "image") return block;
       if (block.type === "list") {
         return {
           type: "list",

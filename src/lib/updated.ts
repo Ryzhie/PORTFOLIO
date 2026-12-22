@@ -37,9 +37,26 @@ const ROUTE_FILES: Record<RoutePath, readonly string[]> = {
   "/links": ["src/app/links/page.tsx", "src/content/site.ts"],
 };
 
+/**
+ * Vault folders whose notes are the copy for a route. Every markdown file under
+ * the folder counts, so a new note moves the route without editing this table.
+ */
+const VAULT_ROUTES: Partial<Record<RoutePath | "/explorations", string>> = {
+  "/writing": "vault/writing/",
+  "/library": "vault/library/",
+  "/explorations": "vault/explorations/",
+};
+
 /** The day a route's copy last changed, or undefined where git could not say. */
 export function routeRevised(path: RoutePath): string | undefined {
-  return newestDay(...ROUTE_FILES[path].map((file) => fileDates[file]));
+  const prefix = VAULT_ROUTES[path];
+  const vaultFiles = prefix
+    ? Object.keys(fileDates).filter((file) => file.startsWith(prefix))
+    : [];
+  return newestDay(
+    ...ROUTE_FILES[path].map((file) => fileDates[file]),
+    ...vaultFiles.map((file) => fileDates[file]),
+  );
 }
 
 /** The day the project register last changed. Datable to the file, not a record. */

@@ -156,6 +156,27 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
               </ul>
             );
 
+          case "image":
+            return (
+              <figure key={i} className="my-8">
+                <img
+                  src={block.src}
+                  alt={block.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full rounded-card border border-rule"
+                />
+                {block.alt ? (
+                  <figcaption
+                    dir="auto"
+                    className="mt-2 wrap-long text-caption text-ink-muted"
+                  >
+                    {block.alt}
+                  </figcaption>
+                ) : null}
+              </figure>
+            );
+
           default:
             return null;
         }

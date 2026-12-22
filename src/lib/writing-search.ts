@@ -68,7 +68,9 @@ function blockText(entry: WritingEntry): string {
   const parts: string[] = [];
   for (const block of entry.body) {
     if (block.type === "list") parts.push(...block.items);
-    else if (block.type === "quote" && block.attribution) {
+    else if (block.type === "image") {
+      if (block.alt) parts.push(block.alt);
+    } else if (block.type === "quote" && block.attribution) {
       parts.push(`${block.text} ${block.attribution}`);
     } else parts.push(block.text);
   }
