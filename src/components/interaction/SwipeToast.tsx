@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Check, X } from "lucide-react";
 import "./SwipeToast.css";
 
@@ -13,7 +12,11 @@ export interface ToastProps {
   onClose: (id: number) => void;
 }
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+/* A spring back to rest, as the oscillator the framer-motion build asked for:
+   `duration 0.5, bounce 0.2` at unit mass is ω ≈ 12.6 rad/s, so k ≈ 158 and
+   c = 2ω(1 − bounce) ≈ 20. Integrated per frame and stopped at rest. */
+const SPRING = { stiffness: 158, damping: 20, mass: 1 };
+const REST = 0.4;
 const FLICK = 0.11;
 const DEAD_ZONE = 3;
 const RESIST = 24;
@@ -23,7 +26,7 @@ const BURN = [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }];
 const rubberband = (over: number, dim: number) => (over * dim * 0.55) / (dim + 0.55 * Math.abs(over));
 
 export function SwipeToast({ id, title, description, duration, onClose }: ToastProps) {
-  const reduce = useReducedMotion();
+  const reduce = useRef(false);
   const [phase, setPhase] = useState<"open" | "closing">("open");
   const [instant, setInstant] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -35,12 +38,45 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const leaving = useRef(false);
 
-  const y = useMotionValue(0);
-  const fade = useMotionValue(1);
-  const transform = useTransform(y, (v) => `translateY(${v}px)`);
+  /* The card's y position lives in a ref, not in React state: it is written
+     straight to the element so a drag never re-renders the toast. */
+  const dy = useRef({ value: 0, velocity: 0 });
+  const frame = useRef(0);
+
+  const paint = () => {
+    if (card.current) card.current.style.transform = `translateY(${dy.current.value}px)`;
+  };
+
+  const glide = () => {
+    if (frame.current) return;
+    if (reduce.current) {
+      dy.current = { value: 0, velocity: 0 };
+      paint();
+      return;
+    }
+    let last = performance.now();
+    const loop = (now: number) => {
+      frame.current = 0;
+      const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      const s = dy.current;
+      s.velocity += ((-SPRING.stiffness * s.value - SPRING.damping * s.velocity) / SPRING.mass) * dt;
+      s.value += s.velocity * dt;
+      if (Math.abs(s.value) < REST && Math.abs(s.velocity) < REST * 10) {
+        dy.current = { value: 0, velocity: 0 };
+        paint();
+        return;
+      }
+      paint();
+      frame.current = requestAnimationFrame(loop);
+    };
+    frame.current = requestAnimationFrame(loop);
+  };
 
   useEffect(() => {
+    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(frame.current);
   }, []);
 
   const syncFuse = () => {
@@ -59,9 +95,6 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
     const now = why === "escape";
     setInstant(now);
     setPhase("closing");
-    // The card's opacity is a motion value, so the exit fade has to be driven
-    // here; CSS cannot override an inline style.
-    animate(fade, 0, { duration: now ? 0 : 0.22, ease: EASE_OUT });
     clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(() => onClose(id), now ? 0 : EXIT * 380 + 60);
   };
@@ -105,7 +138,8 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
     } catch {
       // pointer capture is a nicety; the drag still works without it
     }
-    y.stop();
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
     drag.current = { id: event.pointerId, startY: event.clientY, grab: null, moved: false, hist: [[performance.now(), 0]] };
     flags.current.interacting = true;
     syncFuse();
@@ -116,12 +150,13 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
     if (!d || d.id !== event.pointerId) return;
     if (d.grab === null) {
       if (Math.abs(event.clientY - d.startY) < DEAD_ZONE) return;
-      d.grab = event.clientY - y.get();
+      d.grab = event.clientY - dy.current.value;
       if (card.current) card.current.dataset.swiping = "";
     }
     const raw = event.clientY - d.grab;
     const next = raw >= 0 ? raw : rubberband(raw, RESIST);
-    y.set(next);
+    dy.current = { value: next, velocity: 0 };
+    paint();
     d.moved = true;
     d.hist.push([performance.now(), next]);
     if (d.hist.length > 4) d.hist.shift();
@@ -141,14 +176,17 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
     const [t0, y0] = d.hist[0];
     const [t1, y1] = d.hist[d.hist.length - 1];
     const v = performance.now() - t1 > 100 ? 0 : (y1 - y0) / Math.max(1, t1 - t0);
-    const dyv = y.get();
+    const dyv = dy.current.value;
     if (event.type === "pointerup" && dyv > 0 && (v > FLICK || (dyv >= 40 && v >= 0))) {
-      y.set(dyv + (card.current?.offsetHeight ?? 80));
+      dy.current = { value: dyv + (card.current?.offsetHeight ?? 80), velocity: 0 };
+      paint();
       close("swipe");
       return;
     }
     if (d.moved) {
-      animate(y, 0, reduce ? { duration: 0.2, ease: EASE_OUT } : { type: "spring", duration: 0.5, bounce: 0.2, velocity: v * 1000 });
+      // The flick's own velocity seeds the return, so a hard throw overshoots.
+      dy.current.velocity = reduce.current ? 0 : v * 1000;
+      glide();
     }
     syncFuse();
   };
@@ -161,13 +199,12 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
       className="st-shell group pointer-events-auto"
     >
       <div className="min-h-0 overflow-hidden">
-        <motion.div
+        <div
           ref={card}
           role="status"
           aria-live="polite"
           aria-atomic="true"
           tabIndex={0}
-          style={{ transform, opacity: fade }}
           translate="no"
           onPointerDown={onDown}
           onPointerMove={onMove}
@@ -225,7 +262,7 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
             aria-hidden="true"
             className="pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-accent"
           />
-        </motion.div>
+        </div>
       </div>
     </div>
   );
