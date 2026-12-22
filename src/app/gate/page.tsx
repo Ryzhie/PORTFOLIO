@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function GatePage() {
   return (
-    <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
+    <div className="gate-page mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
       <h1 className="display max-w-brief text-display text-ink">
         The access component, running on its own page.
       </h1>
@@ -36,7 +36,7 @@ export default function GatePage() {
         description of one.
       </p>
 
-      <div className="mt-16">
+      <div className="gate-door mt-16">
         <Suspense fallback={<CodeSlots />}>
           <Door />
         </Suspense>

@@ -130,3 +130,16 @@
     animation: none;
   }
 }
+
+/* With the keyboard up the visible area is about 500px, and the six slots sat
+   on its bottom edge with the focus ring cut off. A short viewport closes the
+   air above the field so the slots, the message and the button all clear the
+   keyboard without the page having to scroll. */
+@media (max-height: 700px) {
+  .gate-page {
+    padding-top: 24px;
+  }
+  .gate-door {
+    margin-top: 24px;
+  }
+}
