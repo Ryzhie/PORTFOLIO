@@ -37,7 +37,10 @@ export function ClickSpark() {
 
     let raf = 0;
     const duration = 360;
-    const sparkColor = theme === "dark" ? "#EB573D" : "#E8231A";
+    const sparkColor =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--color-signal")
+        .trim() || "currentColor";
 
     const render = (now: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -95,7 +98,7 @@ export function ClickSpark() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[70]"
+      className="pointer-events-none fixed inset-0 z-50"
     />
   );
 }

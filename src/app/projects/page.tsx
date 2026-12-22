@@ -10,16 +10,14 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10 md:py-16 space-y-10">
-      <header className="space-y-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
-          Archive
-        </p>
-        <h1 className="font-serif text-5xl text-ink">Projects</h1>
-        <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
+    <div className="mx-auto max-w-rail space-y-8 px-4 py-16 md:px-8 ed3-rail">
+      <header className="space-y-4">
+        <h1 className="display text-display text-ink">Projects</h1>
+        <p className="max-w-measure text-small text-ink-secondary">
           A structured archive of practical work and investigations, clearly
           distinguished by status (completed, ongoing, experimental, planned).
-          Each entry says how far it actually got. Experiments are labelled as experiments.
+          Each entry says how far it actually got. Experiments are labelled as
+          experiments.
         </p>
       </header>
 

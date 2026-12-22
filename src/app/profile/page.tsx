@@ -6,22 +6,17 @@ import { SpotlightCard } from "@/components/bits/SpotlightCard";
 import { ThermalSlip } from "@/components/bits/ThermalSlip";
 
 export const metadata: Metadata = {
-  title: "Rishi Patel — Profile",
+  title: "Rishi Patel — CV",
   description:
-    "Formal professional profile of Rishi Patel: education, experience, skills, and career aspirations.",
+    "Formal record of Rishi Patel: education, experience, skills, and career aspirations.",
 };
 
 export default function ProfilePage() {
   return (
-    <div className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10 md:py-16 space-y-14">
-      <header className="space-y-4 rule-b pb-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted">
-          Professional record · {profileData.location}
-        </p>
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h1 className="display text-[clamp(2.6rem,6vw,4rem)] text-ink">{profileData.name}</h1>
-        </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+    <div className="mx-auto max-w-rail space-y-16 px-4 py-16 md:px-8 ed3-rail">
+      <header className="space-y-4 border-b border-rule pb-8">
+        <h1 className="display text-display text-ink">{profileData.name}</h1>
+        <p className="max-w-measure text-small text-ink-secondary">
           {profileData.headline}{" "}
           <span className="text-ink-muted">
             (Formal layer of{" "}
@@ -31,49 +26,45 @@ export default function ProfilePage() {
             .)
           </span>
         </p>
+        <p className="text-caption text-ink-muted">{profileData.location}</p>
       </header>
 
-      {/* Education — Perforated Tickets */}
-      <section className="space-y-5">
-        <h2 className="text-lg font-semibold text-ink">Education</h2>
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className="ticket-card p-6 space-y-4">
-            <div className="flex items-start justify-between gap-2 border-b border-dashed border-rule-strong pb-3">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
-                  {profileData.education.current.stage}
-                </p>
-                <h3 className="mt-1 font-serif text-2xl text-ink">
-                  {profileData.education.current.institution}
-                </h3>
-              </div>
-              <span className="font-mono text-[10px] text-ink-muted border border-rule px-1.5 py-0.5">
-                YR 12
-              </span>
+      {/* Education — perforated record cards */}
+      <section className="space-y-4">
+        <h2 className="text-heading text-ink">Education</h2>
+        <div className="grid gap-8 sm:grid-cols-2">
+          <div className="ticket-card space-y-4 p-8">
+            <div className="space-y-2 border-b border-dashed border-rule-strong pb-4">
+              <p className="text-caption text-ink-muted">
+                {profileData.education.current.stage}
+              </p>
+              <h3 className="text-title text-ink">
+                {profileData.education.current.institution}
+              </h3>
             </div>
-            <ul className="space-y-1.5 text-xs text-ink-secondary">
+            <ul className="space-y-2 text-small text-ink-secondary">
               {profileData.education.current.subjects.map((sub) => (
-                <li key={sub} className="flex items-center gap-2">
-                  <span className="h-1 w-1 rounded-full bg-accent" />
-                  {sub}
-                </li>
+                <li key={sub}>{sub}</li>
               ))}
             </ul>
           </div>
 
-          <div className="ticket-card p-6 space-y-4">
-            <div className="border-b border-dashed border-rule-strong pb-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                GCSE Results Record
+          <div className="ticket-card space-y-4 p-8">
+            <div className="space-y-2 border-b border-dashed border-rule-strong pb-4">
+              <p className="text-caption text-ink-muted">
+                GCSE results record
               </p>
-              <p className="mt-1 text-[11px] text-ink-muted">
+              <p className="text-small text-ink-muted">
                 {profileData.education.gcseNote}
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <div className="grid gap-x-4 gap-y-2 text-small sm:grid-cols-2">
               {profileData.education.gcses.map((g) => (
-                <div key={g.subject} className="flex items-baseline justify-between gap-1 text-ink-secondary">
-                  <span className="truncate">{g.subject}</span>
+                <div
+                  key={g.subject}
+                  className="flex items-baseline justify-between gap-2 text-ink-secondary"
+                >
+                  <span>{g.subject}</span>
                   <span className="font-mono text-ink">{g.grade}</span>
                 </div>
               ))}
@@ -83,9 +74,9 @@ export default function ProfilePage() {
       </section>
 
       {/* Experience */}
-      <section className="space-y-4 rule-t pt-10">
-        <h2 className="text-lg font-semibold text-ink">Experience</h2>
-        <div className="rule-t rule-b">
+      <section className="space-y-4">
+        <h2 className="text-heading text-ink">Experience</h2>
+        <div className="border-t border-b border-rule">
           {profileData.experience.map((exp, idx) => (
             <AccordionRow
               key={exp.organisation}
@@ -94,12 +85,9 @@ export default function ProfilePage() {
               meta={exp.period}
               defaultOpen={idx < 2}
             >
-              <ul className="space-y-1.5">
+              <ul className="list-disc space-y-2 pl-4">
                 {exp.points.map((pt, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="mt-2 h-1 w-1 rounded-full bg-accent shrink-0" />
-                    <span>{pt}</span>
-                  </li>
+                  <li key={i}>{pt}</li>
                 ))}
               </ul>
             </AccordionRow>
@@ -108,23 +96,23 @@ export default function ProfilePage() {
       </section>
 
       {/* Skills */}
-      <section className="space-y-4 rule-t pt-10">
-        <div>
-          <h2 className="text-lg font-semibold text-ink">Skills &amp; Exposure</h2>
-          <p className="text-xs text-ink-muted mt-1">
-            Grouped honestly to separate regular hands-on use from active curiosity.
+      <section className="space-y-4">
+        <div className="space-y-2">
+          <h2 className="text-heading text-ink">Skills &amp; Exposure</h2>
+          <p className="max-w-measure text-small text-ink-muted">
+            Grouped honestly to separate regular hands-on use from active
+            curiosity.
           </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-3">
           {profileData.skillGroups.map((group) => (
-            <SpotlightCard key={group.level} className="rule-all bg-surface p-5 space-y-3">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
-                {group.level}
-              </h3>
-              <p className="text-[11px] text-ink-muted leading-relaxed">
-                {group.description}
-              </p>
-              <ul className="space-y-1.5 pt-2 rule-t text-xs text-ink-secondary">
+            <SpotlightCard
+              key={group.level}
+              className="rule-all bg-surface space-y-4 p-4"
+            >
+              <h3 className="text-small font-medium text-ink">{group.level}</h3>
+              <p className="text-small text-ink-muted">{group.description}</p>
+              <ul className="space-y-2 border-t border-rule pt-4 text-small text-ink-secondary">
                 {group.items.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -135,18 +123,23 @@ export default function ProfilePage() {
       </section>
 
       {/* Aspirations */}
-      <section className="space-y-4 rule-t pt-10">
-        <h2 className="text-lg font-semibold text-ink">Career Interests &amp; Pathways</h2>
-        <div className="flex flex-wrap gap-2">
+      <section className="space-y-4">
+        <h2 className="text-heading text-ink">
+          Career Interests &amp; Pathways
+        </h2>
+        <ul className="flex flex-wrap gap-2">
           {profileData.aspirations.map((area) => (
-            <span key={area} className="rule-all bg-surface px-3 py-1.5 text-xs text-ink-secondary">
+            <li
+              key={area}
+              className="rule-all bg-surface px-4 py-2 text-small text-ink-secondary"
+            >
               {area}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section className="rule-t pt-10">
+      <section className="border-t border-rule pt-8">
         <ThermalSlip />
       </section>
     </div>

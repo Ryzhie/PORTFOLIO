@@ -24,7 +24,7 @@ export const profileData = {
       ],
     },
     gcseNote:
-      "Preliminary results record — confirm against original certificates before final publication.",
+      "Results as recorded by the school. Certificates are being audited.",
     gcses: [
       { subject: "Mathematics", grade: "9" },
       { subject: "Physics", grade: "9" },

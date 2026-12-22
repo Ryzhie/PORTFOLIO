@@ -4,7 +4,6 @@
  */
 
 export const aboutModule = {
-  eyebrow: "01 / Identity",
   title: "What RYZHE is",
   pronunciation: "pronounced “rise”",
   paragraphs: [
@@ -33,7 +32,6 @@ export const aboutModule = {
 } as const;
 
 export const interestsModule = {
-  eyebrow: "02 / Beyond Formal Work",
   title: "Interests & Exploration",
   note: "Interests are listed honestly—being curious about a subject does not automatically mean claiming it as a professional skill.",
   groups: [
@@ -58,7 +56,7 @@ export const interestsModule = {
     {
       name: "Benchmarks & Play",
       items: [
-        "Rubik’s Cube (15.876s personal best · typically sub-30s on 3×3)",
+        "Rubik’s Cube (15.876s personal best, typically sub-30s on 3×3)",
         "Cross-disciplinary reading",
       ],
     },
@@ -66,7 +64,6 @@ export const interestsModule = {
 } as const;
 
 export const nowModule = {
-  eyebrow: "03 / Living Snapshot",
   title: "Now",
   updated: "Reviewed December 2026",
   items: [

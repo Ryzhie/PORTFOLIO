@@ -32,6 +32,11 @@ const BURST_SECONDS = 1.2;
 const HOLD = 1.6;
 const INTRO_MS = 1100;
 
+const readToken = name => {
+  if (typeof window === 'undefined') return '';
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+};
+
 const hexToRgb = hex => {
   let h = String(hex || '').replace('#', '');
   if (h.length === 3) h = h.replace(/./g, c => c + c);
@@ -375,14 +380,14 @@ const DitherVeil = ({
   pixelSize = 2,
   levels = 2,
   palette = 'duotone',
-  inkColor = '#120f17',
-  paperColor = '#f4f1ea',
+  inkColor = null,
+  paperColor = null,
   contrast = 1.15,
   brightness = 0,
   revealRadius = 200,
   softness = 0.6,
   linger = 1,
-  rimColor = '#a78bfa',
+  rimColor = null,
   rim = 0,
   reverse = false,
   wander = false,
@@ -395,20 +400,21 @@ const DitherVeil = ({
   const wakeRef = useRef(() => {});
 
   useEffect(() => {
+    /* Colours come from the token file, never from a literal here. */
     settingsRef.current = {
       fit,
       pattern,
       pixelSize,
       levels,
       palette,
-      inkColor,
-      paperColor,
+      inkColor: inkColor ?? readToken('--bg-canvas'),
+      paperColor: paperColor ?? readToken('--color-signal'),
       contrast,
       brightness,
       revealRadius,
       softness,
       linger,
-      rimColor,
+      rimColor: rimColor ?? readToken('--accent-data'),
       rim,
       reverse,
       wander,
@@ -419,7 +425,6 @@ const DitherVeil = ({
 
   useEffect(() => {
     const container = containerRef.current;
-    console.log('[DV] effect', !!container);
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

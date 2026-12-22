@@ -4,13 +4,20 @@ export const siteConfig = {
   owner: "Rishi Patel",
   tagline: "Curiosity across disciplines, documented as it evolves.",
   location: "United Kingdom",
-  stage: "Year 12 Student · Sixth Form",
+  stage: "Year 12 student, Sixth Form",
+  // Three destinations. The wordmark carries the index; the CV is the record.
   nav: [
-    { href: "/", label: "Index" },
     { href: "/projects", label: "Projects" },
     { href: "/writing", label: "Writing" },
-    { href: "/profile", label: "Profile" },
-    { href: "/about", label: "About" },
+    { href: "/profile", label: "CV" },
+  ],
+  // The complete map, kept in the footer where an index belongs.
+  allPages: [
+    { href: "/", label: "Home" },
+    { href: "/projects", label: "Projects" },
+    { href: "/writing", label: "Writing" },
+    { href: "/profile", label: "CV" },
+    { href: "/about", label: "About RYZHE" },
   ],
   links: [
     {

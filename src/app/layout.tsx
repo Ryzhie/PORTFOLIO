@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: {
     default: "RYZHE — Rishi Patel",
-    template: "%s · RYZHE",
+    template: "%s — RYZHE",
   },
   description:
     "RYZHE (pronounced 'rise') is Rishi Patel's living archive — a running record of what he is building, reading, measuring and trying to understand across engineering, computing, physics and mathematics.",
@@ -46,7 +46,7 @@ export default function RootLayout({
           <ExperienceSettingsProvider>
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[80] focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-ink focus:rule-all"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-surface focus:px-4 focus:py-2 focus:text-small focus:text-ink focus:rule-all"
             >
               Skip to main content
             </a>

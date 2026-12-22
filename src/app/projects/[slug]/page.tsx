@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getProjectBySlug, projects } from "@/content/projects";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CrosshairFrame } from "@/components/bits/CrosshairFrame";
@@ -22,100 +21,92 @@ export default async function ProjectDetailPage({
   }
 
   return (
-    <article className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10 md:py-16 space-y-10">
+    <article className="mx-auto max-w-rail space-y-8 px-4 py-16 md:px-8 ed3-rail">
       <Link
         href="/projects"
-        className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-accent"
+        className="inline-block text-small text-ink-muted transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to archive
+        Back to projects
       </Link>
 
-      <CrosshairFrame label={project.pendingDisclosure ? "Pending Disclosure" : project.category}>
-        <header className="bg-surface p-7 space-y-5">
+      <CrosshairFrame label={project.category}>
+        <header className="space-y-4 bg-surface p-8">
           <div className="flex flex-wrap items-center gap-4">
-            <span className="font-mono text-xs text-ink-muted">
-              #{project.index}
-            </span>
             <StatusBadge status={project.status} />
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
-              {project.category} · {project.year}
+            <span className="text-caption text-ink-muted">
+              {project.category}, {project.year}
             </span>
           </div>
 
-          <h1 className="font-serif text-5xl text-ink">{project.title}</h1>
-          <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
+          <h1 className="display text-display text-ink">{project.title}</h1>
+          <p className="max-w-measure text-body text-ink-secondary">
             {project.summary}
           </p>
         </header>
       </CrosshairFrame>
 
-      <div className="space-y-8 text-sm leading-relaxed text-ink-secondary">
+      <div className="space-y-8 text-body text-ink-secondary">
         {project.overview && (
           <section className="space-y-2">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-              Overview
-            </h2>
-            <p className="max-w-2xl">{project.overview}</p>
+            <h2 className="text-body font-medium text-ink">Overview</h2>
+            <p className="max-w-measure">{project.overview}</p>
           </section>
         )}
 
         {project.motivation && (
-          <section className="space-y-2 rule-t pt-6">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+          <section className="space-y-2 border-t border-rule pt-8">
+            <h2 className="text-body font-medium text-ink">
               Question &amp; Motivation
             </h2>
-            <p className="max-w-2xl text-ink-muted italic">{project.motivation}</p>
+            <p className="max-w-measure text-ink-muted">{project.motivation}</p>
           </section>
         )}
 
         {project.decisions && (
-          <section className="space-y-2 rule-t pt-6">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+          <section className="space-y-2 border-t border-rule pt-8">
+            <h2 className="text-body font-medium text-ink">
               Design &amp; Technical Decisions
             </h2>
-            <ul className="space-y-1.5 text-ink-muted italic">
+            <ul className="max-w-measure list-disc space-y-2 pl-4 text-ink-muted">
               {project.decisions.map((item, i) => (
-                <li key={i}>• {item}</li>
+                <li key={i}>{item}</li>
               ))}
             </ul>
           </section>
         )}
 
         {project.challenges && (
-          <section className="space-y-2 rule-t pt-6">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+          <section className="space-y-2 border-t border-rule pt-8">
+            <h2 className="text-body font-medium text-ink">
               Challenges &amp; Limitations
             </h2>
-            <ul className="space-y-1.5 text-ink-muted italic">
+            <ul className="max-w-measure list-disc space-y-2 pl-4 text-ink-muted">
               {project.challenges.map((item, i) => (
-                <li key={i}>• {item}</li>
+                <li key={i}>{item}</li>
               ))}
             </ul>
           </section>
         )}
 
         {project.lessons && (
-          <section className="space-y-2 rule-t pt-6">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-              Lessons Learned
-            </h2>
-            <ul className="space-y-1.5 text-ink-muted italic">
+          <section className="space-y-2 border-t border-rule pt-8">
+            <h2 className="text-body font-medium text-ink">Lessons Learned</h2>
+            <ul className="max-w-measure list-disc space-y-2 pl-4 text-ink-muted">
               {project.lessons.map((item, i) => (
-                <li key={i}>• {item}</li>
+                <li key={i}>{item}</li>
               ))}
             </ul>
           </section>
         )}
 
         {project.nextSteps && (
-          <section className="space-y-2 rule-t pt-6">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+          <section className="space-y-2 border-t border-rule pt-8">
+            <h2 className="text-body font-medium text-ink">
               Future Development
             </h2>
-            <ul className="space-y-1.5 text-ink-muted italic">
+            <ul className="max-w-measure list-disc space-y-2 pl-4 text-ink-muted">
               {project.nextSteps.map((item, i) => (
-                <li key={i}>• {item}</li>
+                <li key={i}>{item}</li>
               ))}
             </ul>
           </section>

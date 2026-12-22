@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import {
   projectCategories,
   projectStatuses,
@@ -23,13 +22,11 @@ export function ProjectsFilterClient({ items }: { items: ProjectEntry[] }) {
   });
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {/* Controls */}
-      <div className="space-y-5 rule-t rule-b py-6">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted w-20">
-            Area
-          </span>
+      <div className="space-y-4 border-t border-b border-rule py-4">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+          <span className="w-16 text-caption text-ink-muted">Area</span>
           <div className="flex flex-wrap gap-2">
             {projectCategories.map((cat) => {
               const active = category === cat;
@@ -38,10 +35,11 @@ export function ProjectsFilterClient({ items }: { items: ProjectEntry[] }) {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-3 py-1 text-xs transition-colors ${
+                  aria-pressed={active}
+                  className={`rounded-card px-4 py-1 text-small transition-colors ${
                     active
-                      ? "bg-ink text-canvas font-medium"
-                      : "rule-all text-ink-secondary hover:text-ink hover:border-ink-muted"
+                      ? "bg-ink text-canvas"
+                      : "rule-all text-ink-secondary hover:border-ink-muted hover:text-ink"
                   }`}
                 >
                   {cat}
@@ -51,10 +49,8 @@ export function ProjectsFilterClient({ items }: { items: ProjectEntry[] }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted w-20">
-            Status
-          </span>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+          <span className="w-16 text-caption text-ink-muted">Status</span>
           <div className="flex flex-wrap gap-2">
             {projectStatuses.map((st) => {
               const active = status === st;
@@ -63,13 +59,14 @@ export function ProjectsFilterClient({ items }: { items: ProjectEntry[] }) {
                   key={st}
                   type="button"
                   onClick={() => setStatus(st)}
-                  className={`px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
+                  aria-pressed={active}
+                  className={`rounded-card px-4 py-1 text-small transition-colors ${
                     active
-                      ? "bg-accent text-canvas font-medium"
-                      : "rule-all text-ink-secondary hover:text-ink hover:border-ink-muted"
+                      ? "bg-ink text-canvas"
+                      : "rule-all text-ink-secondary hover:border-ink-muted hover:text-ink"
                   }`}
                 >
-                  {st}
+                  {st.charAt(0).toUpperCase() + st.slice(1)}
                 </button>
               );
             })}
@@ -79,37 +76,33 @@ export function ProjectsFilterClient({ items }: { items: ProjectEntry[] }) {
 
       {/* Results */}
       {filtered.length === 0 ? (
-        <div className="rule-all bg-surface/50 p-10 text-center space-y-2">
-          <p className="font-serif text-2xl text-ink">No projects match these filters.</p>
-          <p className="text-sm text-ink-muted">
-            New entries can be added cleanly in <code className="font-mono text-xs text-ink-secondary">src/content/projects.ts</code>.
+        <div className="space-y-2 border-t border-rule py-16">
+          <p className="text-title text-ink">Nothing matches both filters.</p>
+          <p className="text-small text-ink-muted">
+            Clear one and the archive comes back.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-rule rule-b">
+        <div className="divide-y divide-rule border-b border-rule">
           {filtered.map((project) => (
             <Link
               key={project.slug}
               href={`/projects/${project.slug}`}
-              className="group grid gap-4 py-8 transition-colors hover:bg-surface/40 px-2 md:grid-cols-12 md:items-center"
+              className="group grid gap-4 px-2 py-8 transition-colors hover:bg-hover md:grid-cols-12 md:items-baseline"
             >
-              <div className="md:col-span-1 font-mono text-xs text-ink-muted">
-                {project.index}
-              </div>
               <div className="md:col-span-4">
-                <h2 className="font-serif text-3xl text-ink group-hover:text-accent transition-colors">
+                <h2 className="text-title text-ink transition-colors group-hover:text-accent">
                   {project.title}
                 </h2>
-                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
-                  {project.category} · {project.year}
+                <p className="mt-2 text-caption text-ink-muted">
+                  {project.category}, {project.year}
                 </p>
               </div>
-              <div className="md:col-span-4 text-sm leading-relaxed text-ink-secondary">
+              <div className="text-small text-ink-secondary md:col-span-5">
                 {project.summary}
               </div>
-              <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-5">
+              <div className="flex items-center justify-between gap-4 md:col-span-3 md:justify-end">
                 <StatusBadge status={project.status} />
-                <ArrowUpRight className="h-4 w-4 text-ink-muted group-hover:text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </Link>
           ))}

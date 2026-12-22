@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getWritingBySlug, writingEntries } from "@/content/writing";
 import { ScrollRuler } from "@/components/bits/ScrollRuler";
 
@@ -20,6 +19,13 @@ export default async function WritingDetailPage({
     notFound();
   }
 
+  const meta = [
+    entry.kind === "article" ? "Long-form article" : "Note",
+    entry.topic,
+    entry.date,
+    entry.readingTime,
+  ].filter(Boolean);
+
   return (
     <div className="relative">
       <ScrollRuler
@@ -31,39 +37,22 @@ export default async function WritingDetailPage({
             : []),
         ]}
       />
-      <article className="mx-auto max-w-[820px] ed3-rail px-6 py-12 md:px-10 md:py-16 space-y-10">
+      <article className="mx-auto max-w-rail space-y-8 px-4 py-16 md:px-8 ed3-rail">
         <Link
           href="/writing"
-          className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-accent"
+          className="inline-block text-small text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
           Back to writing
         </Link>
 
-        <header id="article-header" className="scroll-mt-24 space-y-4 rule-b pb-8">
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-            <span className="text-accent">
-              {entry.kind === "article" ? "Long-form Article" : "Note / Observation"}
-            </span>
-            <span>·</span>
-            <span>{entry.topic}</span>
-            <span>·</span>
-            <span>{entry.date}</span>
-            {entry.readingTime && (
-              <>
-                <span>·</span>
-                <span>{entry.readingTime}</span>
-              </>
-            )}
-          </div>
-          <h1 className="font-serif text-4xl leading-tight text-ink md:text-5xl">
-            {entry.title}
-          </h1>
+        <header id="article-header" className="scroll-mt-32 space-y-4 border-b border-rule pb-8">
+          <p className="text-caption text-ink-muted">{meta.join(", ")}</p>
+          <h1 className="display text-display text-ink">{entry.title}</h1>
         </header>
 
         <div
           id="article-body"
-          className="scroll-mt-24 max-w-[65ch] space-y-6 text-base leading-[1.82] text-ink-secondary"
+          className="max-w-measure scroll-mt-32 space-y-4 text-body text-ink-secondary"
         >
           {entry.body.map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
@@ -73,12 +62,10 @@ export default async function WritingDetailPage({
         {entry.references && entry.references.length > 0 && (
           <section
             id="article-refs"
-            className="scroll-mt-24 rule-t pt-8 space-y-3"
+            className="scroll-mt-32 space-y-2 border-t border-rule pt-8"
           >
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-              References
-            </h2>
-            <ul className="space-y-2 text-sm text-ink-muted">
+            <h2 className="text-body font-medium text-ink">References</h2>
+            <ul className="space-y-2 text-small text-ink-muted">
               {entry.references.map((ref, i) => (
                 <li key={i}>{ref}</li>
               ))}
