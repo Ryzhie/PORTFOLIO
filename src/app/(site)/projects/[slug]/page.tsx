@@ -5,6 +5,7 @@ import { projectMetadata } from "@/content/site";
 import { WarmTooltipGroup } from "@/components/projects/reactbits/WarmTooltip";
 import { StatusLevel } from "@/components/projects/StatusLevel";
 import { WhatIHave } from "@/components/projects/WhatIHave";
+import { ProgressBand } from "@/components/projects/ProgressBand";
 import { RecordSections } from "@/components/projects/RecordSections";
 
 export async function generateMetadata({
@@ -95,7 +96,11 @@ export default async function ProjectDetailPage({
         </header>
       </div>
 
-      <WhatIHave entry={project} />
+      {project.progress ? (
+        <ProgressBand entry={project} />
+      ) : (
+        <WhatIHave entry={project} />
+      )}
 
       <WarmTooltipGroup>
         <div className="mt-8 md:mt-16">
