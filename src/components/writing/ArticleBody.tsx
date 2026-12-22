@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { WritingBlock } from "@/content/writing";
 
 export function headingId(text: string): string {
@@ -9,13 +10,46 @@ export function headingId(text: string): string {
 }
 
 /**
+ * Renders `[label](href)` links. The vault loader turns `[[note]]` wikilinks
+ * into this form after checking the target exists, so a link in the body is
+ * always a resolved route or an explicit URL the author typed.
+ */
+function renderLinks(text: string, keyPrefix: string): ReactNode {
+  return text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
+    const match = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (!match) return part;
+    const [, label, href] = match;
+    const className =
+      "underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
+    if (href.startsWith("/")) {
+      return (
+        <Link key={`${keyPrefix}-link-${i}`} href={href} className={className}>
+          {label}
+        </Link>
+      );
+    }
+    return (
+      <a
+        key={`${keyPrefix}-link-${i}`}
+        href={href}
+        rel="noreferrer"
+        target="_blank"
+        className={className}
+      >
+        {label}
+      </a>
+    );
+  });
+}
+
+/**
  * Renders `[^n]` as a superscript link to the matching endnote. The first
  * reference to a note carries the anchor the note links back to.
  */
 function renderInline(text: string, seen: Set<number>): ReactNode {
   return text.split(/(\[\^\d+\])/g).map((part, i) => {
     const match = /^\[\^(\d+)\]$/.exec(part);
-    if (!match) return part;
+    if (!match) return renderLinks(part, `text-${i}`);
 
     const id = Number(match[1]);
     const isFirst = !seen.has(id);

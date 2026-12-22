@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  /* The vault is read from disk at build time and by the dynamic /writing
+     route at request time, so its markdown has to travel with the serverless
+     function. Without this, a deployed /writing would find an empty folder. */
+  outputFileTracingIncludes: {
+    "/**": ["./vault/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

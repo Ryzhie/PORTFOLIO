@@ -24,6 +24,8 @@
  * the components render nothing in their place rather than a placeholder.
  */
 
+import { loadBooks } from "./vault";
+
 export type BookLink = {
   /** The words on the link, describing the thing it opens. */
   label: string;
@@ -56,7 +58,8 @@ export const libraryPage = {
 } as const;
 
 /**
- * The shelf. Empty until Rishi sends the list — the page renders an honest
- * empty state at zero entries and the shelf itself at one or more.
+ * The shelf, read from `vault/library/*.md` at build time. Empty until Rishi
+ * sends the list — the page renders an honest empty state at zero entries and
+ * the shelf itself at one or more.
  */
-export const books: Book[] = [];
+export const books: Book[] = loadBooks();
