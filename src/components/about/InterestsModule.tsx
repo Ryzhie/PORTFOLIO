@@ -10,12 +10,9 @@ export function InterestsModule() {
     >
       <FadeIn className="md:col-span-4">
         <div>
-          <p className="font-mono text-caption tracking-wide text-accent">
-            {interestsModule.index}
-          </p>
           <h2
             id="interests-heading"
-            className="display mt-2 text-title text-ink sm:text-heading"
+            className="display text-title text-ink sm:text-heading"
           >
             {interestsModule.title}
           </h2>
@@ -30,7 +27,7 @@ export function InterestsModule() {
         <div className="grid gap-8 sm:grid-cols-3">
           {interestsModule.groups.map((group) => (
             <div key={group.name} className="border-t border-rule pt-4">
-              <h3 className="font-mono text-caption uppercase tracking-wide text-ink">
+              <h3 className="text-small text-ink">
                 {group.name}
               </h3>
               <ul className="mt-4 space-y-2">

@@ -1,0 +1,103 @@
+/* One scale, three calibrated bands, the skill's position on it. */
+
+.skill-row {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-rule);
+}
+
+@media (min-width: 640px) {
+  .skill-row {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: baseline;
+    gap: 32px;
+  }
+}
+
+.slosh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slosh-scale {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.slosh-scale::before,
+.slosh-scale::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-rule);
+}
+
+.slosh-scale::before {
+  left: 33.333%;
+}
+
+.slosh-scale::after {
+  left: 66.666%;
+}
+
+.slosh-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((var(--level) - 0.5) * 33.333%);
+  background: color-mix(in oklab, var(--text-ink) 22%, transparent);
+  transform-origin: left center;
+  animation: slosh 620ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+.slosh-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: calc((var(--level) - 0.5) * 33.333%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent-data);
+}
+
+.slosh-word {
+  flex: none;
+  width: 62px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+@keyframes slosh {
+  0% {
+    transform: scaleX(0);
+  }
+  62% {
+    transform: scaleX(1.05);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.slosh-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slosh-fill {
+    animation: none;
+  }
+}

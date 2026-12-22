@@ -6,27 +6,23 @@ import { AboutModule } from "@/components/about/AboutModule";
 import { InterestsModule } from "@/components/about/InterestsModule";
 import { NowModule } from "@/components/about/NowModule";
 import { ContactDock } from "@/components/about/ContactDock";
+import { ProfileCard } from "@/components/about/ProfileCard";
 
 export const metadata = metadataFor("/about");
 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-16">
-      {/* ── header ─────────────────────────────────────────── */}
-      <header>
-        <FadeIn>
-          <p className="font-mono text-caption uppercase tracking-wide text-ink-muted">
-            The wider identity · {aboutModule.pronunciation}
-          </p>
-        </FadeIn>
-        <FadeIn delay={0.05}>
-          <h1 className="display mt-4 text-mega text-ink">
-            RYZHE
-          </h1>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <div className="mt-8 grid gap-8 md:grid-cols-12">
-            <p className="max-w-brief text-small text-ink-secondary md:col-span-7">
+      <header className="grid gap-8 md:grid-cols-12 md:items-end md:gap-16">
+        <div className="md:col-span-7">
+          <FadeIn>
+            <h1 className="display text-mega text-ink">RYZHE</h1>
+            <p className="mt-2 text-small text-ink-muted">
+              {aboutModule.pronunciation}
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.05}>
+            <p className="mt-8 max-w-measure text-body text-ink-secondary">
               This is the identity layer: what the name carries, how the person
               behind it thinks, and what is currently being chased. The grades
               and the experience sit on{" "}
@@ -35,35 +31,32 @@ export default function AboutPage() {
               </Link>
               .
             </p>
-            <p className="font-mono text-caption text-ink-muted md:col-span-5 md:text-right">
-              Two layers, one person —
-              <br />
-              RYZHE here, Rishi Patel there.
-            </p>
-          </div>
-        </FadeIn>
-        <div
-          aria-hidden="true"
-          className="dither-grid mt-16 h-14 w-full border-y border-rule text-rule-strong"
-        />
+          </FadeIn>
+        </div>
+        <div className="md:col-span-5 md:pb-2">
+          <FadeIn delay={0.1}>
+            <ProfileCard
+              src="/portrait/halftone-800.webp"
+              srcSet="/portrait/halftone-800.webp 800w, /portrait/halftone-1600.webp 1600w"
+              alt="Illustrated portrait of Rishi, screened as a halftone plate in one ink."
+            />
+          </FadeIn>
+        </div>
       </header>
 
       <AboutModule />
       <InterestsModule />
       <NowModule />
 
-      {/* ── closing ────────────────────────────────────────── */}
       <FadeIn>
         <footer className="mt-16 border-t border-rule pt-8">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <p className="font-mono text-caption uppercase tracking-wide text-ink-muted">
-              RYZHE · living snapshot
-            </p>
+            <p className="text-small text-ink-muted">A living snapshot.</p>
             <Link
               href="/profile"
-              className="text-small text-ink-muted transition-colors hover:text-ink"
+              className="link-dotted text-small text-ink-secondary"
             >
-              The formal record — Rishi Patel
+              The formal record: Rishi Patel
             </Link>
           </div>
           <ContactDock />
