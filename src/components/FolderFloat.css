@@ -20,13 +20,17 @@
 }
 
 /* ── the folder itself ─────────────────────────────────────── */
+/* A folder is a silhouette, not a card: a tab, a crease where the pocket
+   folds, and sheets whose edges stand proud of the pocket. Value separation
+   and hairlines do the work a gradient used to do. */
 .ff-back {
   position: absolute;
   inset: 0;
   z-index: 0;
+  border: 1px solid var(--border-strong);
   border-radius: var(--ff-r);
-  background: var(--border-rule);
-  transform: perspective(600px) rotateX(8deg);
+  background: var(--bg-elevated);
+  transform: perspective(600px) rotateX(9deg);
   transform-origin: 50% 100%;
 }
 
@@ -35,23 +39,26 @@
   content: "";
   position: absolute;
   top: calc(-1 * var(--ff-tab));
-  left: 0;
+  left: -1px;
   height: calc(var(--ff-tab) + var(--ff-r));
-  width: 42%;
+  width: 46%;
+  border: 1px solid var(--border-strong);
+  border-bottom: 0;
   border-radius: var(--ff-r) var(--ff-r) 0 0;
-  background: inherit;
+  background: color-mix(in oklab, var(--text-ink) 6%, var(--bg-elevated));
 }
 
 /* ── the sheets inside ─────────────────────────────────────── */
 .ff-sheets {
   position: absolute;
-  top: 10%;
+  top: 8%;
   right: 8%;
   left: 8%;
   z-index: 1;
-  height: 50%;
+  height: 52%;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
-  background: var(--border-strong);
+  background: color-mix(in oklab, var(--text-ink) 11%, var(--bg-surface));
   transform: translateY(4px) rotate(-3deg);
   transition: transform var(--ff-close) var(--ff-ease-out);
 }
@@ -65,20 +72,20 @@
   content: "";
   position: absolute;
   inset: 0;
+  border: 1px solid var(--border-rule);
   border-radius: var(--radius-card);
-  background: var(--border-strong);
+  background: inherit;
   transform: translateY(5px) rotate(6deg);
 }
 
 .ff-sheets::after {
   content: "";
   position: absolute;
-  top: 16px;
-  left: 16px;
-  height: 3px;
-  width: 40%;
-  border-radius: var(--radius-card);
-  background: var(--bg-canvas);
+  top: 14px;
+  left: 14px;
+  height: 1px;
+  width: 44%;
+  background: var(--border-strong);
   transform: rotate(6deg);
 }
 
@@ -96,12 +103,24 @@
   justify-content: flex-end;
   gap: 4px;
   padding: 16px;
+  border: 1px solid var(--border-strong);
   border-radius: var(--ff-r);
   background: var(--bg-elevated);
   color: var(--text-ink);
   transform: perspective(600px) rotateX(calc(-1 * var(--ff-rest)));
   transform-origin: 50% 100%;
   transition: transform var(--ff-open) var(--ff-ease-out);
+}
+
+/* the crease where the pocket folds — the one line that says "folder" */
+.ff-front::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border-rule);
 }
 
 .ff[data-open] .ff-front {

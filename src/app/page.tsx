@@ -1,6 +1,5 @@
 import Link from "next/link";
 import DitherVeil from "@/components/bits/DitherVeil";
-import { FadeIn } from "@/components/FadeIn";
 import { metadataFor, siteConfig } from "@/content/site";
 import VariableProximity from "@/components/home/VariableProximity";
 import { Findings } from "@/components/home/Findings";
@@ -40,49 +39,43 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 hero-foot"
         />
 
-        <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-16 pt-32 md:px-8 md:pb-32">
-          <FadeIn delay={0.06}>
-            <h1 className="display text-mega text-ink">RYZHE</h1>
-          </FadeIn>
+        <div className="mx-auto flex min-h-svh max-w-page flex-col justify-center px-4 pb-32 pt-32 md:px-8">
+          <h1 className="display text-mega text-ink">RYZHE</h1>
 
-          <FadeIn delay={0.12}>
-            <p className="mt-4 max-w-measure text-body text-ink-secondary">
-              <span className="text-ink">Rishi Patel</span>{" "}
-              <VariableProximity
-                label="— Year 12 in Harrow, London. I study maths and physics, wire things that probably shouldn’t work, and write down what I find."
-                radius={110}
-                falloff="gaussian"
-                smoothing={0.24}
-                fromFontVariationSettings="'wght' 400"
-                toFontVariationSettings="'wght' 570"
-                fromColor="var(--text-secondary)"
-                toColor="var(--text-ink)"
-              />
-            </p>
-          </FadeIn>
+          <p className="mt-4 max-w-measure text-body text-ink-secondary">
+            <span className="text-ink">Rishi Patel</span>{" "}
+            <VariableProximity
+              label="— Year 12 in Harrow, London. I study maths and physics, wire things that probably shouldn’t work, and write down what I find."
+              radius={110}
+              falloff="gaussian"
+              smoothing={0.24}
+              fromFontVariationSettings="'wght' 400"
+              toFontVariationSettings="'wght' 570"
+              fromColor="var(--text-secondary)"
+              toColor="var(--text-ink)"
+            />
+          </p>
 
-          <FadeIn delay={0.12}>
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Link
-                href="/projects"
-                className="border-b border-ink pb-1 text-small text-ink transition-colors hover:border-accent hover:text-accent"
-              >
-                Field notes
-              </Link>
-              <Link
-                href="/profile"
-                className="border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink"
-              >
-                The record
-              </Link>
-              <a
-                href={`mailto:${siteConfig.links[0].value}`}
-                className="border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink"
-              >
-                Write to me
-              </a>
-            </div>
-          </FadeIn>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link
+              href="/projects"
+              className="border-b border-ink pb-1 text-small text-ink transition-colors hover:border-accent hover:text-accent"
+            >
+              Field notes
+            </Link>
+            <Link
+              href="/profile"
+              className="border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+            >
+              The record
+            </Link>
+            <a
+              href={`mailto:${siteConfig.links[0].value}`}
+              className="border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+            >
+              Write to me
+            </a>
+          </div>
         </div>
 
         <p className="pointer-events-none absolute bottom-4 right-4 hidden max-w-brief text-right text-caption text-ink-muted md:block">

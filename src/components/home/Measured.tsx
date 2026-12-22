@@ -2,11 +2,8 @@ import { StickerPeel } from "./StickerPeel";
 
 export function Measured() {
   return (
-    <section
-      aria-labelledby="measured-caption"
-      className="border-b border-rule"
-    >
-      <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-16">
+    <section aria-labelledby="measured-caption">
+      <div className="mx-auto max-w-page px-4 py-16 md:px-8">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between md:gap-x-16">
           <div>
             <p className="display flex items-baseline text-mega text-ink">

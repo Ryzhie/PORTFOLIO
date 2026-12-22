@@ -8,7 +8,7 @@ export function Contact() {
 
   return (
     <section aria-labelledby="contact-heading">
-      <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
+      <div className="mx-auto max-w-page px-4 py-16 md:px-8">
         <div className="flex flex-col gap-16 lg:flex-row lg:gap-x-16">
           <div>
             <h2

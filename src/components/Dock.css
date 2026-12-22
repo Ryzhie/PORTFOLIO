@@ -417,3 +417,13 @@
     transition: none;
   }
 }
+
+/* ── the dock's own focus ring ───────────────────────────────
+   The items set `outline: none` because a hover ring would read as a second
+   border; the keyboard still needs the one ring the rest of the site uses. */
+.dock-item:focus-visible,
+.dock-menu-row:focus-visible,
+.dock-menu-list:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}

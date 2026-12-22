@@ -45,6 +45,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased flex flex-col">
+        <div className="plate-curtain" aria-hidden="true" />
         <div className="grain-overlay" aria-hidden="true" />
 
         <MotionProvider>

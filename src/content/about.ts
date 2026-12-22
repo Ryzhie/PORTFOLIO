@@ -1,5 +1,4 @@
 export const aboutModule = {
-  index: "01",
   title: "What RYZHE is",
   pronunciation: "pronounced “rise”",
   paragraphs: [
@@ -31,7 +30,6 @@ export const aboutModule = {
 } as const;
 
 export const interestsModule = {
-  index: "02",
   title: "Beyond the record",
   note: "Listed honestly — being curious about a subject is not the same as being good at it. What can formally be claimed lives on the record page.",
   groups: [
@@ -64,7 +62,6 @@ export const interestsModule = {
 } as const;
 
 export const nowModule = {
-  index: "03",
   title: "Now",
   updated: "Reviewed December 2026",
   items: [

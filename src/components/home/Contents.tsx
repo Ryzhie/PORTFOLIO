@@ -28,8 +28,8 @@ export function Contents() {
   ];
 
   return (
-    <section aria-labelledby="contents-heading" className="border-b border-rule">
-      <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
+    <section aria-labelledby="contents-heading">
+      <div className="mx-auto max-w-page px-4 py-16 md:px-8">
         <h2
           id="contents-heading"
           className="display max-w-brief text-display text-ink"
@@ -37,9 +37,9 @@ export function Contents() {
           Start anywhere.
         </h2>
         <p className="mt-4 max-w-measure text-small text-ink-secondary">
-          Three sections that do not depend on each other. The archive runs from
-          2025 to now, and everything in it sits at the level it actually
-          reached: finished, ongoing, or still an experiment.
+          None of these depends on the others. The archive runs from 2025 to
+          now, and everything in it sits at the level it actually reached:
+          finished, ongoing, or still an experiment.
         </p>
 
         <ul className="mt-16 border-t border-rule">
