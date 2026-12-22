@@ -1,0 +1,49 @@
+/* SquishSwitch — the theme switch. Track and thumb read their state from the
+   switch's own aria/data attributes; thumb position and stretch stay in JS. */
+
+.sq-root {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The touch target is larger than the drawn switch. */
+.sq-root::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.sq-root:disabled::after {
+  content: none;
+}
+
+.sq-track {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: transparent;
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
+}
+
+.sq-root[data-held] .sq-track {
+  border-color: var(--color-signal);
+}
+
+.sq-root[aria-checked="true"] .sq-track {
+  background: var(--bg-hover);
+}
+
+.sq-thumb {
+  border-radius: var(--radius-card);
+  background: var(--text-secondary);
+  transition: background-color var(--dur-hover) ease;
+}
+
+.sq-root[aria-checked="true"] .sq-thumb {
+  background: var(--color-signal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-track,
+  .sq-thumb {
+    transition: none;
+  }
+}

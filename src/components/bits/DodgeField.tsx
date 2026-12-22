@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion } from 'framer-motion';
+import './DodgeField.css';
 
 export type DodgeAxis = 'both' | 'x' | 'y';
 export type DodgeWall = 'clamp' | 'bounce';
@@ -69,8 +70,8 @@ const DodgeField: React.FC<DodgeFieldProps> = ({
   children,
   taunts = DEFAULT_TAUNTS,
   notice = '',
-  inkColor = '#f5f5f5',
-  contrastColor = '#18181b',
+  inkColor = 'var(--text-ink)',
+  contrastColor = 'var(--bg-canvas)',
   fieldHeight = 240,
   reach = 72,
   radius = 120,
@@ -245,14 +246,14 @@ const DodgeField: React.FC<DodgeFieldProps> = ({
       : (children ?? (
           <button
             type="button"
-            className="m-0 inline-flex h-12 cursor-pointer touch-manipulation items-center justify-center rounded-card border-0 px-8 text-small font-medium tracking-tight select-none [font-family:inherit] [-webkit-tap-highlight-color:transparent] [background:color-mix(in_srgb,var(--df-ink)_8%,transparent)] [color:color-mix(in_srgb,var(--df-ink)_88%,transparent)] [transition:transform_160ms_var(--df-ease-out),background-color_220ms_ease,color_220ms_ease] active:[transform:scale(0.97)] motion-reduce:active:[transform:none] motion-reduce:[transition:background-color_220ms_ease,color_220ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:color-mix(in_srgb,var(--df-ink)_100%,transparent)] group-data-[relented=true]:[color:var(--df-ink)] group-data-[relented=true]:hover:[color:var(--df-ink)] group-data-[caught=true]:[background:var(--df-ink)] group-data-[caught=true]:[color:var(--df-contrast)] group-data-[caught=true]:hover:[color:var(--df-contrast)] focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:[outline-color:color-mix(in_srgb,var(--df-ink)_60%,transparent)]"
+            className="df-target m-0 inline-flex h-12 cursor-pointer touch-manipulation items-center justify-center rounded-card px-8 text-small font-medium tracking-tight select-none"
             aria-label={taunts[index]}
           >
             <span className="grid">
               {taunts.map((taunt, i) => (
                 <span
                   key={`${taunt}-${i}`}
-                  className="[grid-area:1/1] whitespace-nowrap [transition:opacity_200ms_ease,filter_200ms_ease] data-[active=false]:opacity-0 data-[active=false]:[filter:blur(2px)] motion-reduce:data-[active=false]:[filter:none]"
+                  className="df-word"
                   data-active={i === index ? 'true' : 'false'}
                   aria-hidden="true"
                 >
@@ -266,7 +267,7 @@ const DodgeField: React.FC<DodgeFieldProps> = ({
   return (
     <div
       ref={fieldRef}
-      className={`relative grid w-full place-items-center [height:var(--df-height)] ${className}`}
+      className={`df-field relative grid w-full place-items-center ${className}`}
       data-coarse={fine ? undefined : ''}
       data-flat={reduce ? '' : undefined}
       style={
@@ -274,14 +275,13 @@ const DodgeField: React.FC<DodgeFieldProps> = ({
           '--df-ink': inkColor,
           '--df-contrast': contrastColor,
           '--df-height': `${fieldHeight}px`,
-          '--df-ease-out': 'cubic-bezier(0.23, 1, 0.32, 1)',
           ...style
         } as CSSProperties
       }
     >
       <motion.div
         ref={moverRef}
-        className="group inline-grid [will-change:transform]"
+        className="df-mover group inline-grid"
         style={{ transform }}
         data-fled={inside && !still ? 'true' : 'false'}
         data-relented={gave ? 'true' : 'false'}
@@ -291,7 +291,7 @@ const DodgeField: React.FC<DodgeFieldProps> = ({
         {content}
       </motion.div>
       {!fine && notice ? (
-        <p className="pointer-events-none absolute inset-x-0 bottom-4 m-0 text-center text-caption [color:color-mix(in_srgb,var(--df-ink)_55%,transparent)]">
+        <p className="pointer-events-none absolute inset-x-0 bottom-4 m-0 text-center text-caption text-ink-muted">
           {notice}
         </p>
       ) : null}

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from "framer-motion";
+import "./SquishSwitch.css";
 
 export interface SquishSwitchProps {
   checked: boolean;
@@ -151,7 +152,7 @@ export function SquishSwitch({
       aria-label={label}
       disabled={disabled}
       data-held={dragging ? "" : undefined}
-      className="group/squish relative inline-flex touch-pan-y items-center p-0 select-none disabled:cursor-not-allowed disabled:opacity-40 after:absolute after:-inset-2 after:content-[''] [-webkit-tap-highlight-color:transparent]"
+      className="sq-root relative inline-flex touch-pan-y items-center p-0 select-none disabled:cursor-not-allowed disabled:opacity-40"
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={(e) => up(e, false)}
@@ -176,16 +177,11 @@ export function SquishSwitch({
       <span
         ref={trackRef}
         aria-hidden="true"
-        className="relative block border border-rule-strong transition-colors duration-300 group-data-[held]/squish:border-accent"
-        style={{
-          width,
-          height,
-          borderRadius: 2,
-          background: checked ? "var(--color-signal-soft)" : "transparent",
-        }}
+        className="sq-track relative block"
+        style={{ width, height }}
       >
         <motion.span
-          className="absolute left-0 block"
+          className="sq-thumb absolute left-0 block"
           style={{
             x,
             scaleX,
@@ -193,9 +189,6 @@ export function SquishSwitch({
             top: inset,
             width: thumb,
             height: thumb,
-            borderRadius: 1,
-            background: checked ? "var(--color-signal)" : "var(--text-secondary)",
-            transition: "background-color 300ms ease",
           }}
         />
       </span>

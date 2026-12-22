@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Check, X } from "lucide-react";
+import "./SwipeToast.css";
 
 export interface ToastProps {
   id: number;
@@ -155,7 +156,7 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
       data-phase={phase}
       data-instant={instant ? "" : undefined}
       data-mounted={mounted ? "true" : "false"}
-      className="group pointer-events-auto w-[min(320px,calc(100vw-32px))] [grid-template-rows:1fr] data-[phase=closing]:[grid-template-rows:0fr] grid transition-[grid-template-rows] duration-200"
+      className="st-shell group pointer-events-auto"
     >
       <div className="min-h-0 overflow-hidden">
         <motion.div
@@ -196,16 +197,7 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
               close("escape");
             }
           }}
-          className={[
-            "group relative flex cursor-grab touch-none items-center gap-2.5 overflow-hidden border border-rule-strong bg-canvas p-3 select-none",
-            "opacity-0 translate-y-2 transition-[opacity,translate] duration-300 ease-out",
-            "group-data-[mounted=true]:opacity-100 group-data-[mounted=true]:translate-y-0",
-            "group-data-[phase=closing]:opacity-0 group-data-[phase=closing]:translate-y-2",
-            "focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent",
-            "data-[swiping]:cursor-grabbing",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+          className="st-card group relative flex cursor-grab touch-none items-center gap-2 overflow-hidden border border-rule-strong bg-canvas p-2 select-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span className="flex h-5 w-5 flex-none items-center justify-center border border-accent text-accent" aria-hidden="true">
             <Check className="h-3 w-3" />

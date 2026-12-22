@@ -1,0 +1,49 @@
+/* SwipeToast — a receipt that can be flicked away.
+   The shell collapses its row so the stack closes the gap; the card is moved
+   by the drag transform in JS, never by this file. */
+
+.st-shell {
+  width: min(20rem, calc(100vw - 2rem));
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--dur-hover) var(--ease-out);
+}
+
+.st-shell[data-phase="closing"] {
+  grid-template-rows: 0fr;
+}
+
+.st-card {
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 240ms var(--ease-out), translate 240ms var(--ease-out);
+}
+
+.st-shell[data-mounted="true"] .st-card {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.st-shell[data-phase="closing"] .st-card {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+/* Escape closes without a transition; the expiry timer is still honoured. */
+.st-shell[data-instant] .st-card {
+  transition: none;
+}
+
+.st-card[data-swiping] {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-shell,
+  .st-card {
+    transition: none;
+  }
+  .st-card {
+    translate: 0 0;
+  }
+}
