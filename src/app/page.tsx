@@ -3,6 +3,8 @@ import DitherVeil from "@/components/bits/DitherVeil";
 import { FadeIn } from "@/components/FadeIn";
 import { metadataFor, siteConfig } from "@/content/site";
 import VariableProximity from "@/components/home/VariableProximity";
+import { LayeredWord } from "@/components/LayeredWord";
+import { ghostMark } from "@/content/mark";
 import { Findings } from "@/components/home/Findings";
 import { Measured } from "@/components/home/Measured";
 import { Contents } from "@/components/home/Contents";
@@ -42,7 +44,20 @@ export default function HomePage() {
 
         <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-16 pt-32 md:px-8 md:pb-32">
           <FadeIn delay={0.06}>
-            <h1 className="display text-mega text-ink">RYZHE</h1>
+            {/* The ghost is twice the wordmark's line height, so the heading
+                carries the space its ink needs instead of the mark being cut
+                short: 0.65em keeps the copy below clear at every clamp size. */}
+            <h1
+              className="display text-mega text-ink"
+              style={{ marginBottom: "0.65em" }}
+            >
+              <LayeredWord
+                opacity={ghostMark.opacity.hero}
+                weight="drawn"
+              >
+                RYZHE
+              </LayeredWord>
+            </h1>
           </FadeIn>
 
           <FadeIn delay={0.12}>

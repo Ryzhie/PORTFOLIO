@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { siteConfig } from "@/content/site";
-import { RyzheMark } from "./RyzheMark";
+import { ghostMark } from "@/content/mark";
+import { LayeredWord } from "./LayeredWord";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
 import { SquishSwitch } from "./interaction/SquishSwitch";
 import { SoundToggle } from "./interaction/SoundToggle";
@@ -41,7 +42,12 @@ export function SiteHeader() {
           aria-label="RYZHE, said like rise — home"
           className="group flex items-center gap-2"
         >
-          <RyzheMark className="h-8 w-auto text-ink" />
+          <LayeredWord
+            className="font-display text-title font-medium text-ink"
+            opacity={ghostMark.opacity.header}
+          >
+            RYZHE
+          </LayeredWord>
           <span
             aria-hidden="true"
             className="text-caption text-ink-muted transition-colors group-hover:text-ink"
