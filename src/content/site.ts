@@ -195,7 +195,7 @@ export const routeMeta: Record<
   "/hobbies": {
     title: "Hobbies",
     description:
-      "The half of RYZHE with no mark scheme: a cube at 15.876 seconds, a string's harmonics, two drawing certificates, an empty shelf and a five-station radio. Each entry labelled with how good it actually is.",
+      "The half of RYZHE with no mark scheme: a cube at 15.876 seconds, two drawing certificates, an empty shelf and a five-station radio. Each entry labelled with how good it actually is.",
     priority: 0.7,
   },
   "/profile": {
