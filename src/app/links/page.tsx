@@ -2,7 +2,9 @@ import Link from "next/link";
 import { metadataFor, siteConfig } from "@/content/site";
 import { RyzheMark } from "@/components/RyzheMark";
 import { MeshField } from "@/components/shell/MeshField";
+import { FoldSend } from "@/components/home/FoldSend";
 import { CopyLink } from "./CopyLink";
+import { LinkMark, PageMark } from "./LinkMarks";
 import "./links.css";
 
 /**
@@ -69,14 +71,23 @@ export default function LinksPage() {
         </div>
 
         <div className="links-keys">
-          <a
+          <FoldSend
             href="/links/card.vcf"
             download="rishi-patel.vcf"
-            data-pressable=""
-            className="links-key text-small"
-          >
-            Add to contacts
-          </a>
+            fallback=""
+            label="Add to contacts"
+            pendingLabel="Saving"
+            successLabel="Saved"
+            retryLabel="Try again"
+            width={360}
+            height={56}
+            radius={10}
+            stretch
+            srOnlyStatus
+            successStatus="Contact card downloaded."
+            failureStatus="Could not download the contact card."
+            className="links-add"
+          />
           <CopyLink url={cardUrl} />
         </div>
 
@@ -97,8 +108,9 @@ export default function LinksPage() {
                       ? { target: "_blank", rel: "noreferrer" }
                       : {})}
                   >
-                    <span className="block text-title text-ink">
-                      {link.label}
+                    <span className="links-row__head">
+                      <LinkMark label={link.label} />
+                      <span className="text-title text-ink">{link.label}</span>
                     </span>
                     <span className="links-value font-mono text-small">
                       <bdi>{link.value}</bdi>
@@ -123,8 +135,9 @@ export default function LinksPage() {
                   data-pressable=""
                   className="links-row"
                 >
-                  <span className="block text-title text-ink">
-                    {row.label}
+                  <span className="links-row__head">
+                    <PageMark />
+                    <span className="text-title text-ink">{row.label}</span>
                   </span>
                   <span className="links-value font-mono text-small">
                     {row.href}

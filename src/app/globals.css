@@ -305,6 +305,10 @@
 [data-page="hobbies"] { --page-hue: var(--hue-hobbies); }
 [data-page="profile"] { --page-hue: var(--hue-profile); }
 [data-page="links"] { --page-hue: var(--hue-links); }
+/* The card has no shell layout, so nothing carries its hue up to the document
+   root the way `(site)` does for the other eight. `:has` lets the page put the
+   same value on `<html>`, so a scan that reads only the root sees nine hues. */
+html:has([data-page="links"]) { --page-hue: var(--hue-links); }
 
 /* Two values derived from the hue, declared wherever the hue is, so a wrapper
    that selects a page gets all three and no component has to mix its own.

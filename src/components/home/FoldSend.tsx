@@ -47,6 +47,16 @@ export interface FoldSendProps {
   resetDelay?: number;
   disabled?: boolean;
   className?: string;
+  /** Fill the parent's width instead of a fixed box. The fold travel is
+   *  estimated from `width` (or a default) because the box is fluid. */
+  stretch?: boolean;
+  /** Hand the anchor its native `download` attribute instead of navigating. */
+  download?: string | boolean;
+  /** What the status line says after a hand-off that is a download. */
+  successStatus?: string;
+  failureStatus?: string;
+  /** Keep the status line for assistive tech but out of the layout. */
+  srOnlyStatus?: boolean;
 }
 
 const NUM = /-?\d*\.?\d+/g;
@@ -129,6 +139,11 @@ export function FoldSend({
   resetDelay = 1700,
   disabled = false,
   className = "",
+  stretch = false,
+  download,
+  successStatus,
+  failureStatus,
+  srOnlyStatus = false,
 }: FoldSendProps) {
   const reduce = useReducedMotion();
   const [stage, setStage] = useState<Stage>("ready");
@@ -156,7 +171,8 @@ export function FoldSend({
   const flightMs = reduce ? 0 : Math.max(0, flightDuration);
   const weight = reduce ? 0 : Math.min(foldMs / 1000, 0.32);
   const glyph = Math.round(height * 0.46);
-  const travel = Math.min(width * 0.78, height * 2.35);
+  const widthBudget = typeof width === "number" ? width : 360;
+  const travel = Math.min(widthBudget * 0.78, height * 2.35);
   const text = done ? successLabel : failed ? retryLabel : label;
 
   const start = () => {
@@ -315,24 +331,29 @@ export function FoldSend({
   }, [stage, reduce, flightMs, travel, height]);
 
   const pendingSurface = pending;
+  const doneWidth = Math.min(widthBudget, height + 37 + successLabel.length * height * 0.145);
   const surfaceWidth = pendingSurface
     ? height + 12
     : done
-      ? Math.min(width, height + 37 + successLabel.length * height * 0.145)
-      : width;
+      ? stretch
+        ? `min(100%, ${doneWidth}px)`
+        : doneWidth
+      : stretch
+        ? "100%"
+        : width;
   const surfaceRadius = pendingSurface ? Math.min(height / 2, radius + 4) : Math.min(height / 2, radius);
   const labelMax = Math.max(0, width - glyph - 24);
   const status = done
-    ? `Handed to your mail client. If nothing opened, write to ${fallback}.`
+    ? successStatus ?? `Handed to your mail client. If nothing opened, write to ${fallback}.`
     : failed
-      ? `Could not open your mail client. Write to ${fallback}.`
+      ? failureStatus ?? `Could not open your mail client. Write to ${fallback}.`
       : pending
         ? `Opening your mail client. If nothing opens, write to ${fallback}.`
         : "";
 
   const buttonStyle = {
     color,
-    width,
+    width: stretch ? "100%" : width,
     height,
     fontSize: "var(--text-small)",
     "--fs-bg": background,
@@ -341,9 +362,13 @@ export function FoldSend({
   } as CSSProperties;
 
   return (
-    <div className={`fold-send-wrap${className ? ` ${className}` : ""}`} data-stage={stage}>
+    <div
+      className={`fold-send-wrap${stretch ? " fold-send--stretch" : ""}${className ? ` ${className}` : ""}`}
+      data-stage={stage}
+    >
       <a
         href={href}
+        download={download}
         className="fold-send"
         data-state={stage}
         aria-disabled={disabled || pending || done}
@@ -435,7 +460,10 @@ export function FoldSend({
           {pending ? pendingLabel : done ? successLabel : failed ? "Send failed" : ""}
         </span>
       </a>
-      <p className="fold-send__fallback text-caption" role="status">
+      <p
+        className={`${srOnlyStatus ? "fold-send__fallback--sr " : ""}fold-send__fallback text-caption`}
+        role="status"
+      >
         {status}
       </p>
     </div>

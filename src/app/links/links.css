@@ -90,45 +90,107 @@
    buttons: a hairline box, a press that sinks a pixel, no fill until hover. */
 .links-keys {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr auto;
+  align-items: stretch;
   gap: 8px;
   padding: 0 16px 16px;
 }
 
-.links-key {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* The card's primary action is the shared FoldSend control, stretched full
+   width and given the raised material the rest of the site's keys wear: an
+   inset highlight, a hairline, a foot. It sits a step above every ruled row. */
+.links-add .fold-send__surface {
+  background-color: var(--hw-face);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hw-face-hi) 48%, var(--hw-face)) 0%,
+    var(--hw-face) 52%,
+    color-mix(in oklab, var(--hw-face) 88%, var(--hw-face-lo)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--hw-spec),
+    inset 0 0 0 1px var(--border-strong),
+    inset 0 -1px 0 color-mix(in oklab, var(--hw-face-lo) 55%, transparent),
+    0 1px 0 var(--hw-face-lo);
+}
+
+/* The copy control: a thin glyph with no label. Still a 48px target beside the
+   broad key, and it answers by changing the glyph, not by growing. */
+.links-copy {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
   min-height: 48px;
-  padding: 8px;
+  align-self: stretch;
+  padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background-color: transparent;
-  color: var(--text-ink);
-  font-family: inherit;
-  text-align: center;
-  text-decoration: none;
+  color: var(--text-ink-secondary);
   cursor: pointer;
-  transition: border-color var(--dur-hover) ease,
-    background-color var(--dur-hover) ease,
-    transform var(--dur-press) var(--ease-out);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease;
 }
 
-.links-key:hover,
-.links-key:focus-visible {
+.links-copy:hover,
+.links-copy:focus-visible {
+  color: var(--text-ink);
   border-color: var(--page-hue);
   background-color: var(--bg-hover);
 }
 
-.links-key:focus-visible {
+.links-copy:focus-visible {
   outline-offset: -2px;
 }
 
-/* A key travels; it does not shrink. The page's shared press is a scale, and
-   on a full-width card surface that reads as the card being squeezed, so the
-   card answers by going down a pixel instead. */
-.links-card .links-key:active {
+.links-copy:active {
   transform: translateY(1px);
+}
+
+.links-copy[data-state="copied"] {
+  color: var(--page-hue);
+  border-color: var(--page-hue);
+}
+
+.links-copy__glyph {
+  display: block;
+}
+
+.links-copy__check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: links-copy-draw 320ms var(--ease-out) both;
+}
+
+@keyframes links-copy-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .links-copy__check {
+    animation: none;
+  }
+  .links-copy:active {
+    transform: none;
+  }
+}
+
+.links-copy__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── the groups ───────────────────────────────────────────────────────────
@@ -192,6 +254,24 @@
 
 .links-card .links-row:active {
   transform: translateY(1px);
+}
+
+.links-row__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.links-mark-icon {
+  display: block;
+  flex: none;
+  color: var(--text-muted);
+  transition: color var(--dur-hover) ease;
+}
+
+.links-row:hover .links-mark-icon,
+.links-row:focus-visible .links-mark-icon {
+  color: var(--text-ink);
 }
 
 .links-value {
@@ -323,7 +403,6 @@
 /* The press a reduced-motion reader still needs: nothing moves, the card
    still answers, and the colour change carries the feedback on its own. */
 @media (prefers-reduced-motion: reduce) {
-  .links-card .links-key:active,
   .links-card .links-row:active {
     transform: none;
     background-color: var(--bg-elevated);
