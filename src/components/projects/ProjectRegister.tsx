@@ -70,7 +70,7 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
                 {entry.summary}
               </span>
               <span className="mt-4 block font-mono text-caption uppercase tracking-wide text-ink-muted md:hidden">
-                {entry.status} · {entry.category} · {entry.year}
+                {entry.status}, {entry.category}, {entry.year}
               </span>
             </span>
             <span className="hidden shrink-0 text-right md:block">
@@ -153,7 +153,7 @@ export function ProjectRegister({
           >
             <span className="md:w-12 md:shrink-0">No.</span>
             <span className="md:flex-1">Record</span>
-            <span className="shrink-0">Status — filed</span>
+            <span className="shrink-0">Status, filed</span>
           </p>
           <WarmTooltipGroup delay={450}>
             <ol className="divide-y divide-rule border-b border-rule">
@@ -162,10 +162,6 @@ export function ProjectRegister({
               ))}
             </ol>
           </WarmTooltipGroup>
-          <p className="pt-4 text-right font-mono text-caption uppercase tracking-wide text-ink-muted">
-            End of register — {String(entries.length).padStart(2, "0")}{" "}
-            {entries.length === 1 ? "record" : "records"}
-          </p>
         </>
       )}
     </section>

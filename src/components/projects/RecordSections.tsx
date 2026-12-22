@@ -6,27 +6,9 @@ import ScrollStack from "./reactbits/ScrollStack";
 import { ScrollStackItem } from "./reactbits/ScrollStack";
 import HalftoneReveal from "./reactbits/HalftoneReveal";
 
-function specNo(spec: SectionSpec) {
-  return sectionOrder.indexOf(spec.key) + 1;
-}
-
-const sectionOrder = [
-  "objective",
-  "background",
-  "investigation",
-  "implementation",
-  "evidence",
-  "results",
-  "reflection",
-  "next",
-] as const;
-
 function SectionHeading({ spec }: { spec: SectionSpec }) {
   return (
     <h2 className="font-mono text-caption uppercase tracking-wide text-ink-muted">
-      <span className="text-accent" aria-hidden="true">
-        §{String(specNo(spec)).padStart(2, "0")}
-      </span>{" "}
       {spec.label}
     </h2>
   );

@@ -7,8 +7,8 @@ import {
 } from "@/content/writing";
 import { writingMetadata } from "@/content/site";
 import { ArticleBody, headingId } from "@/components/writing/ArticleBody";
-import { ArticleNotes } from "@/components/writing/ArticleNotes";
-import { ArticleSections } from "@/components/writing/ArticleSections";
+import { ArticleSidebar } from "@/components/writing/ArticleSidebar";
+import { SourceStack } from "@/components/writing/SourceStack";
 import { ReadingProgress } from "@/components/writing/ReadingProgress";
 import { WordStagger } from "@/components/writing/WordStagger";
 
@@ -48,6 +48,7 @@ export default async function WritingDetailPage({
       id: headingId(block.type === "heading" ? block.text : ""),
       label: block.type === "heading" ? block.text : "",
     }));
+  // A sidebar over two entries is an ornament; over a long piece it is a map.
   const showSections = sections.length >= 4 && readingMinutes(entry) >= 6;
 
   const position = writingEntries.findIndex((item) => item.slug === entry.slug);
@@ -65,7 +66,7 @@ export default async function WritingDetailPage({
   return (
     <div className="relative">
       <ReadingProgress />
-      {showSections && <ArticleSections sections={sections} />}
+      {showSections && <ArticleSidebar sections={sections} />}
 
       <article className="mx-auto max-w-rail px-8 py-16 md:px-8 md:py-16">
         <Link
@@ -92,7 +93,7 @@ export default async function WritingDetailPage({
         </div>
 
         {entry.notes && entry.notes.length > 0 && (
-          <ArticleNotes notes={entry.notes} />
+          <SourceStack items={entry.notes} />
         )}
 
         <footer className="mt-16 flex flex-wrap items-baseline justify-between gap-8 border-t border-rule pt-8">

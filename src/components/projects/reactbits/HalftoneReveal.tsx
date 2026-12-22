@@ -597,19 +597,33 @@ const HalftoneReveal = ({
     let visible = true;
     let alive = true;
 
+    // A canvas ignores `var()`, so a token passed in as a custom property has
+    // to be read back off the live element before it can be drawn. Resolved
+    // values are cached per theme and the cache is dropped when `data-theme`
+    // changes, so a theme switch repaints in the new ink.
+    const resolveColor = (value: string, depth = 0): string => {
+      const trimmed = value.trim();
+      const reference = /^var\(\s*(--[A-Za-z0-9-]+)\s*(?:,\s*([^)]*))?\)$/.exec(trimmed);
+      if (!reference) return /^[0-9a-f]{3,8}$/i.test(trimmed) ? `#${trimmed}` : trimmed;
+      const resolved = getComputedStyle(container).getPropertyValue(reference[1]).trim();
+      if (!resolved) return reference[2]?.trim() || 'currentcolor';
+      return depth > 4 ? resolved : resolveColor(resolved, depth + 1);
+    };
+
     const toRgb = (value: string): number[] => {
-      const cached = colorCache.get(value);
+      const color = resolveColor(value);
+      const cached = colorCache.get(color);
       if (cached) return cached;
       let rgb = [0, 0, 0];
-      if (probe && value) {
+      if (probe && color) {
         probe.clearRect(0, 0, 1, 1);
         probe.fillStyle = 'black';
-        probe.fillStyle = /^[0-9a-f]{3,8}$/i.test(value) ? `#${value}` : value;
+        probe.fillStyle = color;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
         rgb = [r / 255, g / 255, b / 255];
       }
-      colorCache.set(value, rgb);
+      colorCache.set(color, rgb);
       return rgb;
     };
 
@@ -843,6 +857,15 @@ const HalftoneReveal = ({
     container.addEventListener('pointerleave', onLeave, { passive: true });
     container.addEventListener('pointercancel', onLeave, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
+    const themeWatcher = new MutationObserver(() => {
+      colorCache.clear();
+      wake();
+    });
+    themeWatcher.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
@@ -867,6 +890,7 @@ const HalftoneReveal = ({
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       image.onload = null;
+      themeWatcher.disconnect();
       resizeObserver.disconnect();
       intersection.disconnect();
       container.removeEventListener('pointermove', onMove);
