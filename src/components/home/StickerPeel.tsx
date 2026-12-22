@@ -99,7 +99,7 @@ export function StickerPeel({ className }: { className?: string }) {
         <span className="sticker-print">
           <span className="sticker-word text-title">RYZHE</span>
           <span className="sticker-line text-caption">
-            The whole thing is open source. Peel the corner.
+            The whole thing is public. Peel the corner.
           </span>
         </span>
         <span className="sticker-curl" aria-hidden="true" />
