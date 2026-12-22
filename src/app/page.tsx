@@ -39,13 +39,13 @@ export default function HomePage() {
             posterSrcSet={PORTRAIT.srcSet}
             alt="Illustrated portrait of Rishi Patel, shaded in halftone with a rim light traced along the silhouette."
             pixelSize={2}
-            contrast={2.5}
-            brightness={0.5}
-            blur={1.5}
+            contrast={3.6}
+            brightness={0.55}
+            blur={0.7}
             revealRadius={190}
             softness={0.6}
-            linger={1.15}
-            rim={0.035}
+            linger={0.75}
+            rim={0.06}
             clickBurst
             className="h-full w-full"
           />

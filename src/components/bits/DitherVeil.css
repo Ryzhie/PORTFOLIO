@@ -34,6 +34,12 @@
   opacity: 1;
 }
 
+/* On the paper ground the photograph would be a dark block behind a light
+   plate, so the poster steps back to a ghost. */
+[data-theme="paper"] .dither-poster {
+  opacity: 0.22;
+}
+
 @media (max-width: 759px) {
   .dither-poster {
     object-position: 50% 0;

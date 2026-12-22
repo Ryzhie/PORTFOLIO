@@ -46,6 +46,7 @@ const BAYER = (() => {
 })();
 
 const FLOOR = 0.004;
+const RIM_GATE = 0.32;
 
 const hexToRgb = (hex, fallback) => {
   let value = String(hex || '').trim().replace('#', '');
@@ -94,6 +95,7 @@ const DitherVeil = ({
   revealRadius = 200,
   softness = 0.6,
   blur = 0,
+  gamma = 1,
   linger = 1.1,
   rim = 0.035,
   clickBurst = true,
@@ -112,6 +114,7 @@ const DitherVeil = ({
     linger,
     rim,
     blur,
+    gamma,
     clickBurst,
   };
 
@@ -123,15 +126,27 @@ const DitherVeil = ({
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     let motionless = reduce.matches || !fine.matches;
 
-    const tokens = getComputedStyle(container);
-    const read = (name) => tokens.getPropertyValue(name).trim();
-    const ink = hexToRgb(read('--bg-canvas'), [7, 7, 10]);
-    const paper = hexToRgb(read('--color-signal'), [138, 124, 216]);
-    const rimInk = hexToRgb(read('--accent-data'), [75, 163, 195]);
+    // The plate is drawn from the live tokens, so it inverts with the theme —
+    // and the theme can change under a mounted hero, so the colours are re-read
+    // and the plate rebuilt rather than baked in at mount.
+    let ink = [7, 7, 10];
+    let paper = [138, 124, 216];
+    let rimInk = [75, 163, 195];
+    let cInk = pack(...ink);
+    let cPaper = pack(...paper);
+    let cRim = pack(...rimInk);
 
-    const cInk = pack(ink[0], ink[1], ink[2]);
-    const cPaper = pack(paper[0], paper[1], paper[2]);
-    const cRim = pack(rimInk[0], rimInk[1], rimInk[2]);
+    const readTokens = () => {
+      const tokens = getComputedStyle(container);
+      const read = (name) => tokens.getPropertyValue(name).trim();
+      ink = hexToRgb(read('--bg-canvas'), ink);
+      paper = hexToRgb(read('--color-signal'), paper);
+      rimInk = hexToRgb(read('--accent-data'), rimInk);
+      cInk = pack(ink[0], ink[1], ink[2]);
+      cPaper = pack(paper[0], paper[1], paper[2]);
+      cRim = pack(rimInk[0], rimInk[1], rimInk[2]);
+    };
+    readTokens();
 
     const canvas = document.createElement('canvas');
     canvas.className = 'dither-canvas';
@@ -216,7 +231,10 @@ const DitherVeil = ({
           const order = BAYER[(y & 7) * 8 + (x & 7)];
           const low = order * (1 - rimAmount);
           let colour = bits[index] ? cPaper : cInk;
-          if (rimAmount > 0 && level >= low) colour = cRim;
+          // The rim is the edge of the opening, not a contour of the whole
+          // trail: gating it to the bright part keeps the decaying stamp from
+          // drawing concentric rings across the plate.
+          if (rimAmount > 0 && level >= low && level > RIM_GATE) colour = cRim;
           if (level >= low + rimAmount) colour = photo[index];
           out[index] = colour;
         }
@@ -252,15 +270,23 @@ const DitherVeil = ({
       const plate = document.createElement('canvas');
       plate.width = bw;
       plate.height = bh;
+      // Not filled with ink first: the plate is read back with its alpha intact,
+      // because the figure's coverage is what decides where the screen happens
+      // at all. The ground is painted by the dither, not by a background fill.
       const plateCtx = plate.getContext('2d', { willReadFrequently: true });
-      plateCtx.fillStyle = `rgb(${ink[0]}, ${ink[1]}, ${ink[2]})`;
-      plateCtx.fillRect(0, 0, bw, bh);
-      // A source that is itself a dot screen beats against this one. Blurring
-      // the resample by about one source dot pitch keeps the tone and drops the
-      // lattice; a smooth source passes blur={0} and needs none of it.
-      if (settings.blur > 0) plateCtx.filter = `blur(${settings.blur}px)`;
-      plateCtx.drawImage(image, dx, dy, dw, dh);
-      plateCtx.filter = 'none';
+      // A source that is itself a dot screen beats against this one: drawn once
+      // straight into the plate, its lattice aliases into worms and the face
+      // flattens to one tone. Averaging it down to a third of the target size
+      // first (one source dot per pixel, more with `blur`) recovers the tone
+      // field underneath the dots; a smooth source needs none of it.
+      const reduction = 3;
+      const mini = document.createElement('canvas');
+      mini.width = Math.max(2, Math.round(dw / reduction));
+      mini.height = Math.max(2, Math.round(dh / reduction));
+      const miniCtx = mini.getContext('2d', { willReadFrequently: true });
+      if (settings.blur > 0) miniCtx.filter = `blur(${settings.blur}px)`;
+      miniCtx.drawImage(image, 0, 0, mini.width, mini.height);
+      plateCtx.drawImage(mini, dx, dy, dw, dh);
       const data = plateCtx.getImageData(0, 0, bw, bh).data;
 
       const lum = new Float32Array(bw * bh);
@@ -269,18 +295,23 @@ const DitherVeil = ({
         const r0 = data[p];
         const g0 = data[p + 1];
         const b0 = data[p + 2];
+        // The portrait's own coverage is the screen: nothing outside the
+        // silhouette is screened at all, so the plate reads as ink with the
+        // figure dotted into it in either theme. Without this the paper theme's
+        // light ground would map to "paper" and the whole plate would invert.
+        const coverage = data[p + 3] / 255;
         const l = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255;
-        lum[i] = Math.min(
+        const graded = Math.min(
           1,
-          Math.max(
-            0,
-            Math.pow(
-              Math.min(1, Math.max(0, (l - 0.5) * settings.contrast + 0.5 + settings.brightness)),
-              0.82
-            )
-          )
+          Math.max(0, (l - 0.5) * settings.contrast + 0.5 + settings.brightness)
         );
-        photo[i] = pack(r0, g0, b0);
+        const toned = settings.gamma === 1 ? graded : Math.pow(graded, settings.gamma);
+        lum[i] = coverage * toned;
+        photo[i] = pack(
+          Math.round(ink[0] + (r0 - ink[0]) * coverage),
+          Math.round(ink[1] + (g0 - ink[1]) * coverage),
+          Math.round(ink[2] + (b0 - ink[2]) * coverage)
+        );
       }
       bits = diffuse(lum, bw, bh);
       ready = true;
@@ -443,6 +474,18 @@ const DitherVeil = ({
     });
     intersection.observe(container);
 
+    const themeObserver = new MutationObserver(() => {
+      readTokens();
+      if (!image) return;
+      layout();
+      if (motionless) stillPlate();
+      wake();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
     const onVisibility = () => {
       if (document.hidden) {
         cancelAnimationFrame(raf);
@@ -492,6 +535,7 @@ const DitherVeil = ({
       clearTimeout(resizeTimer);
       resizeObserver.disconnect();
       intersection.disconnect();
+      themeObserver.disconnect();
       listenersOff();
       reduce.removeEventListener('change', syncMotion);
       fine.removeEventListener('change', syncMotion);

@@ -197,7 +197,13 @@ export default function VariableProximity({
   let letterIndex = 0;
 
   return (
-    <span ref={rootRef} className={className} style={style} {...restProps}>
+    <span
+      ref={rootRef}
+      className={className}
+      style={style}
+      data-proximity=""
+      {...restProps}
+    >
       <span aria-hidden="true">
         {words.map((word, wordIndex) => (
           <Fragment key={wordIndex}>
