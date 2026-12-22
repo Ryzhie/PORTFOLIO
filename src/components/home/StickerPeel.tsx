@@ -76,6 +76,7 @@ export function StickerPeel({ className }: { className?: string }) {
       <button
         type="button"
         className="sticker-face"
+        data-cursor="grab"
         aria-expanded={peeled}
         /* No aria-label: the print on the sticker is the name, so the visible
            words and the spoken words are the same words (WCAG 2.5.3). */

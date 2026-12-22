@@ -473,6 +473,7 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
               }}
               type="button"
               className="ff-pill"
+              data-cursor="grab"
               tabIndex={open ? 0 : -1}
               aria-hidden={!open}
               data-pop={popped === i ? '' : undefined}
