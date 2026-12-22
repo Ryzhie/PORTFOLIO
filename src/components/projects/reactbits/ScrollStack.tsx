@@ -1,6 +1,7 @@
 'use client';
 
 import { Children, Fragment, isValidElement, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import './ScrollStack.css';
 
 export interface ScrollStackItemProps {
   children?: ReactNode;
@@ -17,6 +18,7 @@ export interface ScrollStackProps {
   itemScale?: number;
   baseScale?: number;
   dimAmount?: number;
+  /** Kept for call-site compatibility; the design has no elevation and no blur. */
   blurAmount?: number;
   tiltAmount?: number;
   rotationAmount?: number;
@@ -64,18 +66,13 @@ const scrollsInside = (node: Element | null, stop: Element, delta: number) => {
   return false;
 };
 
-const CARD_SHADOW = '0 0 0 1px var(--border-rule)';
-
 export const ScrollStackItem = ({ children, itemClassName = '', style }: ScrollStackItemProps) => (
   <div
-    className={`relative box-border min-h-[14rem] w-full origin-top rounded-none p-6 [background:var(--bg-surface)] [color:var(--text-ink)] will-change-transform md:p-8 ${itemClassName}`.trim()}
-    style={{ boxShadow: CARD_SHADOW, ...style }}
+    className={`ss-card ticket-card relative box-border min-h-56 w-full origin-top p-4 will-change-transform md:p-8 ${itemClassName}`.trim()}
+    style={style}
   >
     {children}
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 rounded-card bg-canvas opacity-[var(--scroll-stack-dim,0)]"
-    />
+    <span aria-hidden="true" className="ss-dim" />
   </div>
 );
 
@@ -220,9 +217,6 @@ const ScrollStack = ({
           write(`transform${i}`, '', value => {
             card.style.transform = value;
           });
-          write(`filter${i}`, '', value => {
-            card.style.filter = value;
-          });
           write(`dim${i}`, dim.toFixed(3), value => {
             card.style.setProperty('--scroll-stack-dim', value);
           });
@@ -231,16 +225,12 @@ const ScrollStack = ({
         const scale = Math.max(Math.min(settings.baseScale, 1), 1 - depth * settings.itemScale);
         const tilt = -lean * settings.tiltAmount;
         const turn = lean * settings.rotationAmount * (i % 2 ? -1 : 1);
-        const blur = depth * settings.blurAmount;
         const transform =
           depth < 0.0005
             ? ''
             : `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         write(`transform${i}`, transform, value => {
           card.style.transform = value;
-        });
-        write(`filter${i}`, blur > 0.01 ? `blur(${blur.toFixed(2)}px)` : '', value => {
-          card.style.filter = value;
         });
         write(`dim${i}`, dim.toFixed(3), value => {
           card.style.setProperty('--scroll-stack-dim', value);
@@ -371,7 +361,7 @@ const ScrollStack = ({
       ref={rootRef}
       className={`relative w-full ${useWindowScroll ? '' : 'h-full overflow-x-hidden overflow-y-auto'} ${className}`.trim()}
     >
-      <div ref={innerRef} className="relative px-[clamp(1rem,6%,5rem)]">
+      <div ref={innerRef} className="ss-inner relative">
         {items.map((child, index) => {
           const gap = itemDistance - (items.length - index) * itemStackDistance;
           return (

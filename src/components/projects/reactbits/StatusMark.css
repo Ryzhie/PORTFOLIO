@@ -1,0 +1,175 @@
+/* StatusMark — the check / arc / ring glyph.
+   Geometry and colour arrive as --sm-* custom properties from the component;
+   the drawing states arrive as data-status / data-strike on the root. */
+
+.sm {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: calc(var(--sm-size, 20px) * 0.42);
+}
+
+.sm-glyph {
+  flex: none;
+  overflow: visible;
+  color: var(--sm-color, currentColor);
+  transition: color 200ms var(--ease-out);
+}
+
+.sm[data-status='done'] .sm-glyph {
+  color: var(--sm-done, currentColor);
+}
+
+.sm[data-status='failed'] .sm-glyph {
+  color: var(--sm-error, currentColor);
+}
+
+/* The backing plate: a faint wash once the mark is resolved. */
+.sm-plate {
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-opacity: 0;
+  stroke-width: var(--sm-stroke, 2);
+  transition:
+    fill-opacity var(--dur-hover) var(--ease-out),
+    stroke-opacity 200ms var(--ease-out);
+}
+
+.sm[data-status='running'] .sm-plate {
+  stroke-opacity: 0.2;
+}
+
+.sm[data-status='done'] .sm-plate,
+.sm[data-status='failed'] .sm-plate {
+  fill-opacity: var(--sm-fill, 0.06);
+}
+
+/* The travelling arc. Its dash pattern is written from the rAF loop; while
+   the mark is idle the dots that remain are the open ring. */
+.sm-ring {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: var(--sm-stroke, 2);
+  stroke-linecap: round;
+  opacity: 0.55;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.sm[data-status='running'] .sm-ring,
+.sm[data-status='done'] .sm-ring,
+.sm[data-status='failed'] .sm-ring {
+  opacity: 1;
+}
+
+/* Check and cross are drawn, not faded in. */
+.sm-tick {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: var(--sm-stroke, 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 160ms var(--ease-out),
+    opacity 0ms linear 160ms;
+}
+
+.sm[data-status='done'] .sm-check,
+.sm[data-status='failed'] .sm-cross,
+.sm[data-status='cancelled'] .sm-cross {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset var(--sm-draw, 240ms) var(--ease-out) var(--sm-check-delay, 120ms),
+    opacity 0ms linear var(--sm-check-delay, 120ms);
+}
+
+@keyframes sm-settle {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.075);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sm[data-status='done'] .sm-glyph,
+  .sm[data-status='failed'] .sm-glyph {
+    animation: sm-settle 350ms var(--ease-out);
+  }
+}
+
+/* The word beside the mark. */
+.sm-label {
+  position: relative;
+  color: var(--sm-color, currentColor);
+  opacity: 0.75;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.sm[data-status='running'] .sm-label {
+  opacity: 1;
+}
+
+.sm[data-status='done'] .sm-label {
+  opacity: 0.7;
+}
+
+.sm[data-status='failed'] .sm-label {
+  opacity: 1;
+}
+
+.sm[data-status='cancelled'] .sm-label {
+  opacity: 0.55;
+}
+
+/* Strike-through on a completed word. */
+.sm-strike {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: max(1px, calc(var(--sm-font, 14px) / 14));
+  background: currentColor;
+  transform-origin: left center;
+  transform: translateY(-50%) scaleX(0);
+  transition: transform 160ms var(--ease-out);
+}
+
+.sm[data-status='done'][data-strike] .sm-strike {
+  transform: translateY(-50%) scaleX(1);
+  transition: transform 280ms var(--ease-out) var(--sm-strike-delay, 180ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-glyph {
+    animation: none;
+  }
+
+  .sm-tick {
+    stroke-dashoffset: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .sm-strike {
+    transform: translateY(-50%) scaleX(1);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .sm[data-status='done'][data-strike] .sm-strike {
+    opacity: 1;
+    transition: opacity 200ms ease;
+  }
+}
