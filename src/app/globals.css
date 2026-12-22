@@ -184,7 +184,7 @@
   --hue-library: #C9A45E; /* brass */
   --hue-hobbies: #A97999; /* magenta */
   --hue-profile: #7C889B; /* slate */
-  --hue-links: var(--color-signal); /* violet */
+  --hue-links: #7686C6; /* blue */
 }
 
 [data-theme="paper"] {
@@ -196,7 +196,7 @@
   --hue-library: #6B5217;
   --hue-hobbies: #795A6F;
   --hue-profile: #5A6474;
-  --hue-links: var(--color-signal);
+  --hue-links: #43548A;
 }
 
 /* The one slot components read. Registered so the value is a colour the

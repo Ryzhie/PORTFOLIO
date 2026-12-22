@@ -14,7 +14,7 @@
 export const aboutPage = {
   pronunciation: "pronounced “rise”",
   identity: {
-    lede: "RYZHE isn’t a company or a product. It’s my evolving personal identity — the name I publish under, and the place where my maths, engineering, reading and half-finished experiments sit next to each other. It grew out of my own name: Rishi, then Ryzhie, then this.",
+    lede: "RYZHE is the name I publish under — my evolving personal identity, and the place where my maths, engineering, reading and half-finished experiments sit next to each other. It grew out of my own name: Rishi, then Ryzhie, then this.",
     note: "I’m Rishi Patel, in Year 12 in Harrow. Grades, subjects and work experience are a different kind of claim, and they have their own page.",
     links: [
       { label: "The formal record", href: "/profile" },

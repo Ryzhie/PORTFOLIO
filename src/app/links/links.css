@@ -5,9 +5,8 @@
    layout and print texture; sizes, colours and radii come from the token set. */
 
 .links-page {
-  /* The page's own hue. Violet, the identity colour, because this is the one
-     route that is only ever the identity talking. */
-  --page-hue: var(--color-signal);
+  /* The page's own hue: the card's blue, distinct from the home violet. */
+  --page-hue: var(--hue-links);
   display: flex;
   justify-content: center;
   padding: 16px 16px 64px;
