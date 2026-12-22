@@ -40,12 +40,18 @@
 }
 
 @keyframes sw-lag {
+  /* The lag rides downward from a pinned top edge, never upward from a centred
+     one: a plate that starts 2% above its frame has its crown clipped by the
+     section's overflow, which read as the top of the head being cut off. From
+     0 the drawing's first pixel sits at the frame top, and the 4% scale about
+     `transform-origin: top` over-fills the bottom so no edge is ever pulled
+     into view. */
   from {
-    translate: 0 -2%;
+    translate: 0 0;
     scale: 1.04;
   }
   to {
-    translate: 0 2%;
+    translate: 0 4%;
     scale: 1.04;
   }
 }
@@ -74,6 +80,7 @@
        a `view()` timeline anchored to it is pinned at 0 and never moves. The
        range is the first viewport, which is the whole life of a hero. */
     .sw-depth {
+      transform-origin: top center;
       animation: sw-lag linear both;
       animation-timeline: scroll(root block);
       animation-range: 0 100vh;

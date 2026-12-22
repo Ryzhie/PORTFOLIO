@@ -14,6 +14,22 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  /* The plate dissolves into the ground instead of ending on a box edge: the
+     drawing's density feathers out toward the sides and the floor, so the
+     dithered mass meets the page with no seam. The top is left opaque, because
+     the crown sits against it — the head is never faded. The mask is on the
+     plate container, so the still and the field fade together; and it is a mask,
+     not a filter, so nothing new is composited. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%),
+    linear-gradient(to top, transparent 0, currentColor 15%);
+  mask-image:
+    linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%),
+    linear-gradient(to top, transparent 0, currentColor 15%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 /* The portrait is the server-rendered plate: it holds the hero before the field

@@ -963,14 +963,24 @@ summary,
    over the head, which lives in the top third. The weight this used to carry at
    the top (74% of the page ground) erased the plate completely. */
 @media (max-width: 759px) {
+  /* A few pixels of headroom under the top bar: the drawing's crown is its top
+     edge, so with the plate pinned to the section top it would touch the bar. */
+  .hero-plate {
+    top: 8px;
+  }
   .hero-shade {
+    /* Pulled back from the head: the solid band now ends where the headline
+       block begins (48% from the floor keeps the wordmark over ground), and the
+       fade above it is lower and slower so the neck and the top of the T-shirt
+       dither through instead of being erased. The head sits in the top quarter,
+       where the veil is near-clear. */
     background: linear-gradient(
       to top,
       var(--bg-canvas) 0%,
-      var(--bg-canvas) 56%,
-      color-mix(in oklab, var(--bg-canvas) 88%, transparent) 63%,
-      color-mix(in oklab, var(--bg-canvas) 22%, transparent) 72%,
-      color-mix(in oklab, var(--bg-canvas) 4%, transparent) 100%
+      var(--bg-canvas) 48%,
+      color-mix(in oklab, var(--bg-canvas) 84%, transparent) 54%,
+      color-mix(in oklab, var(--bg-canvas) 16%, transparent) 66%,
+      color-mix(in oklab, var(--bg-canvas) 3%, transparent) 100%
     );
   }
   .hero-foot {
@@ -980,6 +990,24 @@ summary,
       transparent 70%
     );
   }
+}
+
+/* ── first-paint staging ──────────────────────────────────────────────────
+   On a phone the whole page landed the instant the boot lifted. While
+   `data-intro="boot"` is set — first visit only; the head script clears it on
+   the first scroll, the first press, or two seconds after load — the chrome and
+   the secondary copy are simply absent, not faded, so the identity (the face,
+   the wordmark and the one line under it) is alone on the page. `visibility`,
+   not `display`, keeps every box in place, so nothing shifts when the rest
+   arrives. With JavaScript off the attribute is never set and the whole page
+   paints as before. */
+html[data-intro="boot"] .site-bar,
+html[data-intro="boot"] .rail,
+html[data-intro="boot"] .radio-dock,
+html[data-intro="boot"] .target-cursor,
+html[data-intro="boot"] .gradual-blur,
+html[data-intro="boot"] [data-stage="secondary"] {
+  visibility: hidden !important;
 }
 
 /* The evidence tooltip is only visible on hover or focus, but it still occupies
