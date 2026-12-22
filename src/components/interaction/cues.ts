@@ -128,10 +128,15 @@ export function useFirstGesture(onFirst: () => void) {
       fired.current = true;
       onFirst();
     };
-    document.addEventListener("pointerdown", fire, { capture: true, once: true });
+    // On pointerup, not pointerdown: the first gesture mounts the sound control
+    // in the header, which reflows the bar. Firing on pointerdown moved the nav
+    // out from under the pointer before the click was dispatched, so the first
+    // click on a header link landed on the nav and went nowhere. pointerup is
+    // still inside the gesture, so the audio unlock still counts.
+    document.addEventListener("pointerup", fire, { capture: true, once: true });
     document.addEventListener("keydown", fire, { capture: true, once: true });
     return () => {
-      document.removeEventListener("pointerdown", fire, { capture: true });
+      document.removeEventListener("pointerup", fire, { capture: true });
       document.removeEventListener("keydown", fire, { capture: true });
     };
   }, [onFirst]);

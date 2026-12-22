@@ -13,7 +13,7 @@ export const profileData = {
   },
   education: {
     current: {
-      stage: "A-levels · Year 12 · ongoing",
+      stage: "A-levels, Year 12, ongoing",
       institution: "Avanti House Sixth Form",
       subjects: [
         { board: "Edexcel", subject: "Mathematics" },
@@ -51,7 +51,7 @@ export const profileData = {
     {
       organisation: "HaveIt Innovations",
       role: "Production & operations support",
-      period: "Ongoing · variable",
+      period: "Ongoing, variable",
       points: [
         "Assisted with manufacturing and production tasks.",
         "Helped with stock management and gave feedback on the website.",
