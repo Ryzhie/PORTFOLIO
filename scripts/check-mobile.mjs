@@ -24,7 +24,7 @@ import { chromium } from "playwright";
 const BASE = process.env.BASE || "http://127.0.0.1:3141";
 const ROUTES = (
   process.env.ROUTES ||
-  "/,/projects,/projects/ryoku-daily-driver,/projects/status/ongoing,/writing,/writing/what-the-timer-measures,/hobbies,/profile,/about,/gate"
+  "/,/projects,/projects/strata,/explorations,/library,/links,/writing,/writing/what-the-timer-measures,/hobbies,/profile,/about,/gate"
 ).split(",");
 const WIDTHS = [
   [320, 780],
