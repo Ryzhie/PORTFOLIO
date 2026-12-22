@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/content/site";
 import { formatDay } from "@/lib/dates";
 import { siteUpdated } from "@/lib/updated";
+import { Presence } from "./Presence";
 import { RyzheMark } from "./RyzheMark";
 
 const PAGES = siteConfig.allPages.filter((p) => p.href !== "/");
@@ -74,6 +75,9 @@ export function SiteFooter() {
             </p>
           )}
         </div>
+        {/* The line only ever arrives after the first heartbeat, at the foot
+            of the footer, so with it or without it nothing above moves. */}
+        <Presence />
       </div>
     </footer>
   );
