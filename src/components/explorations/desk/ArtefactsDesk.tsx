@@ -28,27 +28,45 @@ export function ArtefactsDesk() {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<StageType | null>(null);
   const next = useRef<ArtefactId | null>(null);
-  const [opened, setOpened] = useState<{ id: ArtefactId; from: ScreenRect } | null>(null);
+  const [opened, setOpened] = useState<{ id: ArtefactId; from: ScreenRect; epoch: number } | null>(null);
   const openedRef = useRef(opened);
   openedRef.current = opened;
   const [closing, setClosing] = useState(false);
   const [supported, setSupported] = useState(true);
 
+  /* Closing and opening race. A close runs its exit animation to the end
+     before the dialog really shuts, so an open issued inside that window used
+     to be swallowed: the open replaced the state, React kept the same box
+     instance alive, and the closing animation finished by closing it — the
+     reader's reopen did nothing. Now an open that arrives while a close is in
+     flight waits in `next` (the same queue a switch uses), and the close's
+     completion opens it on a fresh instance; the epoch on each open makes
+     that remount explicit rather than a reconciliation accident. */
+  const openEpoch = useRef(0);
+  const closingRef = useRef(false);
+
   const open = useCallback((id: ArtefactId, from?: ScreenRect) => {
+    if (closingRef.current) {
+      next.current = id;
+      return;
+    }
+    closingRef.current = false;
     const rect = from ?? stage.current?.rectOf(id) ?? centre();
     stage.current?.setOpened(id);
     stage.current?.setPaused(true);
     setClosing(false);
-    setOpened({ id, from: rect });
+    setOpened({ id, from: rect, epoch: ++openEpoch.current });
   }, []);
 
   const onClosing = useCallback(() => {
+    closingRef.current = true;
     stage.current?.setOpened(null);
   }, []);
 
   const onClosed = useCallback(() => {
     stage.current?.setOpened(null);
     stage.current?.setPaused(false);
+    closingRef.current = false;
     setOpened(null);
     setClosing(false);
     const id = next.current;
@@ -186,6 +204,18 @@ export function ArtefactsDesk() {
             >
               <h3 className="text-title font-medium text-ink">{artefact.name}</h3>
               <p className="text-small text-ink-secondary">{artefact.about}</p>
+              {artefact.record && (
+                <p className="text-caption text-ink-muted">
+                  The build and its repairs are filed in{" "}
+                  <a
+                    href={artefact.record.href}
+                    className="link-dotted page-link tap text-ink"
+                  >
+                    {artefact.record.label}
+                  </a>
+                  .
+                </p>
+              )}
               <button
                 type="button"
                 disabled={!supported}
@@ -203,6 +233,7 @@ export function ArtefactsDesk() {
 
       {opened && (
         <BoxDialog
+          key={opened.epoch}
           id={opened.id}
           from={opened.from}
           closing={closing}
