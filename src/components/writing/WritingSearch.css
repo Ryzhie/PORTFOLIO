@@ -1,0 +1,33 @@
+/* Search field: the browser's own clear glyph is replaced by a labelled
+   control, and the field shows the page's accent on focus for pointer users,
+   who never see :focus-visible on an input they clicked into. */
+
+.writing-search-input {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.writing-search-input::-webkit-search-decoration,
+.writing-search-input::-webkit-search-cancel-button,
+.writing-search-input::-webkit-search-results-button,
+.writing-search-input::-webkit-search-results-decoration {
+  display: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.writing-search-input:focus {
+  border-color: var(--color-signal);
+}
+
+/* A matched word keeps the text colour and gains an accent underline, so the
+   mark reads as a pencil line rather than a highlighter and survives both
+   themes without an alpha mix. */
+.writing-search-mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-signal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
