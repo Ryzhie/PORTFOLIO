@@ -873,7 +873,6 @@ function loadVault(vaultRoot: string): {
           "found",
           "open",
           "holding",
-          "artefact",
           "order",
         ],
         file,
@@ -937,14 +936,6 @@ function loadVault(vaultRoot: string): {
           if (href && label && detail) holding = { href, label, detail };
         }
       }
-      let artefact: "laptop" | "arm" | undefined;
-      if (data.artefact !== undefined && data.artefact !== null) {
-        if (data.artefact === "laptop" || data.artefact === "arm") {
-          artefact = data.artefact;
-        } else {
-          errors.push(`${file}: field "artefact" must be "laptop" or "arm"`);
-        }
-      }
       const order = optionalOrder(data, file, errors);
       if (slug && question && state && since && on && tried && found && open && holding) {
         const entry: ExplorationEntry = {
@@ -958,7 +949,6 @@ function loadVault(vaultRoot: string): {
           open,
           holding,
         };
-        if (artefact) entry.artefact = artefact;
         explorationDrafts.push({ file, order, entry });
       }
     }

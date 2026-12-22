@@ -1,4 +1,3 @@
-import type { ArtefactKind } from "@/components/projects/artefacts/Artefact";
 import { loadExplorations } from "./vault";
 
 export type ExplorationState = "open" | "parked" | "resolved";
@@ -46,9 +45,6 @@ export interface ExplorationEntry {
   open: string[];
   /** What exists for this entry. See "What exists" on the page. */
   holding: ExplorationHolding;
-  /** The object on the bench for this question, drawn in the page's margin.
-   *  Only the entries whose object exists claim one. */
-  artefact?: ArtefactKind;
 }
 
 export const explorationStateLabel: Record<ExplorationState, string> = {

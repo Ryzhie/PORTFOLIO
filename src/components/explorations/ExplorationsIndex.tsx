@@ -1,4 +1,3 @@
-import { Artefact } from "@/components/projects/artefacts/Artefact";
 import {
   explorationStateLabel,
   orderedExplorations,
@@ -122,34 +121,30 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
           </div>
         ))}
       </dl>
-      {entry.artefact ? <Artefact kind={entry.artefact} align="head" /> : null}
     </article>
   );
 }
 
-/**
- * The index. Every entry is open on the page: a question earns its place by
- * having a record behind it, and a record folded away is one nobody reads at
- * the bench. Open questions lead, so the page opens on what is still being
- * turned over rather than on what has been settled.
- */
-export function ExplorationsIndex() {
+/** The page title and the note that opens the register. */
+export function ExplorationsHeader() {
+  return (
+    <header className="pb-8 md:pb-16">
+      <h1 className="display text-display page-ink">Explorations</h1>
+      <p className="mt-4 max-w-measure text-body text-ink-secondary">
+        Things I have taken to a bench to find out. Each entry keeps the
+        question it started from, what was tried, what came back, and what is
+        still loose.
+      </p>
+    </header>
+  );
+}
+
+/** The register itself: every entry is open on the page. */
+export function ExplorationsEntries() {
   const entries = orderedExplorations();
 
   return (
-    <div>
-      <header className="pb-8 md:pb-16">
-        <h1 className="display text-display page-ink">Explorations</h1>
-        <p className="mt-4 max-w-measure text-body text-ink-secondary">
-          Things I have taken to a bench to find out. Each entry keeps the
-          question it started from, what was tried, what came back, and what is
-          still loose.
-        </p>
-        <p className="mt-4 max-w-measure text-small text-ink-muted">
-          None of these has an artifact yet; each entry says what it would need.
-        </p>
-      </header>
-
+    <>
       {entries.length === 0 ? (
         <p className="border-t border-rule pt-8 text-small text-ink-secondary">
           Nothing on the bench right now. An entry appears here once there is
@@ -175,6 +170,21 @@ export function ExplorationsIndex() {
         Entries get amended when a result changes. The questions that are still
         loose are the ones worth asking me about.
       </p>
+    </>
+  );
+}
+
+/**
+ * The index. Every entry is open on the page: a question earns its place by
+ * having a record behind it, and a record folded away is one nobody reads at
+ * the bench. Open questions lead, so the page opens on what is still being
+ * turned over rather than on what has been settled.
+ */
+export function ExplorationsIndex() {
+  return (
+    <div>
+      <ExplorationsHeader />
+      <ExplorationsEntries />
     </div>
   );
 }

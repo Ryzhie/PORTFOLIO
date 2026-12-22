@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { shareImage, siteConfig } from "@/content/site";
-import { ExplorationsIndex } from "@/components/explorations/ExplorationsIndex";
+import { ArtefactsDesk } from "@/components/explorations/desk/ArtefactsDesk";
+import {
+  ExplorationsEntries,
+  ExplorationsHeader,
+} from "@/components/explorations/ExplorationsIndex";
 import { CloudField } from "@/components/shell/CloudField";
 
 const description =
@@ -32,12 +36,15 @@ export const metadata: Metadata = {
 
 export default function ExplorationsPage() {
   return (
-    <div
-      data-page="explorations"
-      className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8"
-    >
+    <div data-page="explorations">
       <CloudField variant="explorations" />
-      <ExplorationsIndex />
+      <div className="mx-auto max-w-rail ed3-rail px-4 pt-16 md:px-8">
+        <ExplorationsHeader />
+      </div>
+      <ArtefactsDesk />
+      <div className="mx-auto max-w-rail ed3-rail px-4 pt-8 pb-16 md:px-8 md:pt-16">
+        <ExplorationsEntries />
+      </div>
     </div>
   );
 }

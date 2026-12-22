@@ -5,7 +5,6 @@ state: open
 since: 2026
 on: Arduino, Raspberry Pi, stepper, servo, buck converter
 order: 3
-artefact: arm
 tried:
   - "Worked through the parts one at a time: driver, rail, controller."
   - Put the power rail ahead of the code.
