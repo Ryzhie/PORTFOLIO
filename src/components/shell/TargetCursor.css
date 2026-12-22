@@ -5,23 +5,35 @@
   pointer-events: none;
 }
 
+/* The corner brackets carry their own contrast instead of borrowing it from the
+   page: a light rim with a dark drop-shadow halo behind it, so the same stroke
+   reads on the black desk canvas and on a pale certificate scan. No blend mode
+   — `difference` cancels the reticle wherever the backdrop meets its tone. */
 .target-cursor__corner {
   position: absolute;
   top: 0;
   left: 0;
   box-sizing: border-box;
   border-style: solid;
-  border-color: var(--target-cursor-color, currentcolor);
+  border-color: var(--cursor-rim, currentcolor);
+  filter: drop-shadow(1px 1px 0 var(--cursor-core)) drop-shadow(-1px 1px 0 var(--cursor-core))
+    drop-shadow(1px -1px 0 var(--cursor-core)) drop-shadow(-1px -1px 0 var(--cursor-core));
   transform-origin: 0 0;
   will-change: transform;
 }
 
+/* A dot that sits at the pointer and does not depend on what is under it: a dark
+   core ringed in light. On the dark canvas the ring carries it, on a cream plate
+   the core carries it, and on a mid-tone neither one vanishes. It stays a plain
+   circle — no trail, no idle motion — so the pointer never becomes a performance
+   cost while the hand rests. */
 .target-cursor__dot {
   position: absolute;
   top: 0;
   left: 0;
   border-radius: 50%;
-  background: var(--target-cursor-color, currentcolor);
+  background: var(--cursor-core, currentcolor);
+  box-shadow: 0 0 0 1.5px var(--cursor-rim, currentcolor);
   will-change: transform;
 }
 

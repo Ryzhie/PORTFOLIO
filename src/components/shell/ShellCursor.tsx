@@ -21,9 +21,12 @@ import TargetCursor from "./TargetCursor";
  *   integrated explicitly, and below ~0.1s a dropped frame makes it overshoot
  *   off-screen), and the parallax lean is off. A frame around the thing you are
  *   pointing at is feedback, not decoration.
- * - The colour is mixed from the two ink tokens instead of being white.
- *   `difference` blending needs a mid-tone to stay visible on both grounds:
- *   62% ink over the page colour lands near the middle in dark and in paper.
+ * - The reticle carries its own contrast instead of borrowing the page's. It
+ *   used to blend with `difference` over one mid-tone colour: that cancels the
+ *   pointer wherever the backdrop meets its tone — most of the 3D desk canvas —
+ *   and sits under 3:1 on the paper theme. The dot is now a dark core with a
+ *   light rim, and the brackets a light stroke with a dark halo, so the pointer
+ *   is legible over the black canvas and a cream certificate scan alike.
  * - Labels are off: `data-cursor-label` is the decorative floating label this
  *   site bans.
  * - It locks on the site's whole cursor vocabulary (`cursor-targets.ts`), not
@@ -71,8 +74,8 @@ export function ShellCursor() {
       thickness={1.5}
       padding={6}
       matchRadius
-      dotSize={0}
-      blendMode="difference"
+      dotSize={6}
+      blendMode="normal"
       showLabel={false}
       container={undefined}
     />
