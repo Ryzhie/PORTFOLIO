@@ -161,6 +161,91 @@
   --spotlight-rgb: 74, 61, 143;
 }
 
+/* ── page hues ───────────────────────────────────────────────────────────────
+   Every route carries its own hue inside one system. The neutrals, the type
+   scale, the radius and the spacing do not change; what changes is the page's
+   accent, used for that page's interactive states, its rules, its artefacts
+   and its section marks. Each value is a desaturated ink that clears 4.5:1 on
+   every surface of its theme — `npm run check:contrast` measures every route
+   in both themes and fails on a hue that does not, so these are measured
+   rather than chosen by eye.
+
+   This is the only place a page colour is written. A route selects one with
+   `data-page` (see below) and components read `--page-hue`; nothing hardcodes
+   a page colour. The global accent stays the identity colour on every route:
+   the mark, the focus ring and the primary action are `--color-signal`. */
+:root,
+[data-theme="dark"] {
+  --hue-home: var(--color-signal); /* violet */
+  --hue-about: #AB7E4E; /* ochre */
+  --hue-projects: #3D92A4; /* cyan */
+  --hue-explorations: #689169; /* moss */
+  --hue-writing: #B37877; /* rose */
+  --hue-library: #8F894E; /* brass */
+  --hue-hobbies: #A97999; /* magenta */
+  --hue-profile: #7C889B; /* slate */
+  --hue-links: var(--color-signal); /* violet */
+}
+
+[data-theme="paper"] {
+  --hue-home: var(--color-signal);
+  --hue-about: #7C5E3E;
+  --hue-projects: #376B77;
+  --hue-explorations: #506A50;
+  --hue-writing: #825958;
+  --hue-library: #68643F;
+  --hue-hobbies: #795A6F;
+  --hue-profile: #5A6474;
+  --hue-links: var(--color-signal);
+}
+
+/* The one slot components read. Registered so the value is a colour the
+   cascade can interpolate: the shell sets `data-page` from the pathname just
+   after hydration, and a 240ms settle is a page arriving in its own colour
+   rather than a frame that flips. The initial value is the global accent, so
+   a route with no hue of its own — the 404, `/gate` — is still RYZHE. */
+@property --page-hue {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8A7CD8;
+}
+
+:root {
+  --page-hue: var(--color-signal);
+  transition: --page-hue 240ms var(--ease-out);
+}
+
+/* One rule per route. A route wrapper may carry `data-page` itself — that is
+   what makes the hue server-rendered — and the shell otherwise sets it on the
+   document element for the route it is showing. */
+[data-page="home"] { --page-hue: var(--hue-home); }
+[data-page="about"] { --page-hue: var(--hue-about); }
+[data-page="projects"] { --page-hue: var(--hue-projects); }
+[data-page="explorations"] { --page-hue: var(--hue-explorations); }
+[data-page="writing"] { --page-hue: var(--hue-writing); }
+[data-page="library"] { --page-hue: var(--hue-library); }
+[data-page="hobbies"] { --page-hue: var(--hue-hobbies); }
+[data-page="profile"] { --page-hue: var(--hue-profile); }
+[data-page="links"] { --page-hue: var(--hue-links); }
+
+/* Two values derived from the hue, declared wherever the hue is, so a wrapper
+   that selects a page gets all three and no component has to mix its own.
+   `--page-hue-hover` travels toward the ink, so it deepens on paper and
+   brightens on near-black: both directions gain contrast, neither loses it.
+   `--page-rule` is a hairline the page can tint without becoming a brand. */
+:root,
+[data-page] {
+  --page-hue-hover: color-mix(in oklab, var(--page-hue) 76%, var(--text-ink));
+  --page-rule: color-mix(in oklab, var(--page-hue) 42%, var(--border-rule));
+}
+
+/* The three things a page component does with its hue. Named without a
+   Tailwind colour prefix on purpose: the palette check stays closed, and a
+   page colour can only arrive through `--page-hue`. */
+.page-ink { color: var(--page-hue); }
+.page-mark { background-color: var(--page-hue); }
+.page-rule { border-color: var(--page-rule); }
+
 /* ── Record paper ────────────────────────────────────────────
    A scanned document holds its own light: the record card and the certificate
    plates are the same paper in both themes, because print does not change

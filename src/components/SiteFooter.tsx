@@ -56,7 +56,10 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-rule pt-4 text-caption text-ink-muted sm:flex-row sm:justify-between">
-          <p>© 2026 Rishi Patel · RYZHE</p>
+          {/* Two names, one line: the alias is the layer and the person is
+              the credit. No middle dot — it is a meta string, and the comma
+              says the same thing in prose. */}
+          <p>© 2026 Rishi Patel, RYZHE</p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <ShortcutsToggle />
             <MotionToggle />
