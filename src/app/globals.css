@@ -184,6 +184,27 @@ body {
   background: linear-gradient(to top, var(--bg-canvas), transparent);
 }
 
+/* On a phone the plate sits at the top and the copy sits under it, so the veil
+   fades upwards instead of from the left. */
+@media (max-width: 759px) {
+  .hero-shade {
+    background: linear-gradient(
+      to top,
+      var(--bg-canvas) 2%,
+      color-mix(in oklab, var(--bg-canvas) 95%, transparent) 32%,
+      color-mix(in oklab, var(--bg-canvas) 44%, transparent) 62%,
+      color-mix(in oklab, var(--bg-canvas) 74%, transparent) 100%
+    );
+  }
+  .hero-foot {
+    background: radial-gradient(
+      120% 50% at 50% 100%,
+      color-mix(in oklab, var(--bg-canvas) 88%, transparent),
+      transparent 70%
+    );
+  }
+}
+
 /* Registration marks on a plate. */
 .plate-mark {
   position: absolute;

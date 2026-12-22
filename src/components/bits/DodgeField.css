@@ -1,66 +1,23 @@
-/* DodgeField — the 404's dodging target.
-   Geometry, state and cross-fade only: colours are tokens, no elevation. */
+/* DodgeField — the button keeps its distance, then gives up. */
 
-.df-field {
-  height: var(--df-height);
+.dodge-field {
+  position: relative;
+  display: grid;
+  place-items: center;
 }
 
-.df-mover {
+.dodge-mover {
+  display: inline-grid;
+  transition: transform var(--dur-press) var(--ease-out);
   will-change: transform;
 }
 
-/* The fallback target (used when no children are given). Ink and a hairline. */
-.df-target {
-  font-family: inherit;
-  -webkit-tap-highlight-color: transparent;
-  border: 1px solid var(--border-strong);
-  background: transparent;
-  color: var(--df-ink);
-  transition: transform var(--dur-press) var(--ease-out),
-    border-color var(--dur-hover) ease, color var(--dur-hover) ease,
-    background-color var(--dur-hover) ease;
-}
-
-.df-target:hover {
-  border-color: var(--color-signal);
-  color: var(--color-signal);
-}
-
-/* It gave up: the taunt settles into plain ink. */
-.df-mover[data-relented="true"] .df-target,
-.df-mover[data-relented="true"] .df-target:hover {
-  border-color: var(--df-ink);
-  color: var(--df-ink);
-}
-
-/* Caught: the plate inverts. */
-.df-mover[data-caught="true"] .df-target,
-.df-mover[data-caught="true"] .df-target:hover {
-  border-color: var(--df-ink);
-  background: var(--df-ink);
-  color: var(--df-contrast);
-}
-
-/* Taunts stack in one cell and cross-fade. */
-.df-word {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-  transition: opacity 200ms ease;
-}
-
-.df-word[data-active="false"] {
-  opacity: 0;
+.dodge-field[data-relented="true"] .dodge-mover {
+  transition: transform 520ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .df-target,
-  .df-word {
+  .dodge-mover {
     transition: none;
-  }
-  .df-target:active {
-    transform: none;
-  }
-  .df-word[data-active="false"] {
-    opacity: 0;
   }
 }
