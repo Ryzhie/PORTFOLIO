@@ -10,6 +10,9 @@ export type WritingBlock =
 export interface WritingNote {
   id: number;
   text: string;
+  /** Where the note came from. No href means there is no address to open, and
+   *  the label is rendered as text rather than a link that goes nowhere. */
+  source?: { label: string; href?: string };
 }
 
 export interface WritingEntry {

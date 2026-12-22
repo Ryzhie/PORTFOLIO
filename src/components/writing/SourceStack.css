@@ -1,0 +1,151 @@
+/* Endnotes as a stack: closed cards overlap, one open card takes the room. */
+.source-stack {
+  max-width: var(--container-measure);
+  margin-top: 4rem;
+  border-top: 1px solid var(--border-rule);
+  padding-top: 2rem;
+  scroll-margin-top: 6rem;
+}
+
+.source-total {
+  margin-left: 0.5rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.source-list {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-card {
+  position: relative;
+  border: 1px solid var(--border-rule);
+  border-left: 2px solid var(--tint, var(--border-strong));
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  scroll-margin-top: 6rem;
+  transition: transform 220ms var(--ease-out), border-color 220ms ease;
+}
+
+/* Closed cards sit slightly tucked under the one above them. */
+.source-card + .source-card {
+  margin-top: 0.25rem;
+}
+
+.source-stack[data-live="true"] .source-card[data-open="false"] + .source-card {
+  transform: translateY(-2px);
+}
+
+.source-card[data-open="true"] {
+  background: var(--bg-elevated);
+}
+
+.source-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.source-count {
+  flex: none;
+  width: 1rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-data);
+}
+
+.source-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+.source-card[data-open="true"] .source-label {
+  color: var(--text-ink);
+}
+
+.source-marker {
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--border-strong);
+  transition: background-color 180ms ease, transform 220ms var(--ease-out);
+}
+
+.source-card[data-open="true"] .source-marker {
+  background: var(--accent-data);
+  border-color: var(--accent-data);
+  transform: rotate(45deg);
+}
+
+.source-body {
+  padding: 0 1rem 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.source-stack[data-live="true"] .source-card[data-open="false"] .source-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  padding-bottom: 0.25rem;
+  border-top: 1px solid transparent;
+}
+
+.source-body > p + p {
+  margin-top: 0.75rem;
+}
+
+.source-link,
+.source-back {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--text-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.source-link:hover,
+.source-back:hover {
+  color: var(--color-signal);
+  text-decoration-color: var(--color-signal);
+}
+
+.source-plain {
+  margin-top: 0.75rem;
+  color: var(--text-muted);
+}
+
+.source-back {
+  margin-right: 1rem;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .source-card,
+  .source-marker {
+    transition: none;
+  }
+  .source-stack[data-live="true"] .source-card[data-open="false"] + .source-card {
+    transform: none;
+  }
+}

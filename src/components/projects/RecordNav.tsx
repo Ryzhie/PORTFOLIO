@@ -16,36 +16,41 @@ export function RecordNav({
       : undefined;
 
   return (
-    <footer className="mt-16 border-t border-rule pt-4 md:mt-16">
-      <p className="text-center font-mono text-caption uppercase tracking-wide text-ink-muted">
-        — End of record {entry.index} —
-      </p>
+    <footer className="mt-16 border-t border-rule pt-8 md:mt-16">
       <nav
         aria-label="Other records"
-        className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-8 sm:flex-row sm:items-baseline sm:justify-between"
       >
         {prev ? (
           <Link
             href={`/projects/${prev.slug}`}
-            className="link-dotted font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
+            className="group max-w-brief text-small text-ink-secondary transition-colors hover:text-accent"
           >
-            ← {prev.index} {prev.title}
+            <span className="block text-caption text-ink-muted">Previous record</span>
+            <span className="mt-1 block text-ink transition-colors group-hover:text-accent">
+              {prev.index} {prev.title}
+            </span>
           </Link>
         ) : (
           <span aria-hidden="true" />
         )}
+
         <Link
           href="/projects"
           className="link-dotted font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
         >
           Register index
         </Link>
+
         {next ? (
           <Link
             href={`/projects/${next.slug}`}
-            className="link-dotted font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
+            className="group max-w-brief text-small text-ink-secondary transition-colors hover:text-accent sm:text-right"
           >
-            {next.index} {next.title} →
+            <span className="block text-caption text-ink-muted">Next record</span>
+            <span className="mt-1 block text-ink transition-colors group-hover:text-accent">
+              {next.index} {next.title}
+            </span>
           </Link>
         ) : (
           <span aria-hidden="true" />

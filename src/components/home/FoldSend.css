@@ -1,126 +1,91 @@
-/* FoldSend — the home page's closing contact action.
-   The fold, the flight and the press stay; the fill is one flat plate inside a
-   hairline, and colour comes from the tokens. Geometry measured from the button
-   size (glyph box, plate width, travel) arrives as inline styles. */
+/* The contact button: a hairline box, a plane that folds and leaves. */
+.fold-send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
 
-.fs-button {
-  position: relative;
+.fold-send-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 0 12px;
-  border: 0;
-  background: transparent;
-  appearance: none;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
   color: var(--text-ink);
-  font-family: inherit;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  user-select: none;
-  touch-action: manipulation;
-  isolation: isolate;
-  outline-offset: 3px;
+  text-decoration: none;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
-.fs-button:focus-visible {
-  outline: 2px solid var(--color-signal);
-  outline-offset: 3px;
+.fold-send-button:hover {
+  border-color: var(--color-signal);
+  background: var(--bg-hover);
 }
 
-.fs-plate {
-  position: absolute;
-  height: 100%;
-  max-width: 100%;
-  pointer-events: none;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-rule);
-}
-
-.fs-body {
+.fold-send-glyph {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  max-width: 100%;
-  pointer-events: none;
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-signal);
 }
 
-.fs-glyph {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  perspective: 160px;
-}
-
-.fs-mark {
+.fold-send-glyph svg {
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  transform-origin: 60% 60%;
+  transition: transform 420ms var(--ease-out), opacity 420ms var(--ease-out);
 }
 
-.fs-status[data-tone="success"] {
-  stroke: var(--accent-data);
-}
-
-.fs-status[data-tone="error"] {
-  stroke: var(--color-signal);
-}
-
-.fs-trail {
-  display: block;
+/* The trail is a hairline that grows out of the glyph and thins away. */
+.fold-send-glyph::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  stroke: currentColor;
-  stroke-linecap: round;
-}
-
-.fs-plane {
-  display: block;
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  stroke: currentColor;
-}
-
-.fs-label-clip {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.fs-label {
-  display: block;
-  padding-left: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* The live region: read by screen readers, never drawn. */
-.fs-announce {
-  position: absolute;
-  width: 1px;
+  left: 50%;
+  top: 50%;
+  width: 1.75rem;
   height: 1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  background: linear-gradient(to right, var(--color-signal), transparent);
+  opacity: 0;
+  transform-origin: left center;
+  transform: rotate(-38deg) scaleX(0.2);
+  transition: transform 380ms var(--ease-out), opacity 380ms var(--ease-out);
+}
+
+.fold-send[data-away="true"] .fold-send-glyph svg {
+  transform: translate(6px, -7px) rotate(-30deg) scale(0.55);
+  opacity: 0;
+}
+
+.fold-send[data-away="true"] .fold-send-glyph::after {
+  opacity: 1;
+  transform: rotate(-38deg) scaleX(1);
+}
+
+.fold-send[data-away="true"] .fold-send-button {
+  border-color: var(--color-signal);
+}
+
+.fold-send-status {
+  max-width: 22rem;
+  min-height: 1.2em;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.fold-send-address {
+  color: var(--text-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fs-plate {
+  .fold-send-glyph svg,
+  .fold-send-glyph::after {
     transition: none;
+  }
+  .fold-send[data-away="true"] .fold-send-glyph svg {
+    transform: none;
   }
 }

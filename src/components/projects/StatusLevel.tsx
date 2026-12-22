@@ -1,8 +1,9 @@
 "use client";
 
-import StatusMark from "./reactbits/StatusMark";
+import { StatusMark } from "./StatusMark";
 import WarmTooltip from "./reactbits/WarmTooltip";
 import type { ProjectStatus } from "@/content/projects";
+import type { MarkShape } from "./StatusMark";
 
 /**
  * Evidence level → StatusMark glyph + mono label.
@@ -11,11 +12,10 @@ import type { ProjectStatus } from "@/content/projects";
  * Motion is a one-time entrance on mount, then static, so no row is
  * ever animating on its own.
  */
-const levelMeta: Record<ProjectStatus, { mark: "done" | "running" | "pending"; progress?: number; color: string; doneColor?: string; explanation: string }> = {
+const levelMeta: Record<ProjectStatus, { mark: MarkShape; progress?: number; color: string; explanation: string }> = {
   completed: {
     mark: "done",
     color: "var(--accent-data)",
-    doneColor: "var(--accent-data)",
     explanation:
       "Finished and observed. The entry is closed and its account is on the record.",
   },
@@ -45,13 +45,10 @@ export function StatusLevel({ status, size = 13 }: { status: ProjectStatus; size
     <WarmTooltip content={meta.explanation} side="top">
       <span className="inline-flex cursor-help items-center gap-2 font-mono text-caption uppercase tracking-wide">
         <StatusMark
-          status={meta.mark}
+          mark={meta.mark}
           progress={meta.progress}
           size={size}
           color={meta.color}
-          doneColor={meta.doneColor}
-          strike={false}
-          strokeWidth={2.4}
           srLabel={`Evidence level: ${status}`}
         />
         <span style={{ color: meta.color }}>{status}</span>

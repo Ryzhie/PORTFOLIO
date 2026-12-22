@@ -51,11 +51,7 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
             return (
               <p
                 key={i}
-                className={
-                  isLede
-                    ? "text-[20px] leading-[1.62] text-ink md:first-letter:float-left md:first-letter:mr-0 md:first-letter:mt-1 md:first-letter:font-display md:first-letter:text-[3.1em] md:first-letter:font-medium md:first-letter:leading-[0.78] md:first-letter:text-ink"
-                    : "mt-6"
-                }
+                className={isLede ? "text-title text-ink" : "mt-6"}
               >
                 {renderInline(block.text, seen)}
               </p>

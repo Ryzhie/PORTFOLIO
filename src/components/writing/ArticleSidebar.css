@@ -1,0 +1,69 @@
+/* Section navigation: one list, one custom property moving, no elevation. */
+.article-nav {
+  position: fixed;
+  top: 50%;
+  left: var(--rail-gutter, 2rem);
+  z-index: 30;
+  transform: translateY(-50%);
+}
+
+.article-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 12rem;
+}
+
+.article-nav-tick {
+  display: block;
+  flex: none;
+  height: 1px;
+  width: calc(0.75rem + var(--prox, 0) * 0.75rem);
+  transform: translateX(calc(var(--prox, 0) * -0.25rem));
+  background: var(--border-strong);
+  opacity: calc(0.45 + var(--prox, 0) * 0.55);
+  transition: background-color 180ms ease;
+}
+
+.article-nav-item a {
+  display: block;
+  padding: 0.125rem 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+  line-height: 1.3;
+  transform: translateX(calc(var(--prox, 0) * 0.25rem));
+  transition: color 180ms ease;
+}
+
+.article-nav-item a:hover {
+  color: var(--text-ink);
+}
+
+.article-nav-item a[aria-current] {
+  color: var(--text-ink);
+}
+
+.article-nav-item:has(a[aria-current]) .article-nav-tick {
+  background: var(--color-signal);
+  opacity: 1;
+}
+
+.article-nav-item:focus-within .article-nav-tick {
+  background: var(--color-signal);
+  opacity: 1;
+}
+
+@media (max-width: 1279px) {
+  .article-nav {
+    display: none;
+  }
+}

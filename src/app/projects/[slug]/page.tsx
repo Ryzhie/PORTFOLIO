@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getProjectBySlug, projects } from "@/content/projects";
 import { projectMetadata } from "@/content/site";
 import { CrosshairFrame } from "@/components/bits/CrosshairFrame";
@@ -40,9 +39,8 @@ export default async function ProjectDetailPage({
     <article className="mx-auto max-w-rail ed3-rail px-8 py-16 md:px-8 md:py-16">
       <Link
         href="/projects"
-        className="inline-flex items-center gap-2 font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
+        className="font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         Register index
       </Link>
 
@@ -51,12 +49,15 @@ export default async function ProjectDetailPage({
       </div>
 
       <div className="mt-8 md:mt-8">
-        <CrosshairFrame label={`Record ${project.index}`}>
+        <CrosshairFrame>
           <header className="bg-surface p-8 space-y-4 md:p-8">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
               <StatusLevel status={project.status} />
               <span className="font-mono text-caption uppercase tracking-wide text-ink-muted">
-                {project.category} · {project.year}
+                {project.category}
+              </span>
+              <span className="font-mono text-caption tracking-wide text-ink-muted">
+                {project.year}
               </span>
             </div>
 
@@ -67,14 +68,9 @@ export default async function ProjectDetailPage({
               {project.summary}
             </p>
 
-            <p className="flex flex-wrap items-baseline gap-x-2 pt-1 font-mono text-caption tracking-wide text-ink-muted">
+            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 font-mono text-caption tracking-wide text-ink-muted">
               <span className="uppercase tracking-wide">Tools</span>
-              {project.tags.map((tag, i) => (
-                <span key={tag}>
-                  {i > 0 && <span aria-hidden="true" className="mr-2">·</span>}
-                  {tag}
-                </span>
-              ))}
+              <span className="text-ink-secondary">{project.tags.join(", ")}</span>
             </p>
           </header>
         </CrosshairFrame>

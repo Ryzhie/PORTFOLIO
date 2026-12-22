@@ -116,12 +116,20 @@ export function RecordRuler({ entry }: { entry: ProjectEntry }) {
           </li>
         ))}
       </ul>
-      <p
-        aria-hidden="true"
-        className="pt-2 text-right font-mono text-caption uppercase tracking-wide text-ink-muted"
-      >
-        ■ on record · □ awaiting evidence · — not on record
-      </p>
+      <ul className="flex flex-wrap justify-end gap-x-8 gap-y-1 pt-2 font-mono text-caption tracking-wide text-ink-muted">
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="block h-2 w-2 border border-accent bg-accent" />
+          on record
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="block h-2 w-2 border border-rule-strong" />
+          awaiting evidence
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="block h-2 w-2 border border-transparent" />
+          not on record
+        </li>
+      </ul>
     </div>
   );
 }
