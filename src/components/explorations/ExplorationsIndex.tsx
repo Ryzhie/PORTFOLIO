@@ -23,6 +23,45 @@ function StateWord({ state }: { state: ExplorationState }) {
   );
 }
 
+/**
+ * The artefact, or the plain admission that there isn't one. It sits directly
+ * under the question because it answers the first thing a reader asks of a
+ * record — what can I open — and it takes either shape and nothing else: a
+ * link, or a sentence saying what is missing and why.
+ */
+function WhatIHave({ entry }: { entry: ExplorationEntry }) {
+  const holding = entry.holding;
+
+  return (
+    <section aria-labelledby={`${entry.slug}-holding`} className="mt-4 md:mt-8">
+      <div className="flex flex-col gap-1 md:flex-row md:gap-x-8">
+        <h3
+          id={`${entry.slug}-holding`}
+          className="text-caption text-ink-muted md:w-32 md:shrink-0 md:pt-1"
+        >
+          What I have of it
+        </h3>
+        <p className="min-w-0 max-w-measure text-body text-ink-secondary">
+          {"href" in holding ? (
+            <>
+              <a href={holding.href} className="link-dotted text-ink">
+                {holding.label}
+              </a>
+              {" — "}
+              {holding.detail}
+            </>
+          ) : (
+            <>
+              <span className="text-ink">Nothing yet.</span>{" "}
+              {holding.missing}
+            </>
+          )}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 const ROWS = [
   { key: "tried", label: "Tried" },
   { key: "found", label: "Found" },
@@ -61,7 +100,9 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
         </h2>
       </div>
 
-      <dl className="mt-4 flex flex-col gap-4 md:mt-8">
+      <WhatIHave entry={entry} />
+
+      <dl className="mt-4 flex flex-col gap-4 border-t border-rule pt-4 md:mt-8 md:pt-8">
         {ROWS.map((row) => (
           <div key={row.key} className="flex flex-col gap-1 md:flex-row md:gap-x-8">
             <dt className="text-caption text-ink-muted md:w-32 md:shrink-0 md:pt-1">
