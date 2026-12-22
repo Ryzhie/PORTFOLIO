@@ -39,7 +39,7 @@ export default async function ProjectDetailPage({
     <article className="mx-auto max-w-rail ed3-rail px-8 py-16 md:px-8 md:py-16">
       <Link
         href="/projects"
-        className="font-mono text-caption uppercase tracking-wide text-ink-muted transition-colors hover:text-ink"
+        className="text-caption text-ink-muted transition-colors hover:text-ink"
       >
         Register index
       </Link>
@@ -53,7 +53,7 @@ export default async function ProjectDetailPage({
           <header className="bg-surface p-8 space-y-4 md:p-8">
             <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
               <StatusLevel status={project.status} />
-              <span className="font-mono text-caption uppercase tracking-wide text-ink-muted">
+              <span className="text-caption text-ink-muted">
                 {project.category}
               </span>
               <span className="font-mono text-caption tracking-wide text-ink-muted">

@@ -14,9 +14,7 @@ const THREADS = [
 export function CuriosityFolder() {
   return (
     <div className="mt-8 hidden sm:block">
-      <p className="font-mono text-caption uppercase tracking-wide text-ink-muted">
-        Open threads
-      </p>
+      <p className="text-caption text-ink-muted">Open threads</p>
       <FolderFloat
         items={THREADS}
         label="Curiosity"
