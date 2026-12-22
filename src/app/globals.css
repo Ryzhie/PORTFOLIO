@@ -696,3 +696,19 @@ a.button:active,
   from { opacity: 0; transform: translateY(0.4em); }
   to { opacity: 1; transform: none; }
 }
+
+/* ── artefacts desk ─────────────────────────────────────────────────────── */
+/* On desktop the scene holds still while the page scrolls through its stops.
+   On a phone the scene is one viewport tall and the four cards sit below it,
+   so the page scrolls normally. */
+.desk-track { position: relative; }
+.desk-sticky { position: relative; height: 72svh; min-height: 420px; }
+@media (min-width: 768px) {
+  .desk-track { height: 360vh; }
+  .desk-sticky { position: sticky; top: 0; height: 100svh; min-height: 0; }
+}
+.desk-dialog::backdrop {
+  background: color-mix(in oklab, var(--bg-canvas) 70%, transparent);
+  transition: opacity 300ms var(--ease-out);
+}
+.desk-dialog.closing::backdrop { opacity: 0; }

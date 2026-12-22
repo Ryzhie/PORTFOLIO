@@ -131,7 +131,6 @@ state: open
 since: "2026"
 on: ThinkPad P14s, 48 GB, Ollama, Qwen
 order: 1
-artefact: laptop
 tried:
   - Ran Qwen at descending quantisation on the same machine.
 found:
@@ -154,7 +153,6 @@ holding:
 | `found` | yes | a list of what came back, including nothing |
 | `open` | yes | a list of what is still loose. An empty list is fine |
 | `holding` | yes | either `have: what exists`, or `href`, `label` and `detail` |
-| `artefact` | no | `laptop` or `arm`, for the drawing in the margin |
 | `order` | no | a number for the order on the page. Lower comes first; ties sort by slug |
 
 The markdown body of an exploration note is not read. Put the fields in the frontmatter.

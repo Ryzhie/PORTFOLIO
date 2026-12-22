@@ -5,7 +5,6 @@ state: open
 since: 2026
 on: ThinkPad P14s, 48 GB, Ollama, Qwen
 order: 1
-artefact: laptop
 tried:
   - Ran Qwen at descending quantisation on the same machine, one step at a time, and read the output as the bits came off.
   - Watched memory and fan before watching scores.
