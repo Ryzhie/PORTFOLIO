@@ -101,13 +101,13 @@ export function SiteHeader() {
           {/* Two layers, one bar. RYZHE is the person's own layer and it is set
               quiet; Rishi Patel is the record inside it and it is set in the
               display face at medium weight. The names do the explaining. */}
-          <nav aria-label="Primary" className="hidden items-baseline gap-8 lg:flex">
+          <nav aria-label="Primary" className="hidden items-baseline gap-4 lg:flex xl:gap-8">
             {NAV_GROUPS.map((group, groupIndex) => (
               <div
                 key={group.label}
                 role="group"
                 aria-labelledby={`nav-group-${groupIndex}`}
-                className={`flex items-baseline gap-4 ${groupIndex > 0 ? "border-l border-rule pl-8" : ""}`}
+                className={`flex items-baseline gap-2 xl:gap-4 ${groupIndex > 0 ? "border-l border-rule pl-4 xl:pl-8" : ""}`}
               >
                 <span
                   id={`nav-group-${groupIndex}`}
@@ -115,7 +115,7 @@ export function SiteHeader() {
                 >
                   {group.label}
                 </span>
-                <ul className="flex items-baseline gap-4">
+                <ul className="flex items-baseline gap-2 xl:gap-4">
                   {group.links.map((item) => (
                     <li key={item.href}>
                       <Link
