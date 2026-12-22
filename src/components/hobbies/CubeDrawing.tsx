@@ -27,6 +27,7 @@ const FACES: Face[] = [
 const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--border-strong"] as const;
 const WASH = [0.04, 0.1, 0.17] as const;
 
+const IDLE_SPEED = 0.075; // radians per second, slow enough to read as an object
 const PITCH = 0.46;
 const QUARTER = Math.PI / 2;
 
@@ -158,13 +159,17 @@ export function CubeDrawing() {
       }
     };
 
-    /* The drawing turns while someone is turning it, and then it stops: a
-       still object on a page is not a screen saver, and an idle page owes the
-       machine no frames. */
+    /* The drawing turns on its own when it is on screen and the tab is in
+       front, and stops the moment either is untrue. An off-screen object owes
+       the machine nothing, and a background tab owes it less. */
+    const spinning = () => visible && !reduced && document.visibilityState === "visible";
+
     const tick = (now: number) => {
       frame = 0;
       const dt = Math.min(0.05, (now - previous) / 1000);
       previous = now;
+
+      if (target === null && !dragging && spinning()) yaw += IDLE_SPEED * dt;
 
       if (target !== null) {
         const step = QUARTER * Math.min(1, dt / 0.09);
@@ -177,7 +182,7 @@ export function CubeDrawing() {
       }
 
       if (visible) draw();
-      if (target !== null || dragging) frame = requestAnimationFrame(tick);
+      if (target !== null || dragging || spinning()) frame = requestAnimationFrame(tick);
     };
 
     const wake = () => {
@@ -235,10 +240,22 @@ export function CubeDrawing() {
     const intersection = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) visible = entry.isIntersecting;
+        // arriving on screen starts the turn; leaving it parks the loop
+        if (visible) {
+          wake();
+        } else {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
       },
       { rootMargin: "80px" }
     );
     intersection.observe(wrapper);
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") wake();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMotionChange = () => {
@@ -271,6 +288,7 @@ export function CubeDrawing() {
       resizeObserver.disconnect();
       intersection.disconnect();
       motionQuery.removeEventListener("change", onMotionChange);
+      document.removeEventListener("visibilitychange", onVisibility);
       unwatch();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
