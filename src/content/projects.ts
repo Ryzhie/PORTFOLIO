@@ -11,6 +11,13 @@ export type ProjectCategory =
   | "AI & Experiments"
   | "Creative";
 
+export interface ProjectEvidence {
+  /** Path or URL of a photograph or scan that belongs to this entry. */
+  src: string;
+  alt: string;
+  caption: string;
+}
+
 export interface ProjectEntry {
   slug: string;
   index: string;
@@ -26,6 +33,9 @@ export interface ProjectEntry {
   challenges?: string[];
   lessons?: string[];
   nextSteps?: string[];
+  /** Filed photographs or measurements. Rendered as halftone plates that
+   *  resolve under the cursor; entries without any show the empty slot. */
+  evidence?: ProjectEvidence[];
   tags: string[];
   accentTone: string;
 }
