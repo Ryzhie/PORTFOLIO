@@ -5,7 +5,9 @@ import { ARTEFACTS } from "../content";
 import type { ArtefactId } from "../types";
 import { AsciiCube } from "./AsciiCube";
 import { DitherWallpaper } from "./DitherWallpaper";
+import { useLiveVitals } from "./live";
 import { CHIKARA, INK, RICE } from "./ryoku";
+import { current } from "./vitals";
 import { Terminal } from "./Terminal";
 
 const WORKSPACES = ["Terminal", "Files", "Desktop"];
@@ -18,6 +20,7 @@ interface RiceBoxProps {
 
 /** The RYOKU desktop: three workspaces side by side, which slide past as you scroll. */
 export function RiceBox({ onOpen, onExit }: RiceBoxProps) {
+  const panel = useRef<HTMLDivElement>(null);
   const wall = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const wallpaper = useRef<DitherWallpaper | null>(null);
@@ -25,6 +28,7 @@ export function RiceBox({ onOpen, onExit }: RiceBoxProps) {
   const at = useRef(0);
   const goal = useRef<number | null>(null);
   const [workspace, setWorkspace] = useState(0);
+  useLiveVitals(panel);
 
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -121,6 +125,7 @@ export function RiceBox({ onOpen, onExit }: RiceBoxProps) {
 
   return (
     <div
+      ref={panel}
       className="absolute inset-0 overflow-hidden font-mono text-caption"
       style={{ color: INK.text, backgroundColor: css(0x000000) }}
     >
@@ -194,7 +199,8 @@ const useNow = () => {
 function Bar({ workspace, onWorkspace }: { workspace: number; onWorkspace: (index: number) => void }) {
   const now = useNow();
   const notch = "flex h-8 items-center px-4 sm:h-8 rounded-card";
-  const [memory, disk] = [3, 4].map((i) => /(\d+%)/.exec(RICE.sections[0].rows[i][1])?.[1]);
+  const memory = `${current().memoryPercent}%`;
+  const disk = /(\d+%)/.exec(RICE.sections[0].rows[4][1])?.[1];
   return (
     <div
       className="pointer-events-none absolute inset-x-0 top-0 grid items-start text-caption"
@@ -237,7 +243,7 @@ function Bar({ workspace, onWorkspace }: { workspace: number; onWorkspace: (inde
         style={{ color: INK.muted, backgroundColor: css(0x141416) }}
       >
         <span>
-          mem <span style={{ color: INK.bone }}>{memory}</span>
+          mem <span data-vital="mempct" style={{ color: INK.bone }}>{memory}</span>
         </span>
         <span>
           disk <span style={{ color: INK.bone }}>{disk}</span>

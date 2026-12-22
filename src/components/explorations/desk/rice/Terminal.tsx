@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { ArtefactId } from "../types";
 import { emblemSvg, INK, percentColor, RICE, svgUrl, SWATCHES } from "./ryoku";
+import { current, MEMORY_TOTAL, uptimeNow } from "./vitals";
 
 const EMBLEM = svgUrl(emblemSvg());
 const OPENABLE: Record<string, ArtefactId> = { cube: "cube", hand: "hand", guitar: "guitar" };
@@ -37,6 +38,34 @@ function Value({ children }: { children: string }) {
   );
 }
 
+/**
+ * A row's value. The identity rows are fixed facts and print from RICE; the
+ * three that genuinely move — CPU load, memory in use, uptime — carry a
+ * `data-vital` slot that the slow tick rewrites in place.
+ */
+function RowValue({ label, value }: { label: string; value: string }) {
+  const now = current();
+  if (label === "CPU") {
+    return (
+      <>
+        {value} (<span data-vital="cpu" style={{ color: percentColor(now.cpuLoad) }}>{now.cpuLoad}%</span>)
+      </>
+    );
+  }
+  if (label === "MEMORY") {
+    return (
+      <>
+        <span data-vital="memused">{now.memoryUsed.toFixed(2)}</span> GiB / {MEMORY_TOTAL.toFixed(2)} GiB (
+        <span data-vital="mempct" style={{ color: percentColor(now.memoryPercent) }}>{now.memoryPercent}%</span>)
+      </>
+    );
+  }
+  if (label === "UPTIME") {
+    return <span data-vital="uptime">{now.uptime}</span>;
+  }
+  return <Value>{value}</Value>;
+}
+
 function Fastfetch() {
   const lines: ReactNode[] = [
     <>
@@ -58,8 +87,8 @@ function Fastfetch() {
           <span className="shrink-0" style={{ color: INK.red, width: "8ch" }}>
             {key}
           </span>
-          <span>
-            <Value>{value}</Value>
+          <span className="tabular-nums">
+            <RowValue label={key} value={value} />
           </span>
         </div>,
       );
@@ -213,7 +242,6 @@ export function Terminal({ onOpen, onExit }: TerminalProps) {
 
 function answer(word: string, rest: string[], command: string): ReactNode {
   const kernel = RICE.sections[1].rows[1][1].replace("Linux ", "");
-  const uptime = RICE.sections[2].rows[0][1];
   switch (word) {
     case "":
       return null;
@@ -242,7 +270,11 @@ function answer(word: string, rest: string[], command: string): ReactNode {
     case "pwd":
       return `/home/${RICE.user}`;
     case "uptime":
-      return `up ${uptime}`;
+      return (
+        <span>
+          up <span data-vital="uptime">{uptimeNow()}</span>
+        </span>
+      );
     case "date":
       return new Date().toString().replace(/ \(.*\)$/, "");
     case "uname":
