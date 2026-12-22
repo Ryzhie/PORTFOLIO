@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, SlidersHorizontal } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronUp, Pause, Play } from "lucide-react";
 import { create, type FocusMusic, type StationName } from "@/lib/focus-music";
-import { setPrefs, usePrefs } from "./prefs";
+import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
+import { setPrefs, useMedia, usePrefs } from "./prefs";
 import { setEnabled, unlock } from "./sound";
+import { SquishSwitch } from "./SquishSwitch";
 import "./RadioDock.css";
 
 const STATIONS: StationName[] = ["warm", "blue", "keys", "drift", "night"];
@@ -28,44 +31,68 @@ const THROW = 128;
 
 const clampLevel = (v: number) => Math.min(100, Math.max(0, Math.round(v / STEP) * STEP));
 
+type PanelState = "closed" | "open" | "closing";
+
 /**
- * The focus radio, pinned to the bottom of every route as the site's one
- * player. Five generative stations on a dial, static between them.
+ * The focus radio, collapsed to a small dock on the floor of every route.
  *
- * It shares the site's single mute: `prefs.sound` gates both this and the site's
- * cue engine, so the header toggle and this dial can never disagree. Tuning while
- * sound is off turns it on, because that is a deliberate request for audio.
- * Nothing touches Web Audio until the visitor presses play, tunes the dial or
- * picks a station: `create()` registers a gesture listener and makes no
- * context, and the engine itself refuses sound before a gesture. There is no
- * rAF loop at all, so an idle dock costs nothing.
+ * At rest it is a mini-player the width of its two keys: transport, the
+ * station it is holding, and one affordance that opens the panel. The panel —
+ * the tuner, the five stations, the volume and the interface preferences
+ * (theme, motion, sound, keyboard shortcuts) — mounts only while it is open
+ * and closes back to the pill, so the dock earns presence only when it is
+ * asked for. On a phone the pill folds into one 44px icon in the bottom-right
+ * thumb zone; the panel is the same one, full width above it.
+ *
+ * It shares the site's single mute: `prefs.sound` gates both this and the
+ * site's cue engine, so the panel's Sounds switch and this player can never
+ * disagree. Tuning while sound is off turns it on, because that is a
+ * deliberate request for audio. Nothing touches Web Audio until the visitor
+ * presses play, tunes the dial or picks a station: `create()` registers a
+ * gesture listener and makes no context, and the engine itself refuses sound
+ * before a gesture. There is no rAF loop at all, so an idle dock costs
+ * nothing.
  *
  * The music level is `prefs.music` — 35 by default, because a bed under a page
- * is not a track over it — and it is held apart from the interface-cue level
- * in the header, so turning the music down never turns the keyboard off.
+ * is not a track over it — and it is held apart from the interface-cue level,
+ * which is fixed and quiet. The ruling between the two controls:
+ * `prefs.sound` is the site's one mute and silences everything; `prefs.music`
+ * is the radio's own trim inside it. The knob therefore never arms or clears
+ * the mute — at a muted site it moves the stored trim and nothing sounds, and
+ * the lamp stays dark. Only playing or tuning the radio turns the sound on,
+ * which is the gesture that already did.
  *
- * The ruling between the two controls: `prefs.sound` is the site's one mute and
- * silences everything; `prefs.music` is the radio's own trim inside it. The
- * knob therefore never arms or clears the mute — at a muted site it moves the
- * stored trim and nothing sounds, and the lamp stays dark. Only playing or
- * tuning the radio turns the sound on, which is the gesture that already did.
+ * The panel is a non-modal popover with a focus trap: it takes focus on open,
+ * Tab cycles inside it, Escape and a pointer outside close it, and focus
+ * returns to the trigger. A route change closes it without moving focus —
+ * the navigation itself already did.
  */
 export function FocusRadio() {
   const prefs = usePrefs();
+  const { theme, setTheme } = useExperienceSettings();
+  const pathname = usePathname();
   const engine = useRef<FocusMusic | null>(null);
+  const root = useRef<HTMLElement | null>(null);
   const dial = useRef<HTMLDivElement | null>(null);
-  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const level = useRef(prefs.music);
   const grab = useRef<{ y: number; v: number; moved: boolean } | null>(null);
+  const restore = useRef(false);
+  const reduce = useRef(false);
   const [pos, setPos] = useState(0);
-  const [auto, setAuto] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [dock, setDock] = useState<PanelState>("closed");
   const [turning, setTurning] = useState(false);
 
   const soundOn = prefs.sound && !prefs.calm;
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
 
   level.current = prefs.music > 0 ? prefs.music : level.current;
+
+  useEffect(() => {
+    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
 
   useEffect(() => {
     const music = create({ volume: level.current / 100 });
@@ -84,6 +111,11 @@ export function FocusRadio() {
   useEffect(() => {
     engine.current?.setVolume(prefs.music / 100);
   }, [prefs.music]);
+
+  /* The panel belongs to the page it was opened on. */
+  useEffect(() => {
+    setDock("closed");
+  }, [pathname]);
 
   /** One mute: turning the radio on turns the interface cues on with it. */
   const arm = useCallback(() => {
@@ -160,7 +192,6 @@ export function FocusRadio() {
     if (!music) return;
     music.setAuto(false);
     music.stop();
-    setAuto(false);
     setPlaying(false);
   }, [soundOn]);
 
@@ -179,7 +210,6 @@ export function FocusRadio() {
       const music = engine.current;
       if (!music) return;
       music.setAuto(false);
-      setAuto(false);
       music.tune(next);
       setPlaying(music.playing);
     },
@@ -221,7 +251,6 @@ export function FocusRadio() {
     if (!music) return;
     if (music.playing) {
       music.setAuto(false);
-      setAuto(false);
       music.stop();
       setPlaying(false);
       return;
@@ -235,36 +264,127 @@ export function FocusRadio() {
     tune(next);
   }, [nearest, pos, prefs.music, setMusic, tune]);
 
+  /* ── the panel ────────────────────────────────────────────────────────── */
+
+  const openPanel = useCallback(() => {
+    setDock("open");
+  }, []);
+
+  /** Escape asks for focus back; a pointer outside does not. */
+  const closePanel = useCallback(() => {
+    setDock((state) => {
+      if (state !== "open") return state;
+      if (reduce.current) {
+        if (restore.current) trigger.current?.focus();
+        restore.current = false;
+        return "closed";
+      }
+      return "closing";
+    });
+  }, []);
+
+  /* On open, focus lands on the panel itself, so the screen reader announces
+     what opened and Tab walks the controls from the top. */
   useEffect(() => {
-    if (!expanded) return undefined;
+    if (dock !== "open") return;
+    panel.current?.focus({ preventScroll: true });
+  }, [dock]);
+
+  /* The exit is one short fade so the panel does not snap shut; under reduced
+     motion it is shorter still. */
+  useEffect(() => {
+    if (dock !== "closing") return;
+    const node = panel.current;
+    node?.animate(
+      reduce.current
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 8px" }],
+      { duration: reduce.current ? 80 : 130, easing: "ease-in", fill: "forwards" }
+    );
+    const timer = window.setTimeout(() => {
+      setDock("closed");
+      if (restore.current) {
+        trigger.current?.focus();
+        restore.current = false;
+      }
+    }, reduce.current ? 80 : 130);
+    return () => window.clearTimeout(timer);
+  }, [dock]);
+
+  useEffect(() => {
+    if (dock !== "open") return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setExpanded(false);
-      toggleRef.current?.focus();
+      restore.current = true;
+      closePanel();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const host = root.current;
+      const target = event.target;
+      if (!host || !(target instanceof Node) || host.contains(target)) return;
+      closePanel();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [expanded]);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+    };
+  }, [dock, closePanel]);
+
+  /** The panel holds Tab: it cycles inside and never falls through to the page. */
+  const trapTab = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab") return;
+    const host = panel.current;
+    if (!host) return;
+    const rows = Array.from(
+      host.querySelectorAll<HTMLElement>(
+        "button:not([disabled]), [role='slider'], [href], input, select, [tabindex]:not([tabindex='-1'])"
+      )
+    ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    if (!rows.length) return;
+    const first = rows[0];
+    const last = rows[rows.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === host)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || active === host)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }, []);
 
   const index = nearest(pos);
   const selected = index >= 0 ? STATIONS[index] : null;
   const name = selected ? NAMES[selected] : "Static";
+  const lampOn = playing && prefs.music > 0;
+
+  /* /links is the card: what an NFC tap opens in about eight seconds. It
+     mounts no dock and no chrome at all — that is a route-level fact, so the
+     component itself stands down rather than hiding behind a stylesheet. */
+  if (pathname === "/links") return null;
+
+  const playAria = playing
+    ? "Pause radio"
+    : selected
+      ? `Play ${name}`
+      : "Play radio";
 
   return (
     <aside
+      ref={root}
       className="radio-dock"
       aria-label="Focus radio"
-      data-expanded={expanded ? "true" : "false"}
       data-playing={playing ? "true" : "false"}
-      data-auto={auto ? "true" : undefined}
     >
-      <div className="radio-dock__bar">
+      <div className="radio-dock__pill">
         <button
           type="button"
           className="radio-dock__play"
           onClick={togglePlay}
           disabled={prefs.calm}
-          aria-label={playing ? "Pause radio" : selected ? `Play ${name}` : "Play radio"}
+          aria-label={playAria}
         >
           {playing ? (
             <Pause size={16} aria-hidden="true" />
@@ -273,25 +393,67 @@ export function FocusRadio() {
           )}
         </button>
 
-        <div className="radio-dock__station">
-          <span className="radio-dock__name text-small" aria-live="polite">
-            {name}
-          </span>
-        </div>
+        {/* A status readout, not a control: what the dock is holding. The
+            tuner's own valuetext announces changes to a screen reader. */}
+        <span className="radio-dock__name text-small">{name}</span>
 
         <button
-          ref={toggleRef}
+          ref={trigger}
           type="button"
-          className="radio-dock__toggle"
-          onClick={() => setExpanded((open) => !open)}
-          aria-expanded={expanded}
+          className="radio-dock__open"
+          onClick={() => {
+            if (dock === "open") {
+              restore.current = false;
+              closePanel();
+            } else {
+              openPanel();
+            }
+          }}
+          aria-expanded={dock === "open"}
           aria-controls="radio-dock-panel"
-          aria-label={expanded ? "Hide radio dial" : "Show radio dial"}
+          aria-label={dock === "open" ? "Hide music panel" : "Show music panel"}
         >
-          <SlidersHorizontal size={16} aria-hidden="true" />
+          <ChevronUp size={16} aria-hidden="true" className="radio-dock__chevron" />
+          <span
+            className="radio-dock__dot"
+            aria-hidden="true"
+            data-on={lampOn ? "true" : undefined}
+          />
         </button>
+      </div>
 
-        <div id="radio-dock-panel" className="radio-dock__panel">
+      {dock !== "closed" && (
+        <div
+          ref={panel}
+          id="radio-dock-panel"
+          role="dialog"
+          aria-label="Focus radio"
+          tabIndex={-1}
+          className="radio-dock__panel"
+          onKeyDown={trapTab}
+        >
+          <div className="radio-dock__transport">
+            <button
+              type="button"
+              className="radio-dock__play"
+              onClick={togglePlay}
+              disabled={prefs.calm}
+              aria-label={playAria}
+            >
+              {playing ? (
+                <Pause size={16} aria-hidden="true" />
+              ) : (
+                <Play size={16} aria-hidden="true" />
+              )}
+            </button>
+            <span className="radio-dock__transport-name text-small">{name}</span>
+            <span
+              className="radio-dock__led"
+              data-on={lampOn ? "true" : undefined}
+              aria-hidden="true"
+            />
+          </div>
+
           <div
             ref={dial}
             role="slider"
@@ -342,10 +504,11 @@ export function FocusRadio() {
             ))}
           </div>
 
-          <div className="radio-dock__knob-group">
+          <div className="radio-dock__level">
+            <span className="text-caption text-ink-muted">Volume</span>
             <span
               className="radio-dock__led"
-              data-on={playing && prefs.music > 0 ? "true" : undefined}
+              data-on={lampOn ? "true" : undefined}
               aria-hidden="true"
             />
             <div
@@ -371,8 +534,49 @@ export function FocusRadio() {
               <span className="radio-dock__knob-mark" aria-hidden="true" />
             </div>
           </div>
+
+          {/* The site's preferences live here, and only here: the dock is the
+              one control cluster, so the footer keeps its links and its record
+              and nothing else. */}
+          <div className="radio-dock__prefs">
+            <div className="radio-dock__row">
+              <span className="text-caption text-ink-muted">Theme</span>
+              <SquishSwitch
+                checked={theme === "paper"}
+                onChange={(paper) => setTheme(paper ? "paper" : "dark")}
+                label="Paper theme"
+              />
+            </div>
+            <div className="radio-dock__row">
+              <span className="text-caption text-ink-muted">
+                {reduced ? "Motion (set by your system)" : "Motion"}
+              </span>
+              <SquishSwitch
+                checked={!prefs.calm && !reduced}
+                disabled={reduced}
+                onChange={(next) => setPrefs({ calm: !next })}
+                label={reduced ? "Motion reduced by your system setting" : "Interface motion"}
+              />
+            </div>
+            <div className="radio-dock__row">
+              <span className="text-caption text-ink-muted">Sounds</span>
+              <SquishSwitch
+                checked={prefs.sound}
+                onChange={(next) => setPrefs({ sound: next, decided: true })}
+                label="Interface sound"
+              />
+            </div>
+            <div className="radio-dock__row">
+              <span className="text-caption text-ink-muted">Keyboard shortcuts</span>
+              <SquishSwitch
+                checked={prefs.keys}
+                onChange={(next) => setPrefs({ keys: next })}
+                label="Keyboard shortcuts"
+              />
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </aside>
   );
 }

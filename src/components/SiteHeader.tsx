@@ -3,12 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Moon, Sun } from "lucide-react";
 import { pageKeyFor, siteConfig } from "@/content/site";
 import { ghostMark } from "@/content/mark";
 import { LayeredWord } from "./LayeredWord";
-import { useExperienceSettings } from "./ExperienceSettingsProvider";
-import { SquishSwitch } from "./interaction/SquishSwitch";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
 
@@ -29,7 +26,6 @@ const LINKS = siteConfig.navLinks;
  */
 export function SiteHeader() {
   const pathname = usePathname();
-  const { theme, setTheme } = useExperienceSettings();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLElement>(null);
@@ -185,20 +181,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="rail__foot">
-          <div className="rail__switches">
-            <span className="flex items-center gap-2 py-1">
-              <span className="text-ink-muted" aria-hidden="true">
-                {theme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
-              </span>
-              {/* A switch keeps one name for its whole life; the checked state
-                  is what changes, so the icon can flip without renaming it. */}
-              <SquishSwitch
-                checked={theme === "paper"}
-                onChange={(paper) => setTheme(paper ? "paper" : "dark")}
-                label="Paper theme"
-              />
-            </span>
-          </div>
           <Magnet className="rail__action">
             <BorderGlow>
               <a

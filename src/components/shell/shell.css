@@ -337,16 +337,6 @@
   gap: 16px;
 }
 
-/* Stacked, not side by side: the rail is 148px, and the volume slider alone is
-   90px — two controls on one line overran the spine by 22px and rubbed a
-   scrollbar into it. */
-.rail__switches {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
 .rail__action {
   display: block;
 }

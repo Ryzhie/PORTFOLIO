@@ -2,10 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/content/site";
 import { formatDay } from "@/lib/dates";
 import { siteUpdated } from "@/lib/updated";
-import { MotionToggle } from "./interaction/MotionToggle";
 import { RyzheMark } from "./RyzheMark";
-import { ShortcutsToggle } from "./interaction/ShortcutsToggle";
-import { SoundsToggle } from "./interaction/SoundsToggle";
 
 const PAGES = siteConfig.allPages.filter((p) => p.href !== "/");
 
@@ -58,29 +55,24 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-rule pt-4 text-caption text-ink-muted sm:flex-row sm:justify-between">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-4">
-            <p>© 2026 Rishi Patel, RYZHE</p>
-            {/* The newest day any page's copy changed, read from git rather
-                than typed here — see src/lib/updated.ts. */}
-            {siteUpdated && (
-              <p>
-                Last updated{" "}
-                <time dateTime={siteUpdated}>{formatDay(siteUpdated)}</time>.{" "}
-                <Link
-                  href={siteConfig.feed.path}
-                  className="tap underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                >
-                  {siteConfig.feed.label}
-                </Link>
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <ShortcutsToggle />
-            <MotionToggle />
-            <SoundsToggle />
-          </div>
+        {/* The record. Preferences live in the dock's panel, so this row is
+            the site's own facts and nothing else. */}
+        <div className="mt-8 flex flex-col gap-2 border-t border-rule pt-4 text-caption text-ink-muted">
+          <p>© 2026 Rishi Patel, RYZHE</p>
+          {/* The newest day any page's copy changed, read from git rather
+              than typed here — see src/lib/updated.ts. */}
+          {siteUpdated && (
+            <p>
+              Last updated{" "}
+              <time dateTime={siteUpdated}>{formatDay(siteUpdated)}</time>.{" "}
+              <Link
+                href={siteConfig.feed.path}
+                className="tap underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+              >
+                {siteConfig.feed.label}
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </footer>
