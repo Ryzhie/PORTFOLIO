@@ -261,11 +261,11 @@ export function SquishSwitch({
         onChange(!onRef.current);
       }}
     >
-      <span ref={trackRef} aria-hidden="true" className="sq-track relative block" style={{ width, height }}>
+      <span ref={trackRef} aria-hidden="true" className="sq-track hw-well relative block" style={{ width, height }}>
         <span
           ref={thumbRef}
           aria-hidden="true"
-          className="sq-thumb absolute left-0 block"
+          className="sq-thumb hw-dial absolute left-0 block"
           style={
             {
               top: inset,

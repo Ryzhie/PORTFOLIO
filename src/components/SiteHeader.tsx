@@ -129,7 +129,7 @@ export function SiteHeader() {
                         {item.label}
                         <span
                           aria-hidden="true"
-                          className={`page-underline absolute -bottom-1 left-0 w-full origin-left transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
+                          className={`page-underline hw-slot absolute -bottom-1 left-0 w-full origin-left transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
                         />
                       </Link>
                     </li>
@@ -158,7 +158,7 @@ export function SiteHeader() {
                 <a
                   href={`mailto:${siteConfig.links[0].value}`}
                   data-cursor-target=""
-                  className="border border-rule px-2 py-1 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+                  className="hw-key border border-rule px-2 py-1 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
                 >
                   Write to me
                 </a>
@@ -171,7 +171,7 @@ export function SiteHeader() {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="shell-header__menu-button lg:hidden"
+              className="shell-header__menu-button hw-key lg:hidden"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>

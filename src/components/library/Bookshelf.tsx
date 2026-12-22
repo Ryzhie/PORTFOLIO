@@ -82,7 +82,7 @@ export function Bookshelf({ books }: { books: Book[] }) {
       <div className="lib-case" ref={caseNode}>
         {shelvesOf(books).map((shelf, shelfIndex) => (
           <div key={shelfIndex} className="lib-row" data-out={open ? "true" : "false"}>
-            <span className="lib-board" aria-hidden="true" />
+            <span className="lib-board hw-panel" aria-hidden="true" />
             {shelf.map((book) => {
               const isOpen = open === book.slug;
               const shape = spineShape(book);

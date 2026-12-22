@@ -443,6 +443,238 @@ summary,
   background: var(--bg-surface);
 }
 
+/* ── Material · one metal, five verbs ───────────────────────────────────────
+   The site is made of paper and ink; a handful of its controls are made of
+   aluminium. Not a skin: the same neutral ramp is read as a machined plate,
+   so a panel can be brushed, a well can be milled into it, a key can stand
+   proud of it, and a lamp can sit in a recess. Every value below comes from
+   the neutral set already defined above — the metal adds no colour, only
+   light (a specular edge) and shade (the cavity it casts).
+
+   The three verbs compose, and that is the whole system:
+     .hw-panel   a brushed face, lit from above, shaded at its foot
+     .hw-well    material removed: dark inside, shadow at the lip, a lit rim
+     .hw-key     material added: a bevel, a foot, and 1px of travel when pressed
+   plus .hw-grille (perforated), .hw-led (a lamp in the dark), .hw-dial (a turned
+   thumb) and .hw-slot (an inlay in a groove). A component earns one of these
+   only when it is a control a hand would meet on a device; type, the portrait,
+   the essay and the record paper stay paper. */
+
+:root,
+[data-theme="dark"] {
+  --hw-face: var(--bg-elevated);
+  --hw-face-hi: var(--border-strong);
+  --hw-face-lo: var(--bg-canvas);
+  --hw-well: var(--bg-canvas);
+  --hw-spec: rgb(255 255 255 / 0.08);
+  --hw-shade: rgb(0 0 0 / 0.6);
+  --hw-grain: rgb(255 255 255 / 0.035);
+}
+
+[data-theme="paper"] {
+  --hw-face: var(--bg-elevated);
+  --hw-face-hi: var(--bg-canvas);
+  --hw-face-lo: var(--border-strong);
+  --hw-well: color-mix(in oklab, var(--bg-hover) 82%, var(--border-strong));
+  --hw-spec: rgb(255 255 255 / 0.72);
+  --hw-shade: rgb(0 0 0 / 0.16);
+  --hw-grain: rgb(0 0 0 / 0.035);
+}
+
+/* The brush: light and shade in one-pixel rows, the width a burnished panel
+   leaves when it is rubbed along its length. It is drawn under any gradient,
+   so a plate reads as one surface. */
+.hw-panel {
+  background-color: var(--hw-face);
+  background-image:
+    linear-gradient(
+      102deg,
+      color-mix(in oklab, var(--hw-face-hi) 30%, transparent) 0%,
+      transparent 26%,
+      transparent 68%,
+      color-mix(in oklab, var(--hw-face-lo) 22%, transparent) 100%
+    ),
+    repeating-linear-gradient(0deg, var(--hw-grain) 0 1px, transparent 1px 2px);
+  box-shadow:
+    inset 0 1px 0 var(--hw-spec),
+    inset 0 -1px 0 color-mix(in oklab, var(--hw-face-lo) 60%, transparent);
+}
+
+/* The cavity: a shadow along the top lip, a lit rim along the bottom one, and
+   a hairline of light on the plate below, which is what tells the eye the
+   surface continues around the hole. */
+.hw-well {
+  background-color: var(--hw-well);
+  background-image: repeating-linear-gradient(0deg, var(--hw-grain) 0 1px, transparent 1px 2px);
+  box-shadow:
+    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 90%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--hw-spec) 65%, transparent),
+    0 1px 0 color-mix(in oklab, var(--hw-spec) 50%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--hw-face-lo) 38%, transparent);
+}
+
+/* The key: a face that leans toward the light, a foot that casts, and one
+   pixel of travel. `translate` rather than `transform`, so it composes with
+   any utility already positioning the control. */
+.hw-key {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--hw-face);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hw-face-hi) 52%, var(--hw-face)) 0%,
+    var(--hw-face) 48%,
+    color-mix(in oklab, var(--hw-face) 86%, var(--hw-face-lo)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--hw-spec),
+    inset 0 -1px 0 color-mix(in oklab, var(--hw-face-lo) 50%, transparent),
+    0 1px 0 var(--hw-face-lo),
+    0 2px 3px -1px var(--hw-shade);
+  transition:
+    translate 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out),
+    background-color var(--dur-hover) ease,
+    color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hw-key:hover {
+    background-color: color-mix(in oklab, var(--hw-face) 80%, var(--hw-face-hi));
+  }
+}
+
+.hw-key:active,
+.hw-key[data-pressed] {
+  translate: 0 1px;
+  transform: none;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hw-face) 88%, var(--hw-face-lo)),
+    color-mix(in oklab, var(--hw-face) 96%, var(--hw-face-lo))
+  );
+  box-shadow:
+    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 70%, transparent),
+    inset 0 -1px 0 var(--hw-spec);
+}
+
+/* The specular pass: light travels across the face once as the pointer
+   arrives. It is one transform on one pseudo-element — no frame loop, and
+   nothing runs while the pointer is still. */
+.hw-key::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    color-mix(in oklab, var(--hw-spec) 80%, transparent) 50%,
+    transparent 58%
+  );
+  translate: -120% 0;
+  transition: translate 520ms var(--ease-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hw-key:hover::after {
+    translate: 120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-key {
+    transition: none;
+  }
+  .hw-key::after {
+    display: none;
+  }
+}
+
+/* A perforated face: holes at a 4px pitch, dark with the plate's own shadow,
+   so it reads as material taken away rather than as a dot pattern printed on. */
+.hw-grille {
+  background-color: var(--hw-well);
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in oklab, var(--hw-shade) 100%, transparent) 0 1px,
+    transparent 1.4px
+  );
+  background-size: 4px 4px;
+  background-position: 1px 1px;
+  box-shadow:
+    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 70%, transparent),
+    0 1px 0 color-mix(in oklab, var(--hw-spec) 60%, transparent);
+}
+
+/* The lamp. It is drawn in `currentColor`, so a state colour is applied by the
+   component that already owns that state — the metal never decides its own. */
+.hw-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  corner-shape: round;
+  background-color: currentColor;
+  box-shadow:
+    0 0 6px color-mix(in oklab, currentColor 65%, transparent),
+    inset 0 -1px 1px color-mix(in oklab, var(--hw-shade) 45%, transparent);
+}
+
+/* A lamp seat: a round recess the size of a control, for a mark that is read
+   once and then left alone. */
+.hw-lamp {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+/* A turned thumb: a domed face, a knurled rim, and one pointer mark. */
+.hw-dial {
+  position: relative;
+  border-radius: 50%;
+  corner-shape: round;
+  background-color: var(--hw-face);
+  background-image: radial-gradient(
+    circle at 50% 34%,
+    color-mix(in oklab, var(--hw-face-hi) 78%, var(--hw-face)) 0%,
+    var(--hw-face) 58%,
+    color-mix(in oklab, var(--hw-face) 82%, var(--hw-face-lo)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--hw-spec),
+    inset 0 -2px 3px color-mix(in oklab, var(--hw-shade) 45%, transparent),
+    0 1px 2px var(--hw-shade);
+}
+
+.hw-dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--hw-spec) 0deg 2deg,
+    transparent 2deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 54%, black 62%);
+  mask-image: radial-gradient(circle, transparent 54%, black 62%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* An inlay: the hue sits in a groove rather than on the surface. Used by the
+   header's current-route mark, which is a 2px bar inside a milled slot. */
+.hw-slot {
+  box-shadow:
+    inset 0 1px 1px color-mix(in oklab, var(--hw-shade) 75%, transparent),
+    0 1px 0 color-mix(in oklab, var(--hw-spec) 80%, transparent);
+}
+
 .link-dotted {
   text-decoration: underline;
   text-decoration-thickness: 1px;

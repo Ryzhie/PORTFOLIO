@@ -40,7 +40,7 @@ export function SloshGauge({
       className="slosh"
       style={style}
     >
-      <span className="slosh-scale" aria-hidden="true">
+      <span className="slosh-scale hw-well" aria-hidden="true">
         <span className="slosh-fill" />
         <span className="slosh-tick" />
       </span>

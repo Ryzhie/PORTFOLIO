@@ -52,13 +52,15 @@ export function StatusLevel({
   return (
     <WarmTooltip content={meta.explanation} side="top" align={align}>
       <span className="inline-flex cursor-help items-center gap-2 font-mono text-caption uppercase tracking-wide">
-        <StatusMark
-          mark={meta.mark}
-          progress={meta.progress}
-          size={size}
-          color={meta.color}
-          srLabel={`Evidence level: ${status}`}
-        />
+        <span className="hw-lamp hw-key">
+          <StatusMark
+            mark={meta.mark}
+            progress={meta.progress}
+            size={size}
+            color={meta.color}
+            srLabel={`Evidence level: ${status}`}
+          />
+        </span>
         <span style={{ color: meta.color }}>{status}</span>
       </span>
     </WarmTooltip>

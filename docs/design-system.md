@@ -46,7 +46,30 @@ Two faces: **Bricolage Grotesque** (`font-display`, `font-sans`) for everything 
 
 ### Shape — one radius, no elevation
 
-`rounded-card` is 10px, drawn as a squircle with `corner-shape: squircle` (a plain circular radius where the browser does not support it). There is no second radius, there are no pills, and there is no shadow or blur anywhere on the site. Surfaces are flat and separated by hairlines at `border-rule`, with `border-rule-strong` where a plate edge has to read as an edge. Depth is not one of the materials this site has.
+`rounded-card` is 10px, drawn as a squircle with `corner-shape: squircle` (a plain circular radius where the browser does not support it). There is no second radius and there are no pills. Page surfaces stay flat and are separated by hairlines at `border-rule`, with `border-rule-strong` where a plate edge has to read as an edge.
+
+**One exception, added 22 Dec: the control face is metal.** Paper and ink are flat; a control that a hand meets on a device is a machined plate, and a machined plate carries light on its top edge and shade in its cavities. That light and shade is the `.hw-*` layer described in §2.1, and it is the only box-shadow on the site. There is no drop shadow, no blur and no elevation on any content surface; nothing floats, and nothing gains a shadow because it is "above" something else.
+
+### The metal — one material, six primitives
+
+Aluminium is the only material the site adds, and it is drawn from the neutrals that already exist: `--hw-face` is `surface-elevated`, `--hw-well` is `canvas` in dark and `hover` on paper, and the specular and shade are light and shadow (`rgb` white/black at low alpha), never paint. No colour enters the set through this layer, and a page hue can sit in a groove without the metal taking a hue of its own.
+
+| class | what it is | where it is used |
+| --- | --- | --- |
+| `.hw-panel` | a brushed face, lit at the top edge, shaded at its foot | the `/gate` keypad plate, the library's shelf board |
+| `.hw-well` | material removed: dark inside, shadowed lip, lit bottom rim | gate slots, the theme switch track, the volume channel, the skill meter, the speaker plate |
+| `.hw-key` | material added: a bevel, a foot, 1px of travel on press | `Write to me`, the menu button, `Check code`, the status bezel |
+| `.hw-grille` | perforated face, holes at a 4px pitch | the volume control's speaker plate |
+| `.hw-led` | a lamp in `currentColor`, so the component that owns the state owns the colour | the `/gate` state lamp |
+| `.hw-dial` | a turned thumb: domed face, knurled rim | the theme switch's thumb |
+| `.hw-slot` | an inlay: a 2px bar sitting in a groove | the header's current-route mark |
+
+The rules that keep it from becoming a synthesiser:
+
+- A surface earns metal only if it is a **control**, or a **plate that holds controls**. Type, the wordmark, the portrait, the essay, `/links`, record paper and certificates stay paper — they are read, not operated.
+- Choose the verb, not the decoration. A control that is pressed gets `.hw-key`; a control that is dragged or holds a value gets `.hw-well`; a face that holds several controls gets `.hw-panel`.
+- One plate per region. The header has one row of metal controls, not seven separate ones; the gate has one keypad plate, not six plates.
+- The metal never changes a colour. A lamp is `currentColor`; a selected switch is `--color-signal`; a filled slot is ink on well.
 
 ### Colour — nine neutrals, one accent, one data colour
 

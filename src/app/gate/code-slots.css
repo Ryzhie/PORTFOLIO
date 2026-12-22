@@ -7,15 +7,44 @@
   max-width: 400px;
 }
 
+.gate-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .gate-label {
   display: block;
 }
 
+/* A state lamp beside the label: dim at rest, the page's ink on refusal, the
+   data colour when the code is accepted. It repeats what the message says,
+   in the one language a panel uses for state. */
+.gate-lamp {
+  color: var(--text-muted);
+  opacity: 0.45;
+  transition: color var(--dur-state) ease, opacity var(--dur-state) ease;
+}
+
+.gate[data-status="error"] .gate-lamp {
+  color: var(--color-signal);
+  opacity: 1;
+}
+
+.gate[data-status="unlocked"] .gate-lamp {
+  color: var(--accent-data);
+  opacity: 1;
+}
+
+/* The keypad plate: six wells milled into one brushed face. */
 .gate-row {
   position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
 }
 
 .gate-row:focus-within {
@@ -30,7 +59,6 @@
   height: 64px;
   border: 1px solid var(--border-rule);
   border-radius: var(--radius-card);
-  background: var(--bg-surface);
   font-variant-numeric: tabular-nums;
   transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
@@ -88,8 +116,13 @@
   padding: 8px 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
-  background: var(--bg-surface);
   cursor: pointer;
+}
+
+.gate-submit:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -25,9 +25,16 @@
   }
 }
 
+/* The speaker sits on a perforated plate: the icon says which control this
+   is, the grille says the thing it drives makes sound. */
 .es-icon {
   display: inline-flex;
   flex: none;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
   pointer-events: none;
 }
 
@@ -39,11 +46,14 @@
   }
 }
 
+/* A milled channel, not a painted rule: the well carries the recess, and the
+   rail is the line the material was cut along. */
 .es-track {
   position: relative;
   display: block;
   width: 72px;
   height: 16px;
+  border-radius: var(--radius-card);
   touch-action: none;
 }
 
@@ -91,6 +101,7 @@
   margin-top: -0.5px;
   width: calc(var(--es-value, 0) * 1%);
   background: var(--color-signal);
+  box-shadow: 0 0 4px color-mix(in oklab, var(--color-signal) 55%, transparent);
 }
 
 .es-thumb {
