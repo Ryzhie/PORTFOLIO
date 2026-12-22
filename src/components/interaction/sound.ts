@@ -56,9 +56,45 @@ interface Strike {
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noise: AudioBuffer | null = null;
+let tap: AnalyserNode | null = null;
+let meter = false;
 let enabled = false;
 let level = 100;
 let voices = 0;
+/** A cue asked for while a resume was still resolving. */
+let owed: CueName | null = null;
+let played = 0;
+let last: CueName | null = null;
+let session: string | null = null;
+
+type SessionNavigator = Navigator & { audioSession?: { type: string } };
+
+/** Inside a trusted gesture. Both engines expose this; without it, assume yes. */
+function inGesture() {
+  const live = typeof navigator === "undefined" ? undefined : navigator.userActivation;
+  return !live || live.isActive;
+}
+
+/**
+ * iOS gives a page the *ambient* audio session, and the Ring/Silent switch
+ * silences ambient — which is why a phone on silent plays no cue while every
+ * node in the graph is running. `playback` is the one type that ignores the
+ * switch. Feature-detected; where it is absent the browser has already picked
+ * a type and we leave it alone.
+ */
+function claimSession() {
+  const nav = navigator as SessionNavigator;
+  if (!nav.audioSession) {
+    session = "none";
+    return;
+  }
+  try {
+    nav.audioSession.type = "playback";
+    session = nav.audioSession.type;
+  } catch {
+    session = "refused";
+  }
+}
 
 const unit = () => (Math.max(0, Math.min(100, level)) / 100) * PEAK;
 
@@ -76,15 +112,37 @@ function build(): AudioContext | null {
   noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * NOISE_SECONDS), ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+  /* A resume lands a tick after the gesture that asked for it, and an
+     interruption (an app switch, a call, the lock screen) leaves the context
+     stopped until something starts it again. Both end here. */
+  ctx.onstatechange = () => {
+    if (ctx && ctx.state === "running") settle();
+  };
+  if (meter) insertMeter();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && enabled && ctx && ctx.state !== "running") {
+      void ctx.resume().catch(() => {});
+    }
+  });
   return ctx;
+}
+
+/** Play whatever a gesture asked for while the context was starting. */
+function settle() {
+  const name = owed;
+  owed = null;
+  if (name) play(name);
 }
 
 export function setEnabled(on: boolean) {
   enabled = on;
   if (!ctx) return;
   master?.gain.setTargetAtTime(unit(), ctx.currentTime, 0.01);
-  if (on) void ctx.resume();
-  else void ctx.suspend();
+  if (on) {
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
+  } else if (ctx.state === "running") {
+    void ctx.suspend();
+  }
 }
 
 /** 0–100. Applied at the current gain so a mute is never undone by a move. */
@@ -93,19 +151,24 @@ export function setLevel(value: number) {
   if (ctx && master) master.gain.setTargetAtTime(unit(), ctx.currentTime, 0.01);
 }
 
-export async function unlock() {
+/**
+ * Started from a gesture, synchronously: iOS only grants a start to a call
+ * made inside a trusted event, so nothing here may be deferred to a promise
+ * callback. Safe to call on every gesture — it returns at once once running.
+ */
+export function unlock() {
   const engine = build();
   if (!engine) return;
+  claimSession();
   if (!enabled) {
-    void engine.suspend();
+    if (engine.state === "running") void engine.suspend();
     return;
   }
-  if (engine.state === "suspended") {
-    try {
-      await engine.resume();
-    } catch {
-      // the gesture was not trusted; the next one will try again
-    }
+  if (engine.state !== "running") {
+    // A refusal (an untrusted gesture, an interrupted session) leaves the
+    // context where it is; the next gesture tries again, and `owed` holds the
+    // cue until one lands.
+    void engine.resume().catch(() => {});
   }
 }
 
@@ -198,12 +261,122 @@ const RECIPES: Record<CueName, Strike[]> = {
 };
 
 export function cue(name: CueName) {
-  if (!enabled || !ctx || !master || !noise) return;
-  if (ctx.state !== "running") return;
+  if (!enabled) return;
+  if (!ctx) {
+    /* A phone has no hover: the tap that asks for a cue is also the only
+       chance the engine has to start. */
+    if (!inGesture()) return;
+    unlock();
+  }
+  if (!ctx || !master || !noise) return;
+  if (ctx.state !== "running") {
+    if (ctx.state === "closed") return;
+    owed = name;
+    void ctx.resume().catch(() => {
+      if (owed === name) owed = null;
+    });
+    return;
+  }
+  play(name);
+}
+
+function play(name: CueName) {
   const recipe = RECIPES[name];
-  if (!recipe) return;
+  if (!recipe || !ctx || !master || !noise) return;
+  played += 1;
+  last = name;
   for (const strike of recipe) {
     if (voices >= MAX_VOICES) return;
     strikeNow(strike);
   }
+}
+
+/* ── diagnosis ─────────────────────────────────────────────────────────────
+   Read by `?audio=debug`. Nothing here runs unless that panel is open. */
+
+export const CUE_NAMES: CueName[] = [
+  "hover",
+  "press",
+  "select",
+  "toggle-on",
+  "toggle-off",
+  "copy",
+  "back",
+  "forward",
+  "success",
+  "error",
+];
+
+export interface AudioReport {
+  supported: boolean;
+  created: boolean;
+  state: string;
+  sampleRate: number | null;
+  baseLatency: number | null;
+  enabled: boolean;
+  level: number;
+  voices: number;
+  owed: CueName | null;
+  played: number;
+  last: CueName | null;
+  session: string | null;
+  gesture: boolean;
+}
+
+/** Every value here is a fact the page can observe; none of it is inferred. */
+export function audioReport(): AudioReport {
+  const Ctor =
+    typeof window === "undefined"
+      ? undefined
+      : window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  return {
+    supported: Boolean(Ctor),
+    created: Boolean(ctx),
+    state: ctx ? ctx.state : "none",
+    sampleRate: ctx ? ctx.sampleRate : null,
+    baseLatency: ctx && typeof ctx.baseLatency === "number" ? ctx.baseLatency : null,
+    enabled,
+    level,
+    voices,
+    owed,
+    played,
+    last,
+    session,
+    gesture: typeof navigator !== "undefined" && Boolean(navigator.userActivation?.hasBeenActive),
+  };
+}
+
+/**
+ * A tap on the master bus, so the panel can show whether the engine is
+ * producing signal at all. That distinction is the whole diagnosis: a phone
+ * that hears nothing while this meter moves is silenced outside the page.
+ */
+/**
+ * In the path, not beside it. An analyser fed by a branch that ends in a
+ * zero-gain node is pruned out of rendering — it reads zeros — and a parallel
+ * branch at full gain would double the sound. The analyser passes its input
+ * through unchanged, so the master goes into it and it becomes the output.
+ */
+function insertMeter() {
+  if (!ctx || !master || tap) return;
+  tap = ctx.createAnalyser();
+  tap.fftSize = 2048;
+  master.disconnect();
+  master.connect(tap);
+  tap.connect(ctx.destination);
+}
+
+/**
+ * Asked for by `?audio=debug` before the visitor's first press, so the meter
+ * is already in the graph when the first cue is scheduled. Inserting it later
+ * leaves the first strike unmeasured.
+ */
+export function startMeter(): AnalyserNode | null {
+  meter = true;
+  insertMeter();
+  return tap;
+}
+
+export function analyser(): AnalyserNode | null {
+  return meter ? startMeter() : null;
 }

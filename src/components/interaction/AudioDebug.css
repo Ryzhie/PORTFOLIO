@@ -1,0 +1,91 @@
+/* ── audio panel ─────────────────────────────────────────────
+   `?audio=debug` only. Tokens only, no new colours, and nothing
+   here is on screen unless the query asks for it. */
+
+.adbg {
+  position: fixed;
+  left: 8px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 90;
+  width: min(320px, calc(100vw - 16px));
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  color: var(--text-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.adbg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adbg-title {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.adbg-close,
+.adbg-cue,
+.adbg-action {
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.adbg-close:hover,
+.adbg-cue:hover,
+.adbg-action:hover {
+  border-color: var(--border-strong);
+  color: var(--text-ink);
+}
+
+.adbg-verdict {
+  margin: 8px 0;
+  color: var(--text-ink);
+}
+
+.adbg-rows {
+  margin: 0 0 8px;
+  display: grid;
+  gap: 2px;
+}
+
+.adbg-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adbg-rows dt {
+  color: var(--text-muted);
+}
+
+.adbg-rows dd {
+  margin: 0;
+  color: var(--text-ink);
+}
+
+.adbg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.adbg-foot {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.adbg-foot .adbg-action {
+  flex: 1;
+}

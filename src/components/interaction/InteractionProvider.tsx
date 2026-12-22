@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { CueName } from "./sound";
 import { hydratePrefs, setPrefs, useMedia, usePrefs } from "./prefs";
 import { cue, setEnabled, unlock } from "./sound";
@@ -8,6 +8,7 @@ import { useInteractionCues, useFirstGesture, useSoundBridge, useToasts, type In
 import { PageTurn } from "./PageTurn";
 import { ToastHost } from "./ToastHost";
 import { ClickSpark } from "../bits/ClickSpark";
+import { AudioDebug } from "./AudioDebug";
 import "./interaction.css";
 
 const InteractionContext = createContext<InteractionApi | null>(null);
@@ -24,19 +25,37 @@ export function InteractionProvider({ children }: { children: React.ReactNode })
   const [armed, setArmed] = useState(false);
   const { live, push, dismiss } = useToasts();
 
+  /* The gesture handlers are registered once and must read the visitor's
+     current choice, not the one React had when they were attached. */
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  const calmRef = useRef(calm);
+  calmRef.current = calm;
+
   useEffect(() => {
     hydratePrefs();
   }, []);
 
   useSoundBridge(prefs.sound && armed, calm);
 
+  /* Sound starts on the press itself. A returning visitor whose choice was
+     remembered used to spend a tap re-arming the engine, and on a phone —
+     where every gesture is a tap on a link — that is the tap a cue would have
+     answered. Someone who has muted stays muted. */
+  const armAudio = useCallback(() => {
+    if (calmRef.current) return;
+    const now = prefsRef.current;
+    if (now.decided && !now.sound) return;
+    setEnabled(true);
+    unlock();
+  }, []);
+
   useFirstGesture(
     useCallback(() => {
-      setPrefs({ decided: true, sound: true });
-      setEnabled(true);
-      void unlock();
+      if (!prefsRef.current.decided) setPrefs({ decided: true, sound: true });
       setArmed(true);
-    }, [])
+    }, []),
+    armAudio
   );
 
   useEffect(() => {
@@ -68,6 +87,7 @@ export function InteractionProvider({ children }: { children: React.ReactNode })
       <PageTurn />
       <ClickSpark />
       <ToastHost toasts={live} onDismiss={dismiss} />
+      <AudioDebug />
     </InteractionContext.Provider>
   );
 }
