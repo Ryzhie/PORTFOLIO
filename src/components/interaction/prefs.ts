@@ -7,15 +7,32 @@ export type Prefs = {
   sound: boolean;
   /** Has that first interaction happened? Drives whether the toggle is shown. */
   decided: boolean;
-  /** Level, 0–100, in tenths. `sound` is still what enables the engine. */
+  /** Interface-cue level, 0–100. `sound` is still what enables the engine. */
   volume: number;
+  /**
+   * The focus radio's level, 0–100. Separate from `volume` because the two
+   * buses do different jobs: a bed you listen to for an hour sits well under
+   * the cues that punctuate it, and turning the music down must not turn the
+   * keyboard off. `sound` remains the site's one mute.
+   */
+  music: number;
   /** Hard kill switch: no sound, no sparks, no page turn, no press response. */
   calm: boolean;
   /** Single-key shortcuts (t for theme, h/p/w/r/a for pages). WCAG 2.1.4 wants a way off. */
   keys: boolean;
 };
 
-export const DEFAULT_PREFS: Prefs = { sound: false, decided: false, volume: 100, calm: false, keys: true };
+/** The radio opens at 35: a bed under a page, not a track over it. */
+export const DEFAULT_MUSIC = 35;
+
+export const DEFAULT_PREFS: Prefs = {
+  sound: false,
+  decided: false,
+  volume: 100,
+  music: DEFAULT_MUSIC,
+  calm: false,
+  keys: true,
+};
 
 const KEY = "ryzhe:interaction";
 
@@ -50,6 +67,10 @@ export function hydratePrefs() {
           typeof parsed.volume === "number" && parsed.volume >= 0 && parsed.volume <= 100
             ? parsed.volume
             : DEFAULT_PREFS.volume,
+        music:
+          typeof parsed.music === "number" && parsed.music >= 0 && parsed.music <= 100
+            ? parsed.music
+            : DEFAULT_PREFS.music,
         calm: parsed.calm === true,
         keys: parsed.keys !== false,
       };
