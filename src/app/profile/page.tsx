@@ -196,7 +196,13 @@ export default function ProfilePage() {
           note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
         />
         <div className="mt-8">
-          <CertificateShelf />
+          {certificates.length === 0 ? (
+            <p className="text-small text-ink-muted">
+              No scan has been filed on this page yet.
+            </p>
+          ) : (
+            <CertificateShelf />
+          )}
         </div>
       </section>
 

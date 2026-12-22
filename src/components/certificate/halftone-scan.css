@@ -21,6 +21,19 @@
   object-fit: contain;
 }
 
+.scan-missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
 .scan-print {
   position: absolute;
   inset: 0;
@@ -33,12 +46,38 @@
   opacity: 1;
 }
 
-.scan:focus-within .scan-print {
+.scan:focus-within .scan-missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.scan-print {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scan-print {
+  .scan-missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.scan-print {
     transition: none;
   }
 }

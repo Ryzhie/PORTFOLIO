@@ -76,8 +76,19 @@ export function HalftoneScan({
   const holdsRef = useRef(false);
   const introRef = useRef(false);
   const [armed, setArmed] = useState(false);
+  // A record can name a scan that is not on disk — a slug typed before the file
+  // was cleaned, or a file renamed. The browser would print a broken-image
+  // glyph inside the plate; say so instead.
+  const [missing, setMissing] = useState(false);
   const [colours, setColours] = useState<Colours | null>(null);
   const [printed, setPrinted] = useState(false);
+
+  // The server HTML can carry a scan that failed before hydration, and an
+  // error that fires before React attaches its handler is never delivered.
+  useEffect(() => {
+    const img = hostRef.current?.querySelector("img");
+    if (img && img.complete && img.naturalWidth === 0) setMissing(true);
+  }, []);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -155,16 +166,21 @@ export function HalftoneScan({
       className={["scan", className].filter(Boolean).join(" ")}
       style={aspect ? { aspectRatio: aspect } : undefined}
     >
-      <img
-        className="scan-image"
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-      />
-      {armed && colours ? (
+      {missing ? (
+        <span className="scan-missing text-caption">Scan not filed</span>
+      ) : (
+        <img
+          className="scan-image"
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          onError={() => setMissing(true)}
+        />
+      )}
+      {!missing && armed && colours ? (
         <span className="scan-print" data-printed={printed ? "on" : undefined}>
           <HalftoneReveal
             src={src}
