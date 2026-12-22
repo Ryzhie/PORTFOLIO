@@ -106,15 +106,6 @@ const FILES = [];
   }
 })(SRC);
 
-/* Vendored, unmodified third-party sources. Their literals belong to the
-   library, not to a call site of ours -- React Bits ships MetallicPaint with
-   its own default tint and its own canvas fallbacks -- and editing them is how
-   the shader drifts from upstream. Our wrapper around them is still scanned. */
-const VENDORED = new Set([
-  "src/components/bits/MetallicPaint.jsx",
-  "src/components/bits/MetallicPaint.css",
-]);
-
 const problems = [];
 const report = (file, line, rule, token) =>
   problems.push({ file: relative(ROOT, file), line, rule, token });
@@ -203,7 +194,7 @@ function checkClassToken(file, line, raw) {
 
 for (const file of FILES) {
   const rel = relative(ROOT, file);
-  if (rel === TOKEN_FILE || VENDORED.has(rel)) continue;
+  if (rel === TOKEN_FILE) continue;
   const text = readFileSync(file, "utf8");
 
   if (/\.(ts|tsx|js|jsx)$/.test(file)) {
