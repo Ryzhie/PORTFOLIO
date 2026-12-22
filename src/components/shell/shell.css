@@ -277,20 +277,59 @@
 }
 
 /* A 44px target around an 18px glyph, pulled back by the half-difference so
-   the glyph keeps the bar's optical edge. */
+   the glyph keeps the bar's optical edge. The housing is the same machined key
+   as the audio cluster beside it (`.hw-key` supplies the face, the foot and the
+   one-pixel press), given the one 10px squircle radius and a hairline border so
+   it reads as part of the bar rather than a dropped-in control. */
 .shell-header__menu-button {
   display: grid;
   width: 44px;
   height: 44px;
   margin-right: calc((44px - 18px) / -2);
   place-items: center;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
   color: var(--text-ink);
 }
 
-/* From `lg` the row itself is the navigation. The rule lives here, not as a
-   utility on the element, because an unlayered component rule outranks a
-   layered `lg:hidden` and left the button beside the finished row. */
-@media (min-width: 64rem) {
+/* The mark is drawn, not imported: two rules at the optical weight and spacing
+   the bar already uses, sized in whole pixels so they stay crisp at 1x and 2x.
+   On open the top rule travels down and the bottom up until their centres meet,
+   then each rotates to a diagonal, all on the shell's own out-curve. */
+.shell-header__menu-glyph {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 10px;
+}
+
+.shell-header__menu-bar {
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+.shell-header__menu-bar:first-child { top: 0; }
+.shell-header__menu-bar:last-child { top: 8px; }
+
+.shell-header__menu-button[data-open="true"] .shell-header__menu-bar:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.shell-header__menu-button[data-open="true"] .shell-header__menu-bar:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* The mobile menu is phone-only. The `lg:hidden` utility sits in Tailwind's
+   utilities layer, which this unlayered stylesheet outranks, so the grid
+   display above would otherwise keep the button visible on desktop; this
+   restates the breakpoint on the same unlayered rule. */
+@media (min-width: 1024px) {
   .shell-header__menu-button {
     display: none;
   }

@@ -3,6 +3,7 @@ import { rootMetadata, siteViewport, themeColorByTheme } from "@/content/site";
 import "./globals.css";
 import "@/components/shell/shell.css";
 import "@/components/interaction/ElasticSlider.css";
+import "@/components/scroll/scroll-weight.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MotionProvider } from "@/components/MotionProvider";
@@ -48,10 +49,19 @@ export default function RootLayout({
             __html: `html{background-color:${themeColorByTheme.dark}}[data-theme="paper"]{background-color:${themeColorByTheme.paper}}`,
           }}
         />
-        {/* The display face carries the wordmark, the h1 and every heading, so
-            it starts with the document. The mono face is caption chrome: the
-            browser fetches it from the @font-face rule when it is first used,
-            which keeps it off the critical path. */}
+        {/* The display face (Anybody) carries the wordmark, the h1 and
+            every heading; Bricolage carries the body copy. Both are on the
+            critical path, so both start with the document and neither swaps
+            late. The mono face is caption chrome: the browser fetches it from
+            the @font-face rule when it is first used, which keeps it off the
+            critical path. */}
+        <link
+          rel="preload"
+          href="/fonts/anybody-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <link
           rel="preload"
           href="/fonts/bricolage-grotesque-latin.woff2"

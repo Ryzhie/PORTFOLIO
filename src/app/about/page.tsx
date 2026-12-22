@@ -26,7 +26,7 @@ function Section({
       className="page-section mt-16 grid gap-8 pt-16 md:grid-cols-12"
     >
       <div className="md:col-span-4">
-        <h2 id={id} className="display text-title text-ink sm:text-heading">
+        <h2 id={id} className="display sw-arrive text-title text-ink sm:text-heading">
           {title}
         </h2>
       </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { pageKeyFor, siteConfig } from "@/content/site";
 import { ghostMark } from "@/content/mark";
 import { LayeredWord } from "./LayeredWord";
@@ -155,9 +155,13 @@ export function SiteHeader() {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="shell-header__menu-button hw-key"
+              data-open={open ? "true" : "false"}
+              className="shell-header__menu-button hw-key lg:hidden"
             >
-              {open ? <X size={18} /> : <Menu size={18} />}
+              <span className="shell-header__menu-glyph" aria-hidden="true">
+                <span className="shell-header__menu-bar" />
+                <span className="shell-header__menu-bar" />
+              </span>
             </button>
           </div>
         </div>

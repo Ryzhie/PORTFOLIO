@@ -1,0 +1,107 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   scroll weight
+
+   Two gestures, both driven by the scroll position itself rather than by a
+   frame loop: a heading that arrives (a curtain lifts off it while the line
+   rises the last half of an em) and a plate that lags the page by a couple of
+   percent so the hero sits a layer behind the text.
+
+   Why `animation-timeline` and not an observer: a scroll-driven animation is
+   scrubbed by the compositor from the scroll offset. There is no handler, no
+   state, no rAF, and nothing to run when the page is still — which is the
+   site's idle rule. The three gates below are the fail-open contract:
+
+     1. no browser support  → no animation exists at all, the heading is just
+                              a heading (and the markup never needed JS)
+     2. reduced motion      → same; the travel is removed, the information
+                              (the words) stays
+     3. print               → same, so a printed page is not caught mid-wipe
+
+   Ranges are in `cover`, not `entry`. A heading is ~40px tall, so its `entry`
+   range is 40px of scroll and the wipe would be over before the eye caught
+   it; `cover` spans the heading *plus* the viewport, so 10%→32% is about a
+   fifth of a screen of travel.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* The last 0.015em of tracking is the difference between a line that is placed
+   on the page and one that has just been set: it settles onto the `-0.035em`
+   the display face is set in, never through it. */
+@keyframes sw-lift {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.45em;
+    letter-spacing: -0.02em;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+    letter-spacing: -0.035em;
+  }
+}
+
+@keyframes sw-lag {
+  from {
+    translate: 0 -2%;
+    scale: 1.04;
+  }
+  to {
+    translate: 0 2%;
+    scale: 1.04;
+  }
+}
+
+@keyframes sw-draw {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sw-arrive {
+      animation: sw-lift linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 32%;
+    }
+
+    /* The plate is scaled by the same 4% it travels, so the lag never pulls an
+       edge of the drawing into view.
+       This one reads the document's scroll, not `view()`: the plate sits inside
+       the hero's `overflow: hidden`, and a clipped box is a scroll container —
+       a `view()` timeline anchored to it is pinned at 0 and never moves. The
+       range is the first viewport, which is the whole life of a hero. */
+    .sw-depth {
+      animation: sw-lag linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .sw-progress {
+    transform-origin: 0 50%;
+    animation: sw-draw linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Without a scroll timeline a progress hairline cannot report anything, so it
+   is not drawn: an empty rule at the top of the page would claim a position
+   the page has not reached. */
+@supports not (animation-timeline: scroll()) {
+  .sw-progress {
+    display: none;
+  }
+}
+
+@media print {
+  .sw-arrive,
+  .sw-depth,
+  .sw-progress {
+    animation: none;
+  }
+}
