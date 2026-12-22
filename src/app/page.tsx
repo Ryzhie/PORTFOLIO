@@ -10,7 +10,6 @@ import { LayeredWord } from "@/components/LayeredWord";
 import { ghostMark } from "@/content/mark";
 import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
-import { Doors } from "@/components/home/Doors";
 import { Contact } from "@/components/home/Contact";
 import "@/components/home/home.css";
 
@@ -128,7 +127,6 @@ export default function HomePage() {
 
       <Thinking />
       <TurningOver />
-      <Doors />
       <Contact />
     </div>
   );

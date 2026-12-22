@@ -64,9 +64,9 @@ export default function AboutPage() {
         </div>
         <div className="md:col-span-5 md:pb-2">
           <ProfileCard
-            src="/portrait/halftone-800.webp"
-            srcSet="/portrait/halftone-800.webp 800w, /portrait/halftone-1600.webp 1600w"
-            alt="Illustrated portrait of Rishi, screened as a halftone plate in one ink."
+            src="/portrait/recolour-800.webp"
+            srcSet="/portrait/recolour-800.webp 800w, /portrait/recolour-1600.webp 1600w"
+            alt="Illustrated portrait of Rishi Patel, shaded in halftone with a rim light traced along the silhouette."
           />
         </div>
       </header>
