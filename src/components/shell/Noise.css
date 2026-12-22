@@ -13,11 +13,16 @@
   position: fixed;
 }
 
+/* The grain is a viewport-sized canvas painted at the device pixel ratio, so a
+   noise sample is one device pixel. It is stretched to fill the box by the
+   normal bilinear path; never `image-rendering: pixelated`, which is what turned
+   the old 256px 1× tile into a 2×2 lattice on retina. */
 .noise__grain {
   position: absolute;
   inset: 0;
-  background-repeat: repeat;
-  image-rendering: pixelated;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .noise__dust {
