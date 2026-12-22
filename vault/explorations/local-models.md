@@ -9,7 +9,7 @@ tried:
   - Ran Qwen at descending quantisation on the same machine, one step at a time, and read the output as the bits came off.
   - Watched memory and fan before watching scores.
 found:
-  - "Memory gives out before compute does: past a point the model still fits, runs, and stops being worth talking to."
+  - "Memory gives out before compute does: past a point the model still fits, runs, and *stops being worth talking to*."
   - The model that stays in memory earns its place over the larger one that pages.
   - I have no tokens-per-second figure to show for it.
 open:

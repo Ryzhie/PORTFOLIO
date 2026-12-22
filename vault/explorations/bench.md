@@ -9,7 +9,7 @@ tried:
   - "Worked through the parts one at a time: driver, rail, controller."
   - Put the power rail ahead of the code.
 found:
-  - A buck converter is less forgiving than a compiler.
+  - A buck converter is *less forgiving* than a compiler.
   - I have handled the parts. Nothing has run closed loop yet.
 open:
   - One loop that senses, decides, moves, and leaves a number behind to say whether it worked.

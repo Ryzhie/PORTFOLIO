@@ -23,7 +23,7 @@ export const profileData = {
       ],
     },
     gcse: {
-      note: "Ten grades, recorded from the results slip.",
+      note: "Ten grades, recorded from *the results slip*.",
       results: [
         { subject: "Physics", grade: "9" },
         { subject: "Chemistry", grade: "9" },
@@ -82,7 +82,7 @@ export const profileData = {
     },
   ],
   skills: {
-    note: "Each skill sits in one of three bands on the same scale, and the line beneath says what puts it there. The band comes from use, not confidence. None of it is professional experience.",
+    note: "Each skill sits in one of three bands on the same scale, and the line beneath says what puts it there. The band comes from *use, not confidence*. None of it is professional experience.",
     groups: [
       {
         level: "Practised",
