@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
+import { SquishSwitch } from "./interaction/SquishSwitch";
+import { SoundToggle } from "./interaction/SoundToggle";
 
 const NAV_ITEMS = [
   { href: "/", label: "Index" },
@@ -77,14 +79,17 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setTheme(theme === "dark" ? "paper" : "dark")}
-            aria-label={`Switch to ${theme === "dark" ? "paper" : "dark"} mode`}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink"
-          >
-            {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-          </button>
+          <span className="flex items-center gap-2">
+            <span className="text-ink-muted" aria-hidden="true">
+              {theme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
+            </span>
+            <SquishSwitch
+              checked={theme === "paper"}
+              onChange={(paper) => setTheme(paper ? "paper" : "dark")}
+              label={`${theme === "dark" ? "Dark" : "Paper"} theme — switch to ${theme === "dark" ? "paper" : "dark"}`}
+            />
+          </span>
+          <SoundToggle />
           <a
             href={`mailto:${siteConfig.links[0].value}`}
             className="hidden border-b border-rule pb-0.5 text-[13px] text-ink-secondary transition-colors hover:border-ink hover:text-ink sm:inline"

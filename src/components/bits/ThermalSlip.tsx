@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { siteConfig } from "@/content/site";
-import { useExperienceSettings } from "../ExperienceSettingsProvider";
+import { useInteraction } from "../interaction/InteractionProvider";
 
 /**
  * Monospace thermal-receipt styled contact & disclosure slip.
@@ -11,16 +11,12 @@ import { useExperienceSettings } from "../ExperienceSettingsProvider";
  */
 export function ThermalSlip() {
   const [copied, setCopied] = useState<string | null>(null);
-  const { playTick } = useExperienceSettings();
+  const { copy } = useInteraction();
 
   const copyText = async (label: string, val: string) => {
-    playTick(760, 0.025);
-    try {
-      await navigator.clipboard.writeText(val);
+    if (await copy(val, label.toLowerCase())) {
       setCopied(label);
       setTimeout(() => setCopied(null), 1600);
-    } catch {
-      // clipboard blocked
     }
   };
 
@@ -69,9 +65,6 @@ export function ThermalSlip() {
         </ul>
 
         <div className="border-t border-dashed border-rule-strong pt-4 text-center space-y-1.5">
-          <p className="text-[10px] text-ink-muted">
-            Replace placeholders in <span className="text-ink">src/content/site.ts</span>
-          </p>
           <p className="text-[10px] tracking-[0.35em] text-ink-muted/70">
             ||||| || |||| ||| ||||| | ||||
           </p>

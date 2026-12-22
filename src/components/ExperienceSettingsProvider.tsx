@@ -5,10 +5,10 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import { cue } from "./interaction/sound";
 
 export type ThemeMode = "dark" | "paper";
 
@@ -37,7 +37,6 @@ export function ExperienceSettingsProvider({
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [clickSparks, setClickSparks] = useState<boolean>(true);
   const [spotlightCards, setSpotlightCards] = useState<boolean>(true);
-  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const setTheme = useCallback((mode: ThemeMode) => {
     setThemeState(mode);
@@ -54,45 +53,11 @@ export function ExperienceSettingsProvider({
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  const playTick = useCallback(
-    (freq = 640, duration = 0.028) => {
-      if (!soundEnabled || typeof window === "undefined") return;
-      try {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!audioCtxRef.current) {
-          audioCtxRef.current = new AudioCtx();
-        }
-        const ctx = audioCtxRef.current;
-        if (ctx.state === "suspended") {
-          void ctx.resume();
-        }
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(
-          freq * 0.55,
-          ctx.currentTime + duration
-        );
-        gain.gain.setValueAtTime(0.035, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(
-          0.0001,
-          ctx.currentTime + duration
-        );
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch {
-        // Ignore audio context restriction errors silently
-      }
-    },
-    [soundEnabled]
-  );
+  // Every tick in the app routes through the one interaction engine, so the
+  // header's mute switch is authoritative instead of one of several.
+  const playTick = useCallback((_freq?: number, _duration?: number) => {
+    cue("press");
+  }, []);
 
   // Single-key keyboard shortcuts inspired by matthewtrent.me
   useEffect(() => {
@@ -119,10 +84,10 @@ export function ExperienceSettingsProvider({
       };
 
       if (map[key]) {
-        playTick(540, 0.025);
+        playTick();
         router.push(map[key]);
       } else if (key === "t") {
-        playTick(720, 0.03);
+        playTick();
         toggleTheme();
       }
     };

@@ -1,0 +1,109 @@
+/* ── interaction layer ───────────────────────────────────────
+   Scoped to .ryzhe-* / [data-interaction]. Every rule here is additive:
+   with the attribute absent the page renders exactly as the spine left it.
+   Tokens only — no new colours. */
+
+/* ── page turn ───────────────────────────────────────────── */
+.ryzhe-turn {
+  position: fixed;
+  inset: 0;
+  z-index: 74;
+  pointer-events: none;
+  perspective: 6000px;
+}
+
+.ryzhe-leaf {
+  position: absolute;
+  inset: -1px;
+  visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateX(101%);
+  background: color-mix(in srgb, var(--bg-canvas) 92%, var(--text-ink));
+}
+
+.ryzhe-leaf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 12%,
+    rgba(0, 0, 0, 0.06) 38%,
+    rgba(0, 0, 0, 0.42) 86%,
+    rgba(0, 0, 0, 0.62) 100%
+  );
+}
+
+.ryzhe-leaf::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), var(--border-strong) 22%, rgba(255, 255, 255, 0.02));
+}
+
+.ryzhe-turn[data-dir="back"] .ryzhe-leaf { transform: translateX(-101%); }
+.ryzhe-turn[data-dir="back"] .ryzhe-leaf::before {
+  background: linear-gradient(
+    270deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 12%,
+    rgba(0, 0, 0, 0.06) 38%,
+    rgba(0, 0, 0, 0.42) 86%,
+    rgba(0, 0, 0, 0.62) 100%
+  );
+}
+.ryzhe-turn[data-dir="back"] .ryzhe-leaf::after { left: auto; right: 0; }
+
+.ryzhe-turn[data-phase="cover"] .ryzhe-leaf,
+.ryzhe-turn[data-phase="turn"] .ryzhe-leaf { visibility: visible; }
+
+.ryzhe-turn[data-dir="fwd"][data-phase="cover"] .ryzhe-leaf {
+  animation: ryzhe-cover-f 180ms cubic-bezier(0.32, 0.72, 0.35, 1) forwards;
+  box-shadow: -28px 0 48px -18px rgba(0, 0, 0, 0.55);
+}
+.ryzhe-turn[data-dir="back"][data-phase="cover"] .ryzhe-leaf {
+  animation: ryzhe-cover-b 180ms cubic-bezier(0.32, 0.72, 0.35, 1) forwards;
+  box-shadow: 28px 0 48px -18px rgba(0, 0, 0, 0.55);
+}
+.ryzhe-turn[data-dir="fwd"][data-phase="turn"] .ryzhe-leaf {
+  transform-origin: 0% 50%;
+  animation: ryzhe-turn-f 380ms cubic-bezier(0.36, 0.7, 0.3, 1) forwards;
+}
+.ryzhe-turn[data-dir="back"][data-phase="turn"] .ryzhe-leaf {
+  transform-origin: 100% 50%;
+  animation: ryzhe-turn-b 380ms cubic-bezier(0.36, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes ryzhe-cover-f {
+  from { transform: translateX(101%); }
+  to { transform: translateX(0); }
+}
+@keyframes ryzhe-cover-b {
+  from { transform: translateX(-101%); }
+  to { transform: translateX(0); }
+}
+@keyframes ryzhe-turn-f {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-108deg); }
+}
+@keyframes ryzhe-turn-b {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(108deg); }
+}
+
+/* ── press response ──────────────────────────────────────── */
+[data-interaction="on"] a:active,
+[data-interaction="on"] button:active,
+[data-interaction="on"] summary:active,
+[data-interaction="on"] [role="button"]:active {
+  translate: 0 1px;
+}
+
+/* ── hard kill switch ────────────────────────────────────── */
+[data-interaction="off"] .ryzhe-turn {
+  display: none !important;
+}
