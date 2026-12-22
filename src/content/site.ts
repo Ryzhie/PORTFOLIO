@@ -25,6 +25,7 @@ export const siteConfig = {
   nav: [
     { href: "/projects", label: "Projects" },
     { href: "/writing", label: "Writing" },
+    { href: "/library", label: "Library" },
     { href: "/hobbies", label: "Hobbies" },
     { href: "/profile", label: "Profile" },
   ],
@@ -33,6 +34,7 @@ export const siteConfig = {
     { href: "/", label: "Home" },
     { href: "/projects", label: "Projects" },
     { href: "/writing", label: "Writing" },
+    { href: "/library", label: "Library" },
     { href: "/hobbies", label: "Hobbies" },
     { href: "/profile", label: "Profile" },
     { href: "/about", label: "About RYZHE" },
@@ -82,6 +84,7 @@ export type RoutePath =
   | "/"
   | "/projects"
   | "/writing"
+  | "/library"
   | "/hobbies"
   | "/profile"
   | "/about";
@@ -105,6 +108,12 @@ export const routeMeta: Record<
     title: "Writing",
     description:
       "Essays and short notes, published when they are finished rather than to fill a page.",
+    priority: 0.7,
+  },
+  "/library": {
+    title: "Library",
+    description:
+      "Books Rishi has read, each with his review of it — what it argued, what he kept, where he disagreed — and links to anything he wrote about them.",
     priority: 0.7,
   },
   "/hobbies": {

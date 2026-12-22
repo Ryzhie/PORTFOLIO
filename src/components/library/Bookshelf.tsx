@@ -1,0 +1,224 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import type { Book } from "@/content/library";
+import { spineShape } from "./shelf";
+
+/** How many books fit on one shelf before a new shelf is added under it. */
+const PER_SHELF = 6;
+
+/**
+ * What the page is without scripting: every review in full, in order, with the
+ * shelf and its controls gone. The closed books are hidden by a stylesheet rule
+ * rather than the `hidden` attribute, because a `hidden` attribute is the one
+ * thing a later stylesheet cannot reliably reopen; this block is read by the
+ * parser only when scripting is off, and it puts the whole list back.
+ */
+const NO_SCRIPT_CSS = `
+.lib-case, .lib-book__top { display: none !important; }
+.lib-plates { margin-top: 0 !important; perspective: none !important; }
+.lib-plates article[data-out="false"] { display: block !important; }
+.lib-plates article[data-out="false"] + article[data-out="false"] { margin-top: 16px; }
+`;
+
+function shelvesOf(books: Book[]): Book[][] {
+  const shelves: Book[][] = [];
+  for (let index = 0; index < books.length; index += PER_SHELF) {
+    shelves.push(books.slice(index, index + PER_SHELF));
+  }
+  return shelves;
+}
+
+/**
+ * The shelf, and the book that comes off it.
+ *
+ * A book is a real button: it carries the title as its name, it answers the
+ * keyboard, and the 3D is presentation only. The reviews are in the server HTML
+ * in full, each one inside its own article, so with JavaScript off the page is a
+ * readable list of books and reviews instead of a shelf that never arrives.
+ *
+ * Only one book is out at a time. Opening one pulls its spine forward, and the
+ * spread lands under the shelf with focus on the review.
+ */
+export function Bookshelf({ books }: { books: Book[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const spineNodes = useRef(new Map<string, HTMLButtonElement>());
+  const plateNodes = useRef(new Map<string, HTMLElement>());
+  const caseNode = useRef<HTMLDivElement>(null);
+
+  const closeBook = useCallback((slug: string) => {
+    setOpen(null);
+    spineNodes.current.get(slug)?.focus();
+  }, []);
+
+  const openBook = (slug: string) => {
+    setOpen(slug);
+    window.requestAnimationFrame(() => {
+      // Focus lands in the review. On a wide screen the page comes back to the
+      // shelf, so the book is seen leaving it; on a phone the shelf is a tall
+      // stack and the book itself is what the reader asked for.
+      const plate = plateNodes.current.get(slug);
+      plate?.focus({ preventScroll: true });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const stacked = window.matchMedia("(max-width: 759px)").matches;
+      const target = stacked ? plate : caseNode.current;
+      target?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    });
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeBook(open);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, closeBook]);
+
+  return (
+    <div className="lib">
+      <noscript dangerouslySetInnerHTML={{ __html: `<style>${NO_SCRIPT_CSS}</style>` }} />
+      <div className="lib-case" ref={caseNode}>
+        {shelvesOf(books).map((shelf, shelfIndex) => (
+          <div key={shelfIndex} className="lib-row" data-out={open ? "true" : "false"}>
+            <span className="lib-board" aria-hidden="true" />
+            {shelf.map((book) => {
+              const isOpen = open === book.slug;
+              const shape = spineShape(book);
+              return (
+                <button
+                  key={book.slug}
+                  ref={(node) => {
+                    if (node) spineNodes.current.set(book.slug, node);
+                    else spineNodes.current.delete(book.slug);
+                  }}
+                  type="button"
+                  className="lib-spine"
+                  data-out={isOpen ? "true" : "false"}
+                  aria-expanded={isOpen}
+                  aria-controls={`book-${book.slug}`}
+                  onClick={() => (isOpen ? closeBook(book.slug) : openBook(book.slug))}
+                  style={
+                    {
+                      "--spine-w": `${shape.width}px`,
+                      "--spine-h": `${shape.height}px`,
+                    } as React.CSSProperties
+                  }
+                >
+                  <span className="lib-spine__text">
+                    <span className="lib-spine__title text-small" dir="auto">
+                      {book.title}
+                    </span>
+                    <span className="lib-spine__author text-caption" dir="auto">
+                      {book.author}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <div className="lib-plates">
+        {books.map((book) => {
+          const isOpen = open === book.slug;
+          return (
+            <article
+              key={book.slug}
+              id={`book-${book.slug}`}
+              ref={(node) => {
+                if (node) plateNodes.current.set(book.slug, node);
+                else plateNodes.current.delete(book.slug);
+              }}
+              className="lib-book"
+              data-out={isOpen ? "true" : "false"}
+              tabIndex={-1}
+              aria-labelledby={`book-${book.slug}-title`}
+            >
+              <div className="lib-book__top">
+                <button
+                  type="button"
+                  className="tap link-dotted text-caption text-ink-secondary"
+                  onClick={() => closeBook(book.slug)}
+                >
+                  Back to the shelf
+                </button>
+              </div>
+
+              <div className="lib-book__spread">
+                <div className="lib-book__cover">
+                  {book.cover ? (
+                    // A supplied photograph of the cover is evidence, so it sits
+                    // above the title rather than standing in for it.
+                    <img
+                      src={book.cover.src}
+                      alt={book.cover.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="lib-book__image"
+                    />
+                  ) : null}
+                  <h3
+                    id={`book-${book.slug}-title`}
+                    dir="auto"
+                    className="display wrap-long text-heading text-ink"
+                  >
+                    {book.title}
+                  </h3>
+                  <div>
+                    <p dir="auto" className="wrap-long text-small text-ink-secondary">
+                      {book.author}
+                    </p>
+                    {book.read ? (
+                      <p className="mt-2 font-mono text-caption text-ink-muted">{book.read}</p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="lib-book__page">
+                  {book.review.map((paragraph, index) => (
+                    <p
+                      key={index}
+                      dir="auto"
+                      className="wrap-long text-body text-ink-secondary"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+
+                  {book.links && book.links.length > 0 ? (
+                    <ul className="lib-book__links">
+                      {book.links.map((link) => (
+                        <li key={link.href}>
+                          {link.href.startsWith("/") ? (
+                            <Link
+                              href={link.href}
+                              className="link-dotted wrap-long text-small text-ink"
+                            >
+                              {link.label}
+                            </Link>
+                          ) : (
+                            <a
+                              href={link.href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="link-dotted wrap-long text-small text-ink"
+                            >
+                              {link.label}
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
