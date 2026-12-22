@@ -9,7 +9,7 @@ export default function ProjectsPage() {
   return (
     <div className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
       <RegisterHeader />
-      <ProjectRegister entries={projects} active="All" />
+      <ProjectRegister entries={projects} />
     </div>
   );
 }

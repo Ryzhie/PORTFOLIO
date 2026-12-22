@@ -25,7 +25,7 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
   const [digits, setDigits] = useState('');
   const [status, setStatus] = useState<Status>(alreadyOpen ? 'unlocked' : 'idle');
   const [message, setMessage] = useState(
-    alreadyOpen ? 'The door is already open on this device.' : ''
+    alreadyOpen ? 'A code was accepted on this device.' : ''
   );
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -97,11 +97,11 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
 
       {status === 'unlocked' ? (
         <Link href="/" className="gate-enter text-small text-ink">
-          Enter the archive
+          Back to the index
         </Link>
       ) : (
         <button type="submit" className="gate-submit text-small text-ink" disabled={digits.length !== LENGTH}>
-          Open
+          Check code
         </button>
       )}
     </form>

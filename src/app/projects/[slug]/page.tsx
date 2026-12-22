@@ -5,9 +5,8 @@ import { projectMetadata } from "@/content/site";
 import { CrosshairFrame } from "@/components/bits/CrosshairFrame";
 import { WarmTooltipGroup } from "@/components/projects/reactbits/WarmTooltip";
 import { StatusLevel } from "@/components/projects/StatusLevel";
-import { RecordRuler } from "@/components/projects/RecordRuler";
+import { WhatIHave } from "@/components/projects/WhatIHave";
 import { RecordSections } from "@/components/projects/RecordSections";
-import { RecordNav } from "@/components/projects/RecordNav";
 
 export async function generateMetadata({
   params,
@@ -52,12 +51,8 @@ export default async function ProjectDetailPage({
         href="/projects"
         className="tap text-caption text-ink-muted transition-colors hover:text-ink"
       >
-        Register index
+        All projects
       </Link>
-
-      <div className="mt-8 md:mt-8">
-        <RecordRuler entry={project} />
-      </div>
 
       <div className="mt-8 md:mt-8">
         <CrosshairFrame>
@@ -100,13 +95,22 @@ export default async function ProjectDetailPage({
         </CrosshairFrame>
       </div>
 
+      <WhatIHave entry={project} />
+
       <WarmTooltipGroup>
         <div className="mt-8 md:mt-16">
           <RecordSections entry={project} />
         </div>
       </WarmTooltipGroup>
 
-      <RecordNav entry={project} siblings={projects} />
+      <footer className="mt-16 border-t border-rule pt-8">
+        <Link
+          href="/projects"
+          className="tap link-dotted text-caption text-ink-muted transition-colors hover:text-ink"
+        >
+          All projects
+        </Link>
+      </footer>
     </article>
   );
 }
