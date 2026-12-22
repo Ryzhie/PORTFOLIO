@@ -1,5 +1,4 @@
 import { interestsModule } from "@/content/about";
-import { FadeIn } from "@/components/FadeIn";
 import { CuriosityFolder } from "./CuriosityFolder";
 
 export function InterestsModule() {
@@ -8,7 +7,7 @@ export function InterestsModule() {
       aria-labelledby="interests-heading"
       className="mt-16 grid gap-8 border-t border-rule pt-16 md:grid-cols-12"
     >
-      <FadeIn className="md:col-span-4">
+      <div className="md:col-span-4">
         <div>
           <h2
             id="interests-heading"
@@ -21,9 +20,9 @@ export function InterestsModule() {
           </p>
           <CuriosityFolder />
         </div>
-      </FadeIn>
+      </div>
 
-      <FadeIn delay={0.05} className="md:col-span-8">
+      <div className="md:col-span-8">
         <div className="grid gap-8 sm:grid-cols-3">
           {interestsModule.groups.map((group) => (
             <div key={group.name} className="border-t border-rule pt-4">
@@ -47,7 +46,7 @@ export function InterestsModule() {
             </div>
           ))}
         </div>
-      </FadeIn>
+      </div>
     </section>
   );
 }

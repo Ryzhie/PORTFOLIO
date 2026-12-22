@@ -1,5 +1,4 @@
 import { nowModule } from "@/content/about";
-import { FadeIn } from "@/components/FadeIn";
 
 export function NowModule() {
   return (
@@ -7,7 +6,7 @@ export function NowModule() {
       aria-labelledby="now-heading"
       className="mt-16 grid gap-8 border-t border-rule pt-16 md:grid-cols-12"
     >
-      <FadeIn className="md:col-span-4">
+      <div className="md:col-span-4">
         <div>
           <h2
             id="now-heading"
@@ -19,9 +18,9 @@ export function NowModule() {
             {nowModule.updated}
           </p>
         </div>
-      </FadeIn>
+      </div>
 
-      <FadeIn delay={0.05} className="md:col-span-8">
+      <div className="md:col-span-8">
         <dl className="divide-y divide-rule border-y border-rule">
           {nowModule.items.map((item) => (
             <div
@@ -37,7 +36,7 @@ export function NowModule() {
             </div>
           ))}
         </dl>
-      </FadeIn>
+      </div>
     </section>
   );
 }

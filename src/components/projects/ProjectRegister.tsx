@@ -3,7 +3,6 @@ import type { ProjectEntry, ProjectStatus } from "@/content/projects";
 import { projects, projectStatuses } from "@/content/projects";
 import { WarmTooltipGroup } from "./reactbits/WarmTooltip";
 import { StatusLevel } from "./StatusLevel";
-import { FadeIn } from "@/components/FadeIn";
 import { FigureCorners } from "./figureCorners";
 
 type FilterValue = "All" | ProjectStatus;
@@ -50,73 +49,69 @@ function StatusFilter({
 function RegisterRow({ entry }: { entry: ProjectEntry }) {
   return (
     <li>
-      <FadeIn>
-        <Link
-          href={`/projects/${entry.slug}`}
-          className="group block py-8 md:py-8"
-        >
-          <div className="flex flex-col gap-2 md:flex-row md:gap-x-8">
-            <span
-              aria-hidden="true"
-              className="pt-1 font-mono text-caption text-ink-muted transition-colors group-hover:text-accent md:w-12 md:shrink-0"
-            >
-              {entry.index}
+      <Link
+        href={`/projects/${entry.slug}`}
+        className="group block py-8 md:py-8"
+      >
+        <div className="flex flex-col gap-2 md:flex-row md:gap-x-8">
+          <span
+            aria-hidden="true"
+            className="pt-1 font-mono text-caption text-ink-muted transition-colors group-hover:text-accent md:w-12 md:shrink-0"
+          >
+            {entry.index}
+          </span>
+          <span className="md:flex-1">
+            <span className="block text-title font-medium text-ink transition-colors group-hover:text-accent md:text-title">
+              {entry.title}
             </span>
-            <span className="md:flex-1">
-              <span className="block text-title font-medium text-ink transition-colors group-hover:text-accent md:text-title">
-                {entry.title}
-              </span>
-              <span className="mt-2 block max-w-measure text-small text-ink-muted">
-                {entry.summary}
-              </span>
-              <span className="mt-4 block font-mono text-caption uppercase tracking-wide text-ink-muted md:hidden">
-                {entry.status}, {entry.category}, {entry.year}
-              </span>
+            <span className="mt-2 block max-w-measure text-small text-ink-muted">
+              {entry.summary}
             </span>
-            <span className="hidden shrink-0 text-right md:block">
-              <span className="flex justify-end">
-                <StatusLevel status={entry.status} />
-              </span>
-              <span className="mt-2 block font-mono text-caption tracking-wide text-ink-muted">
-                {entry.category}
-              </span>
-              <span className="mt-1 block font-mono text-caption text-ink-muted">
-                {entry.year}
-              </span>
+            <span className="mt-4 block text-caption text-ink-muted md:hidden">
+              {entry.status}, {entry.category}, {entry.year}
             </span>
-          </div>
-        </Link>
-      </FadeIn>
+          </span>
+          <span className="hidden shrink-0 text-right md:block">
+            <span className="flex justify-end">
+              <StatusLevel status={entry.status} />
+            </span>
+            <span className="mt-2 block font-mono text-caption tracking-wide text-ink-muted">
+              {entry.category}
+            </span>
+            <span className="mt-1 block font-mono text-caption text-ink-muted">
+              {entry.year}
+            </span>
+          </span>
+        </div>
+      </Link>
     </li>
   );
 }
 
 function EmptyRegister({ status }: { status: ProjectStatus }) {
   return (
-    <FadeIn>
-      <div className="figure-frame relative mt-8">
-        <FigureCorners />
-        <div
-          aria-hidden="true"
-          className="dither-grid pointer-events-none absolute inset-0 text-ink-muted opacity-20"
-        />
-        <div className="relative space-y-4 px-8 py-16 text-center">
-          <p className="font-mono text-caption uppercase tracking-wide text-accent">
-            Nothing filed here yet
-          </p>
-          <p className="mx-auto max-w-brief text-small text-ink-secondary">
-            No entries carry the status {status} at the moment. Everything on
-            record sits under another heading.
-          </p>
-          <a
-            href="/projects"
-            className="link-dotted inline-block font-mono text-caption uppercase tracking-wide text-ink"
-          >
-            Show all entries
-          </a>
-        </div>
+    <div className="figure-frame relative mt-8">
+      <FigureCorners />
+      <div
+        aria-hidden="true"
+        className="dither-grid pointer-events-none absolute inset-0 text-ink-muted opacity-20"
+      />
+      <div className="relative space-y-4 px-8 py-16 text-center">
+        <p className="font-mono text-caption uppercase tracking-wide text-accent">
+          Nothing filed here yet
+        </p>
+        <p className="mx-auto max-w-brief text-small text-ink-secondary">
+          No entries carry the status {status} at the moment. Everything on
+          record sits under another heading.
+        </p>
+        <a
+          href="/projects"
+          className="link-dotted inline-block font-mono text-caption uppercase tracking-wide text-ink"
+        >
+          Show all entries
+        </a>
       </div>
-    </FadeIn>
+    </div>
   );
 }
 

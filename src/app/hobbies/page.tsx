@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { metadataFor } from "@/content/site";
-import { FadeIn } from "@/components/FadeIn";
 import { LevelMark } from "@/components/hobbies/LevelMark";
 import { CubeDrawing } from "@/components/hobbies/CubeDrawing";
 import { SolveGauge } from "@/components/hobbies/SolveGauge";
@@ -49,14 +48,10 @@ export default function HobbiesPage() {
   return (
     <div className="mx-auto max-w-page px-4 py-16 md:px-8">
       <header>
-        <FadeIn>
-          <h1 className="display text-mega text-ink">Hobbies</h1>
-        </FadeIn>
-        <FadeIn delay={0.06}>
-          <p className="mt-4 max-w-measure text-body text-ink-secondary">
-            {hobbiesPage.lede}
-          </p>
-        </FadeIn>
+        <h1 className="display text-mega text-ink">Hobbies</h1>
+        <p className="mt-4 max-w-measure text-body text-ink-secondary">
+          {hobbiesPage.lede}
+        </p>
       </header>
 
       {/* Rubik's cube — the one entry with a measurement to stand on. */}

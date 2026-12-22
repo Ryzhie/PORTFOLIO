@@ -3,8 +3,8 @@ import { findings } from "./findings";
 
 export function Findings() {
   return (
-    <section aria-labelledby="findings-heading" className="border-b border-rule">
-      <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
+    <section aria-labelledby="findings-heading">
+      <div className="mx-auto max-w-page px-4 py-16 md:px-8">
         <h2
           id="findings-heading"
           className="display max-w-brief text-display text-ink"

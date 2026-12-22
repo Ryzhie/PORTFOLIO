@@ -1,5 +1,4 @@
 import { aboutModule } from "@/content/about";
-import { FadeIn } from "@/components/FadeIn";
 
 export function AboutModule() {
   return (
@@ -7,7 +6,7 @@ export function AboutModule() {
       aria-labelledby="identity-heading"
       className="mt-16 grid gap-8 border-t border-rule pt-16 md:grid-cols-12"
     >
-      <FadeIn className="md:col-span-4">
+      <div className="md:col-span-4">
         <div>
           <h2
             id="identity-heading"
@@ -16,9 +15,9 @@ export function AboutModule() {
             {aboutModule.title}
           </h2>
         </div>
-      </FadeIn>
+      </div>
 
-      <FadeIn delay={0.05} className="md:col-span-8">
+      <div className="md:col-span-8">
         <div className="prose-archive text-small text-ink-secondary">
           {aboutModule.paragraphs.map((p, i) => (
             <p key={i}>{p}</p>
@@ -28,7 +27,7 @@ export function AboutModule() {
         <h3 className="mt-8 text-title text-ink">
           {aboutModule.thinking.title}
         </h3>
-        <div className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+        <div className="mt-4 grid gap-x-8 gap-y-8 sm:grid-cols-2">
           {aboutModule.thinking.items.map((item) => (
             <div key={item.label} className="border-t border-rule pt-4">
               <h4 className="text-small text-ink">{item.label}</h4>
@@ -38,7 +37,7 @@ export function AboutModule() {
             </div>
           ))}
         </div>
-      </FadeIn>
+      </div>
     </section>
   );
 }
