@@ -1,0 +1,69 @@
+/* The margin creature: a fixed, transparent layer in the page gutter.
+   Nothing here takes a pointer event except the one real control. */
+
+.mq {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.mq-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Stands in when the canvas never starts: the same body, held still. */
+.mq-poster {
+  position: absolute;
+  top: calc(38vh - 20px);
+  left: calc(var(--mq-g, 0px) / 2 - 20px);
+  width: 40px;
+  height: 40px;
+}
+
+.mq-line {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  width: var(--mq-w, 0px);
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+  will-change: transform;
+}
+
+.mq-line[data-on="1"] {
+  opacity: 1;
+}
+
+.mq-close {
+  position: absolute;
+  bottom: 16px;
+  left: calc(var(--mq-g, 0px) / 2 - 12px);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  line-height: 1;
+  transition: color var(--dur-hover) ease, border-color var(--dur-hover) ease;
+}
+
+.mq-close:hover {
+  color: var(--text-ink);
+  border-color: var(--border-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-line { transition: none; }
+}

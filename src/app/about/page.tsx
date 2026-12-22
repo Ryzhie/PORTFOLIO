@@ -6,12 +6,15 @@ import { AboutModule } from "@/components/about/AboutModule";
 import { InterestsModule } from "@/components/about/InterestsModule";
 import { NowModule } from "@/components/about/NowModule";
 import { ContactDock } from "@/components/about/ContactDock";
+import { Margin } from "@/components/bits/Margin";
 
 export const metadata = metadataFor("/about");
 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-16">
+      {/* fixed to the viewport, so its place in the tree is only a tab stop */}
+      <Margin />
       {/* ── header ─────────────────────────────────────────── */}
       <header>
         <FadeIn>
