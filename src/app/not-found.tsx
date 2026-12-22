@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import DodgeField from "@/components/bits/DodgeField";
+import { RyzheMark } from "@/components/RyzheMark";
 import { siteConfig } from "@/content/site";
 
 const SECTIONS = [
@@ -36,7 +37,12 @@ export default function NotFound() {
 
   return (
     <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
-      <h1 className="display max-w-brief text-mega text-ink">
+      <RyzheMark
+        className="h-24 w-auto text-ink-muted"
+        weight="medium"
+        title="RYZHE"
+      />
+      <h1 className="display mt-8 max-w-brief text-mega text-ink">
         Nothing is filed at this address.
       </h1>
 

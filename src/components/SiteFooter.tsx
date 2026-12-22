@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/content/site";
 import { MotionToggle } from "./interaction/MotionToggle";
+import { RyzheMark } from "./RyzheMark";
 
 const PAGES = siteConfig.allPages.filter((p) => p.href !== "/");
 
@@ -10,7 +11,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-page px-4 py-16 md:px-8">
         <div className="flex flex-col gap-16 md:flex-row md:justify-between">
           <div className="max-w-brief">
-            <p className="font-display text-title text-ink">RYZHE</p>
+            <RyzheMark className="h-10 w-auto text-ink" />
             <p className="mt-2 text-small text-ink-muted">
               A running record kept by Rishi Patel in Harrow, London. Built to
               stay useful after the applications are over.

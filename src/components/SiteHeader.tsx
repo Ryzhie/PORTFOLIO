@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { siteConfig } from "@/content/site";
+import { RyzheMark } from "./RyzheMark";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
 import { SquishSwitch } from "./interaction/SquishSwitch";
 import { SoundToggle } from "./interaction/SoundToggle";
@@ -35,11 +36,16 @@ export function SiteHeader() {
       className={`sticky top-0 z-50 transition-colors duration-300 ${ scrolled ? "border-b border-rule bg-canvas" : "border-b border-transparent" }`}
     >
       <div className="mx-auto flex h-16 max-w-page items-center justify-between px-4 md:px-8">
-        <Link href="/" className="group flex items-baseline gap-2">
-          <span className="font-display text-title font-medium text-ink">
-            RYZHE
-          </span>
-          <span className="text-caption text-ink-muted transition-colors group-hover:text-ink">
+        <Link
+          href="/"
+          aria-label="RYZHE, said like rise — home"
+          className="group flex items-center gap-2"
+        >
+          <RyzheMark className="h-8 w-auto text-ink" />
+          <span
+            aria-hidden="true"
+            className="text-caption text-ink-muted transition-colors group-hover:text-ink"
+          >
             /rise/
           </span>
         </Link>

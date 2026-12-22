@@ -63,15 +63,16 @@ export const siteConfig = {
 } as const;
 
 /**
- * The 1200x630 card at `src/app/opengraph-image.png`. Every route names it
- * explicitly: a page that declares its own `openGraph` replaces the one it
- * would otherwise inherit, so the image has to travel with it.
+ * The 1200x630 card at `src/app/opengraph-image.png`: the signature mark, the
+ * name, one line of copy, the address. Every route names it explicitly: a page
+ * that declares its own `openGraph` replaces the one it would otherwise
+ * inherit, so the image has to travel with it.
  */
 export const shareImage = {
   url: "/opengraph-image.png",
   width: 1200,
   height: 630,
-  alt: "RYZHE, the living archive of Rishi Patel, on a dark field of violet interference contours.",
+  alt: "RYZHE, Rishi Patel's signature mark in white on a near-black field, over his name and the line \"Curiosity across disciplines, documented as it evolves.\"",
 } as const;
 
 export type RoutePath = "/" | "/projects" | "/writing" | "/profile" | "/about";
