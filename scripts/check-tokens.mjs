@@ -9,7 +9,7 @@
  *   2. literal colours outside the token file   #8A7CD8, rgb(…), hsl(…)
  *   3. font sizes outside the five + two clamps text-[13px], text-sm, font-size:
  *   4. spacing off the six steps (4/8/16/32/64/128 px)   p-3, gap-6, mt-1.5
- *   5. any radius but the one         rounded-full, rounded-sm
+ *   5. any radius but the one         rounded-full, rounded-sm, border-radius: 4px
  *   6. colours outside the palette    bg-teal-500, text-[#fff]
  *   7. elevation we do not own        shadow-*, blur-*, backdrop-blur-*
  *
@@ -74,6 +74,12 @@ const SPACING_PREFIXES =
   /^(?:-)?(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)$/;
 const POSITION_PREFIXES = /^(?:-)?(?:inset|inset-x|inset-y|top|right|bottom|left|start|end)$/;
 const COLOUR_PREFIXES = /^(?:bg|text|border|divide|ring|decoration|outline|fill|stroke)-([a-z-]+)$/;
+
+/* The one radius is `--radius-card` (10px squircle). FolderFloat aliases it
+   as `--ff-r`; `inherit` follows a parent; the cursor dot is a true circle and
+   the slider thumb is a 1px bar. Nothing else may declare a radius. */
+const RADIUS_VALUE =
+  /^(?:var\(--radius-card\)|var\(--ff-r\)|inherit|0|50%|1px)(?:\s+(?:var\(--radius-card\)|var\(--ff-r\)|inherit|0|50%|1px))*$/;
 
 const BORDER_NON_COLOUR =
   /^(?:[0-8]|b|t|l|r|x|y|s|e|dashed|dotted|double|solid|none|hidden|collapse|separate|spacing)$/;
@@ -211,6 +217,10 @@ for (const file of FILES) {
       if (/(^|[^&\w])#[0-9a-fA-F]{3,8}\b/.test(lineText)) {
         report(file, i + 1, "literal colour outside the token file", lineText.trim());
       }
+      const radius = lineText.match(/border-radius\s*:\s*([^;]+)/);
+      if (radius && !RADIUS_VALUE.test(radius[1].trim())) {
+        report(file, i + 1, "radius outside the token set", lineText.trim());
+      }
     });
   }
 
@@ -225,7 +235,7 @@ for (const file of FILES) {
 
 if (problems.length === 0) {
   console.log(
-    `check:tokens — clean. ${FILES.length} files, 5 type sizes + 2 clamps, 6 spacing steps, 1 radius, 1 accent.`
+    `check:tokens — clean. ${FILES.length} files, 5 type sizes + 2 clamps, 6 spacing steps, 1 squircle radius, 1 accent.`
   );
   process.exit(0);
 }

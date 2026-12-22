@@ -14,7 +14,7 @@ Documenting a scale had already been tried. `DESIGN.md` listed the sizes and the
 
 The set is closed and enforced.
 
-- Every value lives in `src/app/globals.css`: 5 type sizes with their line heights, 2 display clamps, 6 spacing steps, 1 radius (2px), 4 measures, 2 faces, and 12 colour slots defined once per theme.
+- Every value lives in `src/app/globals.css`: 5 type sizes with their line heights, 2 display clamps, 6 spacing steps, 1 radius (10px, drawn as a squircle), 4 measures, 2 faces, and 12 colour slots defined once per theme.
 - Tailwind's `--text-*`, `--radius-*` and `--container-*` namespaces are cleared first (`--text-*: initial`), so the library defaults are not reachable at all. Only the tokens exist.
 - `scripts/check-tokens.mjs` runs as the **first step of `npm run build`** and fails on any value outside the set, naming the file, line and token. It has no dependencies, so there is no reason not to run it.
 - The only file allowed to hold a literal colour or a `font-size` declaration is the token file itself.
@@ -28,3 +28,5 @@ The set is closed and enforced.
 **Bad.** A checker can only see what it parses. It reads `className` tokens and literal colours, so co-located CSS can still declare `padding: 13px`, and a numeric prop like `size={13}` passes untouched. The rules that matter most — chrome, intent, whether a mark encodes anything — are not regex-shaped and stay in review. The blind spots are listed in [the design system](../design-system.md#what-the-checker-cannot-see) rather than left implicit.
 
 **Also.** The set has been changed since it closed: the paper accent moved to `#4A3D8F`, paper muted to `#5F5E56` and dark hover to `#1E1E27`, all for contrast. Closing a set is not freezing it; it is making every change to it visible in one diff.
+
+**Also — the radius became a squircle (22 Dec).** The one radius moved from 2px to 10px and is drawn with the native `corner-shape: squircle`, so every card, button, plate, input, dialog and frame gets a superellipse corner instead of a near-square one. 2px read as pointy; 6px was still too close to a hairline box; 10px is the first step that reads as a soft continuous corner on both a 1180px page and a 360px phone without turning a 32px control into a pill; 12px started to round small controls. The rule that produced the 2px value still holds: a hairline box is not a pill. The mechanism is the native property rather than an SVG mask because it keeps borders, focus rings and shadows intact and needs no per-component machinery; where `corner-shape` is unsupported the same 10px radius degrades to a circular arc, which is still softer than the old 2px box. The token stays one (`--radius-card`), and `check:tokens` now also rejects a literal `border-radius` in CSS outside the token file, with the cursor dot (`50%`) and slider thumb (`1px`) as the only named exceptions.

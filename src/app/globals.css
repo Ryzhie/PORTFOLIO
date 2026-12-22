@@ -114,8 +114,8 @@
   --text-mega: clamp(3.5rem, 13vw, 7.5rem);
   --text-mega--line-height: 0.92;
 
-  /* One radius. A hairline box is not a pill. */
-  --radius-card: 2px;
+  /* One radius, drawn as a squircle. A hairline box is not a pill. */
+  --radius-card: 10px;
 
   /* Measures. */
   --container-page: 1180px;
@@ -278,6 +278,19 @@
 }
 
 * { border-color: var(--border-rule); }
+
+/* Squircle corners. `corner-shape` is native in current Chrome; a browser
+   without it falls back to the same 10px radius as a circular arc, which is
+   still softer than the old 2px hairline box. The cursor dot is the one
+   element that is a true circle. */
+*,
+*::before,
+*::after {
+  corner-shape: squircle;
+}
+.target-cursor__dot {
+  corner-shape: round;
+}
 
 /* clip, not hidden: nothing scrolls sideways and sticky stays sticky */
 /* The header is sticky and 64px tall: anchored and focused targets stop below
