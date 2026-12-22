@@ -6,6 +6,7 @@ import { routeRevised } from "@/lib/updated";
 import { ContactDock } from "@/components/about/ContactDock";
 import { ProfileCard } from "@/components/about/ProfileCard";
 import { CloudField } from "@/components/shell/CloudField";
+import { emphasize } from "@/lib/emphasis";
 
 export const metadata = metadataFor("/about");
 
@@ -47,7 +48,7 @@ export default function AboutPage() {
             {aboutPage.pronunciation}
           </p>
           <p className="prose-archive mt-8 text-body text-ink-secondary">
-            {aboutPage.identity.lede}
+            {emphasize(aboutPage.identity.lede)}
           </p>
           <p className="prose-archive mt-4 max-w-measure text-small text-ink-muted">
             {aboutPage.identity.note}
@@ -77,7 +78,7 @@ export default function AboutPage() {
       <Section id="story-heading" title={aboutPage.story.title}>
         <div className="prose-archive space-y-4 text-body text-ink-secondary">
           {aboutPage.story.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>{emphasize(paragraph)}</p>
           ))}
         </div>
       </Section>
@@ -89,7 +90,7 @@ export default function AboutPage() {
             <div key={item.title} className="border-t border-rule pt-4">
               <h3 className="display text-title text-ink">{item.title}</h3>
               <p className="mt-2 max-w-brief text-small text-ink-muted">
-                {item.text}
+                {emphasize(item.text)}
               </p>
             </div>
           ))}
@@ -100,7 +101,7 @@ export default function AboutPage() {
       <Section id="direction-heading" title={aboutPage.direction.title}>
         <div className="prose-archive space-y-4 text-body text-ink-secondary">
           {aboutPage.direction.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>{emphasize(paragraph)}</p>
           ))}
         </div>
         <div className="page-rule mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t pt-4">
@@ -130,7 +131,7 @@ export default function AboutPage() {
         <div className="mt-8 grid gap-8 md:grid-cols-12">
           <div className="prose-archive space-y-4 text-body text-ink-secondary md:col-span-8 md:col-start-5">
             {aboutPage.exchange.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>{emphasize(paragraph)}</p>
             ))}
             <p>
               <a

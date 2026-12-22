@@ -103,13 +103,13 @@ export const projects: ProjectEntry[] = [
     summary:
       "The site you're reading — built to hold a record of learning rather than a list of claims.",
     overview:
-      "Next.js on the App Router with TypeScript, and the writing kept in local content modules rather than a database or a CMS. Every route is rendered on the server, so the text of a page is in its HTML before any JavaScript runs.",
+      "Next.js on the App Router with TypeScript, and the writing kept in local content modules rather than a database or a CMS. Every route is *rendered on the server*, so the text of a page is in its HTML before any JavaScript runs.",
     motivation:
-      "Most personal sites are a résumé with animations. I wanted something that stays useful after the first application cycle.",
+      "Most personal sites are *a résumé with animations*. I wanted something that stays useful after the first application cycle.",
     decisions: [
-      "Content lives in src/content as TypeScript modules, so an entry is a file I edit rather than a dashboard I log into.",
+      "Content lives in src/content as TypeScript modules, so an entry is *a file I edit* rather than a dashboard I log into.",
       "One closed set of design tokens — five type sizes, six spacing steps, one accent — enforced by a script that fails the build when a value is off the scale.",
-      "The pages read with JavaScript switched off: the text is rendered on the server and nothing has to hydrate it.",
+      "The pages read with JavaScript switched off: the text is rendered on the server and *nothing has to hydrate it*.",
     ],
     nextSteps: [
       "Publish one entry per finished experiment, with the evidence attached.",

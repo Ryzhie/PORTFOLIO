@@ -11,6 +11,7 @@ import { isFilled } from "@/content/shape";
 import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 import { CloudField } from "@/components/shell/CloudField";
+import { emphasize } from "@/lib/emphasis";
 
 export const metadata = metadataFor("/profile");
 
@@ -43,7 +44,7 @@ function SectionHeading({
         {title}
       </h2>
       {note ? (
-        <p className="mt-2 max-w-measure text-small text-ink-muted">{note}</p>
+        <p className="mt-2 max-w-measure text-small text-ink-muted">{emphasize(note)}</p>
       ) : null}
     </div>
   );
@@ -107,7 +108,7 @@ export default function ProfilePage() {
           <div className="md:border-l md:border-rule md:pl-8">
             <h3 className="text-title text-ink">GCSEs</h3>
             <p className="mt-2 text-small text-ink-muted">
-              {profileData.education.gcse.note}
+              {emphasize(profileData.education.gcse.note)}
             </p>
             {!isFilled(profileData.education.gcse.results) ? (
               <p className="mt-8 text-small text-ink-muted">

@@ -4,6 +4,7 @@ import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 import { LevelMark } from "@/components/hobbies/LevelMark";
 import { CloudField } from "@/components/shell/CloudField";
+import { emphasize } from "@/lib/emphasis";
 import { CubeDrawing } from "@/components/hobbies/CubeDrawing";
 import { SolveGauge } from "@/components/hobbies/SolveGauge";
 import { StringHarmonics } from "@/components/hobbies/StringHarmonics";
@@ -53,7 +54,7 @@ export default function HobbiesPage() {
       <header>
         <h1 className="display text-mega page-ink">Hobbies</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
-          {hobbiesPage.lede}
+          {emphasize(hobbiesPage.lede)}
         </p>
       </header>
 
@@ -72,7 +73,7 @@ export default function HobbiesPage() {
             <div className="mt-8 space-y-4">
               {cube.body.map((paragraph) => (
                 <p key={paragraph} className="text-small text-ink-secondary">
-                  {paragraph}
+                  {emphasize(paragraph)}
                 </p>
               ))}
             </div>
@@ -108,7 +109,7 @@ export default function HobbiesPage() {
             <div className="mt-8 space-y-4">
               {guitar.body.map((paragraph) => (
                 <p key={paragraph} className="text-small text-ink-secondary">
-                  {paragraph}
+                  {emphasize(paragraph)}
                 </p>
               ))}
             </div>
@@ -141,7 +142,7 @@ export default function HobbiesPage() {
             <div className="mt-8 space-y-4">
               {sketching.body.map((paragraph) => (
                 <p key={paragraph} className="text-small text-ink-secondary">
-                  {paragraph}
+                  {emphasize(paragraph)}
                 </p>
               ))}
             </div>
@@ -199,7 +200,7 @@ export default function HobbiesPage() {
             <div className="mt-8 space-y-4">
               {music.body.map((paragraph) => (
                 <p key={paragraph} className="text-small text-ink-secondary">
-                  {paragraph}
+                  {emphasize(paragraph)}
                 </p>
               ))}
             </div>
@@ -222,7 +223,7 @@ export default function HobbiesPage() {
             <div className="mt-8 space-y-4">
               {reading.body.map((paragraph) => (
                 <p key={paragraph} className="text-small text-ink-secondary">
-                  {paragraph}
+                  {emphasize(paragraph)}
                 </p>
               ))}
             </div>
@@ -249,7 +250,7 @@ export default function HobbiesPage() {
             <div className="mt-8 space-y-4">
               {video.body.map((paragraph) => (
                 <p key={paragraph} className="text-small text-ink-secondary">
-                  {paragraph}
+                  {emphasize(paragraph)}
                 </p>
               ))}
             </div>

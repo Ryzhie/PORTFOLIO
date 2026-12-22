@@ -1,6 +1,7 @@
 import type { ProjectEntry } from "@/content/projects";
 import ScrollStack from "./reactbits/ScrollStack";
 import { ScrollStackItem } from "./reactbits/ScrollStack";
+import { emphasize } from "@/lib/emphasis";
 
 function PlainList({ items }: { items: string[] }) {
   return (
@@ -11,7 +12,7 @@ function PlainList({ items }: { items: string[] }) {
           className="py-2 text-small text-ink-secondary first:pt-0 last:pb-0"
         >
           <span dir="auto" className="wrap-long">
-            {item}
+            {emphasize(item)}
           </span>
         </li>
       ))}
@@ -32,7 +33,7 @@ export function RecordSections({ entry }: { entry: ProjectEntry }) {
       label: "Objective",
       body: entry.motivation ? (
         <p dir="auto" className="max-w-measure wrap-long text-body text-ink md:text-title">
-          {entry.motivation}
+          {emphasize(entry.motivation)}
         </p>
       ) : null,
     },
@@ -41,7 +42,7 @@ export function RecordSections({ entry }: { entry: ProjectEntry }) {
       label: "Background",
       body: entry.overview ? (
         <p dir="auto" className="max-w-measure wrap-long text-small text-ink-secondary">
-          {entry.overview}
+          {emphasize(entry.overview)}
         </p>
       ) : null,
     },

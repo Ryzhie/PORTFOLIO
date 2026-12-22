@@ -28,15 +28,15 @@ export type ShelfEntry = {
 };
 
 export const hobbiesPage = {
-  lede: "What I do when there is nothing to hand in. The qualifications and the work experience are on the profile; this is everything else. Each entry carries one of the three labels the profile uses, and it is the honest one.",
+  lede: "What I do when there is nothing to hand in. The qualifications and the work experience are on the profile; this is everything else. Each entry carries one of the three labels the profile uses, and it is *the honest one*.",
 } as const;
 
 export const cube = {
   level: "Practised" as HobbyLevel,
   title: "Rubik's cube",
   body: [
-    "I solve a 3×3 in under thirty seconds. My best single solve is 15.876 seconds, and those are the only two numbers I have kept.",
-    "No average, no split times, no history. The 15.876 came off a stopwatch at home, so it is a good single rather than a competition result, and it is the only figure on this page with three decimals in it.",
+    "I solve a 3×3 in *under thirty seconds*. My best single solve is 15.876 seconds, and those are the only two numbers I have kept.",
+    "No average, no split times, no history. The 15.876 came off a stopwatch at home, so it is *a good single* rather than a competition result, and it is the only figure on this page with three decimals in it.",
   ],
   gaugeNote:
     "Fifteen-point-eight-seven-six is the fastest I have actually had it. Thirty is the ceiling I claim.",
@@ -47,7 +47,7 @@ export const guitar = {
   title: "Guitar",
   body: [
     "Self-taught and intermediate, with practice that arrives in bursts and then disappears for a month. I am not listing songs, grades or a repertoire, because that is exactly the part that would be invented.",
-    "The part worth showing is the mechanics. A guitar string is a standing wave, and where you pluck it decides which harmonics you actually excite. Pluck the middle and the even ones vanish, because the middle is a node for all of them. It is the same superposition I do in physics, with worse tuning.",
+    "The part worth showing is the mechanics. A guitar string is a standing wave, and where you pluck it decides *which harmonics you actually excite*. Pluck the middle and the even ones vanish, because the middle is a node for all of them. It is the same superposition I do in physics, with worse tuning.",
   ],
   hint: "Pluck anywhere along the string. The curve you see is the sum of the harmonics drawn beneath it.",
   scale: "Low E string, 82.41 Hz, 648 mm scale.",
@@ -58,7 +58,7 @@ export const sketching = {
   title: "Sketching",
   body: [
     "I can draw. The evidence is two certificates from two schools eight years apart: I drew in bursts and never kept a sketchbook running.",
-    "Both are real documents rather than reproductions. Each plate is a halftone, and the scan underneath resolves when you put a cursor on it.",
+    "Both are real documents rather than reproductions. Each plate is a halftone, and the scan underneath *resolves when you put a cursor on it*.",
   ],
   hint: "Hover or tap a plate and the scan underneath resolves. It opens on focus for the keyboard too.",
   slots: {
@@ -109,7 +109,7 @@ export const music = {
   level: "Familiar" as HobbyLevel,
   title: "Music",
   body: [
-    "Listening is the one thing I can do for three hours straight and still call work. This radio plays five stations of music generated in the browser, with a hiss between them and nothing that loops back around, so it can sit under a maths paper without going stale.",
+    "Listening is the one thing I can do for three hours straight and still call work. This radio plays five stations of music generated in the browser, with a hiss between them and *nothing that loops back around*, so it can sit under a maths paper without going stale.",
     "The header keeps the small sound switch; the dial lives in the dock at the bottom of every page.",
   ],
   hint: "Drag the dial in the dock, or tap a station to tune.",

@@ -96,6 +96,40 @@
   size-adjust: 134.59%;
 }
 
+/* Fraunces, an italic drawn to carry emphasis. Bricolage Grotesque has no true
+   italic, so `font-style: italic` on the reading face would make the browser
+   shear an oblique — the wrong gesture at body size. Fraunces is a soft, slightly
+   wonky serif whose italics are genuinely drawn: it reads as a pencil note in
+   the margin of a printed page, which is what emphasis in this archive is.
+   Instanced at opsz 16 / wght 400 / SOFT 40 / WONK 1 and subset to the ASCII we
+   set plus the few marks the marked phrases actually use — 14,620 bytes of
+   woff2, so it can never touch the critical path. `font-display: optional`
+   means it shows when it is cached and never rewraps a line when it arrives:
+   zero layout shift, and the fallback is a real serif italic rather than a
+   synthesised slant. */
+@font-face {
+  font-family: "Fraunces Em";
+  font-style: italic;
+  font-weight: 400;
+  font-display: optional;
+  src: url("/fonts/fraunces-em.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019,
+    U+201C-201D, U+2026;
+}
+
+/* The fallback repeats the webfont's vertical metrics, so a blocked or
+   un-cached face keeps the line boxes exactly where they were. */
+@font-face {
+  font-family: "Fraunces Em Fallback";
+  src: local("Georgia Italic"), local("Georgia-Italic"),
+    local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  font-style: italic;
+  ascent-override: 97.8%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    RYZHE · closed token set
    This is the only file allowed to hold literal colours, font sizes, radii
@@ -130,6 +164,7 @@
   --font-display: "Anybody", "Anybody Fallback", "Helvetica Neue", sans-serif;
   --font-sans: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+  --font-em: "Fraunces Em", "Fraunces Em Fallback", Georgia, serif;
 
   /* Five type sizes, two display clamps. Nothing below 12px. */
   --text-caption: 0.75rem;
@@ -525,6 +560,30 @@ summary,
    flipped pair clears it too by symmetry (measured: 5.45:1 worst case across
    all nine hues in both themes). */
 ::selection { background: var(--page-hue); color: var(--bg-canvas); }
+
+/* ── emphasis ────────────────────────────────────────────────────────────────
+   One treatment, used everywhere a phrase is marked (see src/lib/emphasis.tsx).
+   The italic is Fraunces; the mark is the page's own hue at a low alpha, set
+   behind the words like a marker pass rather than a highlighter stripe. Because
+   the tint is `--page-hue`, emphasis carries the same colour the selection
+   does, on every route, in both themes. The wash is deliberately faint so it
+   sits under the dither rather than competing with it; the phrase lifts to full
+   ink so it stays AA against the tint. `box-decoration-break: clone` keeps the
+   wash continuous when a phrase wraps, and the horizontal padding is a hair, so
+   a marked word never jams against its neighbour. Vertical metrics never move:
+   an inline's vertical padding paints outside the line box, so the italic can
+   swap in without shifting a single line. */
+.em-mark {
+  font-family: var(--font-em);
+  font-style: italic;
+  font-synthesis: none;
+  color: var(--text-ink);
+  background-color: color-mix(in oklab, var(--page-hue) 16%, transparent);
+  padding: 0.02em 0.14em;
+  margin-inline: -0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
 :focus-visible {
   outline: 2px solid var(--color-signal);

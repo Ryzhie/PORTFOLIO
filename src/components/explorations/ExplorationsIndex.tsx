@@ -4,6 +4,7 @@ import {
   type ExplorationEntry,
   type ExplorationState,
 } from "@/content/explorations";
+import { emphasize } from "@/lib/emphasis";
 
 /**
  * The state a question is in, in one word. It is the only running text on the
@@ -97,7 +98,7 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
           id={`${entry.slug}-question`}
           className="display sw-arrive min-w-0 max-w-brief text-title text-ink md:text-heading"
         >
-          {entry.question}
+          {emphasize(entry.question)}
         </h2>
       </div>
 
@@ -113,7 +114,7 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
               <ul className="flex flex-col gap-2 text-body text-ink-secondary">
                 {entry[row.key].map((line) => (
                   <li key={line} className="wrap-long">
-                    {line}
+                    {emphasize(line)}
                   </li>
                 ))}
               </ul>
