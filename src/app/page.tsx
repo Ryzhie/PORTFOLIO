@@ -5,7 +5,6 @@ import { DecryptedText } from "@/components/bits/DecryptedText";
 import { metadataFor } from "@/content/site";
 import { homeModule } from "@/content/home";
 import VariableProximity from "@/components/home/VariableProximity";
-import { StickerPeel } from "@/components/home/StickerPeel";
 import { LayeredWord } from "@/components/LayeredWord";
 import { ghostMark } from "@/content/mark";
 import { Thinking } from "@/components/home/Thinking";
@@ -90,9 +89,6 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 hero-foot"
         />
 
-        <div className="absolute left-4 top-4 z-10 md:left-8 md:top-8">
-          <StickerPeel />
-        </div>
 
         <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-32 pt-32 md:justify-center md:px-8">
           {/* The ghost is twice the wordmark's line height and sits along the Z's
