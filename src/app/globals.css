@@ -1068,17 +1068,25 @@ p, li, figcaption { text-wrap: pretty; }
   --dur-state: 180ms;
   --dur-enter: 420ms;
   --dur-route: 300ms;
-  /* The boot: the mark draws from 40ms for 140ms a stroke, the hairline opens
-     at 260ms, and the field parts from 320ms for 260ms. The node is hidden at
-     600ms — its own duration is bounded because a slow stylesheet starts it
-     late, and a boot that outlives its welcome is worse than none. */
-  --dur-boot: 600ms;
-  --dur-boot-draw: 140ms;
-  --boot-mark-delay: 40ms;
-  --dur-boot-line: 240ms;
-  --boot-line-delay: 260ms;
-  --dur-boot-part: 260ms;
-  --boot-part-delay: 320ms;
+  /* The boot is four beats, each landing and settling before the next:
+       0–160ms    the field holds (it is the first paint, already on screen)
+       160–620ms  the mark draws, one stroke at a time (240ms each, 110ms apart)
+       620–900ms  the mark holds — the pause that makes the drawing an event
+       900–1260ms the hairline opens along the seam
+       1320–2000ms the field parts and the page is there
+     The node is hidden at 2000ms. The entrance is not tied to the page being
+     ready: the page paints underneath the whole time and the sequence keeps
+     its own time. */
+  --dur-boot: 2000ms;
+  --dur-boot-draw: 240ms;
+  --boot-mark-delay: 160ms;
+  --boot-mark-stagger: 110ms;
+  --dur-boot-line: 360ms;
+  --boot-line-delay: 900ms;
+  --dur-boot-part: 680ms;
+  --boot-part-delay: 1320ms;
+  --dur-boot-mark-out: 240ms;
+  --boot-mark-out-delay: 1320ms;
 }
 
 /* ── the boot ───────────────────────────────────────────────────────────────
@@ -1096,7 +1104,13 @@ p, li, figcaption { text-wrap: pretty; }
    composited layers and no per-frame paint. Once per session: the head script
    marks the visit, and `[data-boot="skip"]` means the field is never drawn on
    a reload; reduced motion has no field at all, since it carries no
-   information the page does not. */
+   information the page does not.
+
+   The sequence is deliberately unhurried: four beats, each one landing and
+   settling before the next begins (see the tokens above). It does not wait
+   for the page and is not cut short by the page being ready — the page has
+   painted underneath the whole time, and the entrance is the one thing on
+   first load that is allowed to take its own time. */
 .boot {
   position: fixed;
   inset: 0;
@@ -1150,15 +1164,15 @@ p, li, figcaption { text-wrap: pretty; }
   width: auto;
   color: var(--text-ink);
   transform: translate(-50%, -50%);
-  animation: boot-mark-out 140ms linear 280ms both;
+  animation: boot-mark-out var(--dur-boot-mark-out) linear var(--boot-mark-out-delay) both;
 }
 .boot__mark path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: boot-draw var(--dur-boot-draw) var(--ease-rule) var(--boot-mark-delay) both;
 }
-.boot__mark path:nth-child(2) { animation-delay: calc(var(--boot-mark-delay) + 45ms); }
-.boot__mark path:nth-child(3) { animation-delay: calc(var(--boot-mark-delay) + 90ms); }
+.boot__mark path:nth-child(2) { animation-delay: calc(var(--boot-mark-delay) + var(--boot-mark-stagger)); }
+.boot__mark path:nth-child(3) { animation-delay: calc(var(--boot-mark-delay) + var(--boot-mark-stagger) * 2); }
 @keyframes boot-draw {
   to { stroke-dashoffset: 0; }
 }
@@ -1213,15 +1227,17 @@ a.button:active,
 .word-rise { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .word-rise {
-    animation: word-rise 620ms var(--ease-out) both;
+    animation: word-rise 480ms var(--ease-out) both;
     /* Capped: a long title must not hold its own words invisible for the
-       nine seconds a 200-word one would take at 55ms a word. */
-    animation-delay: calc(min(var(--word-index, 0), 20) * 55ms);
+       nine seconds a 200-word one would take at 40ms a word. */
+    animation-delay: calc(min(var(--word-index, 0), 20) * 40ms);
   }
 }
+/* A clip reveal, not a fade-up: the word is always opaque, it is simply not
+   uncovered yet. The title reads as being set, never as fading in. */
 @keyframes word-rise {
-  from { opacity: 0; transform: translateY(0.4em); }
-  to { opacity: 1; transform: none; }
+  from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
 }
 
 /* ── artefacts desk ─────────────────────────────────────────────────────── */

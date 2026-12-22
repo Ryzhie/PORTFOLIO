@@ -158,6 +158,7 @@ export function MeshField({ variant }: { variant: Variant }) {
     });
     if (!gl) {
       el.dataset.off = "1";
+      root.dataset.off = "1";
       return;
     }
 
@@ -173,6 +174,7 @@ export function MeshField({ variant }: { variant: Variant }) {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
       el.dataset.off = "1";
+      root.dataset.off = "1";
       return;
     }
     gl.useProgram(prog);
@@ -287,12 +289,13 @@ export function MeshField({ variant }: { variant: Variant }) {
     };
     reduce.addEventListener("change", onReduce);
 
-    const onLost = (e: Event) => { e.preventDefault(); stop(); el.dataset.off = "1"; };
+    const onLost = (e: Event) => { e.preventDefault(); stop(); el.dataset.off = "1"; root.dataset.off = "1"; };
     el.addEventListener("webglcontextlost", onLost);
 
     resize();
     readColors();
     draw(0); // one still frame up front, even before motion starts
+    root.dataset.ready = "1";
     begin();
 
     return () => {
@@ -307,7 +310,7 @@ export function MeshField({ variant }: { variant: Variant }) {
   }, [variant]);
 
   return (
-    <div ref={host} className="mesh-field" data-field={variant} aria-hidden="true">
+    <div ref={host} className="mesh-field" data-field={variant} data-route-ready aria-hidden="true">
       <div className="mesh-field__fallback" />
       <span ref={hue} className="mesh-field__hue" />
       <canvas ref={canvas} className="mesh-field__canvas" />

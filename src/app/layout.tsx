@@ -5,6 +5,7 @@ import "@/components/shell/shell.css";
 import "@/components/scroll/scroll-weight.css";
 import { MotionProvider } from "@/components/MotionProvider";
 import { RouteFocus } from "@/components/shell/RouteFocus";
+import { RouteReady } from "@/components/shell/RouteReady";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
 import { Noise } from "@/components/shell/Noise";
 import { ShellCursor } from "@/components/shell/ShellCursor";
@@ -127,6 +128,7 @@ export default function RootLayout({
         <MotionProvider>
           <ExperienceSettingsProvider>
             <RouteFocus />
+            <RouteReady />
             {children}
             {/* Registry GradualBlur, pinned to the viewport floor. `autoHide`
                 fades it out over the last band-height of scroll, so it is gone

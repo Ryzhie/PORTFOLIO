@@ -3,96 +3,104 @@
    with the attribute absent the page renders exactly as the spine left it.
    Tokens only — no new colours. */
 
-/* ── page turn ───────────────────────────────────────────── */
-.ryzhe-turn {
+/* ── route cover ───────────────────────────────────────────
+   The boot field returning for a route change. Two canvas-coloured panels
+   close along the same 66% seam the boot parts on, the accent hairline draws
+   across it, and the destination paints underneath while the cover holds.
+   The cover lifts only when the route reports its above-fold content ready.
+
+   One element: the hairline is the element's own background (a 1px line in
+   the gap between the panels), the panels are its pseudos. The element must
+   stay untransformed — a transform on it would make the panels position
+   against it instead of the viewport — so the line draws by background-size.
+   `pointer-events: none` — it never takes the wheel, a click or a scroll. */
+.route-cover {
   position: fixed;
   inset: 0;
   z-index: 74;
   pointer-events: none;
-  perspective: 6000px;
+  background-image: linear-gradient(var(--color-signal), var(--color-signal));
+  background-repeat: no-repeat;
+  background-position: 50% 66%;
+  background-size: 0% 1px;
+  opacity: 0;
 }
 
-.ryzhe-leaf {
-  position: absolute;
-  inset: -1px;
-  visibility: hidden;
-  backface-visibility: hidden;
-  transform: translateX(101%);
-  background: color-mix(in srgb, var(--bg-canvas) 92%, var(--text-ink));
-}
-
-.ryzhe-leaf::before {
+.route-cover::before,
+.route-cover::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.04) 12%,
-    rgba(0, 0, 0, 0.06) 38%,
-    rgba(0, 0, 0, 0.42) 86%,
-    rgba(0, 0, 0, 0.62) 100%
-  );
-}
-
-.ryzhe-leaf::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
   left: 0;
-  width: 2px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), var(--border-strong) 22%, rgba(255, 255, 255, 0.02));
+  right: 0;
+  background: var(--bg-canvas);
+  will-change: transform;
 }
 
-.ryzhe-turn[data-dir="back"] .ryzhe-leaf { transform: translateX(-101%); }
-.ryzhe-turn[data-dir="back"] .ryzhe-leaf::before {
-  background: linear-gradient(
-    270deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.04) 12%,
-    rgba(0, 0, 0, 0.06) 38%,
-    rgba(0, 0, 0, 0.42) 86%,
-    rgba(0, 0, 0, 0.62) 100%
-  );
-}
-.ryzhe-turn[data-dir="back"] .ryzhe-leaf::after { left: auto; right: 0; }
-
-.ryzhe-turn[data-phase="cover"] .ryzhe-leaf,
-.ryzhe-turn[data-phase="turn"] .ryzhe-leaf { visibility: visible; }
-
-.ryzhe-turn[data-dir="fwd"][data-phase="cover"] .ryzhe-leaf {
-  animation: ryzhe-cover-f 180ms cubic-bezier(0.32, 0.72, 0.35, 1) forwards;
-  box-shadow: -28px 0 48px -18px rgba(0, 0, 0, 0.55);
-}
-.ryzhe-turn[data-dir="back"][data-phase="cover"] .ryzhe-leaf {
-  animation: ryzhe-cover-b 180ms cubic-bezier(0.32, 0.72, 0.35, 1) forwards;
-  box-shadow: 28px 0 48px -18px rgba(0, 0, 0, 0.55);
-}
-.ryzhe-turn[data-dir="fwd"][data-phase="turn"] .ryzhe-leaf {
-  transform-origin: 0% 50%;
-  animation: ryzhe-turn-f 380ms cubic-bezier(0.36, 0.7, 0.3, 1) forwards;
-}
-.ryzhe-turn[data-dir="back"][data-phase="turn"] .ryzhe-leaf {
-  transform-origin: 100% 50%;
-  animation: ryzhe-turn-b 380ms cubic-bezier(0.36, 0.7, 0.3, 1) forwards;
+.route-cover::before {
+  top: 0;
+  height: 66%;
+  transform: translateY(-101%);
 }
 
-@keyframes ryzhe-cover-f {
-  from { transform: translateX(101%); }
-  to { transform: translateX(0); }
+.route-cover::after {
+  top: calc(66% + 1px);
+  bottom: 0;
+  transform: translateY(101%);
 }
-@keyframes ryzhe-cover-b {
-  from { transform: translateX(-101%); }
-  to { transform: translateX(0); }
+
+.route-cover[data-phase="close"] {
+  animation: cover-line-in 320ms var(--ease-rule) both;
 }
-@keyframes ryzhe-turn-f {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(-108deg); }
+.route-cover[data-phase="close"]::before {
+  animation: cover-close-top 320ms var(--ease-ink) both;
 }
-@keyframes ryzhe-turn-b {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(108deg); }
+.route-cover[data-phase="close"]::after {
+  animation: cover-close-bottom 320ms var(--ease-ink) both;
+}
+
+.route-cover[data-phase="hold"] {
+  background-size: 100% 1px;
+  opacity: 1;
+}
+.route-cover[data-phase="hold"]::before,
+.route-cover[data-phase="hold"]::after {
+  transform: translateY(0);
+}
+
+.route-cover[data-phase="open"] {
+  animation: cover-line-out 560ms var(--ease-ink) both;
+}
+.route-cover[data-phase="open"]::before {
+  animation: cover-open-top 560ms var(--ease-ink) both;
+}
+.route-cover[data-phase="open"]::after {
+  animation: cover-open-bottom 560ms var(--ease-ink) both;
+}
+
+@keyframes cover-line-in {
+  from { background-size: 0% 1px; opacity: 1; }
+  to { background-size: 100% 1px; opacity: 1; }
+}
+@keyframes cover-line-out {
+  0% { background-size: 100% 1px; opacity: 1; }
+  45% { background-size: 100% 1px; opacity: 0; }
+  100% { background-size: 100% 1px; opacity: 0; }
+}
+@keyframes cover-close-top {
+  from { transform: translateY(-101%); }
+  to { transform: translateY(0); }
+}
+@keyframes cover-close-bottom {
+  from { transform: translateY(101%); }
+  to { transform: translateY(0); }
+}
+@keyframes cover-open-top {
+  from { transform: translateY(0); }
+  to { transform: translateY(-101%); }
+}
+@keyframes cover-open-bottom {
+  from { transform: translateY(0); }
+  to { transform: translateY(101%); }
 }
 
 /* ── press response ────────────────────────────────────────
@@ -118,6 +126,11 @@
 }
 
 /* ── hard kill switch ────────────────────────────────────── */
-[data-interaction="off"] .ryzhe-turn {
+[data-interaction="off"] .route-cover {
   display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Instant swap: the cover never draws, the route changes natively. */
+  .route-cover { display: none; }
 }

@@ -7,7 +7,6 @@ import {
   useEffect,
   useState,
 } from "react";
-import { useRouter } from "next/navigation";
 import { cue } from "./interaction/sound";
 import { usePrefs } from "./interaction/prefs";
 import themeColor from "../../theme-color.json";
@@ -36,7 +35,6 @@ export function ExperienceSettingsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const router = useRouter();
   const prefs = usePrefs();
   const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
@@ -121,7 +119,8 @@ export function ExperienceSettingsProvider({
 
       if (map[key]) {
         playTick();
-        router.push(map[key]);
+        // RouteCover owns navigation so a shortcut gets the same cover as a click.
+        window.dispatchEvent(new CustomEvent("ryzhe:navigate", { detail: map[key] }));
       } else if (key === "t") {
         playTick();
         toggleTheme();
@@ -130,7 +129,7 @@ export function ExperienceSettingsProvider({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router, playTick, toggleTheme, prefs.keys]);
+  }, [playTick, toggleTheme, prefs.keys]);
 
   return (
     <ExperienceContext.Provider

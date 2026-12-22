@@ -108,6 +108,9 @@ export function ArtefactsDesk() {
           onHover: (id) => {
             if (id) warmBoxes();
           },
+          onReady: () => {
+            mount.dataset.ready = "1";
+          },
         });
         scene = instance;
         stage.current = instance;
@@ -118,6 +121,7 @@ export function ArtefactsDesk() {
         }
         attachScroll();
       } catch {
+        mount.dataset.off = "1";
         if (!disposed) setSupported(false);
       }
     };
@@ -167,7 +171,7 @@ export function ArtefactsDesk() {
             </p>
           </div>
           <div className="relative min-h-0 flex-1 md:absolute md:inset-0">
-            <div ref={host} aria-hidden="true" className="absolute inset-0" />
+            <div ref={host} aria-hidden="true" data-route-ready className="absolute inset-0" />
             {!supported && (
               <p className="absolute inset-0 grid place-items-center p-4 text-center text-body text-ink-secondary">
                 This scene needs WebGL, which your browser has turned off or doesn’t support.

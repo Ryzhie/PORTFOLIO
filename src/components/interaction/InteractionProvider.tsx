@@ -5,7 +5,7 @@ import type { CueName } from "./sound";
 import { hydratePrefs, setPrefs, useMedia, usePrefs } from "./prefs";
 import { cue, setEnabled, unlock } from "./sound";
 import { useInteractionCues, useFirstGesture, useSoundBridge, useToasts, type InteractionApi, type ToastInput } from "./cues";
-import { PageTurn } from "./PageTurn";
+import { RouteCover } from "./RouteCover";
 import { ToastHost } from "./ToastHost";
 import { ClickSpark } from "../bits/ClickSpark";
 import { AudioDebug } from "./AudioDebug";
@@ -84,7 +84,7 @@ export function InteractionProvider({ children }: { children: React.ReactNode })
   return (
     <InteractionContext.Provider value={api}>
       {children}
-      <PageTurn />
+      <RouteCover />
       <ClickSpark />
       <ToastHost toasts={live} onDismiss={dismiss} />
       <AudioDebug />

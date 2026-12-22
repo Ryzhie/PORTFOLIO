@@ -35,13 +35,18 @@ export function BootSequence() {
     };
 
     node.addEventListener("animationend", ended);
+    // Hydration can land after the sequence has already finished; in that case
+    // the event has been and gone, so take the node out now rather than
+    // waiting for the fallback timer.
+    if (node.getAnimations().every((animation) => animation.playState === "finished")) done();
     // A press is a request for the page, not for the opening. Neither listener
     // is passive-blocking: the press reaches whatever it was aimed at.
     window.addEventListener("pointerdown", done, { once: true, passive: true });
     window.addEventListener("keydown", done, { once: true });
     // The last frame may never arrive — a stylesheet that failed to load, an
-    // engine that skips the animation. The field still has to come off.
-    const timer = window.setTimeout(done, 1200);
+    // engine that skips the animation. The field still has to come off. The
+    // fallback sits past the 2000ms sequence so it never cuts a beat short.
+    const timer = window.setTimeout(done, 2600);
 
     return () => {
       node.removeEventListener("animationend", ended);
