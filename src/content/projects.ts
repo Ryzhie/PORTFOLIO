@@ -37,6 +37,34 @@ export type ProjectHolding =
       missing: string;
     };
 
+/**
+ * One named slot in a progress band: what will fill it, and nothing more.
+ * A slot is visible emptiness — the name and the line that says what it
+ * waits for, never a claim wearing a slot's clothes.
+ */
+export interface ProjectProgressSlot {
+  name: string;
+  fills: string;
+}
+
+/**
+ * The honest progress band: the phase stated only as the status the record
+ * can defend, named slots that stay visibly empty until real, the next
+ * milestone as a slot rather than a claim, and the day the record was last
+ * verified. It takes the place of "what I have of it" for a record whose
+ * artefact is still being built.
+ */
+export interface ProjectProgress {
+  /** Why no stage of the process is claimed. Stated after the status word. */
+  phase: string;
+  /** The named slots. Each stays empty until its evidence exists. */
+  slots: ProjectProgressSlot[];
+  /** The next-milestone slot's line: what it waits for, never a milestone. */
+  milestone: string;
+  /** The day every line on the record was last checked, `YYYY-MM-DD`. */
+  lastVerified: string;
+}
+
 export interface ProjectEntry {
   slug: string;
   title: string;
@@ -58,6 +86,8 @@ export interface ProjectEntry {
   evidence?: ProjectEvidence[];
   /** The artefact, or what is missing. See "What I have of it" on the record. */
   holding?: ProjectHolding;
+  /** The honest progress band. See "Where it stands" on the record. */
+  progress?: ProjectProgress;
   /** What would fill this record. Rendered under "What the record will need". */
   needed?: string[];
   tags: string[];
@@ -89,16 +119,35 @@ export const projects: ProjectEntry[] = [
       "The system is still being built; the record follows the build.",
       "Each part still open is filled when its evidence exists, and not before.",
     ],
-    holding: {
-      missing:
-        "The system is being developed and its documentation is still settling; the link that belongs in this slot is filed when the evidence is.",
+    progress: {
+      phase:
+        "The stage the work has reached is not on file yet, and no stage is claimed here before its evidence exists.",
+      slots: [
+        {
+          name: "The problem it investigates",
+          fills:
+            "The real problem the NEA is built around — described here when it can be shared.",
+        },
+        {
+          name: "What it is built with",
+          fills:
+            "The languages and libraries it actually runs on — filed when the documentation settles.",
+        },
+        {
+          name: "Where the process stands",
+          fills:
+            "What investigating, analysing, designing, implementing, testing and evaluating have each produced, with the evidence for each stage.",
+        },
+        {
+          name: "Evidence",
+          fills:
+            "A repository link, a screenshot, a measurement or a log — each attached when there is something real to file.",
+        },
+      ],
+      milestone:
+        "Named here when the project reaches one that can be shared. Nothing is claimed before that.",
+      lastVerified: "2026-12-22",
     },
-    needed: [
-      "What problem it investigates: the real problem the NEA is built around, described here when it can be shared.",
-      "What it is built with: the languages and libraries it actually runs on, filed when the documentation settles.",
-      "Where the process stands: what investigating, analysing, designing, implementing, testing and evaluating have each produced, with the evidence for each stage.",
-      "Evidence: a repository link, a screenshot, a measurement or a log, each attached when there is something real to file.",
-    ],
     tags: [],
     accentTone: "iris",
   },
