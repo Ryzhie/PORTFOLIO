@@ -14,5 +14,5 @@ found:
 open:
   - A written install and recovery procedure, followed once end to end, so a rebuild is a checklist.
 holding:
-  missing: The fixes were made in the moment and not written up afterwards.
+  have: The running Arch system, its config files, and the logs from the breaks.
 ---

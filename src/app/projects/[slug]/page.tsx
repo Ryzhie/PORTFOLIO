@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProjectBySlug, projects } from "@/content/projects";
 import { projectMetadata } from "@/content/site";
-import { CrosshairFrame } from "@/components/bits/CrosshairFrame";
 import { WarmTooltipGroup } from "@/components/projects/reactbits/WarmTooltip";
 import { StatusLevel } from "@/components/projects/StatusLevel";
 import { WhatIHave } from "@/components/projects/WhatIHave";
@@ -55,47 +54,45 @@ export default async function ProjectDetailPage({
       </Link>
 
       <div className="mt-8 md:mt-8">
-        <CrosshairFrame>
-          <header className="bg-surface p-8 space-y-4 md:p-8">
-            <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-              <StatusLevel status={project.status} />
-              {project.category && (
-                <span className="text-caption text-ink-muted">
-                  {project.category}
-                </span>
-              )}
-              {project.year && (
-                <time
-                  dateTime={project.year}
-                  className="font-mono text-caption tracking-wide text-ink-muted"
-                >
-                  {project.year}
-                </time>
-              )}
-              {unfiledMeta.length > 0 && (
-                <span className="text-caption text-ink-muted">
-                  {`${unfiledMeta.join(" and ")} not on file`}
-                </span>
-              )}
-            </div>
-
-            <h1 dir="auto" className="display wrap-long text-display text-ink md:text-display">
-              {project.title}
-            </h1>
-            <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
-              {project.summary}
-            </p>
-
-            {project.tags.length > 0 && (
-              <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 font-mono text-caption tracking-wide text-ink-muted">
-                <span className="uppercase tracking-wide">Tools</span>
-                <span dir="auto" className="wrap-long text-ink-secondary">
-                  {project.tags.join(", ")}
-                </span>
-              </p>
+        <header className="rule-all bg-surface p-8 space-y-4 md:p-8">
+          <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+            <StatusLevel status={project.status} />
+            {project.category && (
+              <span className="text-caption text-ink-muted">
+                {project.category}
+              </span>
             )}
-          </header>
-        </CrosshairFrame>
+            {project.year && (
+              <time
+                dateTime={project.year}
+                className="font-mono text-caption tracking-wide text-ink-muted"
+              >
+                {project.year}
+              </time>
+            )}
+            {unfiledMeta.length > 0 && (
+              <span className="text-caption text-ink-muted">
+                {`${unfiledMeta.join(" and ")} not on file`}
+              </span>
+            )}
+          </div>
+
+          <h1 dir="auto" className="display wrap-long text-display text-ink md:text-display">
+            {project.title}
+          </h1>
+          <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
+            {project.summary}
+          </p>
+
+          {project.tags.length > 0 && (
+            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 font-mono text-caption tracking-wide text-ink-muted">
+              <span className="uppercase tracking-wide">Tools</span>
+              <span dir="auto" className="wrap-long text-ink-secondary">
+                {project.tags.join(", ")}
+              </span>
+            </p>
+          )}
+        </header>
       </div>
 
       <WhatIHave entry={project} />

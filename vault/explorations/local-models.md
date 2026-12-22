@@ -17,5 +17,5 @@ open:
   - One fixed set of prompts, run against each size and each quantisation, with tokens per second recorded rather than estimated.
   - The point where quality breaks, written down at each step, so the trade between accuracy and memory becomes a table I can read.
 holding:
-  missing: The runs were timed by hand and never written down.
+  have: The ThinkPad P14s, Ollama and Qwen, and the notes from running the sizes one at a time.
 ---

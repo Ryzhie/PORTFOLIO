@@ -13,6 +13,8 @@ export function WhatIHave({ entry }: { entry: ProjectEntry }) {
   const holding = entry.holding;
   const plates = entry.evidence ?? [];
 
+  if (!holding && plates.length === 0) return null;
+
   return (
     <section aria-labelledby="what-i-have" className="page-section mt-8 space-y-4 pt-8">
       <h2
@@ -22,19 +24,20 @@ export function WhatIHave({ entry }: { entry: ProjectEntry }) {
         What I have of it
       </h2>
 
-      {"href" in holding ? (
-        <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
-          <a href={holding.href} className="link-dotted text-ink">
-            {holding.label}
-          </a>
-          {" — "}
-          {holding.detail}
-        </p>
-      ) : (
-        <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
-          <span className="text-ink">Nothing yet.</span> {holding.missing}
-        </p>
-      )}
+      {holding &&
+        ("href" in holding ? (
+          <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
+            <a href={holding.href} className="link-dotted text-ink">
+              {holding.label}
+            </a>
+            {" — "}
+            {holding.detail}
+          </p>
+        ) : (
+          <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
+            <span className="text-ink">Nothing yet.</span> {holding.missing}
+          </p>
+        ))}
 
       {plates.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2">
