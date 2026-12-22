@@ -1,40 +1,56 @@
 import { interestsModule } from "@/content/about";
+import { FadeIn } from "@/components/FadeIn";
+import { CuriosityFolder } from "./CuriosityFolder";
 
 export function InterestsModule() {
   return (
     <section
       aria-labelledby="interests-heading"
-      className="grid gap-10 md:grid-cols-12 rule-t pt-16"
+      className="mt-16 grid gap-10 border-t border-rule pt-12 md:grid-cols-12"
     >
-      <div className="md:col-span-4 space-y-2">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-          {interestsModule.eyebrow}
-        </p>
-        <h2 id="interests-heading" className="font-serif text-4xl text-ink">
-          {interestsModule.title}
-        </h2>
-        <p className="text-xs leading-relaxed text-ink-muted max-w-xs pt-2">
-          {interestsModule.note}
-        </p>
-      </div>
+      <FadeIn className="md:col-span-4">
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.14em] text-accent">
+            {interestsModule.index}
+          </p>
+          <h2
+            id="interests-heading"
+            className="display mt-2 text-2xl text-ink sm:text-3xl"
+          >
+            {interestsModule.title}
+          </h2>
+          <p className="mt-4 max-w-[30ch] text-[13px] leading-relaxed text-ink-muted">
+            {interestsModule.note}
+          </p>
+          <CuriosityFolder />
+        </div>
+      </FadeIn>
 
-      <div className="md:col-span-8 grid gap-8 sm:grid-cols-2">
-        {interestsModule.groups.map((group) => (
-          <div key={group.name} className="rule-all bg-surface/50 p-6 space-y-4">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink">
-              {group.name}
-            </h3>
-            <ul className="space-y-2 text-sm text-ink-secondary">
-              {group.items.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <span className="mt-2 h-1 w-1 rounded-full bg-accent shrink-0" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <FadeIn delay={0.05} className="md:col-span-8">
+        <div className="grid gap-8 sm:grid-cols-3">
+          {interestsModule.groups.map((group) => (
+            <div key={group.name} className="border-t border-rule pt-4">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">
+                {group.name}
+              </h3>
+              <ul className="mt-4 space-y-2.5">
+                {group.items.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-secondary"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-accent"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </FadeIn>
     </section>
   );
 }
