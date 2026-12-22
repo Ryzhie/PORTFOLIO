@@ -1,5 +1,5 @@
 import Link from "next/link";
-import DitherVeil from "@/components/bits/DitherVeil";
+import DitherPortrait from "@/components/bits/DitherPortrait";
 import { DecryptedText } from "@/components/bits/DecryptedText";
 import { metadataFor, siteConfig } from "@/content/site";
 import VariableProximity from "@/components/home/VariableProximity";
@@ -21,6 +21,27 @@ const PORTRAIT = {
   src: "/portrait/halftone-1600.webp",
   poster: "/portrait/halftone-800.webp",
   srcSet: "/portrait/halftone-800.webp 800w, /portrait/halftone-1600.webp 1600w",
+  // This file's tone is in its alpha: every visible pixel is the accent
+  // colour, so the dither has to read coverage, not luminance.
+  tone: "alpha" as const,
+};
+
+/* The brush. `revealRadius` is the aperture's radius in CSS pixels and
+   `softness` is the fraction of it spent dissolving back into the screen, so
+   the sharp core is radius x (1 - softness). The first pass here was 190 / 0.6:
+   a 114px ramp on a 228px opening, which is a soft blob that smears the face.
+   Measured against the plate, eyes and brows only read once the ramp is under
+   half the radius. */
+const PORTRAIT_FIELD = {
+  revealRadius: 128,
+  softness: 0.1,
+  linger: 0.2,
+  pixelSize: 2,
+  pattern: "floyd" as const,
+  contrast: 2,
+  brightness: -0.33,
+  rim: 0.12,
+  revealSrc: "/portrait/recolour-800.webp",
 };
 
 /* Measured, not assumed: this source is a dot screen whose bytes are mostly
@@ -33,28 +54,20 @@ const PORTRAIT = {
 export default function HomePage() {
   return (
     <div>
-      {/* The field is drawn from the live tokens, so the plate inverts with the
-          theme instead of forcing the section dark. The portrait is the plate:
-          the face is dithered into the field and resolves under the cursor. Its
-          static copy is an <img> underneath, so the hero is never an empty box
-          before the canvas, or without it. */}
+      {/* The plate inverts with the theme instead of forcing the section dark:
+          the portrait is dithered into the field and the brush resolves it back
+          into the drawing. Its still copy is server-rendered underneath, so the
+          hero is never an empty box before the canvas, or without it. */}
       <section className="relative isolate overflow-hidden border-b border-rule">
-        <div className="absolute inset-0 -z-10">
-          <DitherVeil
+        <div className="hero-plate -z-10">
+          <DitherPortrait
             src={PORTRAIT.src}
             poster={PORTRAIT.poster}
             posterSrcSet={PORTRAIT.srcSet}
+            tone={PORTRAIT.tone}
             posterPriority
             alt="Illustrated portrait of Rishi Patel, shaded in halftone with a rim light traced along the silhouette."
-            pixelSize={2}
-            contrast={3.6}
-            brightness={0.55}
-            blur={0.7}
-            revealRadius={190}
-            softness={0.6}
-            linger={0.75}
-            rim={0.06}
-            clickBurst
+            {...PORTRAIT_FIELD}
             className="h-full w-full"
           />
         </div>
