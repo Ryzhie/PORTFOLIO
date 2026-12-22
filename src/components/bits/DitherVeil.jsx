@@ -535,6 +535,7 @@ const DitherVeil = ({
   const containerRef = useRef(null);
   const settingsRef = useRef(null);
   const wakeRef = useRef(() => {});
+  const wakeSignatureRef = useRef('');
   const toneRef = useRef(tone);
 
   settingsRef.current = {
@@ -559,7 +560,12 @@ const DitherVeil = ({
     revealSrc
   };
 
+  /* Props reach the loop through the ref, so a render only has to wake it when
+     one of them actually changed: a parent that re-renders touches nothing. */
   useEffect(() => {
+    const signature = JSON.stringify(settingsRef.current);
+    if (signature === wakeSignatureRef.current) return;
+    wakeSignatureRef.current = signature;
     wakeRef.current();
   });
 
@@ -819,6 +825,10 @@ const DitherVeil = ({
       }
 
       presence += ((pointer.inside || wanderOn ? 1 : 0) - presence) * (1 - Math.exp(-dt / 0.16));
+      /* A pointer that rests opens the aperture and stays: snap the asymptote,
+         or the loop can hover a thousandth short of rest forever. */
+      if (presence > 0.995) presence = 1;
+      else if (presence < 0.002) presence = 0;
 
       if (pointer.fresh) {
         brush.x = brush.px = targetX;
@@ -837,9 +847,13 @@ const DitherVeil = ({
       }
       bursts.forEach((b, i) => {
         const k = Math.max(0, (now - b.start) / 1000 / BURST_SECONDS);
-        const reach =
-          Math.hypot(Math.max(b.x, width - b.x), Math.max(b.y, height - b.y)) +
-          viewUniforms.uBurstWidth.value;
+        /* The registry's burst crosses the whole plate. A tap has to displace
+           about what the brush displaces, or a phone gets a full-frame flash
+           from one fingertip. */
+        const reach = Math.min(
+          Math.hypot(Math.max(b.x, width - b.x), Math.max(b.y, height - b.y)) + viewUniforms.uBurstWidth.value,
+          s.revealRadius * 2.4
+        );
         burstData[i * 4] = b.x;
         burstData[i * 4 + 1] = b.y;
         burstData[i * 4 + 2] = reach * Math.sin((k * Math.PI) / 2);
@@ -915,11 +929,12 @@ const DitherVeil = ({
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
 
-      const moving =
-        Math.abs(brush.x - targetX) > 0.25 || Math.abs(brush.y - targetY) > 0.25;
+      if (Math.abs(brush.x - targetX) < 0.5) brush.x = targetX;
+      if (Math.abs(brush.y - targetY) < 0.5) brush.y = targetY;
+      const moving = brush.x !== targetX || brush.y !== targetY;
       const settled =
         !moving &&
-        (pointer.inside ? presence > 0.985 : presence < 0.002) &&
+        (pointer.inside ? presence >= 1 : presence === 0) &&
         bursts.length === 0 &&
         (!image || intro >= 1);
       const busy =

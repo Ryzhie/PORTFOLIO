@@ -29,13 +29,15 @@ const PORTRAIT = {
 };
 
 /* The brush. `revealRadius` is the aperture's radius in CSS pixels and
-   `softness` is the fraction of it spent dissolving back into the screen, so
-   the sharp core is radius x (1 - softness). The first pass here was 190 / 0.6:
-   a 114px ramp on a 228px opening, which is a soft blob that smears the face.
-   Measured against the plate, eyes and brows only read once the ramp is under
-   half the radius. */
+   `softness` is the fraction of it spent dissolving back into the screen, so the
+   ramp is radius x softness x 1.6 wide — 10px either side of this aperture.
+   190/0.6 was the first pass (a 182px ramp on a 228px opening) and 128/0.10 the
+   second: both displace more of the drawing than a brush should, and 128 is a
+   third of a phone's width. 64 here, 48 on a coarse pointer — 7% of the plate
+   against 13%, so the same gesture reads the same at both sizes. */
 const PORTRAIT_FIELD = {
-  revealRadius: 128,
+  revealRadius: 64,
+  revealRadiusCoarse: 48,
   softness: 0.1,
   linger: 0.2,
   pixelSize: 2,
