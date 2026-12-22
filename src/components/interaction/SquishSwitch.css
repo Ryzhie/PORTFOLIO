@@ -5,11 +5,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The touch target is larger than the drawn switch. */
+/* The touch target is larger than the drawn switch: a 34x18 track sits inside a
+   50x44 target, so it clears the 44px floor without moving a pixel. */
 .sq-root::after {
   content: "";
   position: absolute;
-  inset: -8px;
+  inset: -14px -8px;
 }
 
 .sq-root:disabled::after {

@@ -142,7 +142,7 @@ export function SiteHeader() {
                 <a
                   href={`mailto:${siteConfig.links[0].value}`}
                   data-cursor-target=""
-                  className="hw-key rounded-card border border-rule px-4 py-2 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+                  className="hw-key inline-flex min-h-11 items-center rounded-card border border-rule px-4 py-2 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
                 >
                   Write to me
                 </a>

@@ -23,9 +23,13 @@ export function CopyLink({ url }: { url: string }) {
   };
 
   const copy = async () => {
+    /* Acknowledge on the same frame the link is pressed: the clipboard write is
+       an await, and a visitor reading the label should not wait on a permission
+       decision to see the button answer. The honest failure case still corrects
+       the label to "Copy failed". */
+    settle("copied");
     try {
       await navigator.clipboard.writeText(url);
-      settle("copied");
       return;
     } catch {
       /* Clipboard permission, an insecure origin, or an old browser. */

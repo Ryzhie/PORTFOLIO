@@ -57,21 +57,13 @@ export function ExperienceSettingsProvider({
       return;
     }
     persist(mode);
-    const apply = () => {
-      document.documentElement.setAttribute("data-theme", mode);
-      setThemeState(mode);
-    };
-    // Cross-fade the whole surface when the platform offers view transitions.
-    // Interruptible, and skipped entirely under reduced motion.
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-    };
-    if (!reduce && typeof doc.startViewTransition === "function") {
-      doc.startViewTransition(apply);
-    } else {
-      apply();
-    }
+    /* Apply synchronously. A `startViewTransition` cross-fade was measured at
+       2.5 s on the canvas-heavy home route — it snapshots the whole page before
+       the callback runs, so the very change the switch is asking for waited on
+       the snapshot. The switch keeps its own immediate thumb response, and the
+       surface reconciles on the same commit instead of behind a screenshot. */
+    document.documentElement.setAttribute("data-theme", mode);
+    setThemeState(mode);
   }, [persist]);
 
   const toggleTheme = useCallback(() => {
