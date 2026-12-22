@@ -3,9 +3,11 @@
 Version 2 of this map ships on `swarm/restructure`, based on `origin/swarm/integration` @
 `407eb96` with the approved batch merged in (dedup `eda34f3`, library-books `86bcc93`, alive
 `3a70e74`, krypton `33b9e24`, hero-mobile `26b86c6`, no-zoom tip). It implements Rishi's
-hand-drawn restructure: five masters in the rail — About, Explorations, Gallery, Journey,
-Socials — with the old collection pages absorbed into masters and every old address kept
-alive by a 301. Sources: `src/content/site.ts` (nav, footer, metadata, hues), the page files
+hand-drawn restructure: the masters in the rail with the old collection pages absorbed into
+them and every old address kept alive by a 301. **Amended 2026-12-22 on `swarm/mp-rail`
+(masterplan P0-2):** Projects joins the rail and the card keeps the footer index — this
+supersedes the sketch's card-in-nav note. Sources: `src/content/site.ts` (nav, footer,
+metadata, hues), the page files
 under `src/app/(site)/` and `src/app/(socials)/`, `next.config.ts` (the redirect table),
 `src/app/sitemap.ts`, `src/app/robots.ts`, `scripts/check-{mobile,cursor}.mjs`,
 `scripts/audit-{shots,weight,zoom-forced}.mjs`, `scripts/og/routes.mjs`, `src/lib/updated.ts`,
@@ -14,10 +16,12 @@ under `src/app/(site)/` and `src/app/(socials)/`, `next.config.ts` (the redirect
 ## The spine
 
 One flat list drives the rail (`siteConfig.navLinks`): **About, Explorations, Gallery,
-Journey, Socials** — the sketch's five items, nothing else. A second list drives the footer
-index (`siteConfig.allPages`): the five masters, Home and Projects. The rail's contents read
-vertically centred with the RYZHE wordmark as a centred mast at its head (the sketch's
-"centre this!!" on the wordmark, the "centred" brace on the list).
+Journey, Projects** — the four masters with Projects promoted into the slot the card held
+(masterplan P0-2). A second list drives the footer index (`siteConfig.allPages`): the five
+masters, Home and Projects — unchanged by the amendment, so the card keeps its footer row
+and the Elsewhere column beside it carries the destinations the card lists. The rail's
+contents read vertically centred with the RYZHE wordmark as a centred mast at its head (the
+sketch's "centre this!!" on the wordmark, the "centred" brace on the list).
 
 ## Route table
 
@@ -29,8 +33,8 @@ vertically centred with the RYZHE wordmark as a centred mast at its head (the sk
 | `/gallery` | The master: search bar (`?q=`, server-side, JavaScript-off safe) + subject tag chips (`?tag=`), the writing cards, **the Library as a panel of the same page** (`#library`) with the bookshelf and its two sections, the photograph canvas (`vault/gallery/`, empty until the picks land — honest note + Instagram link), and the Curations open slots. | Gallery | Gallery | gallery (the rose value the writing page held) | gallery.png |
 | `/gallery/writing/<slug>` | One finished piece; record views live under the gallery. | — | — | gallery | gallery-writing-what-the-timer-measures.png |
 | `/journey` | **My Journey** — the formal record reframed: the metal record card, education, the path so far, the certificates shelf (19 scans + the held-back note), the skills ledger with its levels, the direction. Nothing deleted. | Journey | Journey | journey (the slate value the profile page held) | journey.png |
-| `/socials` | **The card, in the shell.** The rail returns; the footer stands down (its Pages column would repeat the rail, its Elsewhere column the card's own rows). Plate, letter, Add to contacts, copy-link, Elsewhere rows, site rows (Gallery / Explorations / Journey), address stub. Phone: `instagram://` / `x://` attempted first on a coarse pointer with a platform UA hint, web fallback ~1.2 s. | Socials | Socials | socials (the blue value the card route held) | socials.png |
-| `/projects` | Field notes, each labelled with how far it got. Not a master; footer row only. | footer | Projects | projects (cyan) | projects.png |
+| `/socials` | **The card, in the shell.** The rail returns; the footer stands down (its Pages column would list the rail's routes again with this page's own row on top, its Elsewhere column the card's own rows). Plate, letter, Add to contacts, copy-link, Elsewhere rows, site rows (Gallery / Explorations / Journey), address stub. Phone: `instagram://` / `x://` attempted first on a coarse pointer with a platform UA hint, web fallback ~1.2 s. | — | Socials | socials (the blue value the card route held) | socials.png |
+| `/projects` | Field notes, each labelled with how far it got. Promoted into the rail by the P0-2 amendment; the footer row stays. | Projects | Projects | projects (cyan) | projects.png |
 | `/projects/<slug>` | One record: krypt-on (project 01, ongoing), this-archive. | — | — | projects | project-krypt-on.png, project-this-archive.png |
 | `/gate` | The access component shown working by address; gates nothing; `robots: index false`. Unchanged. | Present | Not listed | resolves to home | — |
 
@@ -67,8 +71,9 @@ on the book it named. No old page URL 404s.
   number), and the sitemap omits it.
 - **The card's shell.** `/socials` sits in its own route group `(socials)`: skip link + rail
   + `#main-content`, no footer. The no-shell rule on `/links` was the standalone-card era;
-  as a nav destination the shell returns. The footer's absence is the Elsewhere ruling: the
-  footer keeps the one Elsewhere list on every page — but the card's list is the page's
+  as a destination in the site's index the shell returns. The footer's absence is the
+  Elsewhere ruling: the footer keeps the one Elsewhere list on every page — but the card's
+  list is the page's
   substance here, so the footer yields on this route. The comparison variant (full shell
   incl. footer) is rendered for the Captain's eye.
 - **Hues: nine page hues became seven.** `--hue-gallery` takes the rose values
