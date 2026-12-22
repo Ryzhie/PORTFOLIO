@@ -25,9 +25,16 @@ const FACES: Face[] = [
 ];
 
 /* Faces are washes of the site's own ink at three strengths, so the cube reads
-   as a drawing in either theme rather than as a coloured object. */
-const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--border-strong"] as const;
-const WASH = [0.04, 0.1, 0.17] as const;
+   as a drawing in either theme rather than as a coloured object. The edges are
+   the ink and the grid one step softer, which keeps the hierarchy edge > grid >
+   face in both themes.
+
+   Paper needs a touch more of the same ink than dark to separate by the same
+   amount: the washes sit in the 65-88 lightness band against a 96 surface,
+   where the eye has less room than it does between 11 and 33 on near-black. */
+const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--bg-canvas"] as const;
+const WASH = [0.06, 0.16, 0.3] as const;
+const LIGHT_GAIN = 1.15;
 
 const PITCH = 0.46;
 const QUARTER = Math.PI / 2;
@@ -68,6 +75,23 @@ export function CubeDrawing() {
     if (!context) return;
 
     let colours = readTokens(COLOUR_TOKENS);
+
+    /** Paper carries a warm near-white surface; dark a tinted near-black. */
+    const lightSurface = (hex: string) => {
+      const value = hex.replace("#", "");
+      const full = value.length === 3 ? value.split("").map((c) => c + c).join("") : value;
+      if (full.length < 6) return false;
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5;
+    };
+
+    let wash = WASH.slice() as number[];
+    const retone = () => {
+      const gain = lightSurface(colours[2]) ? LIGHT_GAIN : 1;
+      wash = WASH.map((a) => a * gain);
+    };
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -113,7 +137,7 @@ export function CubeDrawing() {
         for (let i = 1; i < 4; i += 1) context.lineTo(points[i].x, points[i].y);
         context.closePath();
         context.fillStyle = colours[0];
-        context.globalAlpha = WASH[face.tone];
+        context.globalAlpha = wash[face.tone];
         context.fill();
         context.globalAlpha = 1;
 
@@ -133,7 +157,7 @@ export function CubeDrawing() {
           };
         };
 
-        context.strokeStyle = colours[2];
+        context.strokeStyle = colours[1];
         context.lineWidth = 1;
         for (const k of [1 / 3, 2 / 3]) {
           const a = at(k, 0);
@@ -150,7 +174,7 @@ export function CubeDrawing() {
           context.stroke();
         }
 
-        context.strokeStyle = colours[1];
+        context.strokeStyle = colours[0];
         context.lineWidth = 1.5;
         context.beginPath();
         context.moveTo(points[0].x, points[0].y);
@@ -243,6 +267,7 @@ export function CubeDrawing() {
     intersection.observe(wrapper);
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    retone();
     const onMotionChange = () => {
       reduced = motionQuery.matches;
       if (reduced) {
@@ -252,8 +277,10 @@ export function CubeDrawing() {
     };
     motionQuery.addEventListener("change", onMotionChange);
 
+    retone();
     const unwatch = watchTheme(() => {
       colours = readTokens(COLOUR_TOKENS);
+      retone();
       draw();
     });
 
