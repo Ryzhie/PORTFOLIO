@@ -93,15 +93,15 @@ export const reading = {
   level: "Familiar" as HobbyLevel,
   title: "Reading",
   body: [
-    "I read, and I want to write about what I read. That is the ambition. The list does not exist yet, which is a different thing from the list being short.",
+    "I read, and I want to write about what I read. That is the ambition. The list is on the library page now: the books are shelved there, and each one carries an open slot for the write-up.",
   ],
   shelf: {
-    heading: "The shelf is empty on purpose.",
-    body: "I have not written the list, so there is nothing here to check. When it exists it will be short, and each entry will say what I actually took from the book, which is a harder job than finishing it.",
+    heading: "The notes are still owed.",
+    body: "This shelf prints what I finished and when, with what it left behind. The books are on the library page; the write-ups land there as I file them.",
     waiting: "First entry to come",
   },
-  // No verified list exists. When Rishi sends one, entries land here and the
-  // shelf renders them instead of the empty state.
+  // The list exists on /library. This shelf takes a finished date and a note
+  // per book, and neither has been given yet, so it stays an empty state.
   entries: [] as ShelfEntry[],
 } as const;
 
