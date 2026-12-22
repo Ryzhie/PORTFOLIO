@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useMedia } from "../interaction/prefs";
+import TargetCursor from "./TargetCursor";
+
+/**
+ * The one place TargetCursor is allowed to exist.
+ *
+ * The library component is used as shipped; four decisions live here:
+ *
+ * - It does not arm while the home hero is on screen. The dither field already
+ *   answers the pointer — it resolves under it and bursts on click — and a
+ *   second pointer affordance in the first viewport is one too many. The
+ *   brackets arm once the field has scrolled past.
+ * - Under `prefers-reduced-motion` the brackets still appear, still lock and
+ *   still squeeze; only the travel goes. `spinDuration` becomes 0 so the
+ *   reticle does not rotate, `hoverDuration` drops far enough that the lock
+ *   arrives rather than springs (0.12s, not lower: the library's spring is
+ *   integrated explicitly, and below ~0.1s a dropped frame makes it overshoot
+ *   off-screen), and the parallax lean is off. A frame around the thing you are
+ *   pointing at is feedback, not decoration.
+ * - The colour is mixed from the two ink tokens instead of being white.
+ *   `difference` blending needs a mid-tone to stay visible on both grounds:
+ *   62% ink over the page colour lands near the middle in dark and in paper.
+ * - Labels are off: `data-cursor-label` is the decorative floating label this
+ *   site bans.
+ */
+export function ShellCursor() {
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
+  const [armed, setArmed] = useState(false);
+
+  useEffect(() => {
+    const hero =
+      window.location.pathname === "/"
+        ? document.querySelector("main section")
+        : null;
+    if (!hero || typeof IntersectionObserver !== "function") {
+      setArmed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setArmed(!entry.isIntersecting);
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!armed) return null;
+
+  return (
+    <TargetCursor
+      targetSelector="[data-cursor-target]"
+      cursorColor="color-mix(in oklab, var(--text-ink) 62%, var(--bg-canvas))"
+      cursorColorOnTarget={undefined}
+      spinDuration={reduced ? 0 : 3}
+      hoverDuration={reduced ? 0.12 : 0.2}
+      parallaxOn={false}
+      hideDefaultCursor
+      size={28}
+      cornerSize={10}
+      thickness={1.5}
+      padding={6}
+      matchRadius
+      dotSize={0}
+      blendMode="difference"
+      showLabel={false}
+      container={undefined}
+    />
+  );
+}

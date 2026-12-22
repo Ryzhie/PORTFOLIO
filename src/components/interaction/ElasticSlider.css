@@ -1,0 +1,128 @@
+/* ── ElasticSlider ───────────────────────────────────────────
+   The header's volume control: a 1px rail, eleven ticks, a 3px thumb.
+   The elasticity is in the thumb's stretch while it is being pushed,
+   not in an inertia simulation, so there is nothing running at rest. */
+
+.es {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-card);
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.es:hover,
+.es[data-active],
+.es:focus-visible {
+  color: var(--text-ink);
+}
+
+.es-icon {
+  display: inline-flex;
+  flex: none;
+  pointer-events: none;
+}
+
+.es-track {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 16px;
+  touch-action: none;
+}
+
+.es-rail,
+.es-ticks,
+.es-fill {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+
+.es-rail {
+  top: 50%;
+  right: 0;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--border-strong);
+}
+
+/* Eleven ticks: ten on the tile, one closing the scale. */
+.es-ticks {
+  top: 50%;
+  right: 0;
+  height: 7px;
+  margin-top: -3.5px;
+  background-image: linear-gradient(to right, var(--border-strong) 0 1px, transparent 1px);
+  background-size: 10% 100%;
+  background-repeat: repeat-x;
+  opacity: 0.55;
+}
+
+.es-rail::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 1px;
+  height: 7px;
+  background: var(--border-strong);
+}
+
+.es-fill {
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  width: calc(var(--es-value, 0) * 1%);
+  background: var(--color-signal);
+}
+
+.es-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--es-value, 0) * 1%);
+  width: 3px;
+  height: 13px;
+  margin: -6.5px 0 0 -1.5px;
+  border-radius: 1px;
+  background: var(--text-ink);
+  transform-origin: var(--es-origin, center);
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+
+.es[data-muted] .es-thumb {
+  background: var(--text-muted);
+}
+
+.es[data-drag] .es-thumb {
+  transform: scaleX(1.8);
+  background: var(--color-signal);
+  transition: transform 90ms var(--ease-out);
+}
+
+/* A drawn ring rather than the global outline: Chrome rounds an outline into
+   a stadium on a box this short, which is the one shape this site does not
+   own. The shadow follows the 2px radius exactly. */
+.es:focus-visible {
+  outline: none;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--color-signal);
+}
+
+@media (max-width: 479px) {
+  .es-track {
+    width: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es-thumb {
+    transition: none;
+  }
+  .es[data-drag] .es-thumb {
+    transform: none;
+  }
+}
