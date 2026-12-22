@@ -17,7 +17,7 @@ export function CuriosityFolders() {
 
   return (
     <div className="mt-10">
-      <div className="hidden gap-x-16 gap-y-14 pt-10 sm:grid sm:grid-cols-2">
+      <div className="hidden gap-x-10 gap-y-14 pt-40 sm:grid sm:grid-cols-2">
         {interestsModule.groups.map((group) => (
           <FolderFloat
             key={group.name}
@@ -29,11 +29,11 @@ export function CuriosityFolders() {
             sublabel={group.short}
             trigger="click"
             physics={false}
-            width={236}
+            width={220}
             height={152}
             radius={4}
-            spread={100}
-            lift={20}
+            spread={120}
+            lift={8}
             tilt={4}
             drift={0.35}
             folderColor={DOC.tint}
