@@ -95,12 +95,26 @@
   to { transform: rotateY(108deg); }
 }
 
-/* ── press response ──────────────────────────────────────── */
-[data-interaction="on"] a:active,
-[data-interaction="on"] button:active,
-[data-interaction="on"] summary:active,
-[data-interaction="on"] [role="button"]:active {
+/* ── press response ────────────────────────────────────────
+   The press is a 1px seat into the page, and it must never *replace* the
+   translate an element already carries. Tailwind's translate utilities set
+   the `translate` property, not `transform`, so a bare `translate: 0 1px`
+   here outranks `-translate-y-1/2` and drops a centred element by half its
+   own height on mousedown — it leaves the cursor, and the click lands on
+   whatever is behind it. The two rules below compose the press on top of the
+   utility's own value instead, so the centring survives and the nudge stays
+   1px. They are written out rather than folded into one expression because
+   `calc()` cannot add a length to the utilities' unitless-zero default. */
+[data-interaction="on"] :is(a, button, summary, [role="button"]):active {
   translate: 0 1px;
+}
+
+[data-interaction="on"] :is(a, button, summary, [role="button"])[class*="translate-x-"]:active {
+  translate: calc(var(--tw-translate-x, 0px) + 0px) 1px;
+}
+
+[data-interaction="on"] :is(a, button, summary, [role="button"])[class*="translate-y-"]:active {
+  translate: var(--tw-translate-x, 0px) calc(var(--tw-translate-y, 0px) + 1px);
 }
 
 /* ── hard kill switch ────────────────────────────────────── */
