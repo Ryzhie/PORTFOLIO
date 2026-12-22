@@ -1,0 +1,206 @@
+# The design system
+
+The site uses 5 type sizes, 6 spacing steps, 1 radius, 12 colour slots and 2 themes. Each of those numbers is a budget, and the budget is the point: the failure mode this design system exists to prevent is drift, not ugliness.
+
+Everything here is enforced by `scripts/check-tokens.mjs`, which runs as the first step of `npm run build`. If a value in this document and a value in the code disagree, the code is right and this document is a bug.
+
+## 1. The problem the closed set solves
+
+The first full pass of this site had 16 type sizes (8, 9, 9.5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 24, 30, 36, 48px), three radii, five accent colours, ten white alphas and an ad-hoc set of near-blacks. None of those values was wrong on its own. Together they produced a page where nothing quite matched anything else, which is the visual signature of machine-made design: every element plausible, no two of them related.
+
+The fix was not a better palette. It was a short list of allowed values plus a program that checks the list. A documented scale with no check is decoration — it survives exactly as long as everyone remembers it, and nobody remembers it.
+
+Measured on the branch before the lockdown, against the rules below: **513 off-scale values across 30 files**. On the current tree: 0, over 106 files.
+
+```
+$ git show origin/swarm/spine:src/app/globals.css > /dev/null   # the branch before the lock
+$ node scripts/check-tokens.mjs                                  # run there
+check:tokens — 513 value(s) off the scale.
+```
+
+## 2. The set
+
+### Type — five sizes, two clamps
+
+| Utility | Size | Line height | Use |
+| --- | --- | --- | --- |
+| `text-caption` | 12px | 1.4 | metadata, dates, status words, fine print |
+| `text-small` | 14px | 1.55 | dense body copy, interface text, list summaries |
+| `text-body` | 16px | 1.65 | article and narrative body |
+| `text-title` | 20px | 1.3 | row titles, project and entry names |
+| `text-heading` | 26px | 1.15 | section headings (`h2`) |
+| `text-display` | `clamp(2.5rem, 5vw, 3.75rem)` | 1.02 | route `h1` |
+| `text-mega` | `clamp(3.5rem, 13vw, 7.5rem)` | 0.92 | the home wordmark, once |
+
+Line height belongs to the size token. That is why `leading-*` is a build failure rather than a style question: a size and its leading are one decision, and splitting them is how you get 14px text with three different rhythms on one page.
+
+Nothing is smaller than 12px. There is no caption-of-a-caption, and if a label cannot survive at 12px it is not worth printing.
+
+Two faces: **Bricolage Grotesque** (`font-display`, `font-sans`) for everything readable, **JetBrains Mono** (`font-mono`) for real data — grades, times, dates, keys, addresses. Mono is the data face. It is not a decoration for labels; see the chrome ban in §5. Weights: normal, medium, semibold, bold. Letter-spacing: `tighter`, `tight`, `normal`, `wide`, with display tracking owned by `.display`.
+
+### Space — six steps
+
+4, 8, 16, 32, 64, 128px. Tailwind's `--spacing` unit is 4px, and the checker restricts padding, margin, gap, `space-*` and `inset` utilities to multipliers of 1, 2, 4, 8, 16 and 32.
+
+`p-3`, `gap-6`, `mt-1.5`, `py-14` are all build failures, and that is the intention: the difference between 12px and 16px of padding is not a design decision, it is a rounding error with a preference. Widths and heights are not spacing and are set per element.
+
+### Shape — one radius, no elevation
+
+`rounded-card` is 2px. There is no second radius, there are no pills, and there is no shadow or blur anywhere on the site. Surfaces are flat and separated by hairlines at `border-rule`, with `border-rule-strong` where a plate edge has to read as an edge. Depth is not one of the materials this site has.
+
+### Colour — nine neutrals, one accent, one data colour
+
+| Slot | Dark | Paper | Job |
+| --- | --- | --- | --- |
+| `canvas` | `#07070A` | `#F6F5F1` | page ground |
+| `surface` | `#12121A` | `#F4F3EE` | inset panels, cards |
+| `surface-elevated` | `#1C1C24` | `#EDEBE4` | raised rows, receipts |
+| `hover` | `#1E1E27` | `#E4E2D9` | pointer feedback on rows |
+| `rule` | `#2A2A34` | `#D5D3C9` | hairline |
+| `rule-strong` | `#3D3D4A` | `#B4B2A6` | plate edge, perforation |
+| `ink` | `#F2F1ED` | `#12120F` | primary text |
+| `ink-secondary` | `#C9C8C1` | `#46453F` | body copy |
+| `ink-muted` | `#A5A4AE` | `#5F5E56` | captions, metadata |
+| `accent` | `#8A7CD8` | `#4A3D8F` | the one accent: links, focus, active |
+| `accent-hover` | `#9C8FE6` | `#3B3173` | pointer state on the accent |
+| `data` | `#4BA3C3` | `#26657A` | measurements and status marks |
+
+Two rules hold this table together:
+
+1. **The slots are semantic, not decorative.** A component asks for `data` because it is printing a measurement, not because teal would look nice there. Status colour is carried by the word plus a 2px mark whose fill is one of ink, accent, data or rule-strong.
+2. **Surfaces and inks are opaque.** There are no alpha modifiers (`bg-canvas/85`, `text-ink-muted/70`), no tinted near-blacks and no second accent. Translucency was how the first version got eleven shades of dark; every one of them changed the contrast ratio of the text sitting on it, and none of them was checkable.
+
+### Measures
+
+| Token | Width | Use |
+| --- | --- | --- |
+| `max-w-page` | 1180px | the page frame |
+| `max-w-rail` | 820px | the reading column on record routes |
+| `max-w-measure` | 62ch | prose |
+| `max-w-brief` | 44ch | short blocks, standfirsts |
+
+No other `max-w-[…]` exists.
+
+### Motion
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | anything entering or answering a press |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | movement between two on-screen states |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | overlays |
+| `--dur-press` | 140ms | press feedback |
+| `--dur-hover` | 180ms | hover, colour, underline |
+| `--dur-enter` | 420ms | one entrance per view |
+
+`ease-in` is not in the set: it delays the first frame, which is the frame being watched. Nothing appears from `scale(0)` — entrances start at 0.97. Every pressable answers with `scale(0.97)` on `:active`, and every one of these is disabled under `prefers-reduced-motion`.
+
+## 3. What `check:tokens` enforces
+
+`scripts/check-tokens.mjs` has no dependencies. It walks `src/` (`.ts`, `.tsx`, `.js`, `.jsx`, `.css`, `.mdx`), skips `src/app/globals.css` — the one file allowed to hold literals — and then does two things: it parses every `className` attribute token by token, and it reads every JS/TSX line for a literal colour and every CSS line for a `font-size` or a literal colour.
+
+The rules, with the reason each one exists:
+
+| Rule reported | Example it fails on | Why it is a failure |
+| --- | --- | --- |
+| arbitrary value | `mt-[6px]`, `bg-[linear-gradient(…)]` | an arbitrary value is a design decision made at a call site, invisible to everyone else |
+| spacing off the six steps | `p-3`, `gap-6`, `mt-1.5` | six steps is the rhythm; a seventh is a rounding error |
+| position off the six steps | `left-9`, `top-[7px]` | same scale, same reason |
+| font size outside the five-size set | `text-sm`, `text-3xl`, `text-[13px]` | the seven size tokens are the whole type system |
+| font size declared outside the token file | `font-size: 13px` in a component `.css` | a size defined in a component cannot be found or changed |
+| line-height declared outside the token set | `leading-relaxed` | leading belongs to the size token |
+| letter-spacing outside the token set | `tracking-[0.18em]` | four tracking values, and display tracking lives in `.display` |
+| font outside the token set | `font-serif` | two faces, self-hosted |
+| measure outside the token set | `max-w-[46ch]` | four measures; a fifth is a second reading rhythm |
+| radius outside the token set | `rounded-full`, `rounded-sm` | one radius. A pill is not a button here |
+| colour outside the palette | `bg-teal-500`, `text-amber` | no colour exists off the slot list |
+| alpha modifier outside the token set | `bg-surface/40`, `text-ink-muted/70` | translucency breaks contrast calculation and invites a second dark |
+| literal colour outside the token file | `#8A7CD8`, `rgb(…)` in a component | the palette is one file; a hex in a component is a second palette |
+| elevation we do not own | `shadow-lg`, `blur-sm`, `backdrop-blur-md` | depth is not a material this site has |
+
+Failure output names the file, the line and the offending token, grouped by rule:
+
+```
+check:tokens — 12 value(s) off the scale.
+
+  spacing off the six steps (9)
+    src/components/WritingIndex.tsx:44  gap-6
+    src/app/profile/page.tsx:31  py-14
+    …
+```
+
+Passing output is one line, and the build prints it before anything compiles:
+
+```
+check:tokens — clean. 106 files, 5 type sizes + 2 clamps, 6 spacing steps, 1 radius, 1 accent.
+```
+
+### What the checker cannot see
+
+Being precise about the blind spots matters more than the rules, because these are the places drift comes back:
+
+- **Co-located CSS is only partly checked.** A `.css` file may declare a `font-size` (that fails) but a `padding: 13px` passes. Component stylesheets are trusted; keep them small.
+- **Props and inline styles are not scanned.** `<StatusMark size={13} />` and `style={{ inset: 7 }}` sail through. The convention is that a numeric prop either maps onto a token or is an SVG geometry value, and the ones that map round to the nearest step inside the component.
+- **Prose is not scanned at all.** "The record · Harrow, London" is banned chrome expressed as text; no regex will catch it. That rule is held in review (§5).
+- **It checks values, not intent.** `text-data` on a heading passes the checker and still breaks the rule that the data colour is for measurements.
+
+## 4. Two themes and the contrast floor
+
+Both themes define the same twelve slots, so a component written once works in both. The visitor's choice is stored in `localStorage` under `ryzhe:theme`, applied by a synchronous script in `<head>` before first paint, and switched through `document.startViewTransition` where it exists (240ms, skipped under reduced motion).
+
+`npm run check:contrast` reads the values out of `globals.css` — it does not restate them — and computes WCAG 2.1 relative luminance for every ink against every surface in both themes. Any pair below 4.5:1 fails the check.
+
+Current matrix:
+
+```
+DARK                          canvas   surface  elevated     hover
+ink                            17.80     16.48     14.97     14.63
+secondary                      11.99     11.10     10.09      9.85
+muted                           8.16      7.56      6.87      6.71
+accent                          5.71      5.28      4.80      4.69
+accent-hover                    7.17      6.64      6.03      5.89
+data                            7.02      6.50      5.90      5.77
+on-accent 5.58   on-ink 17.80
+
+PAPER                         canvas   surface  elevated     hover
+ink                            17.20     16.89     15.73     14.46
+secondary                       8.82      8.66      8.06      7.41
+muted                           5.97      5.87      5.46      5.02
+accent                          8.17      8.03      7.47      6.87
+accent-hover                   10.28     10.09      9.40      8.64
+data                            5.97      5.86      5.46      5.02
+on-accent 8.54   on-ink 17.20
+```
+
+The floor is 4.5:1 and the worst pair on the site is dark accent on hover at 4.69:1. That pair is also the reason `--bg-hover` in dark is `#1E1E27` and not `#22222C`: the prettier value put link text at 4.47:1 on the row the pointer was visiting.
+
+The paper theme is where the audit found a real failure. Its muted grey was `#75746C`, which read at 4.53:1 on the page ground and **4.23:1 and 3.94:1 on its own cards and inset panels** — text that passes on the page and fails inside a card. `#5F5E56` fixes it at 5.02:1 on the darkest paper surface.
+
+Two honest limits of this check: it verifies text against flat surfaces, so it says nothing about text over the dithered field or halftone plates (those are ink on generated ground, designed to hold contrast at the extremes), and it does not check the 3:1 non-text requirement for focus rings and hairlines, which are chosen by eye.
+
+## 5. The chrome ban
+
+Structural marks have to encode something true. The following read as generated decoration, they were on the first version of every route, and they are not allowed back. The token check cannot see most of these, so they are held in review.
+
+| Banned | Example that was on the site | What it implied | Written instead |
+| --- | --- | --- | --- |
+| Eyebrow labels | small tracked capitals above every heading: `PROFESSIONAL RECORD` | that the heading is insufficient without a category above it | the heading says it: "Education", "Experience", "Certificates" |
+| Middle-dot meta strings | `Rishi Patel · UK`, `Local models · 2026`, `category · year` | a template filling in fields | a comma, or a full stop: `Local models on a laptop, 2026` |
+| Figure numbers | `Fig. 01 —` above the single home plate | a sequence of figures where there is one | a plain caption |
+| Index numbers on non-sequences | `01`, `02`, `03` beside project titles | that a list is a sequence | removed. A register is numberable; the parts of one record are not |
+| Arrow glyphs on links | `Read the notes ↗`, `← Register index` | navigation as a button | an underline, and words: "All writing", "Register" |
+| Mono uppercase for decorative labels | `PERSONAL IDENTITY · RISHI PATEL · UK` in JetBrains Mono | instrumentation, about prose | the same words in the sans face at body or caption size |
+| Traffic-light status | green/amber/red dots for level | that level is a machine state | a drawn mark plus the word, with a sentence explaining the level |
+
+The pattern behind all seven: **chrome that stands in for structure the content does not have.** When the content has the structure, the mark earns its place — the register's record numbers, the eight-part ruler, the mono face on grades and times, the perforation on a ticket card. Numbering appears only where the content is genuinely ordered, and mono appears only on data.
+
+A test that generalises: delete the mark. If nothing is lost, it was decoration.
+
+## 6. Changing the set
+
+The set is closed, not frozen. It has been changed deliberately — the paper accent moved from `#8A7CD8` to `#4A3D8F` to reach contrast, and `--bg-hover` moved for the same reason. The process is short and the bar is high:
+
+1. Name the job the current set cannot do. "It would look better" is not a job; "the record plates need a second ink for the caption line" is.
+2. Ask whether the job can be done with a slot that already exists. Nine times out of ten it can.
+3. If it cannot: add the slot to `src/app/globals.css` — both themes, same name — and to the table in this document in the same commit.
+4. Run `check:contrast` for a new colour and `check:tokens` for everything else. Both must pass before the change is proposed.
+5. Expect the change to be read as a cost, because it is one: every value in the set is a value someone has to hold in their head. The set is small so that it can be remembered.
