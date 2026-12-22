@@ -4,13 +4,13 @@ import { SiteHeader } from "@/components/SiteHeader";
  * The shell the Socials page shares, without the footer index.
  *
  * The card route used to sit outside every shell, because it was handed over
- * standalone at a networking event. It is a destination in the nav now, so the
- * rail comes back — a destination you cannot leave is broken. The footer is
- * the one piece that stands down here: its Pages column would repeat the rail
- * five rows above it, and its Elsewhere column would repeat the card's own
- * rows on the same screen. The card's list is the page's substance, so the
- * footer is the side that yields — the same Elsewhere rule the homepage strip
- * already follows.
+ * standalone at a networking event. It is a destination in the site's index
+ * now, so the rail comes back — a destination you cannot leave is broken. The
+ * footer is the one piece that stands down here: its Pages column would list
+ * the rail's routes again with this page's own row on top, and its Elsewhere
+ * column would repeat the card's rows on the same screen. The card's list is
+ * the page's substance, so the footer is the side that yields — the same
+ * Elsewhere rule the homepage strip already follows.
  */
 export default function SocialsLayout({
   children,

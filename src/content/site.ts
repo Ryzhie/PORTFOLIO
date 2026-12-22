@@ -23,18 +23,19 @@ export const siteConfig = {
   // One flat list, one order. The header renders it once as the spine of the
   // site and the footer renders its own index from `allPages`; nothing forks
   // this list into a desktop copy and a mobile copy. The five items are the
-  // restructure's five masters: the two collection pages (writing + library)
-  // live inside the Gallery, the hobbies inside Explorations, and the card is
-  // the Socials page.
+  // four masters plus Projects, whose flagship work belongs in the primary
+  // nav; the card (/socials) keeps its footer row, where the Elsewhere column
+  // beside it carries the destinations the card lists.
   navLinks: [
     { href: "/about", label: "About" },
     { href: "/explorations", label: "Explorations" },
     { href: "/gallery", label: "Gallery" },
     { href: "/journey", label: "Journey" },
-    { href: "/socials", label: "Socials" },
+    { href: "/projects", label: "Projects" },
   ],
-  // The complete map, kept in the footer where an index belongs. Projects is
-  // not one of the five masters; it stays a page and keeps its footer row.
+  // The complete map, kept in the footer where an index belongs. The card
+  // keeps its row here — one step from every page — and Projects reads in the
+  // rail as well as here.
   allPages: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },

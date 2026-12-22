@@ -19,9 +19,9 @@ const CHANGE_FREQUENCY: Record<string, "weekly" | "monthly"> = {
  * `lastmod` tells a crawler what exists; one with it also tells a crawler what
  * is worth re-reading.
  *
- * `/socials` is the card Rishi hands over at an event — reachable from the
- * nav, but a personal contact surface, so it is published and never listed
- * here (the same rule `/links` had, carried to the new address).
+ * `/socials` is the card Rishi hands over at an event — one footer row away
+ * on every page, but a personal contact surface, so it is published and never
+ * listed here (the same rule `/links` had, carried to the new address).
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string) => new URL(path, siteConfig.url).toString();
