@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("../../public/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-stretch: 75% 100%;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("../../public/fonts/jetbrains-mono-latin.woff2") format("woff2");
+    font-weight: 400 500;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden;
+    background: #07070A; color: #F2F1ED;
+    font-family: "Bricolage Grotesque", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card { position: relative; width: 1200px; height: 630px; }
+  .mark { position: absolute; left: 90px; top: 46px; width: 536px; color: #F2F1ED; }
+  .rule { position: absolute; left: 96px; right: 96px; top: 512px; height: 1px; background: #2A2A34; }
+  .name {
+    position: absolute; left: 96px; top: 540px;
+    font-size: 34px; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em;
+    color: #F2F1ED;
+  }
+  .copy {
+    position: absolute; left: 96px; top: 588px; width: 800px;
+    font-size: 25px; line-height: 1.4; font-weight: 400; letter-spacing: -0.01em;
+    color: #C9C8C1;
+  }
+  .where {
+    position: absolute; right: 96px; top: 592px;
+    font-family: "JetBrains Mono", monospace; font-size: 18px; letter-spacing: 0;
+    color: #A5A4AE;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark">{{MARK}}</div>
+  <div class="rule"></div>
+  <div class="name">Rishi Patel</div>
+  <div class="copy">{{TAGLINE}}</div>
+  <div class="where">ryzhe.vercel.app</div>
+</div>
+</body>
+</html>
