@@ -114,7 +114,7 @@ export function AudioPanel() {
       `sr=${report.sampleRate ?? "-"}`,
       `session=${report.session ?? "-"}`,
       `sound=${prefs.sound ? "on" : "off"}`,
-      `vol=${prefs.volume}`,
+      `gain=${report.gain}`,
       `calm=${prefs.calm}`,
       `played=${report.played}`,
       `last=${report.last ?? "-"}`,
@@ -123,7 +123,7 @@ export function AudioPanel() {
       `gesture=${report.gesture}`,
       `ua=${navigator.userAgent}`,
     ].join(" ");
-  }, [report, prefs.sound, prefs.volume, prefs.calm, peak]);
+  }, [report, prefs.sound, prefs.calm, peak]);
 
   const copy = useCallback(async () => {
     const text = line();
@@ -189,7 +189,7 @@ export function AudioPanel() {
         <div>
           <dt>sound</dt>
           <dd>
-            {prefs.sound ? "on" : "off"} at {prefs.volume}
+            {prefs.sound ? "on" : "off"} · fixed {report.gain}
           </dd>
         </div>
         <div>

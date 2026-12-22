@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { rootMetadata, siteViewport, themeColorByTheme } from "@/content/site";
 import "./globals.css";
 import "@/components/shell/shell.css";
-import "@/components/interaction/ElasticSlider.css";
 import "@/components/scroll/scroll-weight.css";
 import { MotionProvider } from "@/components/MotionProvider";
 import { RouteFocus } from "@/components/shell/RouteFocus";
