@@ -21,13 +21,15 @@ const TICKS = Array.from({ length: 41 }, (_, i) => i);
 
 /**
  * The focus radio, pinned to the bottom of every route as the site's one
- * player. Five generative stations on a dial, static between them, sharing the
- * site's single mute via `prefs.sound`.
+ * player. Five generative stations on a dial, static between them.
  *
+ * It shares the site's single mute: `prefs.sound` gates both this and the site's
+ * cue engine, so the header toggle and this dial can never disagree. Tuning while
+ * sound is off turns it on, because that is a deliberate request for audio.
  * Nothing touches Web Audio until the visitor presses play, tunes the dial or
- * picks a station: `create()` registers a gesture listener and makes no
- * context, and the engine itself refuses sound before a gesture. There is no
- * rAF loop at all, so an idle dock costs nothing.
+ * picks a station: `create()` registers a gesture listener and makes no context,
+ * and the engine itself refuses sound before a gesture. There is no rAF loop at
+ * all, so an idle dock costs nothing.
  */
 export function FocusRadio() {
   const prefs = usePrefs();

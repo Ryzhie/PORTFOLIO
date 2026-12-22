@@ -63,7 +63,7 @@ Three ideas carry most of the site:
 | Styling | Tailwind 4 with `@theme` in `src/app/globals.css` | The token file is also the utility manifest, so there is one place a value can be defined |
 | Type | `next/font` — Bricolage Grotesque, JetBrains Mono | Self-hosted at build, no third-party font request, one grotesque for reading and one mono for real data |
 | WebGL | `ogl` | Two shaders, no scene graph; three.js would be most of the page budget for none of the benefit |
-| Motion | `motion`, GSAP, Matter.js, `uisfx` | Each is used by one or two interactions where a gesture could not be written in CSS, and each is measured before it is adopted |
+| Motion | `motion`, GSAP, Matter.js | Each is used by one or two interactions where a gesture could not be written in CSS, and each is measured before it is adopted. Interface sound is a Web Audio engine written here, not a sampled pack |
 | Icons | `lucide-react` | The header needs three: theme, sound, menu |
 | Hosting | Vercel | `main` deploys to production; pull requests get their own URL |
 

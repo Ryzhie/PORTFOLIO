@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { CueName } from "uisfx";
+import type { CueName } from "./sound";
 import { hydratePrefs, setPrefs, useMedia, usePrefs } from "./prefs";
 import { cue, setEnabled, unlock } from "./sound";
 import { useInteractionCues, useFirstGesture, useSoundBridge, useToasts, type InteractionApi, type ToastInput } from "./cues";
