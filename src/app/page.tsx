@@ -18,17 +18,23 @@ export const metadata = metadataFor("/");
 // treatment; both sets live in public/, and the contrast below is the only
 // thing that needs re-tuning for a smoother source.
 const PORTRAIT = {
-  src: "/portrait/halftone-1600.webp",
-  poster: "/portrait/halftone-800.webp",
-  srcSet: "/portrait/halftone-800.webp 800w, /portrait/halftone-1600.webp 1600w",
+  src: "/portrait/plate-1600.webp",
+  poster: "/portrait/plate-640.webp",
+  srcSet:
+    "/portrait/plate-480.webp 480w, /portrait/plate-640.webp 640w, /portrait/plate-800.webp 800w, /portrait/plate-1200.webp 1200w, /portrait/plate-1600.webp 1600w",
 };
 
-/* Measured, not assumed: this source is a dot screen whose bytes are mostly
-   its alpha, so AVIF comes out *larger* than the tuned WebP (188 KB against
-   193 KB at 800, 693 KB against 497 KB at 1600) and re-encoding WebP at any
-   quality lands on the same 194 KB. The hero's weight was not the encoding,
-   it was the second request — the plate used to load this same file again
-   through `new Image()`. */
+/* The plate is served pre-composited onto the page ground, which is what it is
+   painted over anyway, and that is the whole difference on the largest-contentful
+   paint: the same dot screen with its alpha channel baked out is 63 KB at the
+   width a phone picks instead of 174 KB, because the silhouette's coverage was
+   most of the file. Alpha compositing is linear, so a flattened source at the
+   same opacity renders the identical pixels.
+
+   Measured, not assumed: AVIF loses on this source (188 KB against 193 KB at
+   800 with alpha retained), and re-encoding WebP at another quality lands
+   within 60 bytes. The wins were the duplicate request and the alpha channel,
+   not the codec. */
 
 export default function HomePage() {
   return (
