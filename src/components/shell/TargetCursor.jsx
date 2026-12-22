@@ -35,6 +35,11 @@ const TargetCursor = ({
   blendMode = 'difference',
   showLabel = true,
   clickEffect = true,
+  // Where the platform cursor is the honest one, the reticle yields: form
+  // fields keep the I-beam, a drag surface keeps grab/grabbing, a slider keeps
+  // its resize arrow. Both the "hide the system pointer" rule and the bracket
+  // itself step aside for this set.
+  nativeCursorSelector = 'input, textarea, select, [contenteditable], [contenteditable] *, [data-cursor], [role="slider"]',
   container
 }) => {
   const [host, setHost] = useState(null);
@@ -59,6 +64,7 @@ const TargetCursor = ({
     dotSize: Math.max(0, dotSize),
     showLabel,
     clickEffect,
+    nativeCursorSelector,
     container
   };
   const settingsRef = useRef(settings);
@@ -80,7 +86,7 @@ const TargetCursor = ({
     const style = document.createElement('style');
     document.head.appendChild(style);
 
-    const pointer = { x: 0, y: 0, inside: false, seen: false, pressed: false };
+    const pointer = { x: 0, y: 0, inside: false, seen: false, pressed: false, native: false };
     const centerX = { x: 0, v: 0 };
     const centerY = { x: 0, v: 0 };
     const halfW = { x: 0, v: 0 };
@@ -113,18 +119,30 @@ const TargetCursor = ({
       const selector = scope ? '[data-target-cursor-scope]' : 'html';
       // Only hide the system cursor once a bracket has actually been painted at
       // the pointer (`pointer.seen`), so a cursor that failed to mount can never
-      // leave the visitor with nothing. Form fields keep their own cursor: an
-      // I-beam is information, not decoration.
+      // leave the visitor with nothing. Form fields and drag surfaces keep their
+      // own cursor: an I-beam is information, not decoration.
+      const native = s.nativeCursorSelector
+        .split(',')
+        .map(part => part.trim())
+        .filter(Boolean)
+        .map(part => `:not(${part})`)
+        .join('');
       const rule =
         s.hideDefaultCursor && pointer.inside && pointer.seen
-          ? `${selector}, ${selector} *:not(input):not(textarea):not(select):not([contenteditable]):not([contenteditable] *) { cursor: none !important; }`
+          ? `${selector}, ${selector} *${native} { cursor: none !important; }`
           : '';
       if (style.textContent !== rule) style.textContent = rule;
+    };
+
+    const nativeZone = (element) => {
+      const node = element || (pointer.inside ? document.elementFromPoint(pointer.x, pointer.y) : null);
+      return node?.closest?.(settingsRef.current.nativeCursorSelector) || null;
     };
 
     const findTarget = (x, y, element) => {
       const s = settingsRef.current;
       const node = element || document.elementFromPoint(x, y);
+      if (node?.closest?.(s.nativeCursorSelector)) return null;
       const found = node?.closest?.(s.targetSelector) || null;
       const scope = scopeOf();
       if (found && scope && !scope.contains(found)) return null;
@@ -151,12 +169,12 @@ const TargetCursor = ({
 
       if (target && !target.isConnected) lockOn(null);
       const rect = target ? target.getBoundingClientRect() : null;
-      const locked = !!rect && pointer.inside;
+      const locked = !!rect && pointer.inside && !pointer.native;
       const snapW = 4.6 / s.hoverDuration;
       const snapK = snapW * snapW;
       const snapC = 2 * 0.62 * snapW;
 
-      spring(presence, pointer.inside ? 1 : 0, 260, 32, dt);
+      spring(presence, pointer.inside && !pointer.native ? 1 : 0, 260, 32, dt);
       spring(lock, locked ? 1 : 0, snapK, 2 * snapW, dt);
       spring(press, pointer.pressed && s.clickEffect ? 1 : 0, 900, 40, dt);
 
@@ -266,7 +284,7 @@ const TargetCursor = ({
         Math.abs(presence.v) < 0.002 &&
         Math.abs(lock.x) < 0.002 &&
         Math.abs(press.x) < 0.002;
-      const spinning = pointer.inside && !locked && spinSpeed > 0.0001;
+      const spinning = pointer.inside && !pointer.native && !locked && spinSpeed > 0.0001;
       const moving =
         Math.abs(centerX.v) + Math.abs(centerY.v) + Math.abs(halfW.v) + Math.abs(halfH.v) + Math.abs(turn.v) > 0.01 ||
         Math.abs(goalX - centerX.x) + Math.abs(goalY - centerY.x) > 0.05 ||
@@ -297,6 +315,7 @@ const TargetCursor = ({
       pointer.y = event.clientY;
       const inside = insideScope(pointer.x, pointer.y, event.target);
       pointer.inside = inside;
+      pointer.native = !!nativeZone(event.target);
       hideCursor();
       lockOn(inside ? findTarget(pointer.x, pointer.y, event.target) : null);
       wake();
@@ -323,6 +342,7 @@ const TargetCursor = ({
 
     const onScroll = () => {
       if (!pointer.inside) return;
+      pointer.native = !!nativeZone();
       lockOn(findTarget(pointer.x, pointer.y));
       wake();
     };

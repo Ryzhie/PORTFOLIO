@@ -333,6 +333,7 @@ export function CubeDrawing() {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
+          data-cursor="grab"
           className="block h-full w-full touch-pan-y select-none"
         />
       </div>

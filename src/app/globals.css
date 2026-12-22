@@ -362,6 +362,60 @@ textarea {
   touch-action: manipulation;
 }
 
+/* ── cursor vocabulary ────────────────────────────────────────────────────
+   One mapping, declared once. The shell's reticle replaces the system pointer
+   over the reading ground and locks its brackets on the same set, which lives
+   in `src/components/shell/cursor-targets.ts`. These rules are the hand the
+   visitor actually sees in the frames the reticle is not there: the home hero
+   before it arms, the paint before hydration, no JavaScript at all. They also
+   decide the fallback when the reticle cannot mount.
+   Tailwind v4's preflight leaves `button` on the browser's arrow, so without
+   this a `<button>` is the one control on the page that does not say so. */
+a[href]:not(.sr-only):not([data-cursor]),
+button:not(:disabled):not([data-cursor]),
+summary:not([data-cursor]),
+label[for]:not([data-cursor]),
+select:not(:disabled):not([data-cursor]),
+[role="button"]:not([aria-disabled="true"]):not([data-cursor]),
+[role="switch"]:not([disabled]):not([data-cursor]),
+[data-cursor="pointer"] {
+  cursor: pointer;
+}
+
+/* Text entry keeps the I-beam: it tells you where the caret will land, which
+   the reticle cannot. */
+input:not([type]),
+input[type="text"],
+input[type="email"],
+input[type="search"],
+input[type="url"],
+input[type="tel"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+textarea,
+[contenteditable=""] {
+  cursor: text;
+}
+
+/* A surface you drag says so — the sticker, the folder float, the cube. */
+[data-cursor="grab"] { cursor: grab; }
+[data-cursor="grab"]:active { cursor: grabbing; }
+
+/* One axis, so one arrow: the volume dial, the radio dial, the sound level.
+   The `:not()` is there to out-rank a component's own leftover `pointer` —
+   this is the one place a slider's arrow is decided. */
+[role="slider"]:not([aria-disabled="true"]) { cursor: ew-resize; }
+
+/* Last, so it outranks the pointer rules above on the same element. */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 /* A tap on a link answers before the next route paints. The browser's own
    flash is off above, so without this the press is silent until it lands. */
 a.tap:active,

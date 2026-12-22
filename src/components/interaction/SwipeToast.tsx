@@ -236,6 +236,7 @@ export function SwipeToast({ id, title, description, duration, onClose }: ToastP
               close("escape");
             }
           }}
+          data-cursor="grab"
           className="st-card group relative flex cursor-grab touch-none items-center gap-2 overflow-hidden border border-rule-strong bg-canvas p-2 select-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span className="flex h-5 w-5 flex-none items-center justify-center border border-accent text-accent" aria-hidden="true">

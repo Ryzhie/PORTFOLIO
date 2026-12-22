@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMedia } from "../interaction/prefs";
+import { CURSOR_TARGETS } from "./cursor-targets";
 import TargetCursor from "./TargetCursor";
 
 /**
@@ -25,6 +26,10 @@ import TargetCursor from "./TargetCursor";
  *   62% ink over the page colour lands near the middle in dark and in paper.
  * - Labels are off: `data-cursor-label` is the decorative floating label this
  *   site bans.
+ * - It locks on the site's whole cursor vocabulary (`cursor-targets.ts`), not
+ *   on the two header elements the first pass opted in. Between the reticle
+ *   hiding the system pointer and the selector naming two links, every other
+ *   control on the site was a spinning bracket with no promise in it.
  */
 export function ShellCursor() {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
@@ -54,7 +59,7 @@ export function ShellCursor() {
 
   return (
     <TargetCursor
-      targetSelector="[data-cursor-target]"
+      targetSelector={CURSOR_TARGETS}
       cursorColor="color-mix(in oklab, var(--text-ink) 62%, var(--bg-canvas))"
       cursorColorOnTarget={undefined}
       spinDuration={reduced ? 0 : 3}
