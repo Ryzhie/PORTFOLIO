@@ -37,18 +37,6 @@ export type ProjectHolding =
       missing: string;
     };
 
-/** The eight parts a record is made of. A part that a record declares but has
- *  not written yet renders its own honest line rather than disappearing. */
-export type RecordSectionKey =
-  | "objective"
-  | "background"
-  | "investigation"
-  | "implementation"
-  | "evidence"
-  | "results"
-  | "reflection"
-  | "next";
-
 export interface ProjectEntry {
   slug: string;
   title: string;
@@ -69,11 +57,8 @@ export interface ProjectEntry {
    *  resolve under the cursor. */
   evidence?: ProjectEvidence[];
   /** The artefact, or what is missing. See "What I have of it" on the record. */
-  holding: ProjectHolding;
-  /** One honest line for a part the record names but has not written, so the
-   *  part keeps its slot instead of vanishing. */
-  unfiled?: Partial<Record<RecordSectionKey, string>>;
-  /** What would fill this record. Rendered under "What this record needs". */
+  holding?: ProjectHolding;
+  /** What would fill this record. Rendered under "What the record will need". */
   needed?: string[];
   tags: string[];
   accentTone: string;
@@ -97,25 +82,7 @@ export const projects: ProjectEntry[] = [
     status: "ongoing",
     pendingDisclosure: false,
     summary:
-      "The technical project I am working on now. The write-up is still to come, so the record holds the shape of it and names what each part is missing.",
-    unfiled: {
-      objective:
-        "Nothing written down yet. The record has the name and nothing about what Strata is for.",
-      background:
-        "No description, no start date and no history. The record starts from the name.",
-      investigation:
-        "No investigation on file. What the work had to solve has not been recorded.",
-      implementation:
-        "No stack on file. The tools Strata is built from have not been named for this record.",
-      evidence:
-        "No screenshot, repository link or measurement has been filed with this record.",
-      results:
-        "Nothing has been measured, so there is no result to report.",
-      reflection:
-        "Nothing to reflect on until the work itself is written down.",
-      next:
-        "A next step needs the description first.",
-    },
+      "Strata is the project I'm working on now. I haven't written it up yet; here is what the record will need.",
     needed: [
       "What it does: a sentence or two on the problem, and what Strata does about it.",
       "What it is built with: the languages, libraries and hardware it actually runs on.",
@@ -123,10 +90,6 @@ export const projects: ProjectEntry[] = [
       "Evidence: a repository link, a screenshot, a measurement or a log.",
     ],
     tags: [],
-    holding: {
-      missing:
-        "No repository, screenshot or measurement exists for this record yet, because the record itself is still being written.",
-    },
     accentTone: "iris",
   },
 

@@ -16,5 +16,5 @@ open:
   - One loop that senses, decides, moves, and leaves a number behind to say whether it worked.
   - Photographs and measurements of the bench, so the build can be read instead of taken on trust.
 holding:
-  missing: Nothing has been assembled yet, so there is nothing to photograph.
+  have: "The parts on the bench: Arduino, Raspberry Pi, stepper, servo, buck converter."
 ---

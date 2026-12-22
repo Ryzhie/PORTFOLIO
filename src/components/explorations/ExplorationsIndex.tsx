@@ -25,12 +25,11 @@ function StateWord({ state }: { state: ExplorationState }) {
 }
 
 /**
- * The artefact, or the plain admission that there isn't one. It sits directly
- * under the question because it answers the first thing a reader asks of a
- * record — what can I open — and it takes either shape and nothing else: a
- * link, or a sentence saying what is missing and why.
+ * What exists for an entry. The page says once, at the top, that none of these
+ * has an artifact yet; this names the thing that does exist — the machine, the
+ * config, the parts on the bench — or links the artifact when there is one.
  */
-function WhatIHave({ entry }: { entry: ExplorationEntry }) {
+function WhatExists({ entry }: { entry: ExplorationEntry }) {
   const holding = entry.holding;
 
   return (
@@ -40,7 +39,7 @@ function WhatIHave({ entry }: { entry: ExplorationEntry }) {
           id={`${entry.slug}-holding`}
           className="text-caption text-ink-muted md:w-32 md:shrink-0 md:pt-1"
         >
-          What I have of it
+          What exists
         </h3>
         <p className="min-w-0 max-w-measure text-body text-ink-secondary">
           {"href" in holding ? (
@@ -52,10 +51,7 @@ function WhatIHave({ entry }: { entry: ExplorationEntry }) {
               {holding.detail}
             </>
           ) : (
-            <>
-              <span className="text-ink">Nothing yet.</span>{" "}
-              {holding.missing}
-            </>
+            holding.have
           )}
         </p>
       </div>
@@ -101,7 +97,7 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
         </h2>
       </div>
 
-      <WhatIHave entry={entry} />
+      <WhatExists entry={entry} />
 
       <dl className="mt-4 flex flex-col gap-4 border-t border-rule pt-4 md:mt-8 md:pt-8">
         {ROWS.map((row) => (
@@ -143,6 +139,9 @@ export function ExplorationsIndex() {
           Things I have taken to a bench to find out. Each entry keeps the
           question it started from, what was tried, what came back, and what is
           still loose.
+        </p>
+        <p className="mt-4 max-w-measure text-small text-ink-muted">
+          None of these has an artifact yet; each entry says what it would need.
         </p>
       </header>
 

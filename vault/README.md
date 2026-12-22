@@ -138,7 +138,7 @@ found:
 open:
   - One fixed set of prompts, run against each size.
 holding:
-  missing: The runs were timed by hand and never written down.
+  have: The ThinkPad P14s, Ollama and Qwen, and the notes from running the sizes one at a time.
 ---
 ```
 
@@ -152,7 +152,7 @@ holding:
 | `tried` | yes | a list of what was done, in order |
 | `found` | yes | a list of what came back, including nothing |
 | `open` | yes | a list of what is still loose. An empty list is fine |
-| `holding` | yes | either `missing: what is missing`, or `href`, `label` and `detail` |
+| `holding` | yes | either `have: what exists`, or `href`, `label` and `detail` |
 | `artefact` | no | `laptop` or `arm`, for the drawing in the margin |
 | `order` | no | a number for the order on the page. Lower comes first; ties sort by slug |
 

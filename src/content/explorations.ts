@@ -4,10 +4,10 @@ import { loadExplorations } from "./vault";
 export type ExplorationState = "open" | "parked" | "resolved";
 
 /**
- * What a reader can actually open for an entry, or the plain statement that
- * there is nothing. Every entry carries one, so an exploration can never
- * describe work without saying whether any of it can be inspected. The
- * register's record pages use the same shape.
+ * What exists for an entry. Every entry carries one, so an exploration can
+ * never describe work without saying what there is to inspect. The page says
+ * once, at the top, that none of these has an artifact yet; each entry names
+ * what does exist.
  */
 export type ExplorationHolding =
   | {
@@ -19,8 +19,8 @@ export type ExplorationHolding =
       detail: string;
     }
   | {
-      /** What is missing, said plainly. Rendered after "Nothing yet." */
-      missing: string;
+      /** What exists, named plainly. */
+      have: string;
     };
 
 /**
@@ -44,7 +44,7 @@ export interface ExplorationEntry {
   found: string[];
   /** What is still loose. An entry with an empty list here is finished. */
   open: string[];
-  /** The artefact, or what is missing. See "What I have of it" on the page. */
+  /** What exists for this entry. See "What exists" on the page. */
   holding: ExplorationHolding;
   /** The object on the bench for this question, drawn in the page's margin.
    *  Only the entries whose object exists claim one. */

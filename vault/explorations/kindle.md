@@ -13,5 +13,5 @@ found:
 open:
   - What survives the next firmware push, and what the recovery path looks like when something does not.
 holding:
-  missing: The steps were not recorded while the procedure was still repeatable.
+  have: The unlocked Kindle and the launcher I replaced.
 ---

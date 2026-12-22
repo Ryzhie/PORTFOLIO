@@ -843,14 +843,14 @@ function loadVault(vaultRoot: string): {
         errors.push(`${file}: field "holding" must be a map`);
       } else {
         const keys = Object.keys(data.holding);
-        if (keys.includes("missing")) {
+        if (keys.includes("have")) {
           for (const key of keys) {
-            if (key !== "missing") {
-              errors.push(`${file}: field "holding": cannot mix "missing" with "${key}"`);
+            if (key !== "have") {
+              errors.push(`${file}: field "holding": cannot mix "have" with "${key}"`);
             }
           }
-          const missing = requiredString(data.holding, "missing", `${file} holding`, errors);
-          if (missing) holding = { missing };
+          const have = requiredString(data.holding, "have", `${file} holding`, errors);
+          if (have) holding = { have };
         } else {
           for (const key of keys) {
             if (!["href", "label", "detail"].includes(key)) {
@@ -984,8 +984,8 @@ function loadVault(vaultRoot: string): {
     entry.tried = entry.tried.map((item, index) => resolve(item, `tried[${index}]`));
     entry.found = entry.found.map((item, index) => resolve(item, `found[${index}]`));
     entry.open = entry.open.map((item, index) => resolve(item, `open[${index}]`));
-    if ("missing" in entry.holding) {
-      entry.holding = { missing: resolve(entry.holding.missing, "holding.missing") };
+    if ("have" in entry.holding) {
+      entry.holding = { have: resolve(entry.holding.have, "holding.have") };
     } else {
       entry.holding = {
         href: entry.holding.href,
