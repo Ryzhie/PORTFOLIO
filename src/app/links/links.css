@@ -29,29 +29,24 @@
 }
 
 /* ── the ink plate ────────────────────────────────────────────────────────
-   The top of the card is printed in the page hue, edge to edge, and the
-   signature is cut out of it in the paper's cream: two inks on one plate, the
-   way a card is actually printed. The screen over the plate is the site's
-   halftone dot geometry at 3px — the same one the empty evidence slot uses —
-   so the plate reads as ink on stock rather than a filled rectangle. */
+   The top of the card is printed in the page hue at full strength, edge to
+   edge, and the signature is cut out of it to the card's own stock: two inks
+   on one plate, the way a card is actually printed. The hue is never mixed
+   down toward the ground — a quiet wash loses its chroma over near-black —
+   so the plate is the card's one confident blue surface. The screen over it
+   is the site's halftone dot geometry at 3px, the same one the empty evidence
+   slot uses, so the plate reads as ink on stock rather than a filled
+   rectangle. */
 .links-ink {
   position: relative;
   padding: 16px;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
-  /* One printed ink, not a screen colour: each theme pulls the page hue
-     toward its own dark end until the plate lands at the same lightness, so
-     the card reads as the same two-ink print on both grounds. */
-  --plate: color-mix(in oklab, var(--page-hue) 40%, var(--bg-canvas));
-  background-color: var(--plate);
+  background-color: var(--page-hue);
   background-image: radial-gradient(
     color-mix(in oklab, var(--doc-paper) 14%, transparent) 0.6px,
     transparent 0.7px
   );
   background-size: 3px 3px;
-}
-
-[data-theme="paper"] .links-ink {
-  --plate: color-mix(in oklab, var(--page-hue) 60%, var(--doc-ink));
 }
 
 .links-letter {
@@ -66,10 +61,11 @@
   width: auto;
 }
 
-/* The mark is cut out of the plate in the paper's own cream — the second ink
-   of the print, and the same in both themes. */
+/* The mark is cut out of the plate to the card's stock: dark on the light
+   blue of the dark theme, cream on the deep blue of paper. `--text-on-signal`
+   is the measured on-hue pair, so the cut-out clears 4.5:1 in both themes. */
 .links-ink .links-mark {
-  color: var(--doc-paper);
+  color: var(--text-on-signal);
 }
 
 /* ── the destinations ─────────────────────────────────────────────────────
@@ -93,6 +89,7 @@
 .links-row:hover,
 .links-row:focus-visible {
   background-color: var(--bg-hover);
+  border-top-color: var(--page-hue);
 }
 
 /* The ring follows the row rather than hanging off it: on a card this narrow
