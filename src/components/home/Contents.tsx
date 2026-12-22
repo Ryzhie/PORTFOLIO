@@ -9,7 +9,10 @@ export function Contents() {
     {
       href: "/projects",
       title: "Projects",
-      description: `${projects.length} field notes on what I have taken apart, each one labelled by how far it actually got.`,
+      description:
+        projects.length === 1
+          ? "One field note on what I have built, labelled by how far it actually got."
+          : `${projects.length} field notes on what I have taken apart, each one labelled by how far it actually got.`,
     },
     {
       href: "/writing",

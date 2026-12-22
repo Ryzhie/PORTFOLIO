@@ -45,110 +45,16 @@ export interface ProjectEntry {
  * Each entry is labelled by how far it actually got:
  * completed · ongoing · experimental.
  * Nothing here claims a result that hasn't been observed.
+ *
+ * This register holds things that were built. The local-model work, the Arch
+ * daily driver, the Kindle and the bench practice are investigations, and they
+ * live in `/explorations` (src/content/explorations.ts) where a missing
+ * conclusion is allowed to be the result.
  */
 export const projects: ProjectEntry[] = [
   {
-    slug: "local-models",
-    index: "01",
-    title: "Local models on a laptop",
-    category: "AI & Experiments",
-    status: "ongoing",
-    year: "2026",
-    pendingDisclosure: false,
-    summary:
-      "Running language models at home instead of renting them — to find out where the hardware actually gives out.",
-    overview:
-      "A ThinkPad P14s with 48 GB of memory, Ollama, and whichever Qwen variant fits. The interesting part isn't the chat: it's watching quality fall away as you quantise further, and learning to trade accuracy for the memory you actually have.",
-    motivation:
-      "Renting inference teaches you how to prompt. Running it locally teaches you what a model costs — in memory, in heat, in tokens per second.",
-    decisions: [
-      "Kept the models local so the experiments stay repeatable after the API prices change.",
-      "Used quantised weights as the variable, since model size is the hard constraint on a laptop.",
-    ],
-    lessons: [
-      "Memory is usually the ceiling before compute is.",
-      "A smaller model that fits and runs quickly is often more useful than a large one that swaps.",
-    ],
-    nextSteps: [
-      "Benchmark the same handful of prompts across model sizes instead of judging by feel.",
-      "Document tokens per second properly rather than estimating it from a watch.",
-    ],
-    tags: ["Ollama", "Qwen", "Quantisation", "Linux"],
-    accentTone: "iris",
-  },
-  {
-    slug: "ryoku-daily-driver",
-    index: "02",
-    title: "Arch as a daily driver",
-    category: "Software",
-    status: "ongoing",
-    year: "2026",
-    pendingDisclosure: false,
-    summary:
-      "Daily-driving an Arch-based system and configuring it by hand — because fixing it is the only way I've learned how it works.",
-    overview:
-      "Ryoku Linux on an Arch base, configured from a terminal rather than a settings menu. Most of the value is in the failures: the boot that broke after an update, the package conflict, the config file that had to be understood before it could be corrected.",
-    motivation:
-      "A system I didn't build is a system I can only use. I wanted to know where everything lives.",
-    lessons: [
-      "Reading the log tells you what broke. Guessing tells you what you hoped broke.",
-      "Back up the config before changing the config.",
-    ],
-    nextSteps: [
-      "Keep a written install and recovery procedure so a rebuild isn't an afternoon lost.",
-    ],
-    tags: ["Arch", "Linux", "Config", "Terminal"],
-    accentTone: "teal",
-  },
-  {
-    slug: "kindle-jailbreak",
-    index: "03",
-    title: "Kindle, unsealed",
-    category: "Engineering & Electronics",
-    status: "completed",
-    year: "2025",
-    pendingDisclosure: false,
-    summary:
-      "Jailbreaking an e-reader to find out what the manufacturer had hidden and what the hardware could still do.",
-    overview:
-      "A small, contained experiment in taking a locked device apart at the software level: finding the path in, changing what the launcher would show, and living with a device that is now my responsibility to keep working.",
-    motivation:
-      "Cheapest way to own a device fully: buy one that isn't meant to be opened.",
-    lessons: [
-      "Modifying something is the fastest way to understand it.",
-      "Once you're responsible for the device, every update is a decision.",
-    ],
-    nextSteps: ["Document the procedure while it is still reproducible."],
-    tags: ["Hardware", "Firmware", "Reverse engineering"],
-    accentTone: "amber",
-  },
-  {
-    slug: "bench-practice",
-    index: "04",
-    title: "Bench practice",
-    category: "Robotics & Mechatronics",
-    status: "experimental",
-    year: "2026",
-    pendingDisclosure: false,
-    summary:
-      "Arduino, Raspberry Pi, steppers, servos and buck converters — the components come first, the completed machine comes later.",
-    overview:
-      "I am honest about the order of things here: this is familiarity, not a finished robot. Motor drivers, power rails and a controller, learned one component at a time, with no claim to have built the system end to end yet.",
-    motivation:
-      "Mechatronics is the direction I keep pointing at. The only way in is to have touched the parts.",
-    challenges: [
-      "Getting power right before getting code right — a buck converter is less forgiving than a compiler.",
-    ],
-    nextSteps: [
-      "Finish one small closed-loop system: sense, decide, move, and show the measurement.",
-      "Write the build up with photographs and numbers, not adjectives.",
-    ],
-    tags: ["Arduino", "Pi", "Steppers", "Power"],
-    accentTone: "teal",
-  },
-  {
     slug: "this-archive",
-    index: "05",
+    index: "01",
     title: "This archive",
     category: "Software",
     status: "ongoing",
