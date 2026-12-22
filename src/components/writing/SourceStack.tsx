@@ -1,7 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import "./SourceStack.css";
+
+function renderNoteText(text: string) {
+  return text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
+    const match = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (!match) return part;
+    const [, label, href] = match;
+    const className =
+      "underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
+    return href.startsWith("/") ? (
+      <Link key={`note-link-${i}`} href={href} className={className}>
+        {label}
+      </Link>
+    ) : (
+      <a
+        key={`note-link-${i}`}
+        href={href}
+        rel="noreferrer"
+        target="_blank"
+        className={className}
+      >
+        {label}
+      </a>
+    );
+  });
+}
 
 export interface SourceItem {
   /** Position in the set. The label is a count, so it is a real sequence. */
@@ -52,7 +78,7 @@ function SourceEntry({
 
       <div className="source-body text-small" id={`note-body-${item.id}`}>
         <p dir="auto" className="wrap-long">
-          {item.text}
+          {renderNoteText(item.text)}
         </p>
 
         {item.source &&
