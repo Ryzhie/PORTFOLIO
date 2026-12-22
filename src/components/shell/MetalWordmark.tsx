@@ -164,6 +164,7 @@ export function MetalWordmark({
             scale={1}
             lightMode={theme === "paper"}
             {...paint}
+            {...(theme === "paper" ? { softness: 0.62, density: 1.7 } : {})}
           />
           <Noise fps={0} size={1} blendMode="overlay" contrast={0.9} opacity={0.3} />
         </span>
