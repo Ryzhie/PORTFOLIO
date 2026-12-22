@@ -1,0 +1,142 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   CloudField · a page's own light, held behind its content.
+
+   One fixed, static layer per route: two elliptical radial masses in the
+   route's inherited `--page-hue`, plus a fine grain tile over the top. It is
+   the whole effect and it costs nothing per frame — no canvas, no rAF, no
+   WebGL, no animation. `z-index: -1` puts it above the canvas and below the
+   in-flow content (a negative-z child paints over its ancestors' backgrounds
+   but under their text). `contain` keeps it from leaking paint or layout.
+
+   Subtlety is a number: the masses sit at 4% (dark) / 5.5% (paper) of the
+   hue, so the peak lift over the canvas stays under ~6/255, and the grain is a
+   few more levels of high-frequency tooth on top. The grain flips direction
+   per theme — light specks on near-black read as grain, dark specks on paper
+   read as tooth — because an ink wash is not theme-neutral.
+
+   Keep every rule prefixed `cloud-` and inside this sheet: the material
+   hardware surfaces (PROT-73) live in their own sheet, and the merge between
+   them should be mechanical.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.cloud-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout paint;
+
+  /* Peak hue strength at the centre of each mass. Per theme, not shared:
+     the same alpha reads as a lift on near-black and a stain on paper. */
+  --cloud-ink: 3%;
+
+  /* Geometry. Every route overrides these so no two pages place their light
+     the same way; these are the home defaults. */
+  --cloud-a-x: 76%;
+  --cloud-a-y: 14%;
+  --cloud-a-w: 74vmax;
+  --cloud-a-h: 56vmax;
+  --cloud-b-x: 18%;
+  --cloud-b-y: 88%;
+  --cloud-b-w: 52vmax;
+  --cloud-b-h: 44vmax;
+
+  background-image:
+    radial-gradient(
+      ellipse var(--cloud-a-w) var(--cloud-a-h) at var(--cloud-a-x) var(--cloud-a-y),
+      color-mix(in oklab, var(--page-hue) var(--cloud-ink), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse var(--cloud-b-w) var(--cloud-b-h) at var(--cloud-b-x) var(--cloud-b-y),
+      color-mix(in oklab, var(--page-hue) calc(var(--cloud-ink) * 0.6), transparent),
+      transparent 74%
+    );
+}
+
+[data-theme="paper"] .cloud-field {
+  --cloud-ink: 3.6%;
+}
+
+/* The canvas is painted by `html`, which sits beneath the whole document; the
+   identical `body` colour above it would paint over a negative-z layer and
+   hide the cloud completely. On a route that carries a cloud, drop that second
+   coat so the layer is visible above the canvas and under the text. Scoped with
+   `:has` to the routes that opt in — every other page keeps the shell's body
+   background untouched. */
+html:has(.cloud-field) body {
+  background-color: transparent;
+}
+
+/* The grain. An inline SVG `feTurbulence` tile: a few hundred bytes, tiled,
+   rasterised once, never animating. Fine and even, like paper tooth — the
+   opposite of a CSS `blur()`. Light specks by default (dark theme), dark specks
+   on paper. */
+.cloud-field__grain {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.85%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200.34%200.33%200.33%200%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23n)%22%2F%3E%3C%2Fsvg%3E");
+  opacity: 0.03;
+}
+
+[data-theme="paper"] .cloud-field__grain {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.85%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200.34%200.33%200.33%200%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23n)%22%2F%3E%3C%2Fsvg%3E");
+  opacity: 0.028;
+}
+
+/* ── per-route geometry ─────────────────────────────────────────────────────
+   Nine ways for one light to sit on a page. The masses are deliberately not
+   centred and not alike: an upper-right flood for the home portrait, a low
+   centre for the register pages, a corner each for the collections. Sizes in
+   vmax so the mass keeps its shape across a phone and a wide desktop. */
+.cloud-field[data-cloud="about"] {
+  --cloud-a-x: 18%; --cloud-a-y: 24%;
+  --cloud-a-w: 78vmax; --cloud-a-h: 60vmax;
+  --cloud-b-x: 86%; --cloud-b-y: 74%;
+  --cloud-b-w: 48vmax; --cloud-b-h: 40vmax;
+}
+.cloud-field[data-cloud="projects"] {
+  --cloud-a-x: 30%; --cloud-a-y: 12%;
+  --cloud-a-w: 68vmax; --cloud-a-h: 50vmax;
+  --cloud-b-x: 90%; --cloud-b-y: 90%;
+  --cloud-b-w: 56vmax; --cloud-b-h: 46vmax;
+}
+.cloud-field[data-cloud="explorations"] {
+  --cloud-a-x: 72%; --cloud-a-y: 20%;
+  --cloud-a-w: 80vmax; --cloud-a-h: 58vmax;
+  --cloud-b-x: 10%; --cloud-b-y: 72%;
+  --cloud-b-w: 44vmax; --cloud-b-h: 38vmax;
+}
+.cloud-field[data-cloud="writing"] {
+  --cloud-a-x: 50%; --cloud-a-y: 6%;
+  --cloud-a-w: 92vmax; --cloud-a-h: 46vmax;
+  --cloud-b-x: 22%; --cloud-b-y: 92%;
+  --cloud-b-w: 46vmax; --cloud-b-h: 40vmax;
+}
+.cloud-field[data-cloud="library"] {
+  --cloud-a-x: 14%; --cloud-a-y: 32%;
+  --cloud-a-w: 74vmax; --cloud-a-h: 62vmax;
+  --cloud-b-x: 92%; --cloud-b-y: 58%;
+  --cloud-b-w: 50vmax; --cloud-b-h: 42vmax;
+}
+.cloud-field[data-cloud="hobbies"] {
+  --cloud-a-x: 84%; --cloud-a-y: 28%;
+  --cloud-a-w: 82vmax; --cloud-a-h: 58vmax;
+  --cloud-b-x: 24%; --cloud-b-y: 84%;
+  --cloud-b-w: 52vmax; --cloud-b-h: 42vmax;
+}
+.cloud-field[data-cloud="profile"] {
+  --cloud-a-x: 50%; --cloud-a-y: 46%;
+  --cloud-a-w: 66vmax; --cloud-a-h: 70vmax;
+  --cloud-b-x: 8%; --cloud-b-y: 10%;
+  --cloud-b-w: 40vmax; --cloud-b-h: 34vmax;
+}
+.cloud-field[data-cloud="links"] {
+  --cloud-a-x: 30%; --cloud-a-y: 22%;
+  --cloud-a-w: 72vmax; --cloud-a-h: 52vmax;
+  --cloud-b-x: 76%; --cloud-b-y: 82%;
+  --cloud-b-w: 48vmax; --cloud-b-h: 40vmax;
+}
