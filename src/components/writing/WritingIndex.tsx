@@ -1,12 +1,6 @@
-import Link from "next/link";
 import { siteConfig } from "@/content/site";
-import {
-  readingMinutes,
-  writingKindLabel,
-  writingKinds,
-  type WritingEntry,
-  type WritingKind,
-} from "@/content/writing";
+import type { SearchHit } from "@/lib/writing-search";
+import { WritingSearch } from "./WritingSearch";
 
 const STANDARD = [
   {
@@ -22,61 +16,6 @@ const STANDARD = [
     text: "Written from my own notes and my own mistakes.",
   },
 ];
-
-function countLabel(count: number) {
-  return `${count} ${count === 1 ? "entry" : "entries"}`;
-}
-
-function LeadEntry({ entry }: { entry: WritingEntry }) {
-  return (
-    <Link href={`/writing/${entry.slug}`} className="group block">
-      <h2
-        dir="auto"
-        className="display wrap-long text-display text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent"
-      >
-        {entry.title}
-      </h2>
-
-      <p dir="auto" className="mt-4 max-w-brief wrap-long text-small text-ink-secondary">
-        {entry.excerpt}
-      </p>
-
-      <p className="mt-4 text-caption text-ink-secondary">
-        {entry.date}. {readingMinutes(entry)} min read.{" "}
-        {entry.firstEntry ? "First entry." : `${entry.topic}.`}
-      </p>
-    </Link>
-  );
-}
-
-function EntryRow({ entry }: { entry: WritingEntry }) {
-  return (
-    <Link
-      href={`/writing/${entry.slug}`}
-      className="group flex flex-col gap-4 border-t border-rule py-8 md:flex-row md:gap-8"
-    >
-      <div className="text-caption text-ink-secondary md:w-32 md:shrink-0">
-        <span className="block">{entry.date}</span>
-        <span className="mt-1 block">{writingKindLabel[entry.kind]}</span>
-      </div>
-
-      <div>
-        <h3
-          dir="auto"
-          className="display wrap-long text-title text-ink transition-colors group-hover:text-accent"
-        >
-          {entry.title}
-        </h3>
-        <p dir="auto" className="mt-2 max-w-measure wrap-long text-small text-ink-secondary">
-          {entry.excerpt}
-        </p>
-        <p className="mt-4 text-caption text-ink-secondary">
-          {readingMinutes(entry)} min read. {entry.topic}.
-        </p>
-      </div>
-    </Link>
-  );
-}
 
 function EmptyArchive() {
   const email = siteConfig.links.find((link) => link.label === "Email");
@@ -113,58 +52,29 @@ function EmptyArchive() {
   );
 }
 
-export function WritingIndex({ entries }: { entries: WritingEntry[] }) {
-  const kinds = writingKinds(entries);
-  const grouped = kinds.length > 1;
-
+export function WritingIndex({
+  hits,
+  total,
+  query,
+}: {
+  hits: SearchHit[];
+  total: number;
+  query: string;
+}) {
   return (
     <div>
-      <h1 className="display text-mega text-ink">
-        Writing
-      </h1>
+      <h1 className="display text-mega text-ink">Writing</h1>
 
       <p className="mt-4 max-w-measure text-small text-ink-secondary">
-        {entries.length === 0
+        {total === 0
           ? "Everything here is written from my own notes, checked against what I can actually show, and published when it is finished."
           : "Essays and notes, published when they are finished."}
       </p>
 
-      {entries.length === 0 && <EmptyArchive />}
-
-      {entries.length === 1 && (
-        <div className="mt-16 border-t border-rule pt-8">
-          <LeadEntry entry={entries[0]} />
-        </div>
-      )}
-
-      {entries.length > 1 && (
-        <div className="mt-16">
-          {grouped
-            ? kinds.map((kind: WritingKind) => (
-                <section key={kind} className="mb-16 last:mb-0">
-                  <h2 className="text-small text-ink">
-                    {writingKindLabel[kind]}s
-                  </h2>
-                  <div className="mt-4">
-                    {entries
-                      .filter((entry) => entry.kind === kind)
-                      .map((entry) => (
-                        <EntryRow key={entry.slug} entry={entry} />
-                      ))}
-                  </div>
-                </section>
-              ))
-            : entries.map((entry) => (
-                <EntryRow key={entry.slug} entry={entry} />
-              ))}
-        </div>
-      )}
-
-      {entries.length > 1 && (
-        <p className="mt-16 border-t border-rule pt-4 text-caption text-ink-secondary">
-          {countLabel(entries.length)}. Newest first. Last entry{" "}
-          {entries[0].date}.
-        </p>
+      {total === 0 ? (
+        <EmptyArchive />
+      ) : (
+        <WritingSearch hits={hits} total={total} query={query} />
       )}
     </div>
   );
