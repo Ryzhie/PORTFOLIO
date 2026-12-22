@@ -1,6 +1,6 @@
 import { fileDates } from "@/content/revisions";
 import { routePaths, type RoutePath } from "@/content/site";
-import { writingEntries } from "@/content/writing";
+import { archiveItems } from "./archive";
 import { newestDay } from "./dates";
 
 /**
@@ -50,10 +50,10 @@ export function writingRevised(entry: { dateISO: string }): string {
 
 /**
  * The newest day anything on the site changed, which is what the footer prints.
- * It takes the route revisions plus every dated entry, so a page that is not in
- * the route table still counts once its writing lands.
+ * It takes the route revisions plus every dated entry in `archiveItems`, so a
+ * new kind of entry counts the day it lands without a second edit here.
  */
 export const siteUpdated = newestDay(
   ...routePaths.map(routeRevised),
-  ...writingEntries.map((entry) => entry.dateISO),
+  ...archiveItems.map((entry) => entry.dateISO),
 );
