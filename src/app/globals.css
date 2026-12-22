@@ -157,6 +157,16 @@
   --container-brief: 44ch;
 }
 
+/* The reticle's own contrast. A pointer that inherits its tone from the page
+   disappears wherever the page meets it — over the mid-tone 3D desk, over a
+   pale certificate scan, on the paper theme's light ground. These two do not
+   flip with the theme: a dark core and a light rim, so the pointer reads on
+   black and on cream alike (the worst case between the two clears 4:1). */
+:root {
+  --cursor-core: #0B0B0C;
+  --cursor-rim: #F7F6F1;
+}
+
 /* ── RYZHE · instrument dark ─────────────────────────────── */
 :root,
 [data-theme="dark"] {
