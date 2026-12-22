@@ -63,9 +63,9 @@ export default async function WritingDetailPage({
       <ReadingProgress />
       {showSections && <ArticleSidebar sections={sections} />}
 
-      <article data-page="writing" className="mx-auto max-w-rail px-4 py-16 md:px-8">
+      <article data-page="gallery" className="mx-auto max-w-rail px-4 py-16 md:px-8">
         <Link
-          href="/writing"
+          href="/gallery"
           className="tap text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
         >
           All writing
@@ -97,7 +97,7 @@ export default async function WritingDetailPage({
 
         <footer className="mt-16 flex flex-wrap items-baseline justify-between gap-8 border-t border-rule pt-8">
           <Link
-            href="/writing"
+            href="/gallery"
             className="tap text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
           >
             All writing
@@ -105,7 +105,7 @@ export default async function WritingDetailPage({
 
           {next && (
             <Link
-              href={`/writing/${next.slug}`}
+              href={`/gallery/writing/${next.slug}`}
               className="group max-w-brief text-right text-small text-ink-secondary transition-colors hover:text-accent"
             >
               <span className="block text-caption">Next</span>

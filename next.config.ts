@@ -22,6 +22,22 @@ const nextConfig: NextConfig = {
   /* The fonts and the hero's image ladder live under /public, so they miss the
      content-hashed immutable caching that /_next/static gets for free. The
      font filenames are stable by design; the image names carry their width. */
+  async redirects() {
+    /* The restructure's redirect table (docs/ROUTE-MAP.md, v2). Every old
+       address is a 301 to the master that absorbed it, so no bookmark, feed
+       reader or printed card ever meets a 404. The sources are exact paths:
+       `/links/card.vcf` — the vCard printed on the physical card — keeps
+       serving at the address it always had, and a new twin serves it at
+       `/socials/card.vcf`. */
+    return [
+      { source: "/hobbies", destination: "/explorations#hobbies", statusCode: 301 },
+      { source: "/writing", destination: "/gallery", statusCode: 301 },
+      { source: "/writing/:slug", destination: "/gallery/writing/:slug", statusCode: 301 },
+      { source: "/library", destination: "/gallery#library", statusCode: 301 },
+      { source: "/profile", destination: "/journey", statusCode: 301 },
+      { source: "/links", destination: "/socials", statusCode: 301 },
+    ];
+  },
   async headers() {
     /* The site boots its theme synchronously from an inline script and paints
        one inline style before the sheet arrives, and Next streams its own

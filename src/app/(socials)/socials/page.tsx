@@ -1,50 +1,58 @@
-import Link from "next/link";
 import { metadataFor, siteConfig } from "@/content/site";
 import { RyzheMark } from "@/components/RyzheMark";
 import { MeshField } from "@/components/shell/MeshField";
 import { FoldSend } from "@/components/home/FoldSend";
 import { CopyLink } from "./CopyLink";
-import { LinkMark, PageMark } from "./LinkMarks";
+import { PageMark } from "./LinkMarks";
+import { SocialList } from "./SocialRow";
+
 import "./links.css";
 
 /**
- * /links — the card.
+ * /socials — the card, in the site's shell.
  *
  * The page an NFC business card opens: someone taps a phone against it at a
  * networking event and has about eight seconds. So it is one object, one
  * sentence, and every destination the site actually has — the contact routes,
- * the social accounts, and the four pages worth reading — with the two things a person does at an event on top: save the
- * contact, copy the URL.
+ * the social accounts, and the pages worth reading — with the two things a
+ * person does at an event on top: save the contact, copy the URL.
  *
  * The styling is print rather than interface: an inked plate with the
  * signature cut out of it, the destinations ruled onto the stock with
  * hairlines, and a perforated stub carrying the address. Nothing here fetches
- * an image, and the only script is the copy button, so the card is painted
- * before the shell's JavaScript arrives.
+ * an image, and the only script beside the copy button is the phone's
+ * app-first attempt on the two schemes that answer — the rows are links
+ * first, so the card paints before any script arrives.
+ *
+ * Dynamic by device: on a phone the Instagram and X rows try the app first
+ * with the web URL as the fallback (the link itself, so no-JS is unchanged);
+ * the add-to-contacts key is the loud 56px action; on desktop the rows are
+ * standard links and the copy affordance leads. Detection is
+ * `pointer: coarse` plus a platform UA hint — never a device-model string.
  */
 
-export const metadata = metadataFor("/links");
+export const metadata = metadataFor("/socials");
 
 const CARD_LINE =
   "Year 12 student in Harrow. I build software, take things apart, and write down what I find.";
 
 /* The site's own pages, in the order they are worth opening. The address a
    row prints is the route itself: on a card it is the thing someone types if
-   the tap fails. */
+   the tap fails. Writing and the shelf live in the Gallery; the formal
+   record is the Journey. */
 const SITE_ROWS = [
-  { href: "/writing", label: "Writing" },
-  { href: "/library", label: "Library" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/explorations", label: "Explorations" },
-  { href: "/profile", label: "Profile" },
+  { href: "/journey", label: "Journey" },
 ] as const;
 
-export default function LinksPage() {
+export default function SocialsPage() {
   const address = new URL(siteConfig.url).host;
-  const cardUrl = `${siteConfig.url}/links`;
+  const cardUrl = `${siteConfig.url}/socials`;
 
   return (
-    <main data-page="links" className="links-page">
-      <MeshField variant="links" />
+    <div data-page="socials" className="links-page">
+      <MeshField variant="socials" />
       <section className="links-card" aria-labelledby="card-name">
         {/* The plate carries the mark, and the photo sits in its corner the way
             a portrait is glued to a printed card. The file is a crop of the
@@ -72,7 +80,7 @@ export default function LinksPage() {
 
         <div className="links-keys">
           <FoldSend
-            href="/links/card.vcf"
+            href="/socials/card.vcf"
             download="rishi-patel.vcf"
             fallback=""
             label="Add to contacts"
@@ -96,29 +104,7 @@ export default function LinksPage() {
             Elsewhere
           </h2>
           <ul className="links-list">
-            {siteConfig.links.map((link) => {
-              const external = link.href.startsWith("http");
-              return (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    data-pressable=""
-                    className="links-row"
-                    {...(external
-                      ? { target: "_blank", rel: "noreferrer" }
-                      : {})}
-                  >
-                    <span className="links-row__head">
-                      <LinkMark label={link.label} />
-                      <span className="text-title text-ink">{link.label}</span>
-                    </span>
-                    <span className="links-value font-mono text-small">
-                      <bdi>{link.value}</bdi>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+            <SocialList />
           </ul>
         </nav>
 
@@ -129,9 +115,8 @@ export default function LinksPage() {
           <ul className="links-list">
             {SITE_ROWS.map((row) => (
               <li key={row.href}>
-                <Link
+                <a
                   href={row.href}
-                  prefetch={false}
                   data-pressable=""
                   className="links-row"
                 >
@@ -142,7 +127,7 @@ export default function LinksPage() {
                   <span className="links-value font-mono text-small">
                     {row.href}
                   </span>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -152,6 +137,6 @@ export default function LinksPage() {
           <p className="font-mono text-caption text-ink-muted">{address}</p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

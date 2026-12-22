@@ -69,12 +69,12 @@ void main(){
 }`;
 
 type Variant =
-  | "home" | "about" | "projects" | "explorations" | "writing"
-  | "library" | "hobbies" | "profile" | "links";
+  | "home" | "about" | "projects" | "explorations" | "gallery"
+  | "journey" | "socials";
 
 const SEED: Record<Variant, number> = {
-  home: 0.11, about: 0.37, projects: 0.62, explorations: 0.83, writing: 0.24,
-  library: 0.51, hobbies: 0.71, profile: 0.44, links: 0.92,
+  home: 0.11, about: 0.37, projects: 0.62, explorations: 0.83, gallery: 0.24,
+  journey: 0.44, socials: 0.92,
 };
 
 const GRAIN = { dark: 0.011, paper: 0.014 };

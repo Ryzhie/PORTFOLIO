@@ -11,19 +11,19 @@ const SECTIONS = [
     note: "Field notes on practical work, each labelled with how far it got.",
   },
   {
-    href: "/writing",
-    label: "Writing",
-    note: "Essays and short notes, published when they are finished.",
+    href: "/gallery",
+    label: "Gallery",
+    note: "The writing and the shelf it sits beside, in one cabinet.",
   },
   {
-    href: "/hobbies",
-    label: "Hobbies",
-    note: "The half of the site with no mark scheme, each entry labelled with how good it actually is.",
+    href: "/explorations",
+    label: "Explorations",
+    note: "The desk and the notebook, and the hobbies with no mark scheme.",
   },
   {
-    href: "/profile",
-    label: "Profile",
-    note: "The formal record: subjects, results, experience and skills.",
+    href: "/journey",
+    label: "Journey",
+    note: "How Rishi got here: subjects, results, experience and skills.",
   },
   {
     href: "/about",

@@ -446,3 +446,38 @@
     display: none;
   }
 }
+
+/* ── the gallery's side panel ─────────────────────────────────────────────
+   The shelf now stands inside the gallery as a panel, where its width is a
+   column rather than the page. Below about 520px of container the open book
+   stacks the way it does on a phone, and the spines narrow just enough that
+   six still stand on one shelf row. */
+.lib-plates {
+  container-type: inline-size;
+}
+
+@container (max-width: 520px) {
+  .lib-book__spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lib-book__cover {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border-rule);
+    padding: 16px;
+  }
+
+  .lib-book__page {
+    padding: 16px;
+  }
+
+  .lib-spine {
+    width: max(34px, calc(var(--spine-w) * 0.78));
+  }
+}
+
+/* A book opened by an anchor — a link from an essay to the book that shaped
+   it — lands on the plate, not under the docked bar. */
+.lib-book {
+  scroll-margin-top: 6rem;
+}

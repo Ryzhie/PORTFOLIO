@@ -1,0 +1,34 @@
+import { SiteHeader } from "@/components/SiteHeader";
+
+/**
+ * The shell the Socials page shares, without the footer index.
+ *
+ * The card route used to sit outside every shell, because it was handed over
+ * standalone at a networking event. It is a destination in the nav now, so the
+ * rail comes back — a destination you cannot leave is broken. The footer is
+ * the one piece that stands down here: its Pages column would repeat the rail
+ * five rows above it, and its Elsewhere column would repeat the card's own
+ * rows on the same screen. The card's list is the page's substance, so the
+ * footer is the side that yields — the same Elsewhere rule the homepage strip
+ * already follows.
+ */
+export default function SocialsLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="skip-link sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-surface focus:px-4 focus:py-2 focus:text-small focus:text-ink focus:rule-all"
+      >
+        Skip to main content
+      </a>
+      <SiteHeader />
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
+    </>
+  );
+}

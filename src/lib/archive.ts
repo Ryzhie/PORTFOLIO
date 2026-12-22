@@ -32,7 +32,7 @@ export interface ArchiveItem {
 
 function fromWriting(entry: WritingEntry): ArchiveItem {
   return {
-    href: `/writing/${entry.slug}`,
+    href: `/gallery/writing/${entry.slug}`,
     title: entry.title,
     standfirst: entry.excerpt,
     dateISO: entry.dateISO,

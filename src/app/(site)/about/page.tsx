@@ -167,7 +167,7 @@ export default function AboutPage() {
             <Revised iso={routeRevised("/about")} />
           </div>
           <Link
-            href="/profile"
+            href="/journey"
             className="tap link-dotted page-link text-small text-ink-secondary"
           >
             The formal record — Rishi Patel

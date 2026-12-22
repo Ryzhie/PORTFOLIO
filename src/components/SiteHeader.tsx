@@ -17,12 +17,12 @@ const LINKS = siteConfig.navLinks;
 /**
  * The spine.
  *
- * A wide screen gets a fixed rail down the left of the page: the wordmark at
- * its head, the eight routes read down its length as an index, and the theme,
- * sound and "Write to me" controls at its foot. Below 1200px the same rail
- * folds into a slim top bar and draws in from the edge on demand. The list is
- * `siteConfig.navLinks`, rendered once; there is no desktop copy and mobile
- * copy to drift apart.
+ * A wide screen gets a fixed rail down the left of the page: the wordmark
+ * centred at its head, the five routes read down its length as an index, and
+ * the theme and "Write to me" controls at its foot. Below 1200px the same
+ * rail folds into a slim top bar and draws in from the edge on demand. The
+ * list is `siteConfig.navLinks`, rendered once; there is no desktop copy and
+ * mobile copy to drift apart.
  *
  * The card route draws no header at all — that is a route-level rule, enforced
  * by the `(site)` layout group, not a check inside this component.

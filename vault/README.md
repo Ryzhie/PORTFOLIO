@@ -16,8 +16,9 @@ If you edit a note and do not push, the live site does not change. If you push s
 
 | folder | what goes in it | where it appears |
 | --- | --- | --- |
-| `writing/` | essays and notes | `/writing` and `/writing/<slug>` |
-| `library/` | books, with your review | `/library` |
+| `writing/` | essays and notes | the Gallery, at `/gallery/writing/<slug>` |
+| `library/` | books, with your review | the Gallery's shelf panel |
+| `gallery/` | one note per photograph | the Gallery's photograph canvas |
 | `explorations/` | open questions and what you tried | `/explorations` |
 | `attachments/` | images for your notes | inside Obsidian |
 
@@ -63,7 +64,7 @@ A sentence with a footnote.[^1]
 | field | required | what it is |
 | --- | --- | --- |
 | `title` | yes | the title on the page |
-| `slug` | yes | the URL: `/writing/<slug>`. Lowercase letters, digits and single hyphens |
+| `slug` | yes | the URL: `/gallery/writing/<slug>`. Lowercase letters, digits and single hyphens |
 | `kind` | yes | `article` (shown as Essay) or `note` (shown as Note) |
 | `topic` | yes | one word or phrase, e.g. `Learning` |
 | `date` | yes | the publication day, `YYYY-MM-DD`. The page prints the month and year from it |
@@ -101,9 +102,9 @@ review:
   - Where it did not hold up.
 links:
   - label: The post about it
-    href: /writing/the-book
+    href: /gallery/writing/the-book
 cover:
-  src: /library/the-book.webp
+  src: /gallery/the-book.webp
   alt: The cover of The Book
 ---
 ```
@@ -165,8 +166,8 @@ The markdown body of an exploration note is not read. Put the fields in the fron
 
 Write `[[note-name]]` anywhere in a writing body or footnote, where `note-name` is the file name without `.md` (normally the slug). `[[note-name|the words shown]]` sets the link text.
 
-- A link to a writing note opens `/writing/<slug>`.
-- A link to a book opens `/library#book-<slug>`.
+- A link to a writing note opens `/gallery/writing/<slug>`.
+- A link to a book opens `/gallery#book-<slug>`, and the shelf opens that book.
 - A link to an exploration opens `/explorations#<slug>`.
 
 In Obsidian this is the same link that draws the graph view. On the site it becomes a link. If the target note does not exist, the build fails and names the file and the link. In library and exploration fields, a wikilink is checked and shown as its label text.
@@ -183,7 +184,7 @@ The build stops, with the file and field named, when:
 - a wikilink points at a note that does not exist
 - an image points at a file that is not in `attachments/`, or is not on its own line
 - a footnote reference has no definition, or a definition is never referenced
-- a writing note has an empty body, or a library/exploration note has a body
+- a writing note has an empty body, or a library/exploration/photograph note has a body
 - the frontmatter is missing or not closed
 
 Nothing is filled in for you. A date you did not type is not defaulted, because the site would be making a claim you did not make.
@@ -196,7 +197,27 @@ Obsidian plugins are how you write, not how the site reads. The site reads plain
 
 Put images for your notes in `attachments/` and embed them in Obsidian as usual. On its own line, `![[image.png]]` or `![[image.png|alt text]]` places the image in the note; standard `![alt text](image.png)` works too. The site serves the file at `/attachments/image.png`, so the image appears without copying it anywhere else. A reference to a file that is not in `attachments/` fails the build and names the note and the image.
 
-For a book cover that appears on `/library`, put the image in `public/library/` and set `cover.src` to `/library/<file>`.
+For a book cover on the Gallery's shelf, put the image in `public/gallery/` and set `cover.src` to `/gallery/<file>`.
+
+## Photographs for the Gallery
+
+The photograph canvas reads `gallery/`: one note per photograph, the image file itself under `public/gallery/`.
+
+```markdown
+---
+image: corridor.webp
+---
+```
+
+| field | required | what it is |
+| --- | --- | --- |
+| `image` | yes | a bare file name under `public/gallery/`. The site serves it at `/gallery/<file>` |
+| `title` | no | the caption. Until you write one the plate prints a slot that says so |
+| `year` | no | when it was taken, in your words |
+| `slug` | no | the anchor; it defaults to the note's own name |
+| `order` | no | a number for the order on the canvas. Lower comes first; ties sort by slug |
+
+The markdown body of a photograph note is not read. Nothing is ever pulled from Instagram or anywhere else: the photographs appear when the files land.
 
 ## Pushing
 

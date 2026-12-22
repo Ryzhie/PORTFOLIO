@@ -25,33 +25,41 @@ import { newestDay } from "./dates";
 const ROUTE_FILES: Record<RoutePath, readonly string[]> = {
   "/": ["src/app/(site)/page.tsx", "src/content/site.ts"],
   "/projects": ["src/app/(site)/projects/page.tsx", "src/content/projects.ts"],
-  "/writing": ["src/app/(site)/writing/page.tsx", "src/content/writing.ts"],
-  "/hobbies": ["src/app/(site)/hobbies/page.tsx", "src/content/hobbies.ts"],
-  "/profile": [
-    "src/app/(site)/profile/page.tsx",
+  "/explorations": [
+    "src/app/(site)/explorations/page.tsx",
+    "src/content/hobbies.ts",
+  ],
+  "/gallery": [
+    "src/app/(site)/gallery/page.tsx",
+    "src/content/library.ts",
+    "src/content/writing.ts",
+  ],
+  "/journey": [
+    "src/app/(site)/journey/page.tsx",
     "src/content/profile.ts",
     "src/content/certificates.ts",
   ],
+  "/socials": ["src/app/(socials)/socials/page.tsx", "src/content/site.ts"],
   "/about": ["src/app/(site)/about/page.tsx", "src/content/about.ts"],
-  "/library": ["src/app/(site)/library/page.tsx", "src/content/library.ts"],
-  "/links": ["src/app/links/page.tsx", "src/content/site.ts"],
 };
 
 /**
  * Vault folders whose notes are the copy for a route. Every markdown file under
  * the folder counts, so a new note moves the route without editing this table.
+ * The gallery reads three folders: the essays, the shelf and the photographs.
  */
-const VAULT_ROUTES: Partial<Record<RoutePath | "/explorations", string>> = {
-  "/writing": "vault/writing/",
-  "/library": "vault/library/",
-  "/explorations": "vault/explorations/",
+const VAULT_ROUTES: Partial<Record<RoutePath, readonly string[]>> = {
+  "/gallery": ["vault/writing/", "vault/library/", "vault/gallery/"],
+  "/explorations": ["vault/explorations/"],
 };
 
 /** The day a route's copy last changed, or undefined where git could not say. */
 export function routeRevised(path: RoutePath): string | undefined {
-  const prefix = VAULT_ROUTES[path];
-  const vaultFiles = prefix
-    ? Object.keys(fileDates).filter((file) => file.startsWith(prefix))
+  const prefixes = VAULT_ROUTES[path];
+  const vaultFiles = prefixes?.length
+    ? Object.keys(fileDates).filter((file) =>
+        prefixes.some((prefix) => file.startsWith(prefix)),
+      )
     : [];
   return newestDay(
     ...ROUTE_FILES[path].map((file) => fileDates[file]),

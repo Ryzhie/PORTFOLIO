@@ -221,7 +221,7 @@
 /* ── the spine ────────────────────────────────────────────────
    The navigation is not a bar across the top of the page; it is the binding
    down the left of it. On a wide screen it is a fixed rail: the wordmark at
-   its head, the eight routes read down its length as an index, the controls
+   its head, the five routes centred down its length as an index, the controls
    at its foot like the keys of one instrument. Below 1200px the same rail
    docks out of sight and draws in from the edge on demand — one list, one
    order, one set of controls, rendered once.
@@ -260,10 +260,14 @@
   box-shadow: inset -1px 0 0 color-mix(in oklab, var(--hw-spec) 60%, transparent);
 }
 
+/* The wordmark is the head of the rail and reads as its own centred mast:
+   the sketch's "centre this!!" — the mark sits in the middle of the spine,
+   not pinned to its left edge. */
 .rail__brand {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 0;
 }
 
@@ -274,8 +278,14 @@
 .rail__nav {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
+/* The routes read down the middle of the rail: the list centres itself in the
+   space between the wordmark and the controls, so a short list sits where the
+   eye lands instead of hugging the top. */
 .rail__nav ul {
   display: flex;
   flex-direction: column;
