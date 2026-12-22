@@ -1,0 +1,12 @@
+/* ReactBits registry: GradualBlur.css, plus the one thing the locked motion
+   rules require of every transition in the shell — none under reduced motion. */
+
+.gradual-blur {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradual-blur > div {
+    transition: none;
+  }
+}
