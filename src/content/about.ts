@@ -63,7 +63,7 @@ export const aboutPage = {
       "The next step is small and specific — one machine that senses, decides, moves, and reports a measurement I can write down. After sixth form, degree apprenticeships sit alongside a degree in the same list and I haven’t chosen between them. Either way, what I want is more of this work with harder problems attached.",
     ],
     links: [
-      { label: "The bench, as it stands", href: "/projects/bench-practice" },
+      { label: "The bench, as it stands", href: "/explorations#bench" },
       { label: "The record", href: "/profile" },
     ],
   },

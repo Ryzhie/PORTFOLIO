@@ -1,0 +1,201 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The homepage thread.
+
+   One violet line runs from the way he thinks into the questions he has not
+   closed, and it stops there. The line is the page's hue at full strength —
+   never an alpha wash, which loses its chroma over near-black — and it is the
+   only decorative mark on the page, so it has to do a job: it says these four
+   movements and these three open questions are the same piece of thinking,
+   and that the last of them has no bottom yet.
+
+   The page declares `--page-hue` on its wrapper. Until the contract thread
+   lands the per-route token, the fallback is the identity accent, which is
+   the violet this route is assigned anyway.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.thread-scope {
+  --thread-gap: 16px;
+  --thread-pad: 64px;
+  --thread-hue: var(--page-hue, var(--color-signal));
+}
+
+@media (min-width: 768px) {
+  .thread-scope {
+    --thread-gap: 32px;
+    --thread-pad: 128px;
+  }
+}
+
+/* A violet rule opens each section, and the rail drops from its left end, so
+   every section begins at the same corner: down, then across. This is the
+   page's hue doing the section marking — there is no neutral hairline above a
+   heading anywhere on the route. */
+.thread-mark {
+  border-top: 2px solid var(--thread-hue);
+  padding-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .thread-mark {
+    padding-top: 32px;
+  }
+}
+
+/* The frame holds the rail and the column of rows. Every row starts with an
+   8px square sitting on the rail, so the marks line up by construction rather
+   than by an absolute offset that drifts with the type. */
+.thread-frame {
+  position: relative;
+  padding-left: var(--thread-gap);
+}
+
+/* The rail runs past its own section in both directions, so the two sections
+   that share it are joined across the padding between them instead of the line
+   stopping at a box edge twice. Only the section that opens the thread starts
+   flush with its own mark. */
+.thread-rail {
+  position: absolute;
+  top: calc(-1 * var(--thread-pad));
+  bottom: calc(-1 * var(--thread-pad));
+  left: calc(var(--thread-gap) + 4px);
+  width: 1px;
+  background: var(--thread-hue);
+  pointer-events: none;
+}
+
+.thread-rail[data-start="mark"] {
+  top: 0;
+}
+
+/* The last frame of the thread has no bottom: it fades out over its last 240px
+   instead of terminating on a full stop. */
+.thread-rail[data-end="open"] {
+  background: linear-gradient(
+    to bottom,
+    var(--thread-hue) calc(100% - 240px),
+    transparent 100%
+  );
+}
+
+.thread-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.thread-node {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--thread-hue);
+}
+
+/* A question is not a settled thought, so its mark is an outline until it is
+   open. That is the whole difference between the two halves of the thread. */
+.thread-node[data-open="false"] {
+  background: transparent;
+  outline: 1px solid var(--thread-hue);
+}
+
+/* Heading rows carry no node; the spacer keeps their text on the same column
+   as every movement and every question. */
+.thread-indent {
+  flex: 0 0 8px;
+  width: 8px;
+}
+
+.thread-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* ── disclosure ─────────────────────────────────────────────────────────── */
+/* 0fr to 1fr measures the panel honestly, so the opening runs at the height
+   the content actually has. Nothing animates while nobody touches it. */
+.qa-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.qa-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.qa-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* The question text and its mark share one column with the moves beneath, so
+   the four stages sit directly under the sentence they belong to. */
+.qa-body {
+  margin-left: 0;
+}
+
+@media (min-width: 768px) {
+  .qa-body {
+    margin-left: 24px;
+  }
+}
+
+/* One stage of the method: a stub that continues the thread into the detail,
+   the label, and what happened. The stub is a pseudo-element so the definition
+   list holds nothing but its terms and definitions. */
+.qa-move {
+  display: grid;
+  grid-template-columns: 2px 1fr;
+  column-gap: 16px;
+  row-gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-rule);
+}
+
+.qa-move::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 2px;
+  height: 16px;
+  margin-top: 2px;
+  background: var(--thread-hue);
+}
+
+.qa-move dt,
+.qa-move dd {
+  grid-column: 2;
+}
+
+.qa-move:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* The four stages carry the same names on every question, because it is one
+   method applied three times. Lining the labels up in a column is what makes
+   that visible when a second question is opened. */
+@media (min-width: 768px) {
+  .qa-move {
+    grid-template-columns: 2px 160px 1fr;
+  }
+
+  .qa-move dt {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .qa-move dd {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .qa-move::before {
+    grid-row: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-panel {
+    transition: none;
+  }
+}

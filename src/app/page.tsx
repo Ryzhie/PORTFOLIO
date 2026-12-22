@@ -1,15 +1,17 @@
-import Link from "next/link";
+import type { CSSProperties } from "react";
 import DitherVeil from "@/components/bits/DitherVeil";
 import { DecryptedText } from "@/components/bits/DecryptedText";
-import { metadataFor, siteConfig } from "@/content/site";
+import { metadataFor } from "@/content/site";
+import { homeModule } from "@/content/home";
 import VariableProximity from "@/components/home/VariableProximity";
 import { StickerPeel } from "@/components/home/StickerPeel";
 import { LayeredWord } from "@/components/LayeredWord";
 import { ghostMark } from "@/content/mark";
-import { Findings } from "@/components/home/Findings";
-import { Measured } from "@/components/home/Measured";
-import { Contents } from "@/components/home/Contents";
+import { Thinking } from "@/components/home/Thinking";
+import { TurningOver } from "@/components/home/TurningOver";
+import { Doors } from "@/components/home/Doors";
 import { Contact } from "@/components/home/Contact";
+import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
 
@@ -36,9 +38,14 @@ const PORTRAIT = {
    within 60 bytes. The wins were the duplicate request and the alpha channel,
    not the codec. */
 
+/* The route's hue. The identity accent is the violet this route owns, so the
+   page reads it rather than inventing a second colour for itself; when the
+   per-route token lands in the token file this is the one line that changes. */
+const pageHue = { "--page-hue": "var(--color-signal)" } as CSSProperties;
+
 export default function HomePage() {
   return (
-    <div>
+    <div className="thread-scope" style={pageHue}>
       {/* The field is drawn from the live tokens, so the plate inverts with the
           theme instead of forcing the section dark. The portrait is the plate:
           the face is dithered into the field and resolves under the cursor. Its
@@ -88,9 +95,9 @@ export default function HomePage() {
             </LayeredWord>
           </h1>
 
-          <p className="mt-4 max-w-measure text-body">
+          <p className="max-w-brief text-body text-ink">
             <VariableProximity
-              label={siteConfig.tagline}
+              label={homeModule.lede}
               radius={110}
               falloff="gaussian"
               smoothing={0.24}
@@ -100,42 +107,19 @@ export default function HomePage() {
             />
           </p>
 
-          <p className="mt-4 max-w-measure text-body text-ink-secondary">
-            <span className="text-ink">Rishi Patel</span> — Year 12 in Harrow,
-            London. I study maths and physics, wire things that probably
-            shouldn’t work, and write down what I find.
+          <p className="mt-4 max-w-measure text-small text-ink-secondary">
+            {homeModule.who}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Link
-              href="/projects"
-              className="border-b border-ink pb-1 text-small text-ink transition-colors hover:border-accent hover:text-accent"
-            >
-              Field notes
-            </Link>
-            <Link
-              href="/profile"
-              className="border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink"
-            >
-              The record
-            </Link>
-            <a
-              href={`mailto:${siteConfig.links[0].value}`}
-              className="border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink"
-            >
-              Write to me
-            </a>
-          </div>
-
           <p className="mt-8 text-caption text-ink-muted">
-            <DecryptedText text="The field resolves under the cursor." />
+            <DecryptedText text={homeModule.hint} />
           </p>
         </div>
       </section>
 
-      <Findings />
-      <Measured />
-      <Contents />
+      <Thinking />
+      <TurningOver />
+      <Doors />
       <Contact />
     </div>
   );
