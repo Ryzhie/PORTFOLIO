@@ -4,8 +4,6 @@ import { SendButton } from "./SendButton";
 const [, ...secondary] = siteConfig.links;
 
 export function Contact() {
-  const email = siteConfig.links[0];
-
   return (
     <section aria-labelledby="contact-heading">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8">
@@ -30,12 +28,6 @@ export function Contact() {
 
           <div className="flex flex-col items-start gap-4 lg:pt-4">
             <SendButton />
-            <a
-              href={email.href}
-              className="tap link-dotted break-words text-small text-ink-secondary transition-colors hover:text-accent"
-            >
-              {email.value}
-            </a>
           </div>
         </div>
 

@@ -1,8 +1,8 @@
 /**
  * The homepage says who is writing this, not what has been collected. Four
- * movements on the way a question gets handled, three live ones, and three
- * doors. No figure appears on this page: the measurements live on the routes
- * that carry their evidence.
+ * movements on the way a question gets handled, three live ones, and the
+ * contact block. No figure appears on this page: the measurements live on the
+ * routes that carry their evidence.
  *
  * Every line here is drawn from something he actually wrote or did — the
  * project entries and their next steps, the essay on the timer, the lessons he
@@ -29,7 +29,7 @@ export const homeModule = {
         body: "One variable at a time, and the same one run twice. A difference I only saw once could have been the afternoon; the second run is the one I believe.",
       },
       {
-        title: "The reason it stopped is the part that keeps",
+        title: "The reason it stopped is the part that stays",
         body: "Most of what I start does not finish, and every entry on this site says how far it got. What carries over is the reason: a power rail that had to be right before the code was, a laptop where memory ran out long before compute did.",
       },
       {
@@ -114,25 +114,4 @@ export const homeModule = {
     ],
   },
 
-  doors: [
-    {
-      href: "/projects",
-      title: "Projects",
-      description:
-        "Local models on a laptop, an unlocked Kindle, bench practice, this site. Each one labelled with how far it got.",
-    },
-    {
-      href: "/writing",
-      title: "Writing",
-      description:
-        "Longer arguments, published when they are finished rather than to fill the page.",
-    },
-    {
-      href: "/hobbies",
-      title: "Hobbies",
-      description:
-        "The cube, the guitar, two drawings from two schools eight years apart, and a shelf I have not filled.",
-    },
-  ],
-  recordLine: "The grades, the work experience and an honest level for every skill are on the profile.",
 } as const;

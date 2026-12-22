@@ -105,8 +105,8 @@ function LeadEntry({ record }: { record: WritingSummary }) {
       </p>
 
       <p className="mt-4 text-caption text-ink-secondary">
-        {record.date}. {record.minutes} min read.{" "}
         <time dateTime={record.date}>{formatDay(record.date)}</time>.{" "}
+        {record.minutes} min read.{" "}
         {record.firstEntry ? "First entry." : `${record.topic}.`}
       </p>
     </a>

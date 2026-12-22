@@ -12,11 +12,6 @@ export function ShortcutsToggle() {
 
   return (
     <span className="inline-flex items-center gap-2">
-      {prefs.keys ? (
-        <span className="text-caption text-ink-muted">
-          Press <span className="kbd-cap">t</span> to switch dark and paper.
-        </span>
-      ) : null}
       <span className="text-caption text-ink-muted">Keyboard shortcuts</span>
       <SquishSwitch
         checked={prefs.keys}

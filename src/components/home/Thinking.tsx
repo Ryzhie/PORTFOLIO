@@ -28,7 +28,7 @@ export function Thinking() {
           </div>
 
           <ol className="mt-16 flex flex-col gap-16 md:mt-32">
-            {thinking.movements.map((movement) => (
+            {thinking.movements.map((movement, index) => (
               <li key={movement.title} className="thread-row">
                 <span
                   aria-hidden="true"
@@ -41,17 +41,15 @@ export function Thinking() {
                   <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">
                     {movement.body}
                   </p>
+                  {index === thinking.movements.length - 1 && (
+                    <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">
+                      {thinking.coda}
+                    </p>
+                  )}
                 </div>
               </li>
             ))}
           </ol>
-
-          <div className="thread-row mt-16 md:mt-32">
-            <span className="thread-indent" aria-hidden="true" />
-            <p className="max-w-measure text-body text-ink">
-              {thinking.coda}
-            </p>
-          </div>
         </div>
       </div>
     </section>
