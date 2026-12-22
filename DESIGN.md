@@ -61,3 +61,29 @@ Display sizes run to `clamp(4.5rem, 15vw, 12rem)` on the index; body sits at
 4. Structural marks (rules, numbering, status labels) encode real information;
    they are never decoration.
 5. Empty states are written as invitations, not apologies.
+
+## Motion (design-engineering rules)
+
+Everything that moves follows five constraints, lifted from the
+emil-design-eng playbook and encoded as tokens in `globals.css`:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ease-out` | `cubic-bezier(0.23,1,0.32,1)` | anything entering or answering a press |
+| `--ease-in-out` | `cubic-bezier(0.77,0,0.175,1)` | on-screen movement between two states |
+| `--ease-drawer` | `cubic-bezier(0.32,0.72,0,1)` | overlays and sheets |
+| `--dur-press` | `140ms` | press feedback |
+| `--dur-hover` | `180ms` | hover, colour, underline |
+| `--dur-enter` | `420ms` | one entrance per view |
+
+1. **Purpose before animation.** If it does not show a state change, confirm a
+   press, or prevent a jarring swap, it does not animate.
+2. **Under 300ms** for anything the pointer triggers. Only entrances run longer.
+3. **Never `ease-in`.** It delays the first frame, which is the frame being watched.
+4. **Nothing appears from `scale(0)`.** Entrances start at `0.97` with opacity.
+5. **Pressables answer.** Every `button`, `.button` and `[data-pressable]` takes
+   `scale(0.97)` on `:active`; disabled entirely under `prefers-reduced-motion`.
+
+The theme switch runs through `document.startViewTransition` where available and
+falls back to an instant attribute swap — interruptible, 240ms, skipped under
+reduced motion.

@@ -221,3 +221,52 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [data-reveal="out"] { opacity: 1; transform: none; }
 }
+
+/* ── motion tokens (emil-design-eng) ─────────────────────── */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-hover: 180ms;
+  --dur-enter: 420ms;
+}
+
+/* Press feedback: every pressable answers, nothing scales from zero. */
+button,
+a.button,
+[data-pressable] {
+  transition: transform var(--dur-press) var(--ease-out),
+    color var(--dur-hover) ease, border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease;
+}
+button:active,
+a.button:active,
+[data-pressable]:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active,
+  a.button:active,
+  [data-pressable]:active { transform: none; }
+}
+
+/* Theme cross-fade (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Index rows: the number and arrow answer the pointer. */
+.row-link {
+  position: relative;
+  transition: color var(--dur-hover) ease;
+}
+.row-link .row-index,
+.row-link .row-arrow {
+  transition: transform var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) ease;
+}
+.row-link:hover .row-index { transform: translateX(3px); }
+.row-link:hover .row-arrow { transform: translate(2px, -2px); }

@@ -40,9 +40,24 @@ export function ExperienceSettingsProvider({
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   const setTheme = useCallback((mode: ThemeMode) => {
-    setThemeState(mode);
-    if (typeof document !== "undefined") {
+    if (typeof document === "undefined") {
+      setThemeState(mode);
+      return;
+    }
+    const apply = () => {
       document.documentElement.setAttribute("data-theme", mode);
+      setThemeState(mode);
+    };
+    // Cross-fade the whole surface when the platform offers view transitions.
+    // Interruptible, and skipped entirely under reduced motion.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    if (!reduce && typeof doc.startViewTransition === "function") {
+      doc.startViewTransition(apply);
+    } else {
+      apply();
     }
   }, []);
 
