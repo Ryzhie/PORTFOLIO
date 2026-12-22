@@ -14,7 +14,6 @@
     "check:cursor": "node scripts/check-cursor.mjs"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "cannon-es": "^0.20.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.94.0",
@@ -26,6 +25,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^16.5.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/matter-js": "^0.19.8",
     "@types/node": "^20",

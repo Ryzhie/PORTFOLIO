@@ -27,7 +27,9 @@ const CHANGE_FREQUENCY: Record<string, "weekly" | "monthly"> = {
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string) => new URL(path, siteConfig.url).toString();
   return [
-    ...routePaths.map((path) => ({
+    // `/links` is the personal card Rishi hands over at an event, not a page
+    // for a search index, so it is published but never listed here.
+    ...routePaths.filter((path) => path !== "/links").map((path) => ({
       url: url(path),
       lastModified: routeRevised(path),
       changeFrequency: CHANGE_FREQUENCY[path],

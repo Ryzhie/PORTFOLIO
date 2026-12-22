@@ -1,0 +1,56 @@
+name: gates
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Design tokens
+        run: npm run check:tokens
+      - name: Contrast
+        run: npm run check:contrast
+      - name: Build
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start server
+        run: |
+          npm start -- -p 3141 &
+          npx wait-on http://127.0.0.1:3141 --timeout 60000
+      - name: Mobile sweep
+        run: BASE=http://127.0.0.1:3141 npm run check:mobile
+      - name: Cursor sweep
+        run: BASE=http://127.0.0.1:3141 npm run check:cursor
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse CI
+        run: |
+          npm i -g @lhci/cli@0.14.x
+          lhci autorun
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
