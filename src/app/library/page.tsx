@@ -37,7 +37,7 @@ export default function LibraryPage() {
 
       <p className="mt-16 border-t border-rule pt-8 text-small text-ink-secondary">
         Reading as a habit sits with the cube, the guitar and the radio on the{" "}
-        <Link href="/hobbies" className="link-dotted text-ink">
+        <Link href="/hobbies" className="link-dotted page-link page-ink-hover tap text-ink">
           hobbies
         </Link>{" "}
         page.
