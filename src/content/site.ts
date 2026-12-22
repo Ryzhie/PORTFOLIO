@@ -102,7 +102,8 @@ export type RoutePath =
   | "/writing"
   | "/hobbies"
   | "/profile"
-  | "/about";
+  | "/about"
+  | "/links";
 
 export const routeMeta: Record<
   RoutePath,
@@ -142,6 +143,12 @@ export const routeMeta: Record<
     description:
       "What RYZHE is, the interests around it, and what is happening now.",
     priority: 0.6,
+  },
+  "/links": {
+    title: "Links",
+    description:
+      "Rishi Patel's card: email, GitHub, LinkedIn and Medium, each one tap away.",
+    priority: 0.4,
   },
 };
 
