@@ -809,6 +809,7 @@ function loadVault(vaultRoot: string): {
           "review",
           "links",
           "cover",
+          "isbn",
           "order",
         ],
         file,
@@ -860,22 +861,41 @@ function loadVault(vaultRoot: string): {
           });
         }
       }
-      let cover: { src: string; alt: string } | undefined;
+      const order = optionalOrder(data, file, errors);
+      const isbnValue = data.isbn === undefined || data.isbn === null ? undefined : optionalString(data, "isbn", file, errors);
+      let isbn: string | undefined;
+      if (isbnValue !== undefined) {
+        if (/^[0-9Xx][0-9Xx-]{8,16}$/.test(isbnValue.trim())) isbn = isbnValue.trim();
+        else errors.push(`${file}: field "isbn": "${isbnValue}" is not an ISBN (digits, hyphens, a trailing X)`);
+      }
+      let cover: { src: string; source?: string; colour?: string } | undefined;
       if (data.cover !== undefined && data.cover !== null) {
         if (!isRecord(data.cover)) {
-          errors.push(`${file}: field "cover" must be a map with src and alt`);
+          errors.push(`${file}: field "cover" must be a map with src, and optionally source and colour`);
         } else {
           for (const key of Object.keys(data.cover)) {
-            if (key !== "src" && key !== "alt") {
+            if (key !== "src" && key !== "source" && key !== "colour") {
               errors.push(`${file}: field "cover": unknown field "${key}"`);
             }
           }
           const src = requiredString(data.cover, "src", `${file} cover`, errors);
-          const alt = requiredString(data.cover, "alt", `${file} cover`, errors);
-          if (src && alt) cover = { src, alt };
+          const sourceValue = data.cover.source === undefined || data.cover.source === null ? undefined : requiredString(data.cover, "source", `${file} cover`, errors);
+          const colourValue = data.cover.colour === undefined || data.cover.colour === null ? undefined : requiredString(data.cover, "colour", `${file} cover`, errors);
+          let source: string | undefined;
+          if (sourceValue !== undefined && !sourceValue.startsWith("https://")) {
+            errors.push(`${file}: field "cover".source must be an https URL`);
+          } else {
+            source = sourceValue;
+          }
+          let colour: string | undefined;
+          if (colourValue !== undefined && !/^#[0-9A-Fa-f]{6}$/.test(colourValue)) {
+            errors.push(`${file}: field "cover".colour must be a #rrggbb hex colour`);
+          } else {
+            colour = colourValue;
+          }
+          if (src) cover = { src, ...(source ? { source } : {}), ...(colour ? { colour } : {}) };
         }
       }
-      const order = optionalOrder(data, file, errors);
       if (slug && title && author && section) {
         const book: Book = { slug, title, author, section };
         if (about !== undefined) book.about = about;
@@ -883,6 +903,7 @@ function loadVault(vaultRoot: string): {
         if (review && review.length > 0) book.review = review;
         if (links && links.length > 0) book.links = links;
         if (cover) book.cover = cover;
+        if (isbn !== undefined) book.isbn = isbn;
         libraryDrafts.push({ file, order, book });
       }
     } else if (folder === "explorations") {

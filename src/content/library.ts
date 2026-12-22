@@ -51,8 +51,15 @@ export type Book = {
   review?: string[];
   /** Anything he made about the book elsewhere: a post, a LinkedIn piece. */
   links?: BookLink[];
-  /** A photograph of the cover, if one exists. Without it the plate is type. */
-  cover?: { src: string; alt: string };
+  /**
+   * The cover, fetched from Open Library and committed to `public/library/`.
+   * Decorative: the entry's accessible name is the title, so the plate prints
+   * it with an empty alt. `source` and `colour` carry the provenance and the
+   * spine band; without a cover the spine stays typographic.
+   */
+  cover?: { src: string; source?: string; colour?: string };
+  /** The ISBN of the edition whose cover sits on the shelf. */
+  isbn?: string;
 };
 
 export const libraryPage = {
