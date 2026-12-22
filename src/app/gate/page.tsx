@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function GatePage() {
   return (
-    <div className="mx-auto max-w-page px-8 py-16 md:py-32">
+    <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
       <h1 className="display max-w-brief text-display text-ink">
         Six digits stand between you and the archive.
       </h1>

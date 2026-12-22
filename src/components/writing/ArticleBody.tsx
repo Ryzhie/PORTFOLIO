@@ -51,7 +51,7 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
             return (
               <p
                 key={i}
-                className={isLede ? "text-title text-ink" : "mt-6"}
+                className={isLede ? "lede text-title text-ink" : "mt-6"}
               >
                 {renderInline(block.text, seen)}
               </p>

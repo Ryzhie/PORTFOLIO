@@ -50,7 +50,7 @@ export default function ProfilePage() {
   const { record } = profileData;
 
   return (
-    <div className="mx-auto max-w-rail px-8 py-16 ed3-rail md:px-16 md:py-16">
+    <div className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
       <header>
         <ReflectiveCard
           name={profileData.name}

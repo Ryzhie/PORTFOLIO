@@ -68,7 +68,7 @@ export default async function WritingDetailPage({
       <ReadingProgress />
       {showSections && <ArticleSidebar sections={sections} />}
 
-      <article className="mx-auto max-w-rail px-8 py-16 md:px-8 md:py-16">
+      <article className="mx-auto max-w-rail px-4 py-16 md:px-8">
         <Link
           href="/writing"
           className="text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
@@ -81,7 +81,7 @@ export default async function WritingDetailPage({
             <WordStagger text={entry.title} />
           </h1>
 
-          <p className="mt-4 max-w-brief text-title text-ink-secondary">
+          <p className="lede mt-4 max-w-brief text-title text-ink-secondary">
             {entry.excerpt}
           </p>
 

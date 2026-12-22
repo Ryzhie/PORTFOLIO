@@ -27,7 +27,6 @@ const FACES: Face[] = [
 const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--border-strong"] as const;
 const WASH = [0.04, 0.1, 0.17] as const;
 
-const IDLE_SPEED = 0.075; // radians per second, slow enough to read as an object
 const PITCH = 0.46;
 const QUARTER = Math.PI / 2;
 
@@ -75,7 +74,6 @@ export function CubeDrawing() {
     let target: number | null = null;
     let dragging = false;
     let lastX = 0;
-    let idleFrom = 0;
     let visible = true;
     let reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
@@ -160,7 +158,11 @@ export function CubeDrawing() {
       }
     };
 
+    /* The drawing turns while someone is turning it, and then it stops: a
+       still object on a page is not a screen saver, and an idle page owes the
+       machine no frames. */
     const tick = (now: number) => {
+      frame = 0;
       const dt = Math.min(0.05, (now - previous) / 1000);
       previous = now;
 
@@ -172,11 +174,15 @@ export function CubeDrawing() {
         } else {
           yaw += Math.sign(target - yaw) * step;
         }
-      } else if (!dragging && !reduced && now - idleFrom > 2200) {
-        yaw += IDLE_SPEED * dt;
       }
 
       if (visible) draw();
+      if (target !== null || dragging) frame = requestAnimationFrame(tick);
+    };
+
+    const wake = () => {
+      if (frame) return;
+      previous = performance.now();
       frame = requestAnimationFrame(tick);
     };
 
@@ -184,22 +190,22 @@ export function CubeDrawing() {
       dragging = true;
       lastX = event.clientX;
       target = null;
-      idleFrom = performance.now();
       canvas.setPointerCapture(event.pointerId);
       canvas.style.cursor = "grabbing";
+      wake();
     };
 
     const onPointerMove = (event: PointerEvent) => {
       if (!dragging) return;
       yaw += (event.clientX - lastX) * 0.012;
       lastX = event.clientX;
-      idleFrom = performance.now();
+      wake();
     };
 
     const endDrag = (event: PointerEvent) => {
       if (!dragging) return;
       dragging = false;
-      idleFrom = performance.now();
+      draw();
       canvas.style.cursor = "grab";
       if (canvas.hasPointerCapture(event.pointerId)) {
         canvas.releasePointerCapture(event.pointerId);
@@ -209,11 +215,13 @@ export function CubeDrawing() {
     const quarterTurn = () => {
       const from = target ?? yaw;
       target = from + QUARTER;
-      idleFrom = performance.now();
       if (reduced) {
         yaw = target;
         target = null;
+        draw();
+        return;
       }
+      wake();
     };
 
     const button = buttonRef.current;
@@ -257,7 +265,6 @@ export function CubeDrawing() {
 
     resize();
     draw();
-    frame = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(frame);

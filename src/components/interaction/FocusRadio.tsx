@@ -152,7 +152,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
     let raf = 0;
     const bins = new Uint8Array(512);
     const draw = () => {
-      raf = requestAnimationFrame(draw);
+      raf = 0;
       const music = engine.current;
       if (music?.auto) {
         const want = music.position;
@@ -163,6 +163,9 @@ export function FocusRadio({ className = "" }: { className?: string }) {
       const analyser = music?.analyser;
       if (!el || !analyser || !music?.playing) {
         if (el) el.getContext("2d")?.clearRect(0, 0, el.width, el.height);
+        // A silent, untuned radio has nothing to draw. Scanning still moves the
+        // dial, so only a stopped radio parks the loop.
+        if (music?.auto) raf = requestAnimationFrame(draw);
         return;
       }
       const g = el.getContext("2d");
@@ -181,10 +184,11 @@ export function FocusRadio({ className = "" }: { className?: string }) {
         g.fillRect(i * bw, el.height - bh, Math.max(1, bw - 2), bh);
       }
       g.globalAlpha = 1;
+      raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [playing, auto]);
 
   const index = nearest(pos);
 

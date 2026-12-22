@@ -36,7 +36,7 @@ export default function NotFound() {
   const email = siteConfig.links[0];
 
   return (
-    <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-32">
+    <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
       <RyzheMark
         className="h-24 w-auto text-ink-muted"
         weight="medium"
