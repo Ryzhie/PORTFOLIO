@@ -131,6 +131,10 @@ export default function DitherPortrait({
           sizes="100vw"
           alt={alt}
           decoding="async"
+          /* The dither reads this same plate back through a client-side Image with
+             crossOrigin set, and Chrome keeps a separate cache entry per request
+             mode: without the attribute here the 413 KB plate is fetched twice. */
+          crossOrigin="anonymous"
           fetchPriority={posterPriority ? 'high' : undefined}
         />
       </picture>
