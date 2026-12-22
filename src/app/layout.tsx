@@ -11,6 +11,7 @@ import { RouteFocus } from "@/components/shell/RouteFocus";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
 import { Noise } from "@/components/shell/Noise";
 import { ShellCursor } from "@/components/shell/ShellCursor";
+import { NoContextMenu } from "@/components/shell/NoContextMenu";
 import { GradualBlur } from "@/components/shell/GradualBlur";
 import { BootSequence } from "@/components/shell/BootSequence";
 import { FocusRadio } from "@/components/interaction/FocusRadio";
@@ -128,6 +129,7 @@ export default function RootLayout({
             />
             <FocusRadio />
             <ShellCursor />
+            <NoContextMenu />
           </ExperienceSettingsProvider>
         </MotionProvider>
       </body>

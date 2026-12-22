@@ -356,6 +356,30 @@ html {
   /* A pull at the top reloads the document and a pull at the bottom bounces
      the whole page: both read as a web page rather than an app. */
   overscroll-behavior-y: none;
+  /* A long-press on a link or an image otherwise opens the browser's callout
+     (open, share, save image); the context-menu listener cannot stop that,
+     only this can. Text fields keep it below. */
+  -webkit-touch-callout: none;
+}
+
+/* Long-press and drag on imagery are the phone's route to "Save image" and
+   "Open image in new tab". Images stop being draggable, while a link over
+   them still is. */
+img,
+picture img,
+[role="img"] {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* The listeners must not take a text editor with them: inside a field or a
+   contenteditable island the menu, callout and drag stay the browser's. */
+input,
+textarea,
+select,
+[contenteditable]:not([contenteditable="false"]) {
+  -webkit-user-drag: auto;
+  -webkit-touch-callout: default;
 }
 
 /* `main` is only ever focused programmatically on a route change, so it never
@@ -469,8 +493,9 @@ summary,
 }
 
 /* iOS zooms the whole page when a field under 16px takes focus and never
-   zooms back. The size comes from the locked body step, so this is the fix
-   the platform wants rather than `maximum-scale`, which is not used. */
+   zooms back. The viewport now pins the scale at 1 (`maximumScale` /
+   `userScalable` in `siteViewport`), so this rule keeps focus from producing
+   any zoom at all and keeps the field's text at the locked body step. */
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   select,
