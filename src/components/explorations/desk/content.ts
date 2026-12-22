@@ -8,6 +8,9 @@ export interface ArtefactCopy {
   about: string;
   /** What the button does. */
   action: string;
+  /** Where the written record for this object lives, when it is not the card.
+     The card stays one line and points; the record keeps the story. */
+  record?: { href: string; label: string };
 }
 
 export const INTRO = "Four things from my desk.";
@@ -45,5 +48,9 @@ export const ARTEFACTS: ArtefactCopy[] = [
     name: "Laptop",
     about: "RYOKU, my hand-built Arch desktop, running on Hyprland.",
     action: "Open the desktop",
+    record: {
+      href: "/explorations#ryoku",
+      label: "the Arch investigation entry",
+    },
   },
 ];

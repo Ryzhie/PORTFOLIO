@@ -37,8 +37,13 @@ function StateWord({ state }: { state: ExplorationState }) {
 function WhatExists({ entry }: { entry: ExplorationEntry }) {
   const holding = entry.holding;
 
+  /* A `section` here would make every entry emit a region with the same
+     accessible name — "What exists" — and axe fails a page whose landmarks
+     repeat a role and name. It is a ledger row inside the entry's article,
+     not a region of the page, so it is a plain div and the h3 keeps its id
+     for anything that labels against it. */
   return (
-    <section aria-labelledby={`${entry.slug}-holding`} className="mt-4 md:mt-8">
+    <div className="mt-4 md:mt-8">
       <div className="flex flex-col gap-1 md:flex-row md:gap-x-8">
         <h3
           id={`${entry.slug}-holding`}
@@ -60,7 +65,7 @@ function WhatExists({ entry }: { entry: ExplorationEntry }) {
           )}
         </p>
       </div>
-    </section>
+    </div>
   );
 }
 

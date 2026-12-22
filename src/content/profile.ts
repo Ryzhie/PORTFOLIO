@@ -91,6 +91,9 @@ export const profileData = {
           {
             name: "Arch Linux",
             evidence: "Daily-driver installs, configured and repaired by hand.",
+            // The machine itself is the desk's; the investigation entry keeps
+            // the story of the breaks. The ledger carries the claim and points.
+            link: { href: "/explorations#desk", label: "The machine is on the desk" },
           },
           {
             name: "OS configuration",

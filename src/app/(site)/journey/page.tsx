@@ -26,6 +26,9 @@ const SKILLS = profileData.skills.groups.flatMap((group) =>
     name: item.name,
     evidence: item.evidence,
     level: BAND[group.level] ?? 1,
+    // An optional pointer to where the object behind the skill lives, when
+    // that place is another page (the desk, a project record).
+    link: "link" in item ? item.link : undefined,
   }))
 );
 
@@ -231,6 +234,18 @@ export default function JourneyPage() {
                   </h3>
                   <p dir="auto" className="mt-1 wrap-long text-caption text-ink-muted">
                     {skill.evidence}
+                    {skill.link ? (
+                      <>
+                        {" "}
+                        <Link
+                          href={skill.link.href}
+                          className="link-dotted page-link text-ink"
+                        >
+                          {skill.link.label}
+                        </Link>
+                        .
+                      </>
+                    ) : null}
                   </p>
                 </div>
                 <SloshGauge

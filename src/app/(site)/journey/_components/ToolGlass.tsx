@@ -5,10 +5,23 @@ import GlassIcons from "@/components/GlassIcons";
 import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
 
 const ITEMS = [
-  { icon: <TerminalSquare />, label: "Arch Linux", color: "graphite" },
+  {
+    icon: <TerminalSquare />,
+    label: "Arch Linux",
+    color: "graphite",
+    // The machine the skill names is on the desk; the parts live in the bench
+    // entry. A glyph that points is a mention with a link, which is what the
+    // filing rule asks of a secondary mention.
+    href: "/explorations#desk",
+  },
   { icon: <CodeXml />, label: "Python", color: "teal" },
-  { icon: <Cpu />, label: "Arduino", color: "purple" },
-  { icon: <CircuitBoard />, label: "Raspberry Pi", color: "indigo" },
+  { icon: <Cpu />, label: "Arduino", color: "purple", href: "/explorations#bench" },
+  {
+    icon: <CircuitBoard />,
+    label: "Raspberry Pi",
+    color: "indigo",
+    href: "/explorations#bench",
+  },
 ];
 
 export function ToolGlass() {

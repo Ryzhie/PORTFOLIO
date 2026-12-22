@@ -80,14 +80,17 @@ export default function ExplorationsPage() {
         aria-labelledby="hobbies-heading"
         className="mx-auto max-w-rail ed3-rail px-4 pt-8 pb-16 md:px-8"
       >
-        <header className="pt-8">
+        {/* A plain div: the section's own aria-labelledby already names this
+            ground, and a second <header> tag here reads as a third banner to
+            anyone auditing the page's landmarks. */}
+        <div className="pt-8">
           <h2 id="hobbies-heading" className="display sw-arrive text-mega page-ink scroll-mt-24">
             Hobbies
           </h2>
           <p className="mt-4 max-w-measure text-body text-ink-secondary">
             {emphasize(hobbiesPage.lede)}
           </p>
-        </header>
+        </div>
 
         {/* Rubik's cube — the one entry with a measurement to stand on. The
             cube itself is the desk above; this keeps the record, so the object
@@ -114,8 +117,11 @@ export default function ExplorationsPage() {
               {cube.gaugeNote}
             </p>
             <p className="mt-8 max-w-brief text-small text-ink-secondary">
-              The cube itself is on the desk above, where you can scramble it
-              and watch it solve.
+              The cube itself is on the{" "}
+              <a href="#desk" className="link-dotted page-link text-ink">
+                desk
+              </a>
+              .
             </p>
           </div>
         </section>
@@ -139,7 +145,11 @@ export default function ExplorationsPage() {
             ))}
           </div>
           <p className="mt-8 max-w-brief text-small text-ink-secondary">
-            The guitar itself is on the desk above, where you can strum it.
+            The guitar itself is on the{" "}
+            <a href="#desk" className="link-dotted page-link text-ink">
+              desk
+            </a>
+            .
           </p>
         </section>
 
