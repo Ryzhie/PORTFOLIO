@@ -1,14 +1,23 @@
+import { connection } from "next/server";
 import { siteConfig } from "@/content/site";
 
 /**
  * The card as a file.
  *
  * "Add to contacts" has to hand a phone something real, so this is a vCard
- * 3.0 built from `siteConfig` at build time — the same name, address and
- * profiles the card prints, nothing guessed and no phone number invented.
- * It reads no request and no clock, so the build renders it once and serves
- * the same file to every phone.
+ * 3.0 built from `siteConfig` — the same name, address and profiles the card
+ * prints, plus the one number he keeps off the page: the phone is written here
+ * and nowhere else, and this file is the only way to get it.
+ *
+ * The number is a literal in this server module rather than a field on
+ * `siteConfig`, because that object is imported by client components and would
+ * carry the digits into a public JavaScript bundle. `connection()` waits for
+ * the request, so the file is built per visit and no copy of the number sits
+ * in the prerendered build output.
  */
+
+/* E.164: the dialable form, no leading zero after the country code. */
+const PHONE = "+447423139442";
 
 const CRLF = "\r\n";
 
@@ -24,6 +33,7 @@ function vcard(): string {
     "N:Patel;Rishi;;;",
     "FN:Rishi Patel",
     `TITLE:${siteConfig.stage}`,
+    `TEL;TYPE=CELL;TYPE=VOICE:${PHONE}`,
     ...(mail ? [`EMAIL;TYPE=INTERNET,HOME:${mail.value}`] : []),
     `URL:${siteConfig.url}/links`,
     ...profiles.map((profile) => `URL:${profile.href}`),
@@ -37,7 +47,8 @@ function vcard(): string {
   );
 }
 
-export function GET() {
+export async function GET() {
+  await connection();
   return new Response(vcard(), {
     headers: {
       "Content-Type": "text/vcard; charset=utf-8",
