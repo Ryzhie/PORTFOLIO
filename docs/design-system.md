@@ -46,7 +46,7 @@ Two faces: **Bricolage Grotesque** (`font-display`, `font-sans`) for everything 
 
 ### Shape — one radius, no elevation
 
-`rounded-card` is 2px. There is no second radius, there are no pills, and there is no shadow or blur anywhere on the site. Surfaces are flat and separated by hairlines at `border-rule`, with `border-rule-strong` where a plate edge has to read as an edge. Depth is not one of the materials this site has.
+`rounded-card` is 10px, drawn as a squircle with `corner-shape: squircle` (a plain circular radius where the browser does not support it). There is no second radius, there are no pills, and there is no shadow or blur anywhere on the site. Surfaces are flat and separated by hairlines at `border-rule`, with `border-rule-strong` where a plate edge has to read as an edge. Depth is not one of the materials this site has.
 
 ### Colour — nine neutrals, one accent, one data colour
 

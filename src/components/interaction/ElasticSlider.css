@@ -118,7 +118,7 @@
 
 /* A drawn ring rather than the global outline: Chrome rounds an outline into
    a stadium on a box this short, which is the one shape this site does not
-   own. The shadow follows the 2px radius exactly. */
+   own. The shadow follows the card radius exactly. */
 .es:focus-visible {
   outline: none;
   border-radius: var(--radius-card);
