@@ -7,6 +7,7 @@ import "@/components/interaction/ElasticSlider.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MotionProvider } from "@/components/MotionProvider";
+import { RouteFocus } from "@/components/shell/RouteFocus";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
 import { Noise } from "@/components/shell/Noise";
 import { ShellCursor } from "@/components/shell/ShellCursor";
@@ -61,6 +62,7 @@ export default function RootLayout({
             >
               Skip to main content
             </a>
+            <RouteFocus />
             <SiteHeader />
             <main id="main-content" className="flex-1">
               {children}

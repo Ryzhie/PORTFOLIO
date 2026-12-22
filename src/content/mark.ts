@@ -41,3 +41,16 @@ export const markWeights = {
   /** Under 120px wide the stroke has to reach a device pixel or the mark fogs. */
   display: 12,
 } as const;
+
+/**
+ * The layered wordmark: the name set in type, the mark written behind it. The
+ * offset is a share of the word's own size rather than a fixed distance, so the
+ * doubling scales — at the header's 20px it is -2px/-2.5px, at the hero's 120px
+ * it is -12px/-15px — and always reads as a misregistered print, not a blur.
+ * The strengths differ because a 1.3:1 step off the canvas is texture: the mark
+ * only reads as handwriting at about 18%, and the hero has room to carry more.
+ */
+export const ghostMark = {
+  offsetEm: { x: 0.24, y: 0.19 },
+  opacity: { header: 0.18, hero: 0.26 },
+} as const;

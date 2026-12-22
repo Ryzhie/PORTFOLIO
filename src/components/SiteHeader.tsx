@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { siteConfig } from "@/content/site";
-import { RyzheMark } from "./RyzheMark";
+import { ghostMark } from "@/content/mark";
+import { LayeredWord } from "./LayeredWord";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
 import { SquishSwitch } from "./interaction/SquishSwitch";
 import { SoundToggle } from "./interaction/SoundToggle";
@@ -20,6 +21,7 @@ export function SiteHeader() {
   const { theme, setTheme } = useExperienceSettings();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -31,6 +33,17 @@ export function SiteHeader() {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const isActive = (href: string) => pathname.startsWith(href);
 
@@ -44,9 +57,12 @@ export function SiteHeader() {
             data-cursor-target=""
             className="group flex items-center gap-2"
           >
-            <span className="font-display text-title font-medium text-ink">
-              <RyzheMark className="h-8 w-auto text-ink" />
-            </span>
+            <LayeredWord
+              className="font-display text-title font-medium text-ink"
+              opacity={ghostMark.opacity.header}
+            >
+              RYZHE
+            </LayeredWord>
             <span
               aria-hidden="true"
               className="text-caption text-ink-muted transition-colors group-hover:text-ink"
@@ -73,14 +89,16 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2 py-1">
               <span className="text-ink-muted" aria-hidden="true">
                 {theme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
               </span>
+              {/* A switch keeps one name for its whole life; the checked state
+                  is what changes, so the icon can flip without renaming it. */}
               <SquishSwitch
                 checked={theme === "paper"}
                 onChange={(paper) => setTheme(paper ? "paper" : "dark")}
-                label={`${theme === "dark" ? "Dark" : "Paper"} theme — switch to ${theme === "dark" ? "paper" : "dark"}`}
+                label="Paper theme"
               />
             </span>
             <SoundToggle />
@@ -96,11 +114,13 @@ export function SiteHeader() {
               </BorderGlow>
             </Magnet>
             <button
+              ref={menuButton}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
-              aria-label="Menu"
-              className="text-ink md:hidden"
+              aria-controls="site-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="p-1 text-ink md:hidden"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -109,6 +129,7 @@ export function SiteHeader() {
 
         {open && (
           <nav
+            id="site-menu"
             className="shell-header__menu pb-4 pt-2 md:hidden"
             aria-label="Mobile"
           >
@@ -117,6 +138,7 @@ export function SiteHeader() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
                     className={`block py-2 text-small ${pathname === item.href ? "text-ink" : "text-ink-muted"}`}
                   >
                     {item.label}

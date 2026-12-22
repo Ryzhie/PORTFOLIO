@@ -115,7 +115,18 @@
 * { border-color: var(--border-rule); }
 
 /* clip, not hidden: nothing scrolls sideways and sticky stays sticky */
-html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; overflow-x: clip; }
+/* The header is sticky and 64px tall: anchored and focused targets stop below
+   it instead of landing underneath it (WCAG 2.4.11). */
+html {
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  scroll-padding-top: 5rem;
+}
+
+/* `main` is only ever focused programmatically on a route change, so it never
+   needs a ring; the page change itself is the visible cue. */
+#main-content:focus { outline: none; }
 
 body {
   overflow-x: clip;
@@ -210,6 +221,10 @@ body {
     );
   }
 }
+
+/* The evidence tooltip is only visible on hover or focus, but it still occupies
+   layout: cap it against the viewport so a narrow screen keeps its reflow. */
+.evidence-bubble { width: min(16rem, calc(100vw - 6rem)); }
 
 /* Registration marks on a plate. */
 .plate-mark {

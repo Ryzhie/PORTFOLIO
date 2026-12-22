@@ -98,7 +98,7 @@ function EmptyArchive() {
       {email && (
         <a
           href={email.href}
-          className="mt-4 inline-block text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          className="mt-4 inline-block break-words text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
         >
           {email.value}
         </a>

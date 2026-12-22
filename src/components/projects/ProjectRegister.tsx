@@ -28,7 +28,7 @@ function StatusFilter({
             <li key={status}>
               <a
                 href={filterHref(status)}
-                aria-current={isActive ? "true" : undefined}
+                aria-current={isActive ? "page" : undefined}
                 className={`inline-flex items-baseline gap-2 border-b pb-1 font-mono text-caption uppercase tracking-wide transition-colors ${ isActive ? "border-accent text-accent" : "border-transparent text-ink-muted hover:text-ink" }`}
               >
                 {status}
@@ -73,7 +73,7 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
           </span>
           <span className="hidden shrink-0 text-right md:block">
             <span className="flex justify-end">
-              <StatusLevel status={entry.status} />
+              <StatusLevel status={entry.status} align="end" />
             </span>
             <span className="mt-2 block font-mono text-caption tracking-wide text-ink-muted">
               {entry.category}

@@ -1,4 +1,7 @@
+import type { CSSProperties } from "react";
 import { markStrokes, markViewBox, markWeights } from "@/content/mark";
+
+export type MarkWeight = keyof typeof markWeights;
 
 /**
  * The site's mark, drawn inline so it takes `currentColor` from whatever holds
@@ -12,15 +15,18 @@ export function RyzheMark({
   className,
   weight = "display",
   title,
+  style,
 }: {
   className?: string;
-  weight?: keyof typeof markWeights;
+  weight?: MarkWeight;
   title?: string;
+  style?: CSSProperties;
 }) {
   return (
     <svg
       viewBox={markViewBox}
       className={className}
+      style={style}
       fill="none"
       stroke="currentColor"
       strokeWidth={markWeights[weight]}

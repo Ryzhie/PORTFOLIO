@@ -5,6 +5,8 @@ import { DecryptedText } from "@/components/bits/DecryptedText";
 import { metadataFor, siteConfig } from "@/content/site";
 import VariableProximity from "@/components/home/VariableProximity";
 import { StickerPeel } from "@/components/home/StickerPeel";
+import { LayeredWord } from "@/components/LayeredWord";
+import { ghostMark } from "@/content/mark";
 import { Findings } from "@/components/home/Findings";
 import { Measured } from "@/components/home/Measured";
 import { Contents } from "@/components/home/Contents";
@@ -63,7 +65,15 @@ export default function HomePage() {
         </div>
 
         <div className="mx-auto flex min-h-svh max-w-page flex-col justify-center px-4 pb-32 pt-32 md:px-8">
-          <h1 className="display text-mega text-ink">RYZHE</h1>
+          {/* The ghost is twice the wordmark's line height and sits along the Z's
+              diagonal, so the heading carries the space its ink needs instead of
+              the mark being cut short: 1em keeps the copy below clear at every
+              clamp size (measured, not guessed). */}
+          <h1 className="display text-mega text-ink" style={{ marginBottom: "1em" }}>
+            <LayeredWord opacity={ghostMark.opacity.hero} weight="drawn">
+              RYZHE
+            </LayeredWord>
+          </h1>
 
           <p className="mt-4 max-w-measure text-body">
             <VariableProximity
