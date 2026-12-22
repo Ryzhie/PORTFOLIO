@@ -2,10 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { rootMetadata, siteViewport } from "@/content/site";
 import "./globals.css";
+import "@/components/shell/shell.css";
+import "@/components/interaction/ElasticSlider.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MotionProvider } from "@/components/MotionProvider";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
+import { Noise } from "@/components/shell/Noise";
+import { TargetCursor } from "@/components/shell/TargetCursor";
+import { GradualBlur } from "@/components/shell/GradualBlur";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -45,7 +50,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased flex flex-col">
-        <div className="grain-overlay" aria-hidden="true" />
+        <Noise />
 
         <MotionProvider>
           <ExperienceSettingsProvider>
@@ -60,6 +65,8 @@ export default function RootLayout({
               {children}
             </main>
             <SiteFooter />
+            <GradualBlur />
+            <TargetCursor />
           </ExperienceSettingsProvider>
         </MotionProvider>
       </body>

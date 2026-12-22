@@ -8,6 +8,9 @@ import { siteConfig } from "@/content/site";
 import { useExperienceSettings } from "./ExperienceSettingsProvider";
 import { SquishSwitch } from "./interaction/SquishSwitch";
 import { SoundToggle } from "./interaction/SoundToggle";
+import { GlassSurface } from "./shell/GlassSurface";
+import { Magnet } from "./shell/Magnet";
+import { BorderGlow } from "./shell/BorderGlow";
 
 const NAV_ITEMS = siteConfig.nav;
 
@@ -31,85 +34,94 @@ export function SiteHeader() {
   const isActive = (href: string) => pathname.startsWith(href);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-colors duration-300 ${ scrolled ? "border-b border-rule bg-canvas" : "border-b border-transparent" }`}
-    >
-      <div className="mx-auto flex h-16 max-w-page items-center justify-between px-4 md:px-8">
-        <Link href="/" className="group flex items-baseline gap-2">
-          <span className="font-display text-title font-medium text-ink">
-            RYZHE
-          </span>
-          <span className="text-caption text-ink-muted transition-colors group-hover:text-ink">
-            /rise/
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={`relative text-small transition-colors ${ isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink" }`}
-            >
-              {item.label}
-              <span
-                aria-hidden="true"
-                className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${ isActive(item.href) ? "scale-x-100" : "scale-x-0" }`}
-              />
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-4">
-          <span className="flex items-center gap-2">
-            <span className="text-ink-muted" aria-hidden="true">
-              {theme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
+    <header className="shell-header">
+      <GlassSurface className="shell-header__plate" settled={scrolled}>
+        <div className="shell-header__bar">
+          <Link
+            href="/"
+            data-cursor-target=""
+            className="group flex items-baseline gap-2"
+          >
+            <span className="font-display text-title font-medium text-ink">
+              RYZHE
             </span>
-            <SquishSwitch
-              checked={theme === "paper"}
-              onChange={(paper) => setTheme(paper ? "paper" : "dark")}
-              label={`${theme === "dark" ? "Dark" : "Paper"} theme — switch to ${theme === "dark" ? "paper" : "dark"}`}
-            />
-          </span>
-          <SoundToggle />
-          <a
-            href={`mailto:${siteConfig.links[0].value}`}
-            className="hidden border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink sm:inline"
-          >
-            Write to me
-          </a>
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-label="Menu"
-            className="text-ink md:hidden"
-          >
-            {open ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-      </div>
+            <span className="text-caption text-ink-muted transition-colors group-hover:text-ink">
+              /rise/
+            </span>
+          </Link>
 
-      {open && (
-        <nav
-          className="border-t border-rule bg-canvas px-4 py-2 md:hidden"
-          aria-label="Mobile"
-        >
-          <ul className="flex flex-col">
-            {siteConfig.allPages.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={`block py-2 text-small ${ pathname === item.href ? "text-ink" : "text-ink-muted" }`}
-                >
-                  {item.label}
-                </Link>
-              </li>
+          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={`relative text-small transition-colors ${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+              >
+                {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
+                />
+              </Link>
             ))}
-          </ul>
-        </nav>
-      )}
+          </nav>
+
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-2">
+              <span className="text-ink-muted" aria-hidden="true">
+                {theme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
+              </span>
+              <SquishSwitch
+                checked={theme === "paper"}
+                onChange={(paper) => setTheme(paper ? "paper" : "dark")}
+                label={`${theme === "dark" ? "Dark" : "Paper"} theme — switch to ${theme === "dark" ? "paper" : "dark"}`}
+              />
+            </span>
+            <SoundToggle />
+            <Magnet className="shell-action">
+              <BorderGlow>
+                <a
+                  href={`mailto:${siteConfig.links[0].value}`}
+                  data-cursor-target=""
+                  className="border border-rule px-2 py-1 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+                >
+                  Write to me
+                </a>
+              </BorderGlow>
+            </Magnet>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-label="Menu"
+              className="text-ink md:hidden"
+            >
+              {open ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+        </div>
+
+        {open && (
+          <nav
+            className="border-t border-rule px-4 pb-4 pt-2 md:hidden"
+            aria-label="Mobile"
+          >
+            <ul className="flex flex-col">
+              {siteConfig.allPages.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={`block py-2 text-small ${pathname === item.href ? "text-ink" : "text-ink-muted"}`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </GlassSurface>
     </header>
   );
 }

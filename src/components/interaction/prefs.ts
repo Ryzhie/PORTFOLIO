@@ -7,11 +7,13 @@ export type Prefs = {
   sound: boolean;
   /** Has that first interaction happened? Drives whether the toggle is shown. */
   decided: boolean;
+  /** Level, 0–100, in tenths. `sound` is still what enables the engine. */
+  volume: number;
   /** Hard kill switch: no sound, no sparks, no page turn, no press response. */
   calm: boolean;
 };
 
-export const DEFAULT_PREFS: Prefs = { sound: false, decided: false, calm: false };
+export const DEFAULT_PREFS: Prefs = { sound: false, decided: false, volume: 100, calm: false };
 
 const KEY = "ryzhe:interaction";
 
@@ -42,6 +44,10 @@ export function hydratePrefs() {
       prefs = {
         sound: typeof parsed.sound === "boolean" ? parsed.sound : DEFAULT_PREFS.sound,
         decided: parsed.decided === true,
+        volume:
+          typeof parsed.volume === "number" && parsed.volume >= 0 && parsed.volume <= 100
+            ? parsed.volume
+            : DEFAULT_PREFS.volume,
         calm: parsed.calm === true,
       };
     }

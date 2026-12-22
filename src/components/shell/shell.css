@@ -1,0 +1,384 @@
+/* ── shell layer ─────────────────────────────────────────────
+   The four things that wrap every route: the glass header, the page
+   grain, the cursor brackets and the bottom edge fade.
+
+   Every rule is additive and keyed on a data attribute this layer owns,
+   so with the components unmounted the page renders exactly as the
+   integration left it. Tokens only: no literal colour, no literal size,
+   no radius but --radius-card. */
+
+/* ── GlassSurface ─────────────────────────────────────────────
+   Four stacked siblings, not nested: an element with backdrop-filter
+   becomes a backdrop root for its children, so the frost and the
+   refracted rim have to sample the page from the same level. */
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.glass-frost,
+.glass-bend,
+.glass-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The tint is the page colour, so the bar stays legible over the dark dither
+   hero in the paper theme, and it is deeper in the dark theme, where the page
+   behind it is already the same value. The blur is what makes it glass. */
+.glass {
+  --glass-mix: 88%;
+  --glass-rim: 30px;
+}
+
+.glass[data-settled] {
+  --glass-mix: 94%;
+}
+
+[data-theme="dark"] .glass {
+  --glass-mix: 74%;
+}
+
+[data-theme="dark"] .glass[data-settled] {
+  --glass-mix: 84%;
+}
+
+.glass-frost {
+  background-color: color-mix(
+    in oklab,
+    var(--bg-canvas) var(--glass-tint, var(--glass-mix)),
+    transparent
+  );
+  transition: background-color 320ms var(--ease-out);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(135%);
+  backdrop-filter: blur(var(--glass-blur, 14px)) saturate(135%);
+  /* The rim is left to the displacement layer below. */
+  -webkit-mask-image: linear-gradient(to top, transparent 0, transparent 14px, black 30px);
+  mask-image: linear-gradient(to top, transparent 0, transparent 14px, black 30px);
+}
+
+/* The machined rim: the page is displaced as it passes the bottom edge,
+   which is the only place a lens of this thickness bends anything. It has to
+   be painted before the tint, because a backdrop-filter samples what is
+   already behind the element — a rim on top of an opaque tint would displace
+   a flat colour and show nothing. */
+.glass-bend {
+  top: auto;
+  height: var(--glass-rim, 30px);
+  -webkit-backdrop-filter: url(#ryzhe-glass-bend) saturate(120%);
+  backdrop-filter: url(#ryzhe-glass-bend) saturate(120%);
+  -webkit-mask-image: linear-gradient(to top, black 0%, black 45%, transparent 100%);
+  mask-image: linear-gradient(to top, black 0%, black 45%, transparent 100%);
+}
+
+.glass-edge {
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, var(--text-ink) 13%, transparent),
+    inset 0 -1px 0 0 color-mix(in oklab, var(--bg-canvas) 55%, transparent);
+}
+
+.glass-body {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Frosted, but opaque: without a backdrop to blur, translucency is a
+   legibility bug rather than a material. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-frost {
+    background-color: var(--bg-canvas);
+  }
+  .glass-bend {
+    display: none;
+  }
+}
+
+/* ── Noise ────────────────────────────────────────────────────
+   One static frame. The library's rAF loop at 24fps repaints the whole
+   viewport forever; at fps 0 its own output is a still, so there is
+   nothing to schedule. */
+
+.noise {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--noise-opacity, 0.06);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: calc(180px * var(--noise-size, 1)) calc(180px * var(--noise-size, 1));
+  filter: contrast(var(--noise-contrast, 0.5));
+}
+
+/* ── TargetCursor ─────────────────────────────────────────────
+   Brackets only. Tracking is a transform written straight to the layer
+   on pointermove; the free spin is a compositor transform, so there is
+   no animation frame running while the pointer is still. */
+
+.tc {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.tc[data-on] {
+  opacity: 1;
+}
+
+.tc-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transition:
+    transform 220ms var(--ease-out),
+    width 220ms var(--ease-out),
+    height 220ms var(--ease-out);
+  will-change: transform;
+}
+
+.tc[data-locked] .tc-frame {
+  transition:
+    transform 160ms var(--ease-out),
+    width 160ms var(--ease-out),
+    height 160ms var(--ease-out);
+}
+
+.tc-rotor {
+  position: absolute;
+  inset: 0;
+  animation: tc-spin var(--tc-spin, 3000ms) linear infinite;
+  will-change: transform;
+}
+
+.tc[data-locked] .tc-rotor {
+  animation: none;
+  transform: rotate(0deg);
+}
+
+@keyframes tc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.tc-corner {
+  position: absolute;
+  width: var(--tc-arm, 9px);
+  height: var(--tc-arm, 9px);
+  border: 0 solid color-mix(in oklab, var(--text-ink) 90%, transparent);
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.tc-corner:nth-child(1) { top: 0; left: 0; }
+.tc-corner:nth-child(2) { top: 0; right: 0; transform: rotate(90deg); }
+.tc-corner:nth-child(3) { bottom: 0; right: 0; transform: rotate(180deg); }
+.tc-corner:nth-child(4) { bottom: 0; left: 0; transform: rotate(270deg); }
+
+html[data-cursor="hidden"],
+html[data-cursor="hidden"] * {
+  cursor: none !important;
+}
+
+/* ── GradualBlur ──────────────────────────────────────────────
+   Three layers, the last of which is the page colour: content does not
+   soften into a blur, it dissolves into the ground. */
+
+.gb {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.gb[data-off] {
+  opacity: 0;
+}
+
+.gb-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.gb-layer[data-depth="1"] {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
+}
+
+.gb-layer[data-depth="2"] {
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
+}
+
+.gb-layer[data-depth="3"] {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in oklab, var(--bg-canvas) 35%, transparent) 55%,
+    var(--bg-canvas) 100%
+  );
+}
+
+/* ── Magnet ───────────────────────────────────────────────────
+   A small pull, not a wobble: the offset is capped at 8px and the
+   transition does the smoothing, so no frame loop is needed. */
+
+.magnet {
+  display: inline-block;
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magnet {
+    transition: none;
+  }
+}
+
+/* ── BorderGlow ───────────────────────────────────────────────
+   The ring is a conic gradient masked to the 1px edge. It sweeps once
+   on mount and then follows the pointer; it never loops. */
+
+@property --bgw-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.bgw {
+  position: relative;
+  display: inline-flex;
+  border-radius: var(--radius-card);
+}
+
+.bgw-ring {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--bgw-angle, 0deg),
+    transparent 0deg,
+    transparent 250deg,
+    color-mix(in oklab, var(--color-signal) 80%, transparent) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.bgw[data-glow] .bgw-ring {
+  opacity: 1;
+}
+
+.bgw[data-sweep] .bgw-ring {
+  animation: bgw-sweep 1150ms var(--ease-out) 1 both;
+}
+
+@keyframes bgw-sweep {
+  0% {
+    --bgw-angle: 0deg;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    --bgw-angle: 330deg;
+    opacity: 1;
+  }
+  100% {
+    --bgw-angle: 360deg;
+    opacity: 0;
+  }
+}
+
+/* ── header plate ─────────────────────────────────────────────
+   The glass has corners only where the plate ends, so the bar is inset
+   from the viewport edge: a machined pane, not a wall. */
+
+.shell-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 8px 8px 0;
+}
+
+.shell-header__plate {
+  margin-inline: auto;
+  max-width: var(--container-page);
+}
+
+.shell-header__bar {
+  display: flex;
+  height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 8px;
+}
+
+@media (min-width: 768px) {
+  .shell-header__bar {
+    padding-inline: 16px;
+  }
+}
+
+.shell-header__menu {
+  border-top: 1px solid var(--border-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-rotor,
+  .bgw[data-sweep] .bgw-ring {
+    animation: none;
+  }
+  .tc-frame,
+  .gb,
+  .bgw-ring,
+  .glass-frost {
+    transition: none;
+  }
+}
+
+/* The header's primary action is the only one that pulls, and it is not
+   worth a row on a phone. */
+.shell-action {
+  display: inline-block;
+}
+
+@media (max-width: 639px) {
+  .shell-action {
+    display: none;
+  }
+}

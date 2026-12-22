@@ -118,17 +118,7 @@ body {
 }
 
 /* ── structural utilities kept across routes ────────────────────────────── */
-.grain-overlay {
-  position: fixed; inset: -50%; width: 200%; height: 200%;
-  pointer-events: none; z-index: 60; opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grainShift 0.8s steps(3) infinite;
-}
-@keyframes grainShift {
-  0% { transform: translate(0, 0); }
-  50% { transform: translate(-1%, 1%); }
-  100% { transform: translate(1%, -1%); }
-}
+/* Page grain is now the shell Noise layer (src/components/shell). */
 
 .ed3-rail { border-left: 1px solid var(--border-rule); border-right: 1px solid var(--border-rule); }
 .ed3-hr { height: 1px; background: var(--border-rule); border: 0; }
@@ -227,7 +217,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .grain-overlay { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
