@@ -113,11 +113,17 @@ export default function HomePage() {
             />
           </p>
 
-          <p className="mt-8 max-w-measure text-small text-ink-secondary md:mt-4">
+          <p
+            data-stage="secondary"
+            className="mt-8 max-w-measure text-small text-ink-secondary md:mt-4"
+          >
             {homeModule.who}
           </p>
 
-          <p className="mt-16 text-caption text-ink-muted md:mt-8">
+          <p
+            data-stage="secondary"
+            className="mt-16 text-caption text-ink-muted md:mt-8"
+          >
             <DecryptedText text={homeModule.hint} />
           </p>
         </div>
