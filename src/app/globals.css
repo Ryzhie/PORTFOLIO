@@ -632,31 +632,120 @@ p, li, figcaption { text-wrap: pretty; }
   --dur-hover: 180ms;
   --dur-state: 180ms;
   --dur-enter: 420ms;
-  --dur-plate: 560ms;
   --dur-route: 300ms;
+  /* The boot: the mark draws from 40ms for 140ms a stroke, the hairline opens
+     at 260ms, and the field parts from 320ms for 260ms. The node is hidden at
+     600ms — its own duration is bounded because a slow stylesheet starts it
+     late, and a boot that outlives its welcome is worse than none. */
+  --dur-boot: 600ms;
+  --dur-boot-draw: 140ms;
+  --boot-mark-delay: 40ms;
+  --dur-boot-line: 240ms;
+  --boot-line-delay: 260ms;
+  --dur-boot-part: 260ms;
+  --boot-part-delay: 320ms;
 }
 
-/* ── the plate curtain ──────────────────────────────────────────────────────
-   One gesture, once per document: the printed sheet lifts off the page and the
-   document is simply there underneath. No per-section entrances — a section
-   that announces itself is a section that reads as a card. Pure CSS, so it
-   runs before hydration, fails open (the last frame is nothing at all), and
-   costs no frames once it is gone. */
-.plate-curtain {
+/* ── the boot ───────────────────────────────────────────────────────────────
+   The document powers on instead of appearing. A field of the canvas colour is
+   already in the HTML, so the first paint is this field rather than a blank
+   frame; one hairline of the identity accent draws outward from the centre
+   line; the field then parts along that line and the page is there, having
+   painted underneath the whole time. No per-section entrances — a section that
+   announces itself is a section that reads as a card.
+
+   Pure CSS: it starts on the first paint, before hydration, and finishes
+   without a script. It fails open twice over — the last frame is nothing at
+   all, and the component unmounts the node if the animation never ends. Both
+   moving parts are transforms on opaque rectangles, so the sequence is two
+   composited layers and no per-frame paint. Once per session: the head script
+   marks the visit, and `[data-boot="skip"]` means the field is never drawn on
+   a reload; reduced motion has no field at all, since it carries no
+   information the page does not. */
+.boot {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 95;
   pointer-events: none;
-  background: var(--bg-canvas);
-  border-bottom: 1px solid var(--border-strong);
-  transform: translateY(0);
-  animation: plate-lift var(--dur-plate) var(--ease-ink) 40ms both;
+  animation: boot-hide 1ms linear var(--dur-boot) both;
 }
-@keyframes plate-lift {
-  to { transform: translateY(-101%); }
+.boot__field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--bg-canvas);
+}
+/* The seam sits below the mark rather than through it: the drawing keeps its
+   shape while it holds, and what opens is a horizon, not a crosshair. */
+.boot__field--top {
+  top: 0;
+  height: 66%;
+  animation: boot-part-up var(--dur-boot-part) var(--ease-ink) var(--boot-part-delay) both;
+}
+.boot__field--bottom {
+  bottom: 0;
+  height: 34%;
+  animation: boot-part-down var(--dur-boot-part) var(--ease-ink) var(--boot-part-delay) both;
+}
+/* The line is the seam: it sits on the boundary the two halves share, so when
+   they part they part along it. */
+.boot__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66%;
+  height: 1px;
+  background: var(--color-signal);
+  transform: scaleX(0);
+  animation: boot-line var(--dur-boot-line) var(--ease-rule) var(--boot-line-delay) both;
+}
+@keyframes boot-line {
+  0% { transform: scaleX(0); opacity: 1; }
+  72% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+/* The mark is the site's own, at a size where its hairline still reads. It
+   arrives stroke by stroke, holds for an instant, then gives the field to the
+   page — the drawing is the one thing on the boot that the page keeps. */
+.boot__mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 128px;
+  width: auto;
+  color: var(--text-ink);
+  transform: translate(-50%, -50%);
+  animation: boot-mark-out 140ms linear 280ms both;
+}
+.boot__mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: boot-draw var(--dur-boot-draw) var(--ease-rule) var(--boot-mark-delay) both;
+}
+.boot__mark path:nth-child(2) { animation-delay: calc(var(--boot-mark-delay) + 45ms); }
+.boot__mark path:nth-child(3) { animation-delay: calc(var(--boot-mark-delay) + 90ms); }
+@keyframes boot-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes boot-mark-out {
+  to { opacity: 0; }
+}
+@keyframes boot-part-up {
+  to { transform: translateY(-100%); }
+}
+@keyframes boot-part-down {
+  to { transform: translateY(100%); }
+}
+@keyframes boot-hide {
+  to { visibility: hidden; }
+}
+[data-boot="skip"] .boot {
+  display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .plate-curtain { display: none; }
+  /* The field says nothing the page does not; without travel it is only a
+     half-second of blank where the page should be. */
+  .boot { display: none; }
 }
 
 /* Press feedback: every pressable answers, nothing scales from zero. */

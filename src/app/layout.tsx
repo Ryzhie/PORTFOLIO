@@ -11,6 +11,7 @@ import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvi
 import { Noise } from "@/components/shell/Noise";
 import { ShellCursor } from "@/components/shell/ShellCursor";
 import { GradualBlur } from "@/components/shell/GradualBlur";
+import { BootSequence } from "@/components/shell/BootSequence";
 import { FocusRadio } from "@/components/interaction/FocusRadio";
 
 export const metadata: Metadata = rootMetadata;
@@ -20,8 +21,12 @@ export const viewport: Viewport = siteViewport;
  * The theme has to be on `<html>` before the first paint, or a visitor who
  * chose paper gets a dark flash on every navigation. React effects run too
  * late for that, so this runs synchronously in the head.
+ *
+ * It also spends the boot: the field is in the HTML, so the decision to draw it
+ * has to be made before the body is parsed, and a visit that has already seen
+ * one gets `data-boot="skip"` — the page paints straight through.
  */
-const themeBoot = `(function(){try{var t=localStorage.getItem("ryzhe:theme");if(t!=="paper"&&t!=="dark")t="dark";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t==="paper"?"light":"dark";var c=t==="paper"?"${themeColorByTheme.paper}":"${themeColorByTheme.dark}";var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.setAttribute("name","theme-color");document.head.appendChild(m);}m.setAttribute("content",c);}catch(e){}})();`;
+const themeBoot = `(function(){try{var t=localStorage.getItem("ryzhe:theme");if(t!=="paper"&&t!=="dark")t="dark";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t==="paper"?"light":"dark";var c=t==="paper"?"${themeColorByTheme.paper}":"${themeColorByTheme.dark}";var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.setAttribute("name","theme-color");document.head.appendChild(m);}m.setAttribute("content",c);}catch(e){}})();(function(){try{if(sessionStorage.getItem("ryzhe:boot")==="1")document.documentElement.setAttribute("data-boot","skip");}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -32,6 +37,17 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+        {/* The ground, before the stylesheet: until the CSS arrives the browser
+            paints its own white, which is the blank frame a visitor reads as a
+            dead page. Two declarations in the head make the first paint the
+            colour the page is anyway, and the boot then starts on solid ground.
+            The values are the same ones the theme script writes into
+            `theme-color`, so there is no second copy of the palette here. */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `html{background-color:${themeColorByTheme.dark}}[data-theme="paper"]{background-color:${themeColorByTheme.paper}}`,
+          }}
+        />
         {/* The display face carries the wordmark, the h1 and every heading, so
             it starts with the document. The mono face is caption chrome: the
             browser fetches it from the @font-face rule when it is first used,
@@ -45,7 +61,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased flex flex-col">
-        <div className="plate-curtain" aria-hidden="true" />
+        <BootSequence />
         {/* One still frame of grain over a slight grey wash: `fps: 0` means the
             library's rAF loop is never scheduled, and the wash is `--text-muted`
             at a few percent, so it lifts near-black and deepens paper in each
