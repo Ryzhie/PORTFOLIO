@@ -48,7 +48,7 @@ export default function RootLayout({
             __html: `html{background-color:${themeColorByTheme.dark}}[data-theme="paper"]{background-color:${themeColorByTheme.paper}}`,
           }}
         />
-        {/* The display face (Archivo) carries the wordmark, the h1 and
+        {/* The display face (Anybody) carries the wordmark, the h1 and
             every heading; Bricolage carries the body copy. Both are on the
             critical path, so both start with the document and neither swaps
             late. The mono face is caption chrome: the browser fetches it from
@@ -56,7 +56,7 @@ export default function RootLayout({
             critical path. */}
         <link
           rel="preload"
-          href="/fonts/archivo-latin.woff2"
+          href="/fonts/anybody-latin.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
