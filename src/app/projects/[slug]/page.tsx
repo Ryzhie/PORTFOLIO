@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getProjectBySlug, projects } from "@/content/projects";
 import { projectMetadata } from "@/content/site";
 import { CrosshairFrame } from "@/components/bits/CrosshairFrame";

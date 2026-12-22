@@ -30,25 +30,24 @@ export function AccordionRow({
           setOpen((v) => !v);
         }}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 py-3.5 text-left transition-colors hover:bg-surface-hover/50 px-2"
+        className="flex w-full items-center gap-4 px-2 py-4 text-left transition-colors hover:bg-hover"
       >
         <span
-          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-rule bg-surface text-ink-muted transition-transform duration-200 ${
-            open ? "rotate-90 text-accent border-accent/50" : "group-hover:text-ink"
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-card border border-rule text-ink-muted transition-transform duration-200 ${
+            open ? "rotate-90 border-accent text-accent" : "group-hover:text-ink"
           }`}
         >
           <ChevronRight className="h-3 w-3" />
         </span>
 
-        <span className="font-medium text-sm text-ink shrink-0">{title}</span>
-        {subtitle && (
-          <span className="hidden sm:inline text-xs text-ink-muted truncate">
-            {subtitle}
-          </span>
-        )}
-        <span className="dotted-leader" aria-hidden="true" />
+        <span className="flex min-w-0 flex-1 flex-col gap-1 text-left sm:flex-row sm:items-baseline sm:gap-4">
+          <span className="truncate text-small font-medium text-ink">{title}</span>
+          {subtitle && (
+            <span className="truncate text-small text-ink-muted">{subtitle}</span>
+          )}
+        </span>
         {meta && (
-          <span className="font-mono text-[11px] text-ink-muted shrink-0 tabular-nums">
+          <span className="shrink-0 text-caption text-ink-muted tabular-nums">
             {meta}
           </span>
         )}
@@ -63,7 +62,7 @@ export function AccordionRow({
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="ml-4 border-l border-rule pl-6 pb-4 pt-1 pr-2 text-sm leading-relaxed text-ink-secondary">
+            <div className="ml-4 border-l border-rule pr-2 pb-4 pl-8 pt-1 text-small text-ink-secondary">
               {children}
             </div>
           </motion.div>

@@ -5,8 +5,7 @@ import { ArrowUp, Pause, Play, Radio } from "lucide-react";
 import { useExperienceSettings } from "../ExperienceSettingsProvider";
 
 /**
- * Floating bottom-center glass pill inspired by matthewtrent.me's Radio bar.
- * Generates a gentle, subtle Web Audio ambient focus tone (zero external audio files).
+ * Ambient focus hum, generated with Web Audio (no asset, no download).
  */
 export function FloatingAmbientBar() {
   const { playTick, theme, toggleTheme } = useExperienceSettings();
@@ -97,17 +96,17 @@ export function FloatingAmbientBar() {
 
   return (
     <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2">
-      <div className="glass-pill flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs">
+      <div className="flex items-center gap-2 rounded-card border border-rule bg-surface-elevated px-2 py-1 text-small">
         <button
           type="button"
           onClick={toggleAmbient}
-          className="inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-ink transition-colors hover:bg-surface-hover/70"
+          className="inline-flex items-center gap-2 rounded-card px-2 py-1 text-ink transition-colors hover:bg-hover"
           aria-pressed={playing}
           aria-label={playing ? "Pause ambient hum" : "Play ambient focus hum"}
         >
           <Radio className={`h-3.5 w-3.5 ${playing ? "text-accent" : "text-ink-muted"}`} />
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
-            {playing ? "Focus On" : "Focus"}
+          <span className="text-caption">
+            {playing ? "Focus on" : "Focus"}
           </span>
           {playing ? (
             <Pause className="h-3 w-3 text-accent" />
@@ -116,7 +115,7 @@ export function FloatingAmbientBar() {
           )}
         </button>
 
-        <span className="h-3.5 w-px bg-rule" aria-hidden="true" />
+        <span className="h-4 w-px bg-rule" aria-hidden="true" />
 
         <button
           type="button"
@@ -124,12 +123,12 @@ export function FloatingAmbientBar() {
             playTick(700, 0.025);
             toggleTheme();
           }}
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted transition-colors hover:bg-surface-hover/70 hover:text-ink"
+          className="inline-flex items-center gap-2 rounded-card px-2 py-1 text-caption text-ink-muted transition-colors hover:bg-hover hover:text-ink"
           aria-label="Toggle dark or archival paper theme"
         >
           <span
-            className={`h-2 w-2 rounded-full border border-rule-strong ${
-              theme === "dark" ? "bg-[#0D0E10]" : "bg-[#FBFBF9]"
+            className={`h-2 w-2 rounded-card border border-rule-strong ${
+              theme === "dark" ? "bg-canvas" : "bg-surface"
             }`}
           />
           <span>{theme === "dark" ? "Dark" : "Paper"}</span>
@@ -137,7 +136,7 @@ export function FloatingAmbientBar() {
 
         {showTop && (
           <>
-            <span className="h-3.5 w-px bg-rule" aria-hidden="true" />
+            <span className="h-4 w-px bg-rule" aria-hidden="true" />
             <button
               type="button"
               onClick={() => {
@@ -145,7 +144,7 @@ export function FloatingAmbientBar() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               aria-label="Scroll back to top"
-              className="flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-hover/70 hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center rounded-card text-ink-muted transition-colors hover:bg-hover hover:text-ink"
             >
               <ArrowUp className="h-3.5 w-3.5" />
             </button>

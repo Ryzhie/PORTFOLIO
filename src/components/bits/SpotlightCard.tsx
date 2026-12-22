@@ -4,8 +4,7 @@ import { useRef, useState } from "react";
 import { useExperienceSettings } from "../ExperienceSettingsProvider";
 
 /**
- * React Bits-inspired cursor-tracking spotlight surface.
- * Respects the user's Spotlight Hover toggle inside Misc.
+ * Cursor-tracking spotlight surface. Respects the Spotlight Hover toggle.
  */
 export function SpotlightCard({
   children,
@@ -40,7 +39,7 @@ export function SpotlightCard({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
-            background: `radial-gradient(280px circle at ${coords.x}px ${coords.y}px, rgba(var(--spotlight-rgb), 0.10), transparent 70%)`,
+            background: `radial-gradient(280px circle at ${coords.x}px ${coords.y}px, color-mix(in oklab, var(--color-signal) 10%, transparent), transparent 70%)`,
           }}
         />
       )}

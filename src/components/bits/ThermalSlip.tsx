@@ -6,8 +6,8 @@ import { siteConfig } from "@/content/site";
 import { useInteraction } from "../interaction/InteractionProvider";
 
 /**
- * Monospace thermal-receipt styled contact & disclosure slip.
- * Inspired by matthewtrent.me's printed receipt widget—adapted honestly for RYZHE.
+ * Contact slip, set like a printed receipt: monospace, dashed perforations,
+ * no elevation. The typeface is the object here, not decoration.
  */
 export function ThermalSlip() {
   const [copied, setCopied] = useState<string | null>(null);
@@ -21,43 +21,31 @@ export function ThermalSlip() {
   };
 
   return (
-    <div className="relative mx-auto max-w-md border border-rule-strong bg-surface font-mono text-xs text-ink-secondary shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
-      {/* Perforated top strip */}
-      <div
-        aria-hidden="true"
-        className="h-2 w-full border-b border-dashed border-rule-strong"
-      />
-      <div className="p-6 space-y-4">
-        <div className="text-center space-y-1 border-b border-dashed border-rule-strong pb-4">
-          <p className="text-sm font-semibold tracking-[0.22em] text-ink">
-            *** RYZHE DISPATCH ***
-          </p>
-          <p className="text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-            Personal Identity · Rishi Patel · UK
-          </p>
-          <p className="text-[10px] text-ink-muted">
-            STATUS: LIVING ARCHIVE // OPEN TO CONVERSATION
+    <div className="mx-auto max-w-brief border border-rule-strong bg-surface font-mono text-small text-ink-secondary">
+      <div aria-hidden="true" className="h-2 w-full border-b border-dashed border-rule-strong" />
+      <div className="space-y-4 p-8">
+        <div className="space-y-2 border-b border-dashed border-rule-strong pb-4 text-center">
+          <p className="text-body font-semibold text-ink">RYZHE DISPATCH</p>
+          <p className="text-caption text-ink-muted">
+            Personal identity, Rishi Patel, United Kingdom
           </p>
         </div>
 
-        <ul className="space-y-2.5">
+        <ul className="space-y-2">
           {siteConfig.links.map((link) => (
-            <li
-              key={link.label}
-              className="flex items-center justify-between gap-2"
-            >
-              <span className="uppercase text-ink-muted">{link.label}</span>
+            <li key={link.label} className="flex items-center gap-2">
+              <span className="text-ink-muted">{link.label}</span>
               <span className="dotted-leader" aria-hidden="true" />
               <button
                 type="button"
                 onClick={() => copyText(link.label, link.value)}
-                className="inline-flex items-center gap-1.5 text-ink hover:text-accent transition-colors"
+                className="inline-flex items-center gap-2 text-ink transition-colors hover:text-accent"
               >
-                <span>{link.value}</span>
+                <span className="break-all text-left">{link.value}</span>
                 {copied === link.label ? (
-                  <Check className="h-3 w-3 text-accent" />
+                  <Check className="h-3 w-3 shrink-0 text-accent" />
                 ) : (
-                  <Copy className="h-3 w-3 text-ink-muted" />
+                  <Copy className="h-3 w-3 shrink-0 text-ink-muted" />
                 )}
               </button>
             </li>
@@ -70,11 +58,7 @@ export function ThermalSlip() {
           </p>
         </div>
       </div>
-      {/* Perforated bottom strip */}
-      <div
-        aria-hidden="true"
-        className="h-2 w-full border-t border-dashed border-rule-strong"
-      />
+      <div aria-hidden="true" className="h-2 w-full border-t border-dashed border-rule-strong" />
     </div>
   );
 }

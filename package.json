@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:tokens && next build",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:contrast": "node scripts/contrast.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

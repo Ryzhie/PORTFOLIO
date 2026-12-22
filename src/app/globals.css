@@ -1,89 +1,101 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────────────────
+   RYZHE · closed token set
+   This is the only file allowed to hold literal colours, font sizes, radii
+   and measures. Everything else uses the utilities generated here.
+   `npm run check:tokens` fails the build when a call site steps off the scale.
+   ──────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Clear the namespaces we own so nothing off-scale can be reached. */
+  --text-*: initial;
+  --radius-*: initial;
+  --container-*: initial;
+}
+
 @theme inline {
+  /* Surfaces and ink: one slot per job, identical in both themes. */
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-surface-elevated: var(--bg-elevated);
-  --color-surface-hover: var(--bg-hover);
+  --color-hover: var(--bg-hover);
   --color-rule: var(--border-rule);
   --color-rule-strong: var(--border-strong);
   --color-ink: var(--text-ink);
   --color-ink-secondary: var(--text-secondary);
   --color-ink-muted: var(--text-muted);
+
+  /* One accent, plus one data colour for measurements and status marks. */
   --color-accent: var(--color-signal);
   --color-accent-hover: var(--color-signal-hover);
-  --color-accent-soft: var(--color-signal-soft);
-  --color-teal: var(--accent-teal);
-  --color-amber: var(--accent-amber);
-  --color-iris: var(--accent-iris);
-  --color-status-completed: #6E9E7A;
-  --color-status-ongoing: #4BA3C3;
-  --color-status-experimental: var(--color-signal);
-  --color-status-planned: var(--text-muted);
+  --color-data: var(--accent-data);
 
   --font-display: var(--font-bricolage), "Helvetica Neue", sans-serif;
-  --font-serif: var(--font-bricolage), "Helvetica Neue", sans-serif;
   --font-sans: var(--font-bricolage), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Five type sizes, two display clamps. Nothing below 12px. */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  --text-heading: 1.625rem;
+  --text-heading--line-height: 1.15;
+  --text-display: clamp(2.5rem, 5vw, 3.75rem);
+  --text-display--line-height: 1.02;
+  --text-mega: clamp(3.5rem, 13vw, 7.5rem);
+  --text-mega--line-height: 0.92;
+
+  /* One radius. A hairline box is not a pill. */
+  --radius-card: 2px;
+
+  /* Measures. */
+  --container-page: 1180px;
+  --container-rail: 820px;
+  --container-measure: 62ch;
+  --container-brief: 44ch;
 }
 
 /* ── RYZHE · instrument dark ─────────────────────────────── */
 :root,
 [data-theme="dark"] {
   --bg-canvas: #07070A;
-  --bg-surface: rgba(20, 20, 26, 0.66);
-  --bg-elevated: rgba(28, 28, 36, 0.8);
-  --bg-hover: rgba(36, 36, 46, 0.9);
-  --border-rule: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --bg-surface: #12121A;
+  --bg-elevated: #1C1C24;
+  --bg-hover: #1E1E27;
+  --border-rule: #2A2A34;
+  --border-strong: #3D3D4A;
   --text-ink: #F2F1ED;
-  --text-secondary: #B6B5AE;
-  --text-muted: #84838E;
+  --text-secondary: #C9C8C1;
+  --text-muted: #A5A4AE;
   --color-signal: #8A7CD8;
   --color-signal-hover: #9C8FE6;
-  --color-signal-soft: rgba(138, 124, 216, 0.16);
-  --accent-teal: #4BA3C3;
-  --accent-amber: #E0B25C;
-  --accent-iris: #8A7CD8;
-  --glass-bg: linear-gradient(145deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 50%, rgba(138,124,216,0.05) 100%);
-  --glass-pill-bg: linear-gradient(135deg, rgba(24,24,31,0.78) 0%, rgba(14,14,19,0.7) 100%);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 14px 36px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.16);
-  --hatch-color: rgba(255, 255, 255, 0.05);
-  --fade-rgb: 7, 7, 10;
-  --cork-bg: #0C0C11;
-  --cork-dot: rgba(242, 241, 237, 0.1);
+  --accent-data: #4BA3C3;
+  --text-on-signal: #0B0A12;
   --spotlight-rgb: 138, 124, 216;
-  --rail-color: rgba(255, 255, 255, 0.07);
 }
 
 /* ── Archive paper ───────────────────────────────────────── */
 [data-theme="paper"] {
   --bg-canvas: #F6F5F1;
-  --bg-surface: rgba(255, 255, 255, 0.76);
-  --bg-elevated: rgba(244, 243, 238, 0.9);
-  --bg-hover: rgba(234, 233, 226, 0.92);
-  --border-rule: rgba(17, 17, 16, 0.1);
-  --border-strong: rgba(17, 17, 16, 0.2);
+  --bg-surface: #F4F3EE;
+  --bg-elevated: #EDEBE4;
+  --bg-hover: #E4E2D9;
+  --border-rule: #D5D3C9;
+  --border-strong: #B4B2A6;
   --text-ink: #12120F;
   --text-secondary: #46453F;
-  --text-muted: #75746C;
-  --color-signal: #5B4CA8;
-  --color-signal-hover: #4A3D8F;
-  --color-signal-soft: rgba(91, 76, 168, 0.12);
-  --accent-teal: #2F7F99;
-  --accent-amber: #9A6F1E;
-  --accent-iris: #5B4CA8;
-  --glass-bg: linear-gradient(145deg, rgba(255,255,255,0.9) 0%, rgba(244,243,238,0.7) 100%);
-  --glass-pill-bg: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(240,239,233,0.9) 100%);
-  --glass-border: rgba(17, 17, 16, 0.12);
-  --glass-shadow: 0 12px 28px rgba(20, 20, 16, 0.08), inset 0 1px 0 rgba(255,255,255,0.9);
-  --hatch-color: rgba(17, 17, 16, 0.07);
-  --fade-rgb: 246, 245, 241;
-  --cork-bg: #EDEBE4;
-  --cork-dot: rgba(17, 17, 16, 0.12);
-  --spotlight-rgb: 91, 76, 168;
-  --rail-color: rgba(17, 17, 16, 0.09);
+  --text-muted: #5F5E56;
+  --color-signal: #4A3D8F;
+  --color-signal-hover: #3B3173;
+  --accent-data: #26657A;
+  --text-on-signal: #FBFAF7;
+  --spotlight-rgb: 74, 61, 143;
 }
 
 * { border-color: var(--border-rule); }
@@ -98,14 +110,14 @@ body {
   letter-spacing: -0.011em;
 }
 
-::selection { background: var(--color-signal); color: #fff; }
+::selection { background: var(--color-signal); color: var(--text-on-signal); }
 
 :focus-visible {
   outline: 2px solid var(--color-signal);
   outline-offset: 3px;
 }
 
-/* ── structural utilities kept across routes ─────────────── */
+/* ── structural utilities kept across routes ────────────────────────────── */
 .grain-overlay {
   position: fixed; inset: -50%; width: 200%; height: 200%;
   pointer-events: none; z-index: 60; opacity: 0.035;
@@ -113,17 +125,22 @@ body {
   animation: grainShift 0.8s steps(3) infinite;
 }
 @keyframes grainShift {
-  0% { transform: translate(0,0); }
-  50% { transform: translate(-1%,1%); }
-  100% { transform: translate(1%,-1%); }
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-1%, 1%); }
+  100% { transform: translate(1%, -1%); }
 }
-
-.viewport-fade-top,
-.viewport-fade-bottom { display: none; }
 
 .ed3-rail { border-left: 1px solid var(--border-rule); border-right: 1px solid var(--border-rule); }
 .ed3-hr { height: 1px; background: var(--border-rule); border: 0; }
 .rule-all { border: 1px solid var(--border-rule); }
+.rule-t { border-top: 1px solid var(--border-rule); }
+.rule-b { border-bottom: 1px solid var(--border-rule); }
+
+/* A perforated record card: one surface, hairline edge, no elevation. */
+.ticket-card {
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface);
+}
 
 .link-dotted {
   text-decoration: underline;
@@ -137,9 +154,9 @@ body {
 .kbd-cap {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 1.15rem; height: 1.15rem; padding: 0 0.28rem;
-  border: 1px solid var(--border-strong); border-radius: 3px;
-  font-family: var(--font-mono); font-size: 9.5px; line-height: 1;
-  color: var(--text-secondary); background: var(--bg-elevated);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-card);
+  font-family: var(--font-mono); font-size: var(--text-caption); line-height: 1;
+  color: var(--text-secondary);
 }
 
 .dither-grid {
@@ -147,41 +164,53 @@ body {
   background-size: 3px 3px;
 }
 
-.glass-pill {
-  background: var(--glass-pill-bg);
-  backdrop-filter: blur(14px) saturate(1.3);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+.dotted-leader {
+  flex: 1;
+  border-bottom: 1px dotted var(--border-rule);
+  transform: translateY(-0.2em);
 }
 
-.liquid-glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(1.25);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+/* Hero: the field fades into the page, in whichever theme is live. */
+.hero-shade {
+  background: linear-gradient(
+    100deg,
+    var(--bg-canvas) 6%,
+    color-mix(in oklab, var(--bg-canvas) 86%, transparent) 38%,
+    color-mix(in oklab, var(--bg-canvas) 18%, transparent) 68%,
+    transparent 88%
+  );
+}
+.hero-foot {
+  background: linear-gradient(to top, var(--bg-canvas), transparent);
 }
 
-/* ── typography scale ────────────────────────────────────── */
+/* Registration marks on a plate. */
+.plate-mark {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: 1;
+  color: var(--text-muted);
+  pointer-events: none;
+  user-select: none;
+}
+.plate-mark[data-pos="tl"] { top: -0.45rem; left: -0.25rem; }
+.plate-mark[data-pos="tr"] { top: -0.45rem; right: -0.25rem; }
+.plate-mark[data-pos="bl"] { bottom: -0.4rem; left: -0.25rem; }
+.plate-mark[data-pos="br"] { bottom: -0.4rem; right: -0.25rem; }
+
+/* ── typography ─────────────────────────────────────────────────────────── */
 .display {
   font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 0.94;
   text-wrap: balance;
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.prose-archive p { max-width: 62ch; line-height: 1.68; }
+.prose-archive p { max-width: var(--container-measure); line-height: 1.68; }
 .prose-archive p + p { margin-top: 1em; }
 
-/* ── specimen / figure framing ───────────────────────────── */
+/* ── specimen / figure framing ──────────────────────────────────────────── */
 .figure-frame {
   position: relative;
   border: 1px solid var(--border-rule);
@@ -206,7 +235,7 @@ body {
   }
 }
 
-/* ── reveal-on-scroll (fails open) ───────────────────────── */
+/* ── reveal-on-scroll (fails open) ──────────────────────────────────────── */
 [data-reveal="out"] {
   opacity: 0;
   transform: translateY(10px);
@@ -222,7 +251,7 @@ body {
   [data-reveal="out"] { opacity: 1; transform: none; }
 }
 
-/* ── motion tokens (emil-design-eng) ─────────────────────── */
+/* ── motion tokens ──────────────────────────────────────────────────────── */
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -257,16 +286,3 @@ a.button:active,
   animation-duration: 240ms;
   animation-timing-function: var(--ease-out);
 }
-
-/* Index rows: the number and arrow answer the pointer. */
-.row-link {
-  position: relative;
-  transition: color var(--dur-hover) ease;
-}
-.row-link .row-index,
-.row-link .row-arrow {
-  transition: transform var(--dur-hover) var(--ease-out),
-    color var(--dur-hover) ease;
-}
-.row-link:hover .row-index { transform: translateX(3px); }
-.row-link:hover .row-arrow { transform: translate(2px, -2px); }

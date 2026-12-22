@@ -12,7 +12,7 @@ const SCRAMBLES = [
 ];
 
 /**
- * A small personal interactive nod to Rishi's 15.876s Rubik's Cube PB.
+ * The 15.876s Rubik's Cube personal best, as a stopwatch you can race.
  */
 export function CubeTimer() {
   const { playTick } = useExperienceSettings();
@@ -55,34 +55,32 @@ export function CubeTimer() {
   const beatPb = !running && elapsedMs > 0 && elapsedMs < 15876;
 
   return (
-    <div className="rule-all bg-surface p-4 space-y-3">
+    <div className="space-y-4 rule-all bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-          Mini 3×3 Timer · PB 15.876s
+        <span className="text-caption text-ink-muted">
+          Mini 3×3 timer, PB 15.876s
         </span>
         <span
-          className={`h-1.5 w-1.5 rounded-full ${
-            running ? "bg-accent animate-pulse" : "bg-rule-strong"
-          }`}
+          className={`h-2 w-2 ${running ? "bg-accent" : "bg-rule-strong"}`}
           aria-hidden="true"
         />
       </div>
 
-      <p className="font-mono text-[11px] text-ink-muted truncate" title={SCRAMBLES[scrambleIdx]}>
+      <p className="truncate text-caption text-ink-muted" title={SCRAMBLES[scrambleIdx]}>
         {SCRAMBLES[scrambleIdx]}
       </p>
 
       <div className="flex items-center justify-between gap-4 pt-1">
-        <div className="font-mono text-3xl tracking-tight text-ink tabular-nums">
+        <div className="text-heading text-ink tabular-nums">
           {seconds}
-          <span className="ml-0.5 text-sm text-ink-muted">s</span>
+          <span className="text-small text-ink-muted">s</span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggle}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-card px-4 py-2 text-small transition-colors ${
               running
                 ? "bg-accent text-canvas"
                 : "rule-all bg-surface-elevated text-ink hover:border-accent"
@@ -95,7 +93,7 @@ export function CubeTimer() {
             type="button"
             onClick={reset}
             aria-label="Reset timer and new scramble"
-            className="flex h-8 w-8 items-center justify-center rule-all text-ink-muted hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-card rule-all text-ink-muted hover:text-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -103,8 +101,8 @@ export function CubeTimer() {
       </div>
 
       {beatPb && (
-        <p className="font-mono text-[10px] text-accent">
-          Under 15.876s — nice tap! (Now try a real cube.)
+        <p className="text-caption text-accent">
+          Under 15.876s. Now try a real cube.
         </p>
       )}
     </div>

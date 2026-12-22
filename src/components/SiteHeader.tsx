@@ -9,13 +9,7 @@ import { useExperienceSettings } from "./ExperienceSettingsProvider";
 import { SquishSwitch } from "./interaction/SquishSwitch";
 import { SoundToggle } from "./interaction/SoundToggle";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Index" },
-  { href: "/projects", label: "Projects" },
-  { href: "/writing", label: "Writing" },
-  { href: "/profile", label: "Profile" },
-  { href: "/about", label: "About" },
-] as const;
+const NAV_ITEMS = siteConfig.nav;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -34,34 +28,31 @@ export function SiteHeader() {
     setOpen(false);
   }, [pathname]);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string) => pathname.startsWith(href);
 
   return (
     <header
       className={`sticky top-0 z-50 transition-colors duration-300 ${
-        scrolled
-          ? "border-b border-rule bg-canvas/85 backdrop-blur-md"
-          : "border-b border-transparent"
+        scrolled ? "border-b border-rule bg-canvas" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-[1180px] items-center justify-between px-6 md:px-10">
+      <div className="mx-auto flex h-16 max-w-page items-center justify-between px-4 md:px-8">
         <Link href="/" className="group flex items-baseline gap-2">
-          <span className="font-display text-[17px] font-medium tracking-[-0.03em] text-ink">
+          <span className="font-display text-title font-medium text-ink">
             RYZHE
           </span>
-          <span className="font-mono text-[10px] text-ink-muted transition-colors group-hover:text-accent">
+          <span className="text-caption text-ink-muted transition-colors group-hover:text-ink">
             /rise/
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`relative text-[13px] transition-colors ${
+              className={`relative text-small transition-colors ${
                 isActive(item.href)
                   ? "text-ink"
                   : "text-ink-muted hover:text-ink"
@@ -70,7 +61,7 @@ export function SiteHeader() {
               {item.label}
               <span
                 aria-hidden="true"
-                className={`absolute -bottom-1.5 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${
+                className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${
                   isActive(item.href) ? "scale-x-100" : "scale-x-0"
                 }`}
               />
@@ -92,7 +83,7 @@ export function SiteHeader() {
           <SoundToggle />
           <a
             href={`mailto:${siteConfig.links[0].value}`}
-            className="hidden border-b border-rule pb-0.5 text-[13px] text-ink-secondary transition-colors hover:border-ink hover:text-ink sm:inline"
+            className="hidden border-b border-rule pb-1 text-small text-ink-secondary transition-colors hover:border-ink hover:text-ink sm:inline"
           >
             Write to me
           </a>
@@ -103,23 +94,23 @@ export function SiteHeader() {
             aria-label="Menu"
             className="text-ink md:hidden"
           >
-            {open ? <X size={17} /> : <Menu size={17} />}
+            {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
       {open && (
         <nav
-          className="border-t border-rule bg-canvas px-6 py-3 md:hidden"
+          className="border-t border-rule bg-canvas px-4 py-2 md:hidden"
           aria-label="Mobile"
         >
           <ul className="flex flex-col">
-            {NAV_ITEMS.map((item) => (
+            {siteConfig.allPages.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`block py-2.5 text-sm ${
-                    isActive(item.href) ? "text-ink" : "text-ink-muted"
+                  className={`block py-2 text-small ${
+                    pathname === item.href ? "text-ink" : "text-ink-muted"
                   }`}
                 >
                   {item.label}

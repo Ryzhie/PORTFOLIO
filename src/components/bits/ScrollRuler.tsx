@@ -9,8 +9,7 @@ export interface RulerSection {
 }
 
 /**
- * Matthew Trent-inspired left-edge vertical scroll-spy tick ruler.
- * Shows reading progress with signal accent ticks and floating hover labels.
+ * Left-edge scroll-spy tick ruler. Shows reading progress with accent ticks.
  */
 export function ScrollRuler({ sections }: { sections: RulerSection[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -38,7 +37,7 @@ export function ScrollRuler({ sections }: { sections: RulerSection[] }) {
   return (
     <aside
       aria-label="On this page"
-      className="fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2.5 xl:flex"
+      className="fixed top-1/2 left-4 z-30 hidden -translate-y-1/2 flex-col gap-2 xl:flex"
     >
       {sections.map((sec, idx) => {
         const isPastOrActive = idx <= activeIndex;
@@ -52,23 +51,23 @@ export function ScrollRuler({ sections }: { sections: RulerSection[] }) {
             onClick={() => playTick(520 + idx * 30, 0.02)}
             onMouseEnter={() => setHoveredIndex(idx)}
             onMouseLeave={() => setHoveredIndex(null)}
-            className="group relative flex items-center py-0.5"
+            className="group relative flex items-center py-1"
             aria-label={`Jump to ${sec.label}`}
           >
             <span
-              className={`block h-[1.5px] transition-all duration-200 ${
+              className={`block h-0.5 transition-all duration-200 ${
                 isCurrent || isHovered
-                  ? "w-7 bg-accent"
+                  ? "w-8 bg-accent"
                   : isPastOrActive
-                  ? "w-4 bg-accent/70"
-                  : "w-3 bg-rule-strong group-hover:w-5 group-hover:bg-ink-muted"
+                  ? "w-4 bg-accent"
+                  : "w-2 bg-rule-strong group-hover:w-4 group-hover:bg-ink-muted"
               }`}
             />
             {(isHovered || isCurrent) && (
               <span
-                className={`pointer-events-none absolute left-9 whitespace-nowrap rounded-sm px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-opacity ${
+                className={`pointer-events-none absolute left-8 rounded-card border border-rule bg-canvas px-2 py-1 whitespace-nowrap text-caption transition-opacity ${
                   isHovered
-                    ? "glass-pill text-ink opacity-100"
+                    ? "text-ink opacity-100"
                     : "text-ink-muted opacity-0 group-hover:opacity-100"
                 }`}
               >
