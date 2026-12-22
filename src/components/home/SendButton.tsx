@@ -16,7 +16,16 @@ export function SendButton() {
     <FoldSend
       href={`${email.href}?subject=${subject}`}
       label="Write to me"
+      pendingLabel="Opening"
+      successLabel="Handed off"
+      retryLabel="Try again"
       fallback={email.value}
+      width={168}
+      height={48}
+      radius={10}
+      foldDuration={480}
+      flightDuration={570}
+      resetDelay={1700}
     />
   );
 }
