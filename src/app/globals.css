@@ -337,6 +337,9 @@ body {
   font-feature-settings: "ss01" on, "cv11" on;
   letter-spacing: -0.011em;
   overscroll-behavior-y: none;
+  /* The radio dock is fixed to the floor of every route; this keeps the
+     footer and the last line clear of it. */
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
 }
 
 /* ── touch ────────────────────────────────────────────────────────────────
@@ -401,13 +404,13 @@ summary,
 /* A toast sits above the home indicator, not under it. */
 .toast-host {
   right: calc(16px + env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(80px + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 640px) {
   .toast-host {
     right: calc(32px + env(safe-area-inset-right));
-    bottom: calc(32px + env(safe-area-inset-bottom));
+    bottom: calc(92px + env(safe-area-inset-bottom));
   }
 }
 

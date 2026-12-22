@@ -1,0 +1,254 @@
+/* Radio dock — the site's one generative player, pinned to the floor of every
+   route. Shell chrome: the global accent only, never a page hue. */
+
+.radio-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 calc(16px + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.radio-dock__bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+  min-height: 52px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  color: var(--text-ink);
+}
+
+.radio-dock__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text-ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .radio-dock__play:hover:not(:disabled) {
+    border-color: var(--color-signal);
+  }
+}
+
+.radio-dock[data-playing="true"] .radio-dock__play {
+  border-color: var(--color-signal);
+  background: var(--color-signal);
+  color: var(--text-on-signal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .radio-dock[data-playing="true"] .radio-dock__play:hover {
+    background: var(--color-signal-hover);
+    border-color: var(--color-signal-hover);
+  }
+}
+
+.radio-dock__play:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.radio-dock__station {
+  flex: none;
+  width: 60px;
+  min-width: 0;
+}
+
+.radio-dock__name {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.radio-dock__toggle {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .radio-dock__toggle:hover {
+    border-color: var(--border-rule);
+    color: var(--text-ink);
+  }
+}
+
+.radio-dock__toggle[aria-expanded="true"] {
+  border-color: var(--color-signal);
+  color: var(--color-signal);
+}
+
+.radio-dock__panel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.radio-dock__dial {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border-bottom: 1px solid var(--border-rule);
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.radio-dock__dial:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+.radio-dock__ticks {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.radio-dock__tick {
+  display: block;
+  width: 1px;
+  height: 8px;
+  background: var(--border-rule);
+}
+
+.radio-dock__tick[data-major="true"] {
+  height: 16px;
+  background: var(--border-strong);
+}
+
+.radio-dock__cursor {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-signal);
+}
+
+.radio-dock__stations {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0;
+}
+
+.radio-dock__station-btn {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .radio-dock__station-btn:hover {
+    color: var(--text-ink);
+  }
+}
+
+.radio-dock__station-btn[data-active="true"] {
+  color: var(--text-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-signal);
+  text-underline-offset: 4px;
+}
+
+/* ── phone: a compact pill that expands into the full dial ─────────────── */
+@media (max-width: 767px) {
+  .radio-dock {
+    padding: 0 calc(8px + env(safe-area-inset-right))
+      calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+  }
+
+  .radio-dock__bar {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 48px;
+  }
+
+  .radio-dock__toggle {
+    display: inline-flex;
+  }
+
+  .radio-dock__station {
+    width: auto;
+    min-width: 44px;
+  }
+
+  .radio-dock__panel {
+    display: none;
+  }
+
+  .radio-dock[data-expanded="true"] .radio-dock__bar {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .radio-dock[data-expanded="true"] .radio-dock__station {
+    flex: 1;
+  }
+
+  .radio-dock[data-expanded="true"] .radio-dock__panel {
+    display: flex;
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .radio-dock[data-expanded="true"] .radio-dock__dial {
+    flex: none;
+    width: 100%;
+  }
+
+  .radio-dock[data-expanded="true"] .radio-dock__stations {
+    justify-content: space-between;
+  }
+
+  .radio-dock[data-expanded="true"] .radio-dock__station-btn {
+    flex: 1;
+    padding: 0;
+  }
+}

@@ -110,9 +110,9 @@ export const music = {
   title: "Music",
   body: [
     "Listening is the one thing I can do for three hours straight and still call work. This radio plays five stations of music generated in the browser, with a hiss between them and nothing that loops back around, so it can sit under a maths paper without going stale.",
-    "It is also the only part of this site with a volume control. The header keeps the small sound switch; this is the whole set.",
+    "The header keeps the small sound switch; the dial lives in the dock at the bottom of every page.",
   ],
-  hint: "Drag the dial, or press Scan and let it walk the band.",
+  hint: "Drag the dial in the dock, or tap a station to tune.",
 } as const;
 
 export const radio = {

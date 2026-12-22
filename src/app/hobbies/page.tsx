@@ -9,7 +9,6 @@ import { StringHarmonics } from "@/components/hobbies/StringHarmonics";
 import { HalftoneScan } from "@/components/certificate/HalftoneScan";
 import { ReadingShelf } from "@/components/hobbies/ReadingShelf";
 import { VideoSlot } from "@/components/hobbies/VideoSlot";
-import { FocusRadio } from "@/components/interaction/FocusRadio";
 import {
   certificates,
   cube,
@@ -182,13 +181,13 @@ export default function HobbiesPage() {
         </div>
       </section>
 
-      {/* Music — the whole radio, which the header only carries a switch for. */}
+      {/* Music — the radio itself is the dock at the bottom of every page. */}
       <section
         aria-labelledby="music-heading"
         className="page-section mt-32 pt-8"
       >
         <div className="grid gap-8 md:grid-cols-12">
-          <div className="md:col-span-4">
+          <div className="md:col-span-8">
             <EntryHead
               id="music-heading"
               title={music.title}
@@ -202,10 +201,6 @@ export default function HobbiesPage() {
                 </p>
               ))}
             </div>
-          </div>
-
-          <div className="md:col-span-8">
-            <FocusRadio />
           </div>
         </div>
       </section>
