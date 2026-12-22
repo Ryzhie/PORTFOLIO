@@ -1,8 +1,12 @@
-import { siteConfig } from "@/content/site";
 import { SendButton } from "./SendButton";
 
-const [, ...secondary] = siteConfig.links;
-
+/**
+ * The contact section. The socials are not listed here: the footer — one page
+ * away on every route — is the one home the "Elsewhere" addresses have, and
+ * the card route carries the whole set. Repeating them under the strip left
+ * the same six links twice on one page, so the strip keeps the action (write
+ * to me) and the footer keeps the index.
+ */
 export function Contact() {
   return (
     <section aria-labelledby="contact-heading">
@@ -30,22 +34,6 @@ export function Contact() {
             <SendButton />
           </div>
         </div>
-
-        <ul className="mt-16 flex flex-wrap items-baseline gap-x-8 gap-y-4 border-t border-rule pt-8">
-          {secondary.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="tap text-small text-ink-secondary transition-colors hover:text-accent"
-              >
-                {link.label}
-                <span className="sr-only"> — {link.value}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

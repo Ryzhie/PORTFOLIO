@@ -65,7 +65,10 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
-        <div className="md:col-span-5 md:pb-2">
+        {/* The plate breaks the grid to the right trim on a wide page: the
+            portrait is mounted to the paper's edge, not held inside the
+            column, and everything else on the page stays inside it. */}
+        <div className="md:col-span-5 md:-mr-8 md:pb-2">
           <ProfileCard
             src="/portrait/recolour-800.webp"
             srcSet="/portrait/recolour-800.webp 800w, /portrait/recolour-1600.webp 1600w"
@@ -85,7 +88,10 @@ export default function AboutPage() {
 
       {/* ── how I work ─────────────────────────────────────── */}
       <Section id="method-heading" title={aboutPage.method.title}>
-        <div className="grid gap-8 sm:grid-cols-2">
+        {/* The method ledger sits on the page's own stock — the one surface
+            on this page that takes the hue in the paper rather than in a
+            rule. */}
+        <div className="page-plate grid gap-8 px-4 py-8 sm:grid-cols-2 md:px-8">
           {aboutPage.method.items.map((item) => (
             <div key={item.title} className="border-t border-rule pt-4">
               <h3 className="display text-title text-ink">{item.title}</h3>
