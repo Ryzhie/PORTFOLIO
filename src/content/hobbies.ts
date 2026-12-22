@@ -49,8 +49,6 @@ export const guitar = {
     "Self-taught and intermediate, with practice that arrives in bursts and then disappears for a month. I am not listing songs, grades or a repertoire, because that is exactly the part that would be invented.",
     "The part worth showing is the mechanics. A guitar string is a standing wave, and where you pluck it decides *which harmonics you actually excite*. Pluck the middle and the even ones vanish, because the middle is a node for all of them. It is the same superposition I do in physics, with worse tuning.",
   ],
-  hint: "Pluck anywhere along the string. The curve you see is the sum of the harmonics drawn beneath it.",
-  scale: "Low E string, 82.41 Hz, 648 mm scale.",
 } as const;
 
 export const sketching = {

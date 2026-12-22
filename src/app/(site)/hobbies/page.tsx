@@ -5,9 +5,7 @@ import { routeRevised } from "@/lib/updated";
 import { LevelMark } from "@/components/hobbies/LevelMark";
 import { MeshField } from "@/components/shell/MeshField";
 import { emphasize } from "@/lib/emphasis";
-import { CubeDrawing } from "@/components/hobbies/CubeDrawing";
 import { SolveGauge } from "@/components/hobbies/SolveGauge";
-import { StringHarmonics } from "@/components/hobbies/StringHarmonics";
 import { HalftoneScan } from "@/components/certificate/HalftoneScan";
 import { ReadingShelf } from "@/components/hobbies/ReadingShelf";
 import { VideoSlot } from "@/components/hobbies/VideoSlot";
@@ -58,72 +56,66 @@ export default function HobbiesPage() {
         </p>
       </header>
 
-      {/* Rubik's cube — the one entry with a measurement to stand on. */}
+      {/* Rubik's cube — the one entry with a measurement to stand on. The
+          cube itself lives on the desk at /explorations; this page keeps the
+          record, so the object never renders twice in one visit. */}
       <section
         aria-labelledby="cube-heading"
         className="page-section mt-16 pt-8 md:mt-16"
       >
-        <div className="grid gap-8 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <EntryHead
-              id="cube-heading"
-              title={cube.title}
-              level={cube.level}
-            />
-            <div className="mt-8 space-y-4">
-              {cube.body.map((paragraph) => (
-                <p key={paragraph} className="text-small text-ink-secondary">
-                  {emphasize(paragraph)}
-                </p>
-              ))}
-            </div>
-            <div className="mt-16">
-              <SolveGauge best={15.876} ceiling={30} />
-              <p className="mt-4 max-w-brief text-small text-ink-secondary">
-                {cube.gaugeNote}
-              </p>
-            </div>
-          </div>
-
-          <div className="md:col-span-7">
-            <div className="figure-frame flex aspect-square flex-col p-4 md:aspect-auto md:h-full">
-              <CubeDrawing />
-            </div>
-          </div>
+        <EntryHead
+          id="cube-heading"
+          title={cube.title}
+          level={cube.level}
+        />
+        <div className="mt-8 max-w-measure space-y-4">
+          {cube.body.map((paragraph) => (
+            <p key={paragraph} className="text-small text-ink-secondary">
+              {emphasize(paragraph)}
+            </p>
+          ))}
+        </div>
+        <div className="mt-16 max-w-measure">
+          <SolveGauge best={15.876} ceiling={30} />
+          <p className="mt-4 max-w-brief text-small text-ink-secondary">
+            {cube.gaugeNote}
+          </p>
+          <p className="mt-8 max-w-brief text-small text-ink-secondary">
+            The cube itself is on the desk at{" "}
+            <Link href="/explorations" className="link-dotted page-link text-ink">
+              explorations
+            </Link>
+            , where you can scramble it and watch it solve.
+          </p>
         </div>
       </section>
 
-      {/* Guitar — the physics, which is the reason it belongs on this site. */}
+      {/* Guitar — the physics, which is the reason it belongs on this site.
+          The playable guitar lives on the desk at /explorations; this page
+          keeps the words, so the object never renders twice in one visit. */}
       <section
         aria-labelledby="guitar-heading"
         className="page-section mt-32 pt-8"
       >
-        <div className="grid gap-8 md:grid-cols-12">
-          <div className="md:order-2 md:col-span-5">
-            <EntryHead
-              id="guitar-heading"
-              title={guitar.title}
-              level={guitar.level}
-              hint={guitar.hint}
-            />
-            <div className="mt-8 space-y-4">
-              {guitar.body.map((paragraph) => (
-                <p key={paragraph} className="text-small text-ink-secondary">
-                  {emphasize(paragraph)}
-                </p>
-              ))}
-            </div>
-            <p className="mt-8 font-mono text-caption text-ink-muted">
-              {guitar.scale}
+        <EntryHead
+          id="guitar-heading"
+          title={guitar.title}
+          level={guitar.level}
+        />
+        <div className="mt-8 max-w-measure space-y-4">
+          {guitar.body.map((paragraph) => (
+            <p key={paragraph} className="text-small text-ink-secondary">
+              {emphasize(paragraph)}
             </p>
-          </div>
-
-          <div className="md:order-1 md:col-span-7">
-            <div className="figure-frame p-4 md:p-8">
-              <StringHarmonics />
-            </div>
-          </div>
+          ))}
         </div>
+        <p className="mt-8 max-w-brief text-small text-ink-secondary">
+          The guitar itself is on the desk at{" "}
+          <Link href="/explorations" className="link-dotted page-link text-ink">
+            explorations
+          </Link>
+          , where you can strum it.
+        </p>
       </section>
 
       {/* Sketching — two real documents and one slot that is still empty. */}
