@@ -107,68 +107,11 @@
   }
 }
 
-/* ── Noise ────────────────────────────────────────────────────
-   One static frame. The library's rAF loop at 24fps repaints the whole
-   viewport forever; at fps 0 its own output is a still, so there is
-   nothing to schedule. */
-
-.noise {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: var(--noise-opacity, 0.06);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: calc(180px * var(--noise-size, 1)) calc(180px * var(--noise-size, 1));
-  filter: contrast(var(--noise-contrast, 0.5));
-}
-
-/* ── GradualBlur ──────────────────────────────────────────────
-   Three layers, the last of which is the page colour: content does not
-   soften into a blur, it dissolves into the ground. */
-
-.gb {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 40;
-  pointer-events: none;
-  transition: opacity 240ms var(--ease-out);
-}
-
-.gb[data-off] {
-  opacity: 0;
-}
-
-.gb-layer {
-  position: absolute;
-  inset: 0;
-}
-
-.gb-layer[data-depth="1"] {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-}
-
-.gb-layer[data-depth="2"] {
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 30%, black 100%);
-}
-
-.gb-layer[data-depth="3"] {
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in oklab, var(--bg-canvas) 35%, transparent) 55%,
-    var(--bg-canvas) 100%
-  );
-}
+/* ── Noise and GradualBlur ───────────────────────────────────
+   Both are ReactBits components now, each carrying its own stylesheet
+   (Noise.css, GradualBlur.css) next to the source. What lives here is only
+   the note that used to explain the hand-written pair: the grain is one
+   static frame, and the band dissolves into the page colour. */
 
 /* ── Magnet ───────────────────────────────────────────────────
    A small pull, not a wobble: the offset is capped at 8px and the
@@ -293,7 +236,6 @@
   .bgw[data-sweep] .bgw-ring {
     animation: none;
   }
-  .gb,
   .bgw-ring,
   .glass-frost {
     transition: none;

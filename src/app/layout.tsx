@@ -45,7 +45,21 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased flex flex-col">
         <div className="plate-curtain" aria-hidden="true" />
-        <Noise />
+        {/* One still frame of grain over a slight grey wash: `fps: 0` means the
+            library's rAF loop is never scheduled, and the wash is `--text-muted`
+            at a few percent, so it lifts near-black and deepens paper in each
+            theme's own direction without a colour leaving the token file. */}
+        <Noise
+          fixed
+          fps={0}
+          size={1}
+          blendMode="normal"
+          contrast={0.5}
+          opacity={0.06}
+          dust={0.12}
+          zIndex={60}
+          style={{ backgroundColor: "color-mix(in oklab, var(--text-muted) 3%, transparent)" }}
+        />
 
         <MotionProvider>
           <ExperienceSettingsProvider>
@@ -61,7 +75,29 @@ export default function RootLayout({
               {children}
             </main>
             <SiteFooter />
-            <GradualBlur />
+            {/* Registry GradualBlur, pinned to the viewport floor. `autoHide`
+                fades it out over the last band-height of scroll, so it is gone
+                before the footer's links arrive; the tint is the page colour,
+                so content dissolves into the ground rather than blurring into a
+                smudge. `hoverIntensity` under 1 clears the band as the pointer
+                reaches it, which is what keeps it off a link. */}
+            <GradualBlur
+              position="bottom"
+              target="page"
+              height={64}
+              strength={1.5}
+              layers={6}
+              curve="linear"
+              exponential
+              opacity={1}
+              saturation={1}
+              tint="var(--bg-canvas)"
+              autoHide
+              hoverIntensity={0.35}
+              duration={0.3}
+              easing="ease-out"
+              zIndex={40}
+            />
             <ShellCursor />
           </ExperienceSettingsProvider>
         </MotionProvider>
