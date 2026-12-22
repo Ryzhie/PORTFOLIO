@@ -91,7 +91,7 @@ export default function HomePage() {
           <StickerPeel />
         </div>
 
-        <div className="mx-auto flex min-h-svh max-w-page flex-col justify-center px-4 pb-32 pt-32 md:px-8">
+        <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-32 pt-32 md:justify-center md:px-8">
           {/* The ghost is twice the wordmark's line height and sits along the Z's
               diagonal, so the heading carries the space its ink needs instead of
               the mark being cut short: 1em keeps the copy below clear at every
@@ -114,11 +114,11 @@ export default function HomePage() {
             />
           </p>
 
-          <p className="mt-4 max-w-measure text-small text-ink-secondary">
+          <p className="mt-8 max-w-measure text-small text-ink-secondary md:mt-4">
             {homeModule.who}
           </p>
 
-          <p className="mt-8 text-caption text-ink-muted">
+          <p className="mt-16 text-caption text-ink-muted md:mt-8">
             <DecryptedText text={homeModule.hint} />
           </p>
         </div>

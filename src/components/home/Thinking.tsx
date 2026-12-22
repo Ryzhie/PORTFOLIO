@@ -38,7 +38,7 @@ export function Thinking() {
                   <h3 className="display max-w-brief text-heading text-ink">
                     {movement.title}
                   </h3>
-                  <p className="mt-2 max-w-measure text-body text-ink-secondary">
+                  <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">
                     {movement.body}
                   </p>
                 </div>
