@@ -171,7 +171,7 @@ export function HalftoneScan({
             fit="contain"
             mode="mono"
             shape="dot"
-            cellSize={6}
+            cellSize={2.5}
             angle={45}
             revealRadius={160}
             softness={0.6}
