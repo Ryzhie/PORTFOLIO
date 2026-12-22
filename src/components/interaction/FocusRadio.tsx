@@ -41,6 +41,12 @@ const clampLevel = (v: number) => Math.min(100, Math.max(0, Math.round(v / STEP)
  * The music level is `prefs.music` — 35 by default, because a bed under a page
  * is not a track over it — and it is held apart from the interface-cue level
  * in the header, so turning the music down never turns the keyboard off.
+ *
+ * The ruling between the two controls: `prefs.sound` is the site's one mute and
+ * silences everything; `prefs.music` is the radio's own trim inside it. The
+ * knob therefore never arms or clears the mute — at a muted site it moves the
+ * stored trim and nothing sounds, and the lamp stays dark. Only playing or
+ * tuning the radio turns the sound on, which is the gesture that already did.
  */
 export function FocusRadio() {
   const prefs = usePrefs();
@@ -92,9 +98,8 @@ export function FocusRadio() {
       const v = clampLevel(next);
       if (v === prefs.music) return;
       setPrefs({ music: v });
-      if (v > 0) arm();
     },
-    [arm, prefs.calm, prefs.music]
+    [prefs.calm, prefs.music]
   );
 
   const toggleMute = useCallback(() => {
@@ -338,7 +343,7 @@ export function FocusRadio() {
           <div className="radio-dock__knob-group">
             <span
               className="radio-dock__led"
-              data-on={prefs.music > 0 && soundOn ? "true" : undefined}
+              data-on={playing && prefs.music > 0 ? "true" : undefined}
               aria-hidden="true"
             />
             <div
