@@ -170,7 +170,9 @@ export function FocusRadio({ className = "" }: { className?: string }) {
       }
       const g = el.getContext("2d");
       if (!g) return;
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-signal").trim();
+      // Read through the canvas, not the root: the page's hue is inherited
+      // from the route wrapper, and this is the element that sits inside it.
+      const accent = getComputedStyle(el).getPropertyValue("--page-hue").trim();
       analyser.getByteFrequencyData(bins);
       g.clearRect(0, 0, el.width, el.height);
       const n = 96;
@@ -236,7 +238,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
             ))}
           </div>
           <div
-            className="pointer-events-none absolute inset-y-0 w-px bg-accent"
+            className="page-mark pointer-events-none absolute inset-y-0 w-px"
             style={{ left: `${pos * 100}%` }}
           />
         </div>
@@ -250,7 +252,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
             onClick={() => jump(i)}
             aria-pressed={i === index}
             className={`tap text-caption tracking-wide uppercase transition-colors ${
-              i === index ? "text-accent" : "text-ink-muted hover:text-ink"
+              i === index ? "page-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
             {NAMES[id]}
@@ -272,7 +274,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
           onClick={scan}
           aria-pressed={auto}
           className={`border border-rule rounded-card px-4 py-2 text-small transition-colors ${
-            auto ? "border-accent text-accent" : "text-ink hover:bg-hover"
+            auto ? "page-edge page-ink" : "text-ink hover:bg-hover"
           }`}
         >
           Scan
@@ -291,7 +293,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
               setVol(v);
               engine.current?.setVolume(v);
             }}
-            className="h-8 min-w-0 flex-1 cursor-pointer accent-accent"
+            className="page-accent h-8 min-w-0 flex-1 cursor-pointer"
           />
           <span className="min-w-8 text-right font-mono text-caption text-ink-muted">
             {Math.round(vol * 100)}

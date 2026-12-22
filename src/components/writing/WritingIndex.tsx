@@ -21,7 +21,7 @@ function EmptyArchive() {
   const email = siteConfig.links.find((link) => link.label === "Email");
 
   return (
-    <div className="mt-16 border-t border-rule pt-8">
+    <div className="page-section mt-16 pt-8">
       <p className="text-small text-ink">What gets published here</p>
 
       <dl className="mt-8 space-y-8">
@@ -43,7 +43,7 @@ function EmptyArchive() {
       {email && (
         <a
           href={email.href}
-          className="mt-4 inline-block break-words text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          className="page-ink-hover page-link mt-4 inline-block break-words text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors"
         >
           {email.value}
         </a>

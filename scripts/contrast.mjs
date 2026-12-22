@@ -179,6 +179,125 @@ for (const [theme, vars] of Object.entries(HUES)) {
   }
 }
 
+/* ── the two tokens derived from the hue ─────────────────────────────────────
+   `--page-hue-hover` and `--page-rule` are mixed from the hue where it is
+   declared, so they are measured here rather than trusted. The hover value is
+   a text colour on every surface and has to clear 4.5:1. The tinted hairline
+   is decorative, so WCAG sets no bar for it — but it replaces a neutral rule
+   that was already on the page, and a page's own structure must not be quieter
+   than the default it took over. That is the bar: at least as visible as
+   `--border-rule` on the canvas. */
+
+const DERIVED = BLOCKS.find((b) => b.vars["--page-hue-hover"])?.vars ?? {};
+
+const srgbToLinear = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const linearToSrgb = (v) =>
+  v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(Math.max(0, v), 1 / 2.4) - 0.055;
+
+const rgbToOklab = ([r, g, b]) => {
+  const [lr, lg, lb] = [r, g, b].map((v) => srgbToLinear(v / 255));
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+};
+
+const oklabToRgb = ([L, a, b]) => {
+  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  return [
+    +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((v) => Math.round(Math.min(1, Math.max(0, linearToSrgb(v))) * 255));
+};
+
+const toHex = (rgb) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
+
+/* `color-mix(in oklab, var(--a) 76%, var(--b))` — the only mix form the token
+   file uses, so only that form is parsed. Anything else is reported, not
+   guessed at. */
+const mixOklab = (value, themeVars, hue) => {
+  const m = value.match(
+    /^color-mix\(\s*in oklab\s*,\s*var\((--[a-z0-9-]+)\)\s+([\d.]+)%\s*,\s*var\((--[a-z0-9-]+)\)\s*\)$/
+  );
+  if (!m) return null;
+  const [, firstVar, pct, secondVar] = m;
+  const read = (name) => (name === "--page-hue" ? hue : resolve(themeVars[name] ?? "", themeVars));
+  const a = read(firstVar);
+  const b = read(secondVar);
+  if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return null;
+  const p = Number(pct) / 100;
+  const la = rgbToOklab(hexToRgb(a));
+  const lb = rgbToOklab(hexToRgb(b));
+  return toHex(oklabToRgb(la.map((v, i) => v * p + lb[i] * (1 - p))));
+};
+
+console.log(
+  "\nDERIVED PAGE TOKENS  (hover text 4.5:1 on every surface, tinted rule at least as visible as --border-rule)"
+);
+console.log(
+  `${"route".padEnd(16)}${"theme".padEnd(7)}${"hover".padEnd(10)}${"canvas".padStart(8)}${"surface".padStart(9)}${"elev".padStart(8)}${"hover".padStart(8)}${"rule".padStart(11)}${"vs neutral".padStart(12)}`
+);
+
+for (const theme of ["dark", "paper"]) {
+  const neutral = ratio(
+    hexToRgb(themeBlock(theme)["--border-rule"]),
+    hexToRgb(themeBlock(theme)["--bg-canvas"])
+  );
+  console.log(`  ${theme}: the neutral rule it replaces is ${neutral.toFixed(2)}:1 on the canvas`);
+}
+
+for (const { path, key } of ROUTES) {
+  for (const theme of ["dark", "paper"]) {
+    const themeVars = themeBlock(theme);
+    const raw = HUES[theme][`--hue-${key}`];
+    if (!raw) continue;
+    const hue = resolve(raw, themeVars);
+    if (!/^#[0-9a-f]{6}$/i.test(hue)) continue;
+
+    const hoverRaw = DERIVED["--page-hue-hover"];
+    const ruleRaw = DERIVED["--page-rule"];
+    const hover = hoverRaw ? mixOklab(hoverRaw, themeVars, hue) : null;
+    const rule = ruleRaw ? mixOklab(ruleRaw, themeVars, hue) : null;
+
+    if (!hover || !rule) {
+      failures++;
+      console.log(`  ${path} (${theme}) derived tokens are not a mix this check can read`);
+      continue;
+    }
+
+    const cells = SURFACES.map(([, surfaceVar]) => ratio(hexToRgb(hover), hexToRgb(themeVars[surfaceVar])));
+    const neutral = ratio(hexToRgb(themeVars["--border-rule"]), hexToRgb(themeVars["--bg-canvas"]));
+    const tinted = ratio(hexToRgb(rule), hexToRgb(themeVars["--bg-canvas"]));
+
+    console.log(
+      `${path.padEnd(16)}${theme.padEnd(7)}${hover.padEnd(10)}` +
+        cells.map((r) => r.toFixed(2).padStart(8)).join("") +
+        rule.padStart(11) +
+        tinted.toFixed(2).padStart(12) +
+        (cells.some((r) => r < 4.5) ? "  HOVER FAIL" : "") +
+        (tinted < neutral ? "  RULE QUIETER THAN NEUTRAL" : "")
+    );
+
+    if (cells.some((r) => r < 4.5)) {
+      failures++;
+      console.log(`  ${path} (${theme}) hover text is below 4.5:1 on at least one surface`);
+    }
+    if (tinted < neutral) {
+      failures++;
+      console.log(
+        `  ${path} (${theme}) tinted rule (${tinted.toFixed(2)}:1) is quieter than the neutral rule it replaces (${neutral.toFixed(2)}:1)`
+      );
+    }
+  }
+}
+
 if (missing.length) {
   failures++;
   console.error("\nPage hues missing:");
@@ -187,7 +306,7 @@ if (missing.length) {
 
 console.log(
   failures === 0
-    ? `\nAll text/surface pairs pass WCAG AA (4.5:1), and all ${ROUTES.length} page hues pass in both themes.\n`
+    ? `\nAll text/surface pairs pass WCAG AA (4.5:1), all ${ROUTES.length} page hues pass in both themes, and every derived hover and rule token is measured.\n`
     : `\n${failures} check(s) failed.\n`
 );
 process.exit(failures === 0 ? 0 : 1);

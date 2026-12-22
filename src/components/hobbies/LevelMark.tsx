@@ -16,7 +16,7 @@ export function LevelMark({ level }: { level: HobbyLevel }) {
           <span
             key={step}
             className={`block h-2 w-2 border ${
-              index < filled ? "border-accent bg-accent" : "border-rule-strong"
+              index < filled ? "page-edge page-mark" : "border-rule-strong"
             }`}
           />
         ))}

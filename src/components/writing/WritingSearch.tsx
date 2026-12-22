@@ -61,7 +61,7 @@ function ResultRow({ hit }: { hit: SearchHit }) {
   return (
     <a
       href={`/writing/${record.slug}`}
-      className="group flex flex-col gap-4 border-t border-rule py-8 transition-colors hover:bg-hover md:flex-row md:gap-8"
+      className="page-row group flex flex-col gap-4 border-t py-8 transition-colors hover:bg-hover md:flex-row md:gap-8"
     >
       <div className="text-caption text-ink-secondary md:w-32 md:shrink-0">
         <span className="block">{record.date}</span>
@@ -69,7 +69,7 @@ function ResultRow({ hit }: { hit: SearchHit }) {
       </div>
 
       <div>
-        <h3 dir="auto" className="display wrap-long text-title text-ink transition-colors group-hover:text-accent">
+        <h3 dir="auto" className="page-row-ink display wrap-long text-title text-ink transition-colors">
           <Highlighted text={record.title} ranges={titleRanges} />
         </h3>
         <p dir="auto" className="mt-2 max-w-measure wrap-long text-small text-ink-secondary">
@@ -92,10 +92,10 @@ function ResultRow({ hit }: { hit: SearchHit }) {
 /** One entry, presented as the piece it is rather than as a row in a list. */
 function LeadEntry({ record }: { record: WritingSummary }) {
   return (
-    <a href={`/writing/${record.slug}`} className="group block">
+    <a href={`/writing/${record.slug}`} className="page-row group block">
       <h2
         dir="auto"
-        className="display wrap-long text-display text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent"
+        className="page-row-ink display wrap-long text-display text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-colors"
       >
         {record.title}
       </h2>
@@ -116,7 +116,7 @@ function LeadEntry({ record }: { record: WritingSummary }) {
 function ArchiveIndex({ hits }: { hits: SearchHit[] }) {
   if (hits.length === 1) {
     return (
-      <div className="mt-16 border-t border-rule pt-8">
+      <div className="page-section mt-16 pt-8">
         <LeadEntry record={hits[0].record} />
       </div>
     );
@@ -144,7 +144,7 @@ function ArchiveIndex({ hits }: { hits: SearchHit[] }) {
           : hits.map((hit) => <ResultRow key={hit.record.slug} hit={hit} />)}
       </div>
 
-      <p className="mt-16 border-t border-rule pt-4 text-caption text-ink-secondary">
+      <p className="page-rule mt-16 border-t pt-4 text-caption text-ink-secondary">
         {hits.length} {hits.length === 1 ? "entry" : "entries"}. Newest first. Last
         entry {hits[0].record.date}.
       </p>
@@ -180,7 +180,7 @@ function EmptySearch({
           event.preventDefault();
           onClear();
         }}
-        className="tap mt-8 inline-block text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+        className="page-ink-hover page-link tap mt-8 inline-block text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors"
       >
         Clear the search
       </a>
@@ -286,7 +286,7 @@ export function WritingSearch({
             enterKeyHint="search"
             aria-describedby={hintId}
             placeholder="Try “benchmark” or “Arch”"
-            className="writing-search-input h-16 w-full rounded-card rule-all bg-surface px-4 pr-16 text-body text-ink placeholder:text-ink-muted"
+            className="writing-search-input page-edge h-16 w-full rounded-card border bg-surface px-4 pr-16 text-body text-ink placeholder:text-ink-muted"
           />
 
           {searching && (
@@ -297,7 +297,7 @@ export function WritingSearch({
                 event.preventDefault();
                 clear();
               }}
-              className="absolute inset-y-2 right-2 flex items-center rounded-card px-2 text-caption text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent"
+              className="page-ink-hover absolute inset-y-2 right-2 flex items-center rounded-card px-2 text-caption text-ink underline decoration-rule-strong underline-offset-4 transition-colors"
             >
               Clear<span className="sr-only"> the search</span>
             </a>
@@ -309,7 +309,9 @@ export function WritingSearch({
         </p>
       </form>
 
-      <p className="mt-8 text-caption text-ink-secondary">{status}</p>
+      {/* The archive's own size, in the page's ink: the one fact this page
+          states about itself, and the only running text that takes the hue. */}
+      <p className="page-ink mt-8 text-caption">{status}</p>
 
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {status}

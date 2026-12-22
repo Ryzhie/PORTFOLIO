@@ -14,7 +14,7 @@ export function WhatIHave({ entry }: { entry: ProjectEntry }) {
   const plates = entry.evidence ?? [];
 
   return (
-    <section aria-labelledby="what-i-have" className="mt-8 space-y-4 border-t border-rule pt-8">
+    <section aria-labelledby="what-i-have" className="page-section mt-8 space-y-4 pt-8">
       <h2
         id="what-i-have"
         className="font-mono text-caption uppercase tracking-wide text-ink-muted"

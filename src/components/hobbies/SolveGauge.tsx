@@ -33,12 +33,12 @@ export function SolveGauge({ best, ceiling }: { best: number; ceiling: number })
 
       <span
         aria-hidden="true"
-        className="absolute bottom-0 h-8 bg-accent"
+        className="page-mark absolute bottom-0 h-8"
         style={{ left: `${position}%`, width: 2 }}
       />
       <span
         aria-hidden="true"
-        className="absolute bottom-8 -translate-x-1/2 whitespace-nowrap font-mono text-caption text-accent"
+        className="page-ink absolute bottom-8 -translate-x-1/2 whitespace-nowrap font-mono text-caption"
         style={{ left: `${position}%` }}
       >
         {best.toFixed(3)} s

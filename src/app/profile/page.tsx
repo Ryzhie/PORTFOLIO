@@ -53,7 +53,7 @@ export default function ProfilePage() {
   const { record } = profileData;
 
   return (
-    <div className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
+    <div data-page="profile" className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
       <header>
         <ReflectiveCard
           name={profileData.name}
@@ -72,7 +72,7 @@ export default function ProfilePage() {
 
       <section
         aria-labelledby="education-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <SectionHeading id="education-heading" title="Education" />
         <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-0">
@@ -134,7 +134,7 @@ export default function ProfilePage() {
 
       <section
         aria-labelledby="experience-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <SectionHeading id="experience-heading" title="Experience" />
         <div className="mt-8">
@@ -167,7 +167,7 @@ export default function ProfilePage() {
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1 w-1 shrink-0 rounded-card bg-accent"
+                      className="page-mark mt-2 h-1 w-1 shrink-0 rounded-card"
                     />
                     <span dir="auto" className="wrap-long">
                       {pt}
@@ -182,7 +182,7 @@ export default function ProfilePage() {
 
       <section
         aria-labelledby="certificates-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <SectionHeading
           id="certificates-heading"
@@ -202,7 +202,7 @@ export default function ProfilePage() {
 
       <section
         aria-labelledby="skills-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <SectionHeading
           id="skills-heading"
@@ -241,7 +241,7 @@ export default function ProfilePage() {
           })}
         </ul>
         )}
-        <div className="mt-16 border-t border-rule pt-8">
+        <div className="page-section mt-16 pt-8">
           <h3 className="text-small text-ink-muted">
             The bench, as glyphs
           </h3>
@@ -253,7 +253,7 @@ export default function ProfilePage() {
 
       <section
         aria-labelledby="direction-heading"
-        className="mt-16 border-t border-rule pt-8"
+        className="page-section mt-16 pt-8"
       >
         <SectionHeading
           id="direction-heading"
@@ -279,12 +279,12 @@ export default function ProfilePage() {
         )}
       </section>
 
-      <footer className="mt-16 flex flex-col gap-4 border-t border-rule py-8 sm:flex-row sm:items-baseline sm:justify-between">
+      <footer className="page-rule mt-16 flex flex-col gap-4 border-t py-8 sm:flex-row sm:items-baseline sm:justify-between">
         <p className="text-small text-ink-muted">
           The same person, off the record:{" "}
           <Link
             href={profileData.widerLayer.href}
-            className="link-dotted text-ink"
+            className="link-dotted page-link text-ink"
           >
             {profileData.widerLayer.label}
           </Link>
@@ -293,7 +293,7 @@ export default function ProfilePage() {
         <div className="flex flex-col gap-2 sm:items-baseline sm:text-right">
           <a
             href={mail.href}
-            className="tap link-dotted text-small text-ink-secondary"
+            className="tap link-dotted page-link text-small text-ink-secondary"
           >
             {mail.value}
           </a>

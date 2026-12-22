@@ -36,7 +36,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .shelf-button:hover {
-    border-color: var(--border-strong);
+    border-color: var(--page-hue);
   }
 }
 

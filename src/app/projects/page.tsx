@@ -7,7 +7,7 @@ export const metadata = metadataFor("/projects");
 
 export default function ProjectsPage() {
   return (
-    <div className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
+    <div data-page="projects" className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
       <RegisterHeader />
       <ProjectRegister entries={projects} />
     </div>

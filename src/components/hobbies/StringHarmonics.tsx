@@ -65,7 +65,7 @@ function paintString(
   }
 
   const [inline, baseline, ideal] = readTokens([
-    "--color-accent",
+    "--page-hue",
     "--border-rule",
     "--border-strong",
   ]);
@@ -241,7 +241,7 @@ export function StringHarmonics() {
             y1="8"
             x2={markerX}
             y2="48"
-            className="stroke-accent"
+            className="page-stroke"
             strokeWidth="1.5"
           />
         </svg>
@@ -285,7 +285,7 @@ export function StringHarmonics() {
                 points={points.join(" ")}
                 fill="none"
                 strokeWidth="1.25"
-                className={suppressed ? "stroke-rule-strong" : "stroke-accent"}
+                className={suppressed ? "stroke-rule-strong" : "page-stroke"}
                 strokeDasharray={suppressed ? "2 2" : undefined}
               />
               <text x="0" y="17" className="fill-ink-muted font-mono text-caption">
