@@ -62,17 +62,9 @@ export default function ProfilePage() {
           monogram={record.monogram}
         />
         <p className="mt-8 max-w-measure text-small text-ink-secondary">
-          This page is the formal layer of RYZHE: education, experience and
-          skills, stated at their true level, and{" "}
-          {certificates.length} of the original certificates, scanned. The
-          wider layer of the same person lives at{" "}
-          <Link
-            href={profileData.widerLayer.href}
-            className="link-dotted text-ink"
-          >
-            {profileData.widerLayer.label}
-          </Link>
-          .
+          Education, experience and skills, each line at the level the evidence
+          supports, and {certificates.length} of the original certificates,
+          scanned.
         </p>
       </header>
 

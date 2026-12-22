@@ -58,7 +58,7 @@ export const projects: ProjectEntry[] = [
     summary:
       "Running language models at home instead of renting them — to find out where the hardware actually gives out.",
     overview:
-      "A ThinkPad P14s with 48 GB of memory, Ollama, and whichever Qwen variant fits. The interesting part isn't the chat: it's watching quality fall away as you quantise further, and learning to trade accuracy for the memory you actually have.",
+      "A ThinkPad P14s with 48 GB of memory, Ollama, and whichever Qwen variant fits. What I watch is quality falling away as the weights shrink, and what I learn is how to trade accuracy for the memory I actually have.",
     motivation:
       "Renting inference teaches you how to prompt. Running it locally teaches you what a model costs — in memory, in heat, in tokens per second.",
     decisions: [
@@ -89,7 +89,7 @@ export const projects: ProjectEntry[] = [
     overview:
       "Ryoku Linux on an Arch base, configured from a terminal rather than a settings menu. Most of the value is in the failures: the boot that broke after an update, the package conflict, the config file that had to be understood before it could be corrected.",
     motivation:
-      "A system I didn't build is a system I can only use. I wanted to know where everything lives.",
+      "I wanted to know where everything lives. Building the system was the only way to find out.",
     lessons: [
       "Reading the log tells you what broke. Guessing tells you what you hoped broke.",
       "Back up the config before changing the config.",
@@ -133,7 +133,7 @@ export const projects: ProjectEntry[] = [
     summary:
       "Arduino, Raspberry Pi, steppers, servos and buck converters — the components come first, the completed machine comes later.",
     overview:
-      "I am honest about the order of things here: this is familiarity, not a finished robot. Motor drivers, power rails and a controller, learned one component at a time, with no claim to have built the system end to end yet.",
+      "Motor drivers, power rails and a controller, learned one component at a time. What exists so far is a familiarity with the parts; there is no complete machine yet.",
     motivation:
       "Mechatronics is the direction I keep pointing at. The only way in is to have touched the parts.",
     challenges: [
@@ -155,14 +155,13 @@ export const projects: ProjectEntry[] = [
     year: "2026",
     pendingDisclosure: false,
     summary:
-      "The site you're reading — built to hold a record of learning rather than a list of claims.",
+      "The site you're reading — a record kept as I go, with the evidence filed next to the claim.",
     overview:
       "Next.js, TypeScript and a local content layer, so every entry here is a file I can edit rather than a dashboard I have to log into. The rule for the whole site: if it isn't true yet, it says how far it got.",
     motivation:
-      "Most personal sites are a résumé with animations. I wanted something that stays useful after the first application cycle.",
+      "I wanted something that stays useful after the first application cycle.",
     nextSteps: [
       "Publish one entry per finished experiment, with the evidence attached.",
-      "Keep the writing section empty until there is something worth reading in it.",
     ],
     tags: ["Next.js", "TypeScript", "Design"],
     accentTone: "iris",

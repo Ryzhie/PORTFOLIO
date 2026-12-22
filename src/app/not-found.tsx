@@ -16,6 +16,11 @@ const SECTIONS = [
     note: "Essays and short notes, published when they are finished.",
   },
   {
+    href: "/hobbies",
+    label: "Hobbies",
+    note: "The half of the site with no mark scheme, each entry labelled with how good it actually is.",
+  },
+  {
     href: "/profile",
     label: "Profile",
     note: "The formal record: subjects, results, experience and skills.",

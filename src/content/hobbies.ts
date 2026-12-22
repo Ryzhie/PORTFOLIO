@@ -28,7 +28,7 @@ export type ShelfEntry = {
 };
 
 export const hobbiesPage = {
-  lede: "What I do when there is nothing to hand in. The qualifications and the work experience are on the profile; this is everything else. Each entry carries one of the three labels the profile uses, and it carries the honest one rather than the flattering one.",
+  lede: "What I do when there is nothing to hand in. The qualifications and the work experience are on the profile; this is everything else. Each entry carries one of the three labels the profile uses, and it is the honest one.",
 } as const;
 
 export const cube = {
@@ -57,10 +57,10 @@ export const sketching = {
   level: "Familiar" as HobbyLevel,
   title: "Sketching",
   body: [
-    "I can draw. What I cannot show is a portfolio: I drew in bursts, never kept a sketchbook running, and the only things that survived are two certificates from two schools eight years apart.",
+    "I can draw. The evidence is two certificates from two schools eight years apart: I drew in bursts and never kept a sketchbook running.",
     "Both are real documents rather than reproductions. Each plate is a halftone, and the scan underneath resolves when you put a cursor on it.",
   ],
-  hint: "Hover a plate, or tab to it and it opens for the keyboard as well.",
+  hint: "Hover or tap a plate and the scan underneath resolves. It opens on focus for the keyboard too.",
   slots: {
     heading: "A drawing of my own",
     body: "No scan yet. One may come.",
@@ -93,7 +93,7 @@ export const reading = {
   level: "Familiar" as HobbyLevel,
   title: "Reading",
   body: [
-    "I read, and I want to write about what I read rather than just finish it. That is the ambition. The list does not exist yet, which is a different thing from the list being short.",
+    "I read, and I want to write about what I read. That is the ambition. The list does not exist yet, which is a different thing from the list being short.",
   ],
   shelf: {
     heading: "The shelf is empty on purpose.",

@@ -110,7 +110,7 @@ function EmptyRegister({ status }: { status?: ProjectStatus }) {
         <p className="mx-auto max-w-brief text-small text-ink-secondary">
           {status
             ? `No entries carry the status ${status} at the moment. Everything on record sits under another heading.`
-            : "The register is empty. An entry appears here once the work produces something worth recording — until then this page says so rather than padding itself."}
+            : "The register is empty. An entry appears here once the work produces something worth recording."}
         </p>
         {status && (
           <a

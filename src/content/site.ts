@@ -104,7 +104,7 @@ export const routeMeta: Record<
   "/writing": {
     title: "Writing",
     description:
-      "Essays and short notes, published when they are finished rather than to fill a page.",
+      "Essays and short notes on measurement, learning and the systems I keep building. Published when they are finished.",
     priority: 0.7,
   },
   "/hobbies": {
