@@ -16,17 +16,16 @@ import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
 
-// Rishi's own file is already halftone on near-black, so it is the plate as it
-// stands. Swap these three paths to /portrait/recolour-* for the violet-to-cyan
-// treatment; both sets live in public/, and the contrast below is the only
-// thing that needs re-tuning for a smoother source.
+/* The plate is the drawing, not the halftone. The halftone's tone lives in its
+   alpha — every visible pixel is the accent colour — so it dithers into a mass
+   and cannot resolve a face in the aperture; its own dots are already a screen,
+   and re-screening them only destroys resolution. The drawing carries tone in
+   its pixels and line in its edges, so the field and the aperture both read. */
 const PORTRAIT = {
-  src: "/portrait/halftone-1600.webp",
-  poster: "/portrait/halftone-800.webp",
-  srcSet: "/portrait/halftone-800.webp 800w, /portrait/halftone-1600.webp 1600w",
-  // This file's tone is in its alpha: every visible pixel is the accent
-  // colour, so the dither has to read coverage, not luminance.
-  tone: "alpha" as const,
+  src: "/portrait/recolour-1600.webp",
+  poster: "/portrait/recolour-800.webp",
+  srcSet: "/portrait/recolour-800.webp 800w, /portrait/recolour-1600.webp 1600w",
+  tone: "luminance" as const,
 };
 
 /* The brush. `revealRadius` is the aperture's radius in CSS pixels and
@@ -41,18 +40,16 @@ const PORTRAIT_FIELD = {
   linger: 0.2,
   pixelSize: 2,
   pattern: "floyd" as const,
-  contrast: 2,
-  brightness: -0.33,
-  rim: 0.12,
-  revealSrc: "/portrait/recolour-800.webp",
+  contrast: 1.05,
+  rim: 0.05,
 };
 
-/* Measured, not assumed: this source is a dot screen whose bytes are mostly
-   its alpha, so AVIF comes out *larger* than the tuned WebP (188 KB against
-   193 KB at 800, 693 KB against 497 KB at 1600) and re-encoding WebP at any
-   quality lands on the same 194 KB. The hero's weight was not the encoding,
-   it was the second request — the plate used to load this same file again
-   through `new Image()`. */
+/* Weight, measured: 59,808 bytes at 800 and 151,628 at 1600, so the whole
+   plate is a fifth of the halftone it replaces (163,574 / 423,142) and the
+   drawing is lighter at every rung. Nothing fetches a plate twice: the still is
+   the server's <img>, and the field is built from that same element rather than
+   from a second request, so the visitor pays for whichever rung the browser
+   chose for the viewport and no more. */
 
 /* The route's hue. The identity accent is the violet this route owns, so the
    page reads it rather than inventing a second colour for itself; when the

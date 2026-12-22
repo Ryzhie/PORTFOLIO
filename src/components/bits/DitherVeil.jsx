@@ -25,8 +25,9 @@
  *      brush is travelling, the trail is decaying, a burst is running or the
  *      intro is playing.
  *   5. pause when the tab is hidden (the registry only watches intersection).
- *   6. the canvas is aria-hidden and the still image underneath is the one the
- *      server renders, so the hero is never an empty box.
+ *   6. the canvas is aria-hidden, and the still image underneath is the one the
+ *      server renders — the plate is built from that element, not from a second
+ *      request for the same file.
  *   7. colours arrive as props read from the live tokens by the shell, so the
  *      plate inverts with the theme instead of forcing the section dark.
  */
@@ -753,61 +754,25 @@ const DitherVeil = ({
       ].join('|');
       if (key === diffusedKey) return;
       diffusedKey = key;
-      const [cx, cy] = viewUniforms.uCover.value;
-      const iw = image.naturalWidth;
-      const ih = image.naturalHeight;
       sampler.width = cols;
       sampler.height = rows;
       samplerContext.imageSmoothingEnabled = true;
       samplerContext.imageSmoothingQuality = 'high';
-      if (s.tone === 'alpha' && toneMap) {
-        /* ADAPTATION 1, part two: the diffusion input is the tone field, not
-           the dot screen. Drawing the halftone straight into a cell-sized
-           canvas samples the lattice, and the ordered result is worms; the
-           tone map is already integrated to one dot, so this is a clean
-           resample. The frame is the fit's frame, not the cell grid: at a box
-           whose aspect is not the plate's own (a phone), filling the grid
-           squeezes the portrait instead of letterboxing it. */
-        const tw = toneMap.width;
-        const th = toneMap.height;
-        samplerContext.clearRect(0, 0, cols, rows);
-        samplerContext.drawImage(
-          toneMap,
-          (0.5 - cx / 2) * tw,
-          (0.5 - cy / 2) * th,
-          cx * tw,
-          cy * th,
-          0,
-          0,
-          cols,
-          rows
-        );
-      } else {
-        const [mr, mg, mb] = viewUniforms.uMatte.value;
-        samplerContext.fillStyle = `rgb(${mr * 255}, ${mg * 255}, ${mb * 255})`;
-        samplerContext.fillRect(0, 0, cols, rows);
-        const sx = (0.5 - 0.5 * cx) * iw;
-        const sy = (0.5 - 0.5 * cy) * ih;
-        const sw = ((cols * cell) / canvas.width) * cx * iw;
-        const sh = ((rows * cell) / canvas.height) * cy * ih;
-        const x0 = Math.max(sx, 0);
-        const y0 = Math.max(sy, 0);
-        const x1 = Math.min(sx + sw, iw);
-        const y1 = Math.min(sy + sh, ih);
-        if (x1 > x0 && y1 > y0) {
-          samplerContext.drawImage(
-            image,
-            x0,
-            y0,
-            x1 - x0,
-            y1 - y0,
-            ((x0 - sx) / sw) * cols,
-            ((y0 - sy) / sh) * rows,
-            ((x1 - x0) / sw) * cols,
-            ((y1 - y0) / sh) * rows
-          );
-        }
-      }
+      /* The diffusion input is the frame the shader samples, expressed in cells:
+         `uCover` maps frame uv to image uv, so the image's rect in the frame is
+         `1 / cover` cells wide and centred. Drawing the whole source into that
+         rect (four-argument drawImage — no source crop, so no dependence on how
+         a `w`-descriptor srcset reports its intrinsic size) reproduces the
+         shader exactly, and anything outside it stays transparent and dithers
+         to ink. With tone="alpha" the source is the tone map instead: drawing
+         the halftone's own screen at cell resolution samples its lattice and
+         the ordered result is worms. */
+      const [cx, cy] = viewUniforms.uCover.value;
+      const source = s.tone === 'alpha' && toneMap ? toneMap : image;
+      const w = cols / Math.max(cx, 0.0001);
+      const h = rows / Math.max(cy, 0.0001);
+      samplerContext.clearRect(0, 0, cols, rows);
+      if (source) samplerContext.drawImage(source, (cols - w) / 2, (rows - h) / 2, w, h);
       const grade = (v) =>
         Math.pow(
           Math.min(1, Math.max(0, (v - 0.5) * s.contrast + 0.5 + s.brightness)),
@@ -971,8 +936,12 @@ const DitherVeil = ({
     };
     wakeRef.current = wake;
 
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
+    /* The still is already in the document, carrying the ladder candidate this
+       viewport needs, so the plate is built from that element: one request, one
+       decode, and the plate and the still can never disagree about which file
+       they are. `src` is the fallback for a caller that renders no still. */
+    const posterEl = container.parentElement?.querySelector('img.dither-poster') ?? null;
+    const img = posterEl ?? new Image();
     img.decoding = 'async';
     img.onload = () => {
       image = img;
@@ -998,7 +967,12 @@ const DitherVeil = ({
       introStart = performance.now();
       wake();
     };
-    img.src = src;
+    if (posterEl) {
+      if (posterEl.complete) img.onload();
+    } else {
+      img.crossOrigin = 'anonymous';
+      img.src = src;
+    }
 
     if (revealSrc) {
       const reveal = new Image();
