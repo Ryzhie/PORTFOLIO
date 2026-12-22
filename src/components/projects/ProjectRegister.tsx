@@ -29,7 +29,7 @@ function StatusFilter({
               <a
                 href={filterHref(status)}
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex items-baseline gap-2 border-b pb-1 font-mono text-caption uppercase tracking-wide transition-colors ${ isActive ? "border-accent text-accent" : "border-transparent text-ink-muted hover:text-ink" }`}
+                className={`tap inline-flex items-baseline gap-2 border-b pb-1 font-mono text-caption uppercase tracking-wide transition-colors ${ isActive ? "border-accent text-accent" : "border-transparent text-ink-muted hover:text-ink" }`}
               >
                 {status}
                 <span

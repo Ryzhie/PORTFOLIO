@@ -39,7 +39,7 @@ export default async function ProjectDetailPage({
     <article className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
       <Link
         href="/projects"
-        className="text-caption text-ink-muted transition-colors hover:text-ink"
+        className="tap text-caption text-ink-muted transition-colors hover:text-ink"
       >
         Register index
       </Link>

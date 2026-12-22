@@ -77,7 +77,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
-                className={`relative text-small transition-colors ${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+                className={`tap relative text-small transition-colors ${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
               >
                 {item.label}
                 <span

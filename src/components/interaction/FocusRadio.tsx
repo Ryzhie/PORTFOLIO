@@ -249,7 +249,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
             type="button"
             onClick={() => jump(i)}
             aria-pressed={i === index}
-            className={`text-caption tracking-wide uppercase transition-colors ${
+            className={`tap text-caption tracking-wide uppercase transition-colors ${
               i === index ? "text-accent" : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -291,7 +291,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
               setVol(v);
               engine.current?.setVolume(v);
             }}
-            className="h-4 min-w-0 flex-1 cursor-pointer accent-accent"
+            className="h-8 min-w-0 flex-1 cursor-pointer accent-accent"
           />
           <span className="min-w-8 text-right font-mono text-caption text-ink-muted">
             {Math.round(vol * 100)}

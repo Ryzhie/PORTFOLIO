@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+
+import "./cube.css";
 import { readTokens, watchTheme } from "@/lib/tokens";
 
 type Vec3 = [number, number, number];
@@ -286,7 +288,7 @@ export function CubeDrawing() {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="block h-full w-full touch-pan-y select-none"
+          className="cube-plate block h-full w-full touch-pan-y select-none"
         />
       </div>
       <div className="mt-4 flex items-center justify-between gap-4">
