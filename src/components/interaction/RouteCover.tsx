@@ -7,7 +7,7 @@ import { cue } from "./sound";
 
 const CLOSE = 320;
 const OPEN = 560;
-const READY_FALLBACK = 4000;
+const READY_FALLBACK = 7000;
 
 type Phase = "idle" | "close" | "hold" | "open";
 

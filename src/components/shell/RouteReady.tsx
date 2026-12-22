@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-const MAX_WAIT = 3000;
+const MAX_WAIT = 6000;
 
 /**
  * Reports when a client-side route's above-fold content is actually ready:
@@ -13,8 +13,9 @@ const MAX_WAIT = 3000;
  * `data-off="1"`). `RouteCover` holds the cover until this fires, so the
  * destination is never revealed while it is still assembling.
  *
- * The wait is capped: a canvas that never draws must not trap the visitor
- * behind the cover.
+ * The wait is capped generously: a slow route is allowed to take its time
+ * under the cover, while a canvas that never draws still cannot trap the
+ * visitor behind it.
  */
 export function RouteReady() {
   const pathname = usePathname();

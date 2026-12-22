@@ -13,8 +13,10 @@ import "./MeshField.css";
  * reads as printed rather than as a smooth CSS gradient.
  *
  * No @react-three/fiber or shadergradient: one WebGL2 canvas, one draw call,
- * a few KB. It renders at ~10 fps, pauses when it scrolls out of view, when
- * the tab is hidden, and when reduced motion is asked for (one still frame).
+ * a few KB. It drifts at ~10 fps only while a moment is in flight — the
+ * entrance's part, a page-hue or theme cross-fade — and then rests on one
+ * still frame, so a settled page costs zero rAF. It stops out of view, when
+ * the tab is hidden, and under reduced motion (one still frame).
  * Without WebGL2 the CSS fallback (the same three stops as a static gradient)
  * stays visible — no error, no shift.
  */
@@ -236,16 +238,32 @@ export function MeshField({ variant }: { variant: Variant }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const INTERVAL = 1000 / 10;
 
+    /* The field drifts only while a moment is in flight — the entrance's part,
+       a page-hue or theme cross-fade — and always ends: after the drift it
+       rests on one still frame, so a settled page costs zero rAF. */
+    let until = 0;
     const frame = (now: number) => {
       raf = 0;
       draw((now - start) / 1000);
-      if (running) timer = window.setTimeout(() => { raf = requestAnimationFrame(frame); }, INTERVAL);
+      if (running && performance.now() < until) {
+        timer = window.setTimeout(() => { raf = requestAnimationFrame(frame); }, INTERVAL);
+      } else {
+        running = false;
+      }
     };
 
-    const begin = () => {
-      if (running || reduce.matches || document.hidden || !visible) return;
+    const begin = (driftMs: number) => {
+      if (running) {
+        until = Math.max(until, performance.now() + driftMs);
+        return;
+      }
+      if (reduce.matches || document.hidden || !visible) {
+        draw(lastTime || 0);
+        return;
+      }
       running = true;
       start = performance.now() - lastTime * 1000;
+      until = performance.now() + driftMs;
       frame(performance.now());
     };
     const stop = () => {
@@ -258,12 +276,12 @@ export function MeshField({ variant }: { variant: Variant }) {
 
     let visible = true;
     const io = new IntersectionObserver(
-      ([e]) => { visible = e.isIntersecting; visible ? begin() : stop(); },
+      ([e]) => { visible = e.isIntersecting; if (visible) draw(lastTime || 0); else stop(); },
       { threshold: 0 }
     );
     io.observe(root);
 
-    const onVis = () => (document.hidden ? stop() : begin());
+    const onVis = () => (document.hidden ? stop() : draw(lastTime || 0));
     document.addEventListener("visibilitychange", onVis);
 
     const onResize = () => { resize(); readColors(); if (!running) draw(lastTime); };
@@ -280,12 +298,12 @@ export function MeshField({ variant }: { variant: Variant }) {
       // follow the arriving page rather than jumping at the attribute change.
       window.setTimeout(settle, 150);
       window.setTimeout(settle, 320);
-      if (!reduce.matches) begin();
+      if (!reduce.matches) begin(420);
     });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-page", "class"] });
 
     const onReduce = () => {
-      if (reduce.matches) { stop(); draw(lastTime || 0); } else begin();
+      if (reduce.matches) { stop(); draw(lastTime || 0); } else begin(400);
     };
     reduce.addEventListener("change", onReduce);
 
@@ -296,7 +314,9 @@ export function MeshField({ variant }: { variant: Variant }) {
     readColors();
     draw(0); // one still frame up front, even before motion starts
     root.dataset.ready = "1";
-    begin();
+    // The entrance's own moment: the field drifts through the boot's part (and
+    // reads as settling on a bootless repeat visit), then rests on stillness.
+    begin(2000);
 
     return () => {
       stop();
