@@ -20,30 +20,18 @@ export const siteConfig = {
   locale: "en_GB",
   location: "United Kingdom",
   stage: "Year 12 student, Sixth Form",
-  // The navigation is the two-layer identity, shown rather than explained:
-  // RYZHE is the personal and creative layer, Rishi Patel is the professional
-  // record inside it. One bar, two labelled groups. `/links` is the card Rishi
-  // hands over at a networking event, so it sits in the professional group
-  // under the name he gives there, as well as in the footer index.
-  navGroups: [
-    {
-      label: "RYZHE",
-      links: [
-        { href: "/about", label: "About" },
-        { href: "/explorations", label: "Explorations" },
-        { href: "/writing", label: "Writing" },
-        { href: "/library", label: "Library" },
-        { href: "/hobbies", label: "Hobbies" },
-      ],
-    },
-    {
-      label: "Rishi Patel",
-      links: [
-        { href: "/projects", label: "Projects" },
-        { href: "/profile", label: "Profile" },
-        { href: "/links", label: "Card" },
-      ],
-    },
+  // One bar, one row: the personal and professional records are one identity,
+  // so every page sits in a single undivided run with one type treatment. The
+  // footer index below is still the complete map.
+  navLinks: [
+    { href: "/about", label: "About" },
+    { href: "/explorations", label: "Explorations" },
+    { href: "/writing", label: "Writing" },
+    { href: "/library", label: "Library" },
+    { href: "/hobbies", label: "Hobbies" },
+    { href: "/projects", label: "Projects" },
+    { href: "/profile", label: "Profile" },
+    { href: "/links", label: "Card" },
   ],
   // The complete map, kept in the footer where an index belongs.
   allPages: [
@@ -87,6 +75,24 @@ export const siteConfig = {
       label: "Medium",
       value: "medium.com/@ryzhe",
       href: "https://medium.com/@ryzhe",
+      verified: true,
+    },
+    {
+      label: "Instagram",
+      value: "instagram.com/ryzhe.the.0ne",
+      href: "https://www.instagram.com/ryzhe.the.0ne/",
+      verified: true,
+    },
+    {
+      label: "X",
+      value: "x.com/ryzhe_the_0ne",
+      href: "https://x.com/ryzhe_the_0ne",
+      verified: true,
+    },
+    {
+      label: "Spotify",
+      value: "open.spotify.com/user/1c8g89zz1yup0okh1a846jf4f",
+      href: "https://open.spotify.com/user/1c8g89zz1yup0okh1a846jf4f",
       verified: true,
     },
   ],
@@ -179,7 +185,7 @@ export const routeMeta: Record<
   "/links": {
     title: "Links",
     description:
-      "Rishi Patel's card: email, GitHub, LinkedIn and Medium, each one tap away.",
+      "Rishi Patel's card: email, GitHub, LinkedIn, Medium, Instagram, X and Spotify, each one tap away.",
     priority: 0.4,
   },
 };

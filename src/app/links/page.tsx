@@ -10,9 +10,8 @@ import "./links.css";
  *
  * The page an NFC business card opens: someone taps a phone against it at a
  * networking event and has about eight seconds. So it is one object, one
- * sentence, and every destination the site actually has — the four contact
- * routes, the honest gap where Instagram would be, and the four pages worth
- * reading — with the two things a person does at an event on top: save the
+ * sentence, and every destination the site actually has — the contact routes,
+ * the social accounts, and the four pages worth reading — with the two things a person does at an event on top: save the
  * contact, copy the URL.
  *
  * The styling is print rather than interface: an inked plate with the
@@ -36,15 +35,6 @@ const SITE_ROWS = [
   { href: "/explorations", label: "Explorations" },
   { href: "/profile", label: "Profile" },
 ] as const;
-
-/*
- * Instagram is the one destination this card does not print as a link. There
- * is no handle in `siteConfig.links`, and a card cannot carry an address it
- * was not given — so the row stays, saying so, rather than being filled with a
- * guess. Adding `{ label: "Instagram", value, href }` to `siteConfig.links`
- * puts a real fifth row here and a fifth link in the footer with no change in
- * this file.
- */
 
 export default function LinksPage() {
   const address = new URL(siteConfig.url).host;
@@ -117,16 +107,6 @@ export default function LinksPage() {
                 </li>
               );
             })}
-            <li>
-              <div className="links-row links-row--empty">
-                <span className="block text-title text-ink-muted">
-                  Instagram
-                </span>
-                <span className="links-value font-mono text-small">
-                  not published
-                </span>
-              </div>
-            </li>
           </ul>
         </nav>
 

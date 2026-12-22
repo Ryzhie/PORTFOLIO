@@ -287,6 +287,15 @@
   color: var(--text-ink);
 }
 
+/* From `lg` the row itself is the navigation. The rule lives here, not as a
+   utility on the element, because an unlayered component rule outranks a
+   layered `lg:hidden` and left the button beside the finished row. */
+@media (min-width: 64rem) {
+  .shell-header__menu-button {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bgw[data-sweep] .bgw-ring {
     animation: none;

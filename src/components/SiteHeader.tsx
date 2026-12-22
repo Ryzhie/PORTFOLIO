@@ -14,7 +14,7 @@ import { GlassSurface } from "./shell/GlassSurface";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
 
-const NAV_GROUPS = siteConfig.navGroups;
+const NAV_LINKS = siteConfig.navLinks;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -98,45 +98,29 @@ export function SiteHeader() {
             </span>
           </div>
 
-          {/* Two layers, one bar. RYZHE is the person's own layer and it is set
-              quiet; Rishi Patel is the record inside it and it is set in the
-              display face at medium weight. The names do the explaining. */}
-          <nav aria-label="Primary" className="hidden items-baseline gap-4 lg:flex xl:gap-8">
-            {NAV_GROUPS.map((group, groupIndex) => (
-              <div
-                key={group.label}
-                role="group"
-                aria-labelledby={`nav-group-${groupIndex}`}
-                className={`flex items-baseline gap-2 xl:gap-4 ${groupIndex > 0 ? "border-l border-rule pl-4 xl:pl-8" : ""}`}
-              >
-                <span
-                  id={`nav-group-${groupIndex}`}
-                  className="text-caption whitespace-nowrap uppercase tracking-wide text-ink-muted"
-                >
-                  {group.label}
-                </span>
-                <ul className="flex items-baseline gap-2 xl:gap-4">
-                  {group.links.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        prefetch={settled ? undefined : false}
-                        aria-current={isActive(item.href) ? "page" : undefined}
-                        className={`tap relative whitespace-nowrap text-small transition-colors ${
-                          groupIndex > 0 ? "font-display font-medium " : ""
-                        }${isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"}`}
-                      >
-                        {item.label}
-                        <span
-                          aria-hidden="true"
-                          className={`page-underline hw-slot absolute -bottom-1 left-0 w-full origin-left transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
-                        />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          {/* One identity, one row. Every page keeps its place on the same
+              line, in the same type, with no group captions or dividers. */}
+          <nav aria-label="Primary" className="hidden items-baseline gap-2 lg:flex xl:gap-4">
+            <ul className="flex items-baseline gap-2 xl:gap-4">
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    prefetch={settled ? undefined : false}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`tap relative whitespace-nowrap text-small transition-colors ${
+                      isActive(item.href) ? "text-ink" : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={`page-underline hw-slot absolute -bottom-1 left-0 w-full origin-left transition-transform duration-300 ${isActive(item.href) ? "scale-x-100" : "scale-x-0"}`}
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
 
           <div className="flex items-center gap-4">
@@ -158,7 +142,7 @@ export function SiteHeader() {
                 <a
                   href={`mailto:${siteConfig.links[0].value}`}
                   data-cursor-target=""
-                  className="hw-key border border-rule px-2 py-1 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+                  className="hw-key rounded-card border border-rule px-4 py-2 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
                 >
                   Write to me
                 </a>
@@ -171,7 +155,7 @@ export function SiteHeader() {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="shell-header__menu-button hw-key lg:hidden"
+              className="shell-header__menu-button hw-key"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -184,36 +168,21 @@ export function SiteHeader() {
             className="shell-header__menu pb-4 pt-2 lg:hidden"
             aria-label="Mobile"
           >
-            {NAV_GROUPS.map((group, groupIndex) => (
-              <div
-                key={group.label}
-                role="group"
-                aria-labelledby={`menu-group-${groupIndex}`}
-                className={groupIndex > 0 ? "mt-4 border-t border-rule pt-4" : ""}
-              >
-                <p
-                  id={`menu-group-${groupIndex}`}
-                  className="text-caption uppercase tracking-wide text-ink-muted"
-                >
-                  {group.label}
-                </p>
-                <ul className="mt-2 flex flex-col">
-                  {group.links.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        aria-current={isActive(item.href) ? "page" : undefined}
-                        className={`block py-2 text-small ${
-                          groupIndex > 0 ? "font-display font-medium " : ""
-                        }${isActive(item.href) ? "text-ink" : "text-ink-muted"}`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <ul className="flex flex-col">
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`block py-2 text-small ${
+                      isActive(item.href) ? "text-ink" : "text-ink-muted"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
         )}
       </GlassSurface>
