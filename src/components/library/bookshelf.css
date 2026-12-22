@@ -1,0 +1,416 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The library shelf
+   A bookcase built from planes: one perspective on the case, one rotateY on the
+   row, and a page block folded back from each spine. No WebGL — a shelf of boxes
+   is what CSS 3D is for, and a canvas here would buy a context and nothing else.
+   Depth is geometry only: hairlines and flat faces, no shadow, no blur.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.lib-case {
+  position: relative;
+  overflow: clip;
+  padding: 32px 32px 0;
+  border: 1px solid var(--border-rule-strong);
+  background: var(--bg-surface);
+}
+
+/* One perspective per shelf, not one per case: every book on the shelf then
+   shares a single vanishing point, which is what makes them look like they are
+   standing in the same room. It also keeps the 3D inside one level, so a click
+   lands on the book rather than on the row behind it. */
+.lib-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  min-height: 312px;
+  padding-block-end: 12px;
+  perspective: 1400px;
+  perspective-origin: 50% 88%;
+}
+
+.lib-row + .lib-row {
+  margin-block-start: 64px;
+}
+
+/* The board the books stand on: a plane in the shelf's perspective, so it
+   recedes instead of reading as a rule. Geometry, never a control. */
+.lib-board {
+  position: absolute;
+  inset-inline: -32px;
+  bottom: 0;
+  height: 120px;
+  transform: rotateX(74deg);
+  transform-origin: 50% 100%;
+  /* Its own tone, one step off both the case and the books: the board has to
+     read as a surface that the books stand on rather than as a rule. */
+  background: var(--bg-hover);
+  border-block-end: 1px solid var(--border-strong);
+  pointer-events: none;
+}
+
+/* The board's front edge: the line the books actually sit on. */
+.lib-row::after {
+  content: "";
+  position: absolute;
+  inset-inline: -32px;
+  bottom: 0;
+  height: 1px;
+  background: var(--border-strong);
+  pointer-events: none;
+}
+
+.lib-spine {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--spine-w, 54px);
+  height: var(--spine-h, 276px);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding-block: 16px;
+  border: 1px solid var(--border-rule-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  text-align: start;
+  transform: rotateY(-11deg) translateZ(0);
+  transform-style: preserve-3d;
+  transition:
+    transform 260ms var(--ease-out),
+    background-color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease,
+    color var(--dur-hover) ease;
+  cursor: pointer;
+}
+
+/* The page block, folded back from the right-hand edge of the spine. Its
+   hairlines are the page edges, and they are why a book reads as a solid object
+   rather than a card standing on its end. */
+.lib-spine::after {
+  content: "";
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: 100%;
+  width: 12px;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  border: 1px solid var(--border-rule-strong);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--border-rule) 0 1px,
+      transparent 1px 4px
+    ),
+    var(--bg-hover);
+}
+
+.lib-spine__text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  block-size: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Two columns of type on the spine, title first: what a real spine carries. */
+.lib-spine__title {
+  display: block;
+  max-block-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text-ink);
+}
+
+.lib-spine__author {
+  display: block;
+  margin-block-start: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.lib-spine:hover {
+  border-color: var(--page-hue, var(--color-signal));
+  transform: rotateY(-11deg) translateZ(20px);
+}
+
+.lib-spine[data-out="true"] {
+  border-color: var(--page-hue, var(--color-signal));
+  background: var(--bg-hover);
+  transform: rotateY(-4deg) translateZ(72px);
+}
+
+/* With one book out, the rest step back rather than competing with it. */
+.lib-row[data-out="true"] .lib-spine:not([data-out="true"]) .lib-spine__title {
+  color: var(--text-secondary);
+}
+
+.lib-row[data-out="true"] .lib-spine:not([data-out="true"]) .lib-spine__author {
+  color: var(--text-muted);
+}
+
+/* ── the open book ──────────────────────────────────────────────────────── */
+
+.lib-plates {
+  margin-top: 32px;
+  perspective: 1600px;
+}
+
+.lib-book {
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface);
+}
+
+/* Closed books are out of the flow and out of the accessibility tree. A rule
+   rather than the `hidden` attribute, so the no-script stylesheet can reopen
+   them; `hidden` would be sealed by the framework's own !important reset. */
+.lib-book[data-out="false"] {
+  display: none;
+}
+
+.lib-book[data-out="true"] {
+  animation: lib-open 320ms var(--ease-out) both;
+}
+
+@keyframes lib-open {
+  from {
+    opacity: 0;
+    transform: translateZ(-48px) rotateY(-7deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lib-book:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+.lib-book__top {
+  padding: 8px 16px;
+  border-block-end: 1px solid var(--border-rule);
+}
+
+.lib-book__spread {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.lib-book__cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 32px;
+  border-inline-end: 1px solid var(--border-rule);
+  background: var(--bg-elevated);
+}
+
+.lib-book__image {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-rule-strong);
+}
+
+.lib-book__page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+}
+
+.lib-book__page > p {
+  max-width: var(--container-measure);
+}
+
+.lib-book__links {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-block-start: 1px solid var(--border-rule);
+}
+
+.lib-book .link-dotted:hover {
+  text-decoration-color: var(--page-hue, var(--color-signal));
+}
+
+/* ── the shelf before the first book ────────────────────────────────────── */
+
+.lib-case--waiting {
+  padding-block-end: 32px;
+}
+
+.lib-row--waiting {
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 32px;
+}
+
+/* The space the first book will take, drawn in the shelf's own perspective so
+   it sits on the board rather than floating above it. */
+.lib-empty__slot {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 240px;
+  border: 1px dashed var(--border-strong);
+  transform: rotateY(-11deg);
+}
+
+/* The board's plane recedes above its front edge, so the copy clears it rather
+   than sitting in the same projection as the surface it stands beside. */
+.lib-empty__copy {
+  max-width: var(--container-brief);
+  padding-block-end: 40px;
+}
+
+/* ── the stack, at phone width ──────────────────────────────────────────────
+   A 3D row at 360px is a shelf you cannot read and cannot reach across. The
+   books lie in a stack instead: full width, horizontal titles, 48px rows. */
+
+@media (max-width: 759px) {
+  .lib-case {
+    padding: 16px;
+    perspective: none;
+  }
+
+  .lib-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    padding-block-end: 0;
+    perspective: none;
+  }
+
+  .lib-board {
+    display: none;
+  }
+
+  /* The stack still sits on a board: one line under the last book, drawn to
+     the case's edge rather than to the row's. */
+  .lib-row::after {
+    inset-inline: -16px;
+  }
+
+  .lib-row + .lib-row {
+    margin-block-start: 16px;
+  }
+
+  .lib-spine {
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    justify-content: flex-start;
+    padding: 16px;
+    border-inline-start-width: 4px;
+    border-inline-start-color: var(--border-strong);
+  }
+
+  .lib-spine::after {
+    display: none;
+  }
+
+  .lib-spine:hover,
+  .lib-spine[data-out="true"] {
+    transform: none;
+  }
+
+  .lib-spine[data-out="true"] {
+    border-inline-start-color: var(--page-hue, var(--color-signal));
+  }
+
+  .lib-spine__text {
+    writing-mode: horizontal-tb;
+    block-size: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .lib-spine__title,
+  .lib-spine__author {
+    max-block-size: none;
+    white-space: normal;
+  }
+
+  .lib-book__spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lib-book__cover {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border-rule);
+    padding: 16px;
+  }
+
+  .lib-book__page {
+    padding: 16px;
+  }
+
+  .lib-row--waiting {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .lib-empty__slot {
+    display: none;
+  }
+}
+
+/* ── reduced motion ─────────────────────────────────────────────────────────
+   The travel goes, the information stays: no lift, no pull-out, and the book is
+   simply there, in full, the moment it is opened. */
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-spine {
+    transition: none;
+  }
+
+  .lib-spine:hover,
+  .lib-spine[data-out="true"] {
+    transform: none;
+  }
+
+  .lib-book[data-out="true"] {
+    animation: none;
+  }
+}
+
+/* ── no JavaScript ──────────────────────────────────────────────────────────
+   The shelf is a presentation of the list, so without scripting it steps aside
+   and every review is laid out in full: a readable list of books and reviews,
+   with no control that answers nothing. */
+
+@media (scripting: none) {
+  .lib-case,
+  .lib-plates {
+    perspective: none;
+  }
+
+  .lib-case {
+    display: none;
+  }
+
+  .lib-plates {
+    margin-top: 0;
+  }
+
+  .lib-book[data-out="false"] {
+    display: block;
+  }
+
+  .lib-book[data-out="false"] + .lib-book[data-out="false"] {
+    margin-top: 16px;
+  }
+
+  .lib-book__top {
+    display: none;
+  }
+}

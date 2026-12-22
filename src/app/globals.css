@@ -260,6 +260,23 @@
   --doc-muted: #5F5E56;
 }
 
+/* ── page hue: brass, for the library ────────────────────────────────────────
+   One hue per route, for that route's interactive states and its spines. The
+   neutrals, the type scale, the radius and the spacing do not change. Both
+   values are checked against canvas, surface, elevated and hover: dark 7.05:1
+   at worst, paper 5.69:1 at worst, so the hue can carry text.
+   Components read `var(--page-hue, var(--color-signal))`, so this block is the
+   only thing that has to move when the page hues are centralised. */
+[data-page="library"] {
+  --page-hue: #C9A45E;
+  --page-hue-hover: #D9B573;
+}
+
+[data-theme="paper"] [data-page="library"] {
+  --page-hue: #6B5217;
+  --page-hue-hover: #5E4A13;
+}
+
 * { border-color: var(--border-rule); }
 
 /* clip, not hidden: nothing scrolls sideways and sticky stays sticky */

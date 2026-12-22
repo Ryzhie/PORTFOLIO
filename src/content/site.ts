@@ -100,6 +100,7 @@ export type RoutePath =
   | "/"
   | "/projects"
   | "/writing"
+  | "/library"
   | "/hobbies"
   | "/profile"
   | "/about"
@@ -124,6 +125,12 @@ export const routeMeta: Record<
     title: "Writing",
     description:
       "Essays and short notes on measurement, learning and the systems I keep building. Published when they are finished.",
+    priority: 0.7,
+  },
+  "/library": {
+    title: "Library",
+    description:
+      "Books Rishi has read, each with his review of it — what it argued, what he kept, where he disagreed — and links to anything he wrote about them.",
     priority: 0.7,
   },
   "/hobbies": {
