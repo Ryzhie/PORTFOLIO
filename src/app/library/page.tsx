@@ -14,7 +14,7 @@ export default function LibraryPage() {
   return (
     <div data-page="library" className="mx-auto max-w-page px-4 py-16 md:px-8">
       <header>
-        <h1 className="display text-mega text-ink">Library</h1>
+        <h1 className="display text-mega page-ink">Library</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
           {libraryPage.lede}
         </p>

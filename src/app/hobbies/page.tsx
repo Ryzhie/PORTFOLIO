@@ -50,7 +50,7 @@ export default function HobbiesPage() {
   return (
     <div data-page="hobbies" className="mx-auto max-w-page px-4 py-16 md:px-8">
       <header>
-        <h1 className="display text-mega text-ink">Hobbies</h1>
+        <h1 className="display text-mega page-ink">Hobbies</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
           {hobbiesPage.lede}
         </p>

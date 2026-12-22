@@ -33,7 +33,7 @@ const FACES: Face[] = [
    lit one; on paper the ink is the shadow, so the same face takes the least.
    The cube is then lit from above in both themes. Measured lightness steps
    stay at or above the dark theme's in both directions. */
-const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--bg-canvas"] as const;
+const COLOUR_TOKENS = ["--text-ink", "--text-muted", "--bg-canvas", "--page-hue"] as const;
 const IDLE_SPEED = 0.075; // radians per second, slow enough to read as an object
 const WASH_DARK = [0.06, 0.16, 0.3] as const;
 const WASH_PAPER = [0.39, 0.23, 0.04] as const;
@@ -76,7 +76,7 @@ export function CubeDrawing() {
     const context = canvas.getContext("2d");
     if (!context) return;
 
-    let colours = readTokens(COLOUR_TOKENS);
+    let colours = readTokens(COLOUR_TOKENS, "transparent", canvas);
 
     /** Paper carries a warm near-white surface; dark a tinted near-black. */
     const lightSurface = (hex: string) => {
@@ -175,7 +175,7 @@ export function CubeDrawing() {
           context.stroke();
         }
 
-        context.strokeStyle = colours[0];
+        context.strokeStyle = colours[3];
         context.lineWidth = 1.5;
         context.beginPath();
         context.moveTo(points[0].x, points[0].y);
@@ -296,7 +296,7 @@ export function CubeDrawing() {
 
     retone();
     const unwatch = watchTheme(() => {
-      colours = readTokens(COLOUR_TOKENS);
+      colours = readTokens(COLOUR_TOKENS, "transparent", canvas);
       retone();
       draw();
     });

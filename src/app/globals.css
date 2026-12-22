@@ -252,11 +252,13 @@
 .page-accent { accent-color: var(--page-hue); }
 .page-rule { border-color: var(--page-rule); }
 .page-edge { border-color: var(--page-hue); }
+.page-underline { height: 2px; background-color: var(--page-hue); }
+.page-chip { background-color: var(--page-hue); color: var(--text-on-signal); }
 
 /* A section opens on the page's own rule. The neutral hairline it replaces
-   said only that something ended; two pixels of the page's ink says whose
-   page this is, at the one place the eye already stops. */
-.page-section { border-top: 2px solid var(--page-hue); }
+   said only that something ended; four pixels of the page's ink at full
+   strength says whose page this is, at the one place the eye already stops. */
+.page-section { border-top: 4px solid var(--page-hue); }
 
 /* Interactive states. `--page-hue-hover` travels toward the ink, so a hover
    gains contrast in both themes instead of losing it. */
@@ -594,6 +596,7 @@ p, li, figcaption { text-wrap: pretty; }
 .figure-frame {
   position: relative;
   border: 1px solid var(--border-rule);
+  border-top: 2px solid var(--page-hue);
   background: var(--bg-surface);
 }
 .figure-corner {

@@ -31,7 +31,7 @@
    page's hue doing the section marking — there is no neutral hairline above a
    heading anywhere on the route. */
 .thread-mark {
-  border-top: 2px solid var(--thread-hue);
+  border-top: 4px solid var(--thread-hue);
   padding-top: 16px;
 }
 

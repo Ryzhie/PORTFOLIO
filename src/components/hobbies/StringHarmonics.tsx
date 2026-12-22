@@ -64,11 +64,11 @@ function paintString(
     canvas.height = Math.round(height * dpr);
   }
 
-  const [inline, baseline, ideal] = readTokens([
-    "--page-hue",
-    "--border-rule",
-    "--border-strong",
-  ]);
+  const [inline, baseline, ideal] = readTokens(
+    ["--page-hue", "--border-rule", "--border-strong"],
+    "transparent",
+    canvas
+  );
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   context.clearRect(0, 0, width, height);
 
