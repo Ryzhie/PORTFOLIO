@@ -419,7 +419,6 @@ const DitherVeil = ({
 
   useEffect(() => {
     const container = containerRef.current;
-    console.log('[DV] effect', !!container);
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

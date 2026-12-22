@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/content/site";
+import { MotionToggle } from "./interaction/MotionToggle";
 
 const COLUMNS = [
   { href: "/projects", label: "Projects" },
@@ -65,9 +66,12 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-rule pt-5 text-[11px] text-ink-muted sm:flex-row sm:justify-between">
           <p>© 2026 Rishi Patel · RYZHE</p>
-          <p>
-            Press <span className="font-mono">t</span> to switch dark and paper.
-          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+            <p>
+              Press <span className="font-mono">t</span> to switch dark and paper.
+            </p>
+            <MotionToggle />
+          </div>
         </div>
       </div>
     </footer>
