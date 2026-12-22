@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/content/site";
+import { formatDay } from "@/lib/dates";
 import {
   readingMinutes,
   writingKindLabel,
@@ -42,7 +43,8 @@ function LeadEntry({ entry }: { entry: WritingEntry }) {
       </p>
 
       <p className="mt-4 text-caption text-ink-secondary">
-        {entry.date}. {readingMinutes(entry)} min read.{" "}
+        <time dateTime={entry.dateISO}>{formatDay(entry.dateISO)}</time>.{" "}
+        {readingMinutes(entry)} min read.{" "}
         {entry.firstEntry ? "First entry." : `${entry.topic}.`}
       </p>
     </Link>
@@ -56,7 +58,9 @@ function EntryRow({ entry }: { entry: WritingEntry }) {
       className="group flex flex-col gap-4 border-t border-rule py-8 md:flex-row md:gap-8"
     >
       <div className="text-caption text-ink-secondary md:w-32 md:shrink-0">
-        <span className="block">{entry.date}</span>
+        <time className="block" dateTime={entry.dateISO}>
+          {formatDay(entry.dateISO)}
+        </time>
         <span className="mt-1 block">{writingKindLabel[entry.kind]}</span>
       </div>
 
@@ -163,7 +167,7 @@ export function WritingIndex({ entries }: { entries: WritingEntry[] }) {
       {entries.length > 1 && (
         <p className="mt-16 border-t border-rule pt-4 text-caption text-ink-secondary">
           {countLabel(entries.length)}. Newest first. Last entry{" "}
-          {entries[0].date}.
+          {formatDay(entries[0].dateISO)}.
         </p>
       )}
     </div>

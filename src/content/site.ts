@@ -37,6 +37,13 @@ export const siteConfig = {
     { href: "/profile", label: "Profile" },
     { href: "/about", label: "About RYZHE" },
   ],
+  // The one address that changes when the site does. Linked from every page's
+  // head and from the footer; served at /feed.xml, /rss.xml and /index.xml.
+  feed: {
+    path: "/feed.xml",
+    label: "Feed",
+    title: "RYZHE — every entry",
+  },
   links: [
     {
       label: "Email",
@@ -77,6 +84,22 @@ export const shareImage = {
   height: 630,
   alt: "RYZHE, Rishi Patel's signature mark in white on a near-black field, over his name and the line \"Curiosity across disciplines, documented as it evolves.\"",
 } as const;
+
+/**
+ * The feed link that goes in the head of every route, so a reader can subscribe
+ * from any page rather than only from the one that lists the archive.
+ */
+const feedAlternates = [
+  { url: siteConfig.feed.path, title: siteConfig.feed.title },
+];
+
+/** A route's canonical address plus the feed, which every route advertises. */
+function alternatesFor(path: string) {
+  return {
+    canonical: path,
+    types: { "application/rss+xml": feedAlternates },
+  };
+}
 
 export type RoutePath =
   | "/"
@@ -149,7 +172,7 @@ export function metadataFor(path: RoutePath): Metadata {
     metadataBase: new URL(siteConfig.url),
     title: path === "/" ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: alternatesFor(path),
     openGraph: {
       type: "website",
       siteName: siteConfig.name,
@@ -181,7 +204,7 @@ export function projectMetadata(project: {
     metadataBase: new URL(siteConfig.url),
     title: project.title,
     description: project.summary,
-    alternates: { canonical: path },
+    alternates: alternatesFor(path),
     openGraph: {
       type: "article",
       siteName: siteConfig.name,
@@ -213,7 +236,7 @@ export function writingMetadata(entry: {
     metadataBase: new URL(siteConfig.url),
     title: entry.title,
     description: entry.excerpt,
-    alternates: { canonical: path },
+    alternates: alternatesFor(path),
     openGraph: {
       type: "article",
       siteName: siteConfig.name,
@@ -249,6 +272,7 @@ export const rootMetadata: Metadata = {
   creator: siteConfig.owner,
   publisher: siteConfig.owner,
   formatDetection: { telephone: false, address: false, email: false },
+  alternates: alternatesFor("/"),
   openGraph: {
     type: "website",
     siteName: siteConfig.name,

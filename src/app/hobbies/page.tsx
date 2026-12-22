@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { metadataFor } from "@/content/site";
+import { Revised } from "@/components/Revised";
+import { routeRevised } from "@/lib/updated";
 import { LevelMark } from "@/components/hobbies/LevelMark";
 import { CubeDrawing } from "@/components/hobbies/CubeDrawing";
 import { SolveGauge } from "@/components/hobbies/SolveGauge";
@@ -270,6 +272,10 @@ export default function HobbiesPage() {
         </Link>
         .
       </p>
+
+      <div className="mt-4">
+        <Revised iso={routeRevised("/hobbies")} />
+      </div>
     </div>
   );
 }

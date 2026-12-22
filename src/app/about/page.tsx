@@ -4,6 +4,8 @@ import { aboutModule } from "@/content/about";
 import { AboutModule } from "@/components/about/AboutModule";
 import { InterestsModule } from "@/components/about/InterestsModule";
 import { NowModule } from "@/components/about/NowModule";
+import { Revised } from "@/components/Revised";
+import { routeRevised } from "@/lib/updated";
 import { ContactDock } from "@/components/about/ContactDock";
 import { ProfileCard } from "@/components/about/ProfileCard";
 import { Margin } from "@/components/bits/Margin";
@@ -48,7 +50,10 @@ export default function AboutPage() {
       {/* ── closing ────────────────────────────────────────── */}
       <footer className="mt-16 border-t border-rule pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <p className="text-small text-ink-muted">A living snapshot.</p>
+          <div className="flex flex-col gap-2">
+            <p className="text-small text-ink-muted">A living snapshot.</p>
+            <Revised iso={routeRevised("/about")} />
+          </div>
           <Link
             href="/profile"
             className="tap link-dotted text-small text-ink-secondary"

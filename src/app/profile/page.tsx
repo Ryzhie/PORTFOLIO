@@ -8,6 +8,8 @@ import { CertificateShelf } from "./_components/CertificateShelf";
 import { ReflectiveCard } from "./_components/ReflectiveCard";
 import { SloshGauge, type SloshLevel } from "./_components/SloshGauge";
 import { isFilled } from "@/content/shape";
+import { Revised } from "@/components/Revised";
+import { routeRevised } from "@/lib/updated";
 
 export const metadata = metadataFor("/profile");
 
@@ -296,12 +298,15 @@ export default function ProfilePage() {
           </Link>
           .
         </p>
-        <a
-          href={mail.href}
-          className="tap link-dotted text-small text-ink-secondary"
-        >
-          {mail.value}
-        </a>
+        <div className="flex flex-col gap-2 sm:items-baseline sm:text-right">
+          <a
+            href={mail.href}
+            className="tap link-dotted text-small text-ink-secondary"
+          >
+            {mail.value}
+          </a>
+          <Revised iso={routeRevised("/profile")} />
+        </div>
       </footer>
     </div>
   );

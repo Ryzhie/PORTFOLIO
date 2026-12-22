@@ -60,9 +60,12 @@ export default async function ProjectDetailPage({
               <span className="text-caption text-ink-muted">
                 {project.category}
               </span>
-              <span className="font-mono text-caption tracking-wide text-ink-muted">
+              <time
+                dateTime={project.year}
+                className="font-mono text-caption tracking-wide text-ink-muted"
+              >
                 {project.year}
-              </span>
+              </time>
             </div>
 
             <h1 dir="auto" className="display wrap-long text-display text-ink md:text-display">
