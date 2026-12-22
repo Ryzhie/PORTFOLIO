@@ -462,7 +462,7 @@ textarea:disabled,
 /* A tap on a link answers before the next route paints. The browser's own
    flash is off above, so without this the press is silent until it lands. */
 a.tap:active,
-.shell-header__menu a:active {
+.rail__link:active {
   color: var(--text-ink);
 }
 

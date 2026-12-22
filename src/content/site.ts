@@ -20,9 +20,11 @@ export const siteConfig = {
   locale: "en_GB",
   location: "United Kingdom",
   stage: "Year 12 student, Sixth Form",
-  // One bar, one row: the personal and professional records are one identity,
-  // so every page sits in a single undivided run with one type treatment. The
-  // footer index below is still the complete map.
+  // One flat list, one order. The header renders it once as the spine of the
+  // site and the footer renders its own index from `allPages`; nothing forks
+  // this list into a desktop copy and a mobile copy. `/links` is the card Rishi
+  // hands over at a networking event, so it is reachable from here like any
+  // page, but the card route itself draws no header at all.
   navLinks: [
     { href: "/about", label: "About" },
     { href: "/explorations", label: "Explorations" },
