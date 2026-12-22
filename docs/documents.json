@@ -1,0 +1,155 @@
+[
+  {
+    "id": "agents",
+    "title": "AGENTS.md",
+    "kind": "guide",
+    "path": "AGENTS.md",
+    "summary": "Agent rules Next.js regenerates on each build: read the installed Next docs before writing code, follow upgrade reminders.",
+    "status": "current",
+    "updated": "2026-12-21",
+    "tags": [
+      "orientation",
+      "nextjs",
+      "generated"
+    ]
+  },
+  {
+    "id": "contributing",
+    "title": "Contributing",
+    "kind": "guide",
+    "path": "CONTRIBUTING.md",
+    "summary": "How to run the site and the four gates (tokens, contrast, types, build) that must be green before a change ships.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "orientation",
+      "gates",
+      "process"
+    ]
+  },
+  {
+    "id": "design",
+    "title": "Design notes — moved",
+    "kind": "design",
+    "path": "DESIGN.md",
+    "summary": "A pointer kept for its old address: the design system now lives in docs/design-system.md.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "design",
+      "pointer"
+    ]
+  },
+  {
+    "id": "readme",
+    "title": "RYZHE",
+    "kind": "guide",
+    "path": "README.md",
+    "summary": "What RYZHE is, the two-layer identity, and the evidence-first rule the whole site is built around.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "orientation",
+      "identity",
+      "evidence"
+    ]
+  },
+  {
+    "id": "index",
+    "title": "Documentation index",
+    "kind": "guide",
+    "path": "docs/INDEX.md",
+    "summary": "The map of this documentation: every doc and decision one line each, what it covers and when to read it.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "orientation",
+      "index"
+    ]
+  },
+  {
+    "id": "0001-closed-token-set",
+    "title": "0001 — The token set is closed",
+    "kind": "decision",
+    "path": "docs/decisions/0001-closed-token-set.md",
+    "summary": "Why every design value is a closed, machine-checked set: 513 off-scale values became 0.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "decision",
+      "design",
+      "tokens"
+    ]
+  },
+  {
+    "id": "0002-replacing-four-library-components",
+    "title": "0002 — Replacing four library components with our own",
+    "kind": "decision",
+    "path": "docs/decisions/0002-replacing-four-library-components.md",
+    "summary": "Why four component-library demos were replaced with CSS and markup: each failed under prerender as a measurable defect.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "decision",
+      "interaction",
+      "prerender"
+    ]
+  },
+  {
+    "id": "0003-evidence-first",
+    "title": "0003 — Evidence first, and what it forbids",
+    "kind": "decision",
+    "path": "docs/decisions/0003-evidence-first.md",
+    "summary": "Why every claim sits at the level it reached, and exactly what that rule forbids.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "decision",
+      "evidence",
+      "content"
+    ]
+  },
+  {
+    "id": "0004-halftone-and-dither",
+    "title": "0004 — Halftone and dither as the visual language",
+    "kind": "decision",
+    "path": "docs/decisions/0004-halftone-and-dither.md",
+    "summary": "Why the site's only image language is procedural dither and halftone, driven by the pointer.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "decision",
+      "imagery",
+      "motion"
+    ]
+  },
+  {
+    "id": "design-system",
+    "title": "The design system",
+    "kind": "design",
+    "path": "docs/design-system.md",
+    "summary": "The closed value set — five type sizes, six spacing steps, one radius, twelve colour slots, two themes — and the checks that enforce it.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "design",
+      "tokens",
+      "themes",
+      "contrast"
+    ]
+  },
+  {
+    "id": "vault-readme",
+    "title": "The vault",
+    "kind": "guide",
+    "path": "vault/README.md",
+    "summary": "How the Obsidian vault is the build-time content source: frontmatter schemas for writing, library and explorations, and what fails the build.",
+    "status": "current",
+    "updated": "2026-12-22",
+    "tags": [
+      "orientation",
+      "content",
+      "vault"
+    ]
+  }
+]
