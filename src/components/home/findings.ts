@@ -16,7 +16,7 @@ export interface Finding {
 export const findings: Finding[] = [
   {
     slug: "bench-practice",
-    href: "/explorations#bench-practice",
+    href: "/explorations#bench",
     claim:
       "A buck converter is less forgiving than a compiler, so the power rail gets right before the code does.",
     source: "Bench practice",
@@ -30,14 +30,14 @@ export const findings: Finding[] = [
   },
   {
     slug: "kindle-jailbreak",
-    href: "/explorations#kindle-jailbreak",
+    href: "/explorations#kindle",
     claim:
       "Once I have modified a device, every update becomes a decision I own rather than one I receive.",
     source: "Kindle, unsealed",
   },
   {
     slug: "ryoku-daily-driver",
-    href: "/explorations#ryoku-daily-driver",
+    href: "/explorations#ryoku",
     claim:
       "A system I did not build is one I can only use. Reading the log is where that stops being true.",
     source: "Arch as a daily driver",

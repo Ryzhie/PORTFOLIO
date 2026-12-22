@@ -147,6 +147,7 @@ export function ProjectRegister({
     All: projects.length,
   } as Record<FilterValue, number>;
   for (const s of projectStatuses) {
+    if (s === "All") continue;
     counts[s] = projects.filter((p) => p.status === s).length;
   }
 
