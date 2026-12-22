@@ -116,7 +116,14 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
 
           case "quote":
             return (
-              <blockquote key={i} className="my-8 border-y border-rule py-8">
+              /* The pull-quote: the one line worth lifting out of the measure,
+                 set in the display face on the page's tinted stock, and on a
+                 wide page it breaks the measure into the margin — the way a
+                 quote slip is mounted proud of the text block. */
+              <blockquote
+                key={i}
+                className="page-plate my-8 border-y border-rule py-8 pl-8 pr-8 lg:-ml-16 lg:pl-16"
+              >
                 <p dir="auto" className="display wrap-long text-heading text-ink">
                   {block.text}
                 </p>

@@ -364,20 +364,29 @@
 
 /* Below 1200px the rail is the drawer. It is `visibility: hidden` while shut,
    so its links leave the tab order too; the transform and the visibility swap
-   share a clock, the latter delayed only on the way out. */
+   share a clock, the latter delayed only on the way out.
+
+   The drawer has weight at its edge: it arrives on the heavy drawer curve —
+   fast out of the hand, a hard landing as it seats — and while it is out, its
+   leading edge casts onto the page beneath it, the way a slid-out drawer
+   shadows the cabinet face. Both leave with it; neither exists at rest. */
 @media (max-width: 1199px) {
   .rail {
     transform: translateX(-100%);
     visibility: hidden;
     transition:
-      transform var(--dur-hover) var(--ease-out),
+      transform var(--dur-hover) var(--ease-drawer),
       visibility 0s linear var(--dur-hover);
   }
   .rail[data-open="true"] {
     transform: none;
     visibility: visible;
+    box-shadow:
+      inset -1px 0 0 color-mix(in oklab, var(--hw-spec) 60%, transparent),
+      12px 0 24px -16px var(--hw-shade);
     transition:
-      transform var(--dur-hover) var(--ease-out),
+      transform var(--dur-route) var(--ease-drawer),
+      box-shadow var(--dur-route) var(--ease-out),
       visibility 0s;
   }
 }

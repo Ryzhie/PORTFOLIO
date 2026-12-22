@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { verifyGate } from './actions';
 import './code-slots.css';
@@ -27,7 +27,15 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
   const [message, setMessage] = useState(
     alreadyOpen ? 'A code was accepted on this device.' : ''
   );
+  const [struck, setStruck] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const strikeTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (strikeTimer.current !== null) window.clearTimeout(strikeTimer.current);
+    };
+  }, []);
 
   const complete = async (code: string) => {
     setStatus('checking');
@@ -40,6 +48,7 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
     }
     setStatus('error');
     setDigits('');
+    setStruck(-1);
     inputRef.current?.focus();
   };
 
@@ -47,6 +56,15 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
     if (status === 'unlocked' || status === 'checking') return;
     const next = event.target.value.replace(/\D/g, '').slice(0, LENGTH);
     setDigits(next);
+    /* Each digit is a strike on the cell that receives it: the cell dips for
+       the length of the strike, so a fast code walks the row cell by cell. */
+    if (next.length > digits.length) {
+      setStruck(next.length - 1);
+      if (strikeTimer.current !== null) window.clearTimeout(strikeTimer.current);
+      strikeTimer.current = window.setTimeout(() => setStruck(-1), 110);
+    } else if (next.length < digits.length) {
+      setStruck(-1);
+    }
     if (status === 'error') setStatus('idle');
     if (next.length === LENGTH) void complete(next);
   };
@@ -71,6 +89,7 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
             key={index}
             className="gate-slot hw-well display text-heading text-ink"
             data-filled={digits[index] ? 'true' : 'false'}
+            data-struck={index === struck ? 'true' : undefined}
             aria-hidden="true"
           >
             {digits[index] ?? ''}

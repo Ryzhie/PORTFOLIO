@@ -704,9 +704,15 @@ summary,
     0 0 0 1px color-mix(in oklab, var(--hw-face-lo) 38%, transparent);
 }
 
-/* The key: a face that leans toward the light, a foot that casts, and one
-   pixel of travel. `translate` rather than `transform`, so it composes with
-   any utility already positioning the control. */
+/* The key: a face that leans toward the light, a foot that casts, and travel
+   when pressed. `translate` rather than `transform`, so it composes with any
+   utility already positioning the control.
+
+   Pressed is a settle, not a glow: the travel takes the key down into the
+   plate, the foot and its cast shadow disappear (the key no longer stands
+   proud of anything), the cavity opens at the top lip, and the light that
+   used to sit on the top edge now passes under the seated key and catches the
+   bottom one. */
 .hw-key {
   position: relative;
   overflow: hidden;
@@ -738,15 +744,15 @@ summary,
 
 .hw-key:active,
 .hw-key[data-pressed] {
-  translate: 0 1px;
+  translate: 0 2px;
   transform: none;
   background-image: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--hw-face) 88%, var(--hw-face-lo)),
-    color-mix(in oklab, var(--hw-face) 96%, var(--hw-face-lo))
+    color-mix(in oklab, var(--hw-face) 84%, var(--hw-face-lo)),
+    color-mix(in oklab, var(--hw-face) 94%, var(--hw-face-lo))
   );
   box-shadow:
-    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 70%, transparent),
+    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 85%, transparent),
     inset 0 -1px 0 var(--hw-spec);
 }
 
@@ -1045,6 +1051,19 @@ p, li, figcaption { text-wrap: pretty; }
 .figure-corner[data-pos="tr"] { top: -4px; right: -4px; border-left: 0; border-bottom: 0; }
 .figure-corner[data-pos="bl"] { bottom: -4px; left: -4px; border-right: 0; border-top: 0; }
 .figure-corner[data-pos="br"] { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+
+/* The page's body colour. The nine hues already paint the rules, the marks
+   and the links; one substantial surface per page also takes its hue, at low
+   alpha, so the page reads as printed on tinted stock rather than ruled in
+   colour alone. The tint is shallow enough that every ink pairing that passes
+   on --bg-surface still passes on it — measured per hue, both themes, in the
+   render harness. Home is excluded on purpose: its hue is the accent, and the
+   accent only works at full strength. It is declared after .figure-frame so a
+   figure that opts in reads tinted, and hobbies' scans — which do not opt in
+   — keep the plain surface. */
+.page-plate {
+  background-color: color-mix(in oklab, var(--page-hue) 10%, var(--bg-surface));
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

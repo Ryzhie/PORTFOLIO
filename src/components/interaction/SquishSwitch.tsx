@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { cue } from "./sound";
 import "./SquishSwitch.css";
 
 export interface SquishSwitchProps {
@@ -190,6 +191,9 @@ export function SquishSwitch({
     if (nextOn !== onRef.current) {
       onRef.current = nextOn;
       onChange(nextOn);
+      /* The detent: a switch clicks as the thumb crosses centre, not when the
+         hand first touches it. The press cue already fired on pointerdown. */
+      cue("select");
     }
   };
 
