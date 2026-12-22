@@ -11,9 +11,11 @@ export type Prefs = {
   volume: number;
   /** Hard kill switch: no sound, no sparks, no page turn, no press response. */
   calm: boolean;
+  /** Single-key shortcuts (t for theme, h/p/w/r/a for pages). WCAG 2.1.4 wants a way off. */
+  keys: boolean;
 };
 
-export const DEFAULT_PREFS: Prefs = { sound: false, decided: false, volume: 100, calm: false };
+export const DEFAULT_PREFS: Prefs = { sound: false, decided: false, volume: 100, calm: false, keys: true };
 
 const KEY = "ryzhe:interaction";
 
@@ -49,6 +51,7 @@ export function hydratePrefs() {
             ? parsed.volume
             : DEFAULT_PREFS.volume,
         calm: parsed.calm === true,
+        keys: parsed.keys !== false,
       };
     }
   } catch {

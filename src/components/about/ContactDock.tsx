@@ -4,7 +4,7 @@ import Dock from "@/components/Dock";
 import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
 import { siteConfig } from "@/content/site";
 
-const glyphs = ["@", "GH", "in", "M"];
+const glyphs = ["@", "G", "in", "M"];
 
 export function ContactDock() {
   const { theme } = useExperienceSettings();
@@ -15,14 +15,12 @@ export function ContactDock() {
         {glyphs[i] ?? "·"}
       </span>
     ),
-    label: `${link.label} — ${link.value}`,
-    onClick: () => {
-      if (link.href.startsWith("http")) {
-        window.open(link.href, "_blank", "noopener,noreferrer");
-      } else {
-        window.location.href = link.href;
-      }
-    },
+    /* The hover label stays short enough to sit inside a 320px column without
+       pushing the page sideways; the address is still the spoken name. */
+    label: link.label,
+    ariaLabel: `${link.label} — ${link.value}`,
+    href: link.href,
+    external: link.href.startsWith("http"),
   }));
 
   return (

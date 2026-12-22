@@ -77,11 +77,8 @@ export function StickerPeel({ className }: { className?: string }) {
         type="button"
         className="sticker-face"
         aria-expanded={peeled}
-        aria-label={
-          peeled
-            ? 'Re-stick the sticker over the source link'
-            : 'Peel the sticker: the source of this build is underneath'
-        }
+        /* No aria-label: the print on the sticker is the name, so the visible
+           words and the spoken words are the same words (WCAG 2.5.3). */
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}

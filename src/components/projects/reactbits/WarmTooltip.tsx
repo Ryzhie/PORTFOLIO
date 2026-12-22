@@ -23,19 +23,29 @@ export function WarmTooltipGroup({ children }: WarmTooltipGroupProps) {
 }
 
 const TOOLTIP =
-  "ticket-card pointer-events-none absolute z-10 w-64 p-2 text-caption text-ink-secondary opacity-0 transition-opacity duration-150 group-hover/evidence:opacity-100 group-focus-within/evidence:opacity-100";
+  "ticket-card evidence-bubble pointer-events-none absolute z-10 p-2 text-caption text-ink-secondary opacity-0 transition-opacity duration-150 group-hover/evidence:opacity-100 group-focus-within/evidence:opacity-100";
 
-const SIDE: Record<WarmTooltipSide, string> = {
-  top: "bottom-full left-0 mb-2",
-  bottom: "top-full left-0 mt-2",
-  left: "right-full top-0 mr-2",
-  right: "left-full top-0 ml-2",
+/* `end` hangs the bubble off the trigger's right edge instead of its left, so a
+   status sitting in a right-hand column cannot push the page wider. */
+const sideClass = (side: WarmTooltipSide, align: "start" | "end") => {
+  const edge = align === "end" ? "right-0" : "left-0";
+  switch (side) {
+    case "top":
+      return `bottom-full ${edge} mb-2`;
+    case "bottom":
+      return `top-full ${edge} mt-2`;
+    case "left":
+      return "right-full top-0 mr-2";
+    default:
+      return "left-full top-0 ml-2";
+  }
 };
 
 export interface WarmTooltipProps {
   content: ReactNode;
   children: ReactElement;
   side?: WarmTooltipSide;
+  align?: "start" | "end";
   className?: string;
 }
 
@@ -43,6 +53,7 @@ export default function WarmTooltip({
   content,
   children,
   side = "top",
+  align = "start",
   className,
 }: WarmTooltipProps) {
   return (
@@ -50,7 +61,7 @@ export default function WarmTooltip({
       {children}
       <span
         role="tooltip"
-        className={[TOOLTIP, SIDE[side]].join(" ")}
+        className={[TOOLTIP, sideClass(side, align)].join(" ")}
       >
         {content}
       </span>

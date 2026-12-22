@@ -31,6 +31,8 @@ export interface AccordionGalleryProps {
   showLabels?: boolean;
   grayscale?: boolean;
   className?: string;
+  /** Accessible name for the set of images. */
+  label?: string;
 }
 
 const DEFAULT_ITEMS: AccordionGalleryItem[] = [
@@ -56,7 +58,8 @@ const AccordionGallery = ({
   trigger = 'hover',
   showLabels = true,
   grayscale = true,
-  className = ''
+  className = '',
+  label = 'Image accordion gallery'
 }: AccordionGalleryProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<(HTMLElement | null)[]>([]);
@@ -207,10 +210,13 @@ const AccordionGallery = ({
       className={`ag-root flex ${vertical ? 'flex-col' : 'flex-row'} w-full max-w-full ${className}`}
       style={{ gap: `${gap}px`, height: vertical ? `${Math.round(height * 1.6)}px` : `${height}px` }}
       role="list"
-      aria-label="Image accordion gallery"
+      aria-label={label}
     >
       {items.map((item, i) => {
         const isActive = i === active;
+        /* Only an item that actually goes somewhere is focusable. The rest are
+           pictures: focusing them put five dead tab stops in front of a keyboard
+           user and no key did anything once they got there. */
         const Tag = (item.link ? 'a' : 'div') as 'a';
         return (
           <Tag
@@ -224,11 +230,10 @@ const AccordionGallery = ({
             onClick={e => handleClick(i, e)}
             onMouseEnter={() => handleEnter(i)}
             onFocus={() => setActive(i)}
-            onKeyDown={e => handleKeyDown(i, e)}
+            onKeyDown={item.link ? e => handleKeyDown(i, e) : undefined}
             role="listitem"
-            tabIndex={0}
-            aria-current={isActive ? 'true' : undefined}
-            aria-label={item.label}
+            tabIndex={item.link ? 0 : undefined}
+            aria-label={item.link ? item.label : undefined}
           >
             <span className="ag-clip absolute inset-0 overflow-hidden">
               <span

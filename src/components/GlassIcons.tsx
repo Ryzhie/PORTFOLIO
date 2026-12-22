@@ -406,16 +406,22 @@ const GlassIcons = ({
       }
     >
       {items.map((item, index) => {
-        const Tag = (item.href ? 'a' : 'button') as 'a';
+        /* An icon with nowhere to go is a glyph, not a control: keeping it a
+           button put dead stops in the tab order and announced it as pressable. */
+        const inert = !item.href && !item.onClick;
+        const Tag = (item.href ? 'a' : inert ? 'span' : 'button') as 'a';
         return (
           <Tag
             key={item.id ?? index}
             className={`gi-icon${item.className ? ` ${item.className}` : ''}`}
             data-glass-icon=""
-            aria-label={item.label}
+            data-inert={inert ? '' : undefined}
+            aria-label={inert ? undefined : item.label}
             {...(item.href
               ? { href: item.href, target: item.target, rel: item.target === '_blank' ? 'noreferrer' : undefined }
-              : { type: 'button' })}
+              : inert
+                ? {}
+                : { type: 'button' })}
             onClick={item.onClick}
             onPointerEnter={event => {
               if (event.pointerType !== 'touch') engineRef.current?.hover(index, true);

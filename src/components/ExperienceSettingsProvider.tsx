@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { cue } from "./interaction/sound";
+import { usePrefs } from "./interaction/prefs";
 
 export type ThemeMode = "dark" | "paper";
 
@@ -35,6 +36,7 @@ export function ExperienceSettingsProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const prefs = usePrefs();
   const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [clickSparks, setClickSparks] = useState<boolean>(true);
@@ -93,8 +95,10 @@ export function ExperienceSettingsProvider({
     cue("press");
   }, []);
 
-  // Single-key keyboard shortcuts inspired by matthewtrent.me
+  // Single-key keyboard shortcuts inspired by matthewtrent.me. They can be
+  // switched off in the footer, which is what WCAG 2.1.4 asks of a bare letter.
   useEffect(() => {
+    if (!prefs.keys) return undefined;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
@@ -128,7 +132,7 @@ export function ExperienceSettingsProvider({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router, playTick, toggleTheme]);
+  }, [router, playTick, toggleTheme, prefs.keys]);
 
   return (
     <ExperienceContext.Provider

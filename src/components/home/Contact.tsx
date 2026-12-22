@@ -32,7 +32,7 @@ export function Contact() {
             <SendButton />
             <a
               href={email.href}
-              className="link-dotted text-small text-ink-secondary transition-colors hover:text-accent"
+              className="link-dotted break-words text-small text-ink-secondary transition-colors hover:text-accent"
             >
               {email.value}
             </a>

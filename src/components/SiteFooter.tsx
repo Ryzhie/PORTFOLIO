@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/content/site";
 import { MotionToggle } from "./interaction/MotionToggle";
 import { RyzheMark } from "./RyzheMark";
+import { ShortcutsToggle } from "./interaction/ShortcutsToggle";
 
 const PAGES = siteConfig.allPages.filter((p) => p.href !== "/");
 
@@ -20,7 +21,7 @@ export function SiteFooter() {
 
           <div className="flex gap-8">
             <div>
-              <p className="text-caption text-ink-muted">Pages</p>
+              <h2 className="text-caption font-normal text-ink-muted">Pages</h2>
               <ul className="mt-2 space-y-2">
                 {PAGES.map((c) => (
                   <li key={c.href}>
@@ -35,7 +36,7 @@ export function SiteFooter() {
               </ul>
             </div>
             <div>
-              <p className="text-caption text-ink-muted">Elsewhere</p>
+              <h2 className="text-caption font-normal text-ink-muted">Elsewhere</h2>
               <ul className="mt-2 space-y-2">
                 {siteConfig.links.map((l) => (
                   <li key={l.label}>
@@ -57,9 +58,7 @@ export function SiteFooter() {
         <div className="mt-8 flex flex-col gap-2 border-t border-rule pt-4 text-caption text-ink-muted sm:flex-row sm:justify-between">
           <p>© 2026 Rishi Patel · RYZHE</p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <p>
-              Press <span className="kbd-cap">t</span> to switch dark and paper.
-            </p>
+            <ShortcutsToggle />
             <MotionToggle />
           </div>
         </div>
