@@ -40,7 +40,7 @@ export default async function ProjectDetailPage({
   }
 
   return (
-    <article className="mx-auto max-w-rail ed3-rail px-8 py-16 md:px-8 md:py-16">
+    <article className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
       <Link
         href="/projects"
         className="text-caption text-ink-muted transition-colors hover:text-ink"

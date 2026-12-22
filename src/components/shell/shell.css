@@ -266,21 +266,26 @@
   max-width: var(--container-page);
 }
 
+/* The logo sits on the same vertical as every heading below it. The bar's own
+   inset is the shell's 8px plus the plate's 1px hairline, so the padding
+   carries only the rest of the page gutter: 16px on a phone, 32px from 768 up,
+   where the plate's edge already starts on the page container. */
 .shell-header__bar {
   display: flex;
   height: 64px;
   align-items: center;
   justify-content: space-between;
-  padding-inline: 8px;
+  padding-inline: calc(8px - 1px);
 }
 
 @media (min-width: 768px) {
   .shell-header__bar {
-    padding-inline: 16px;
+    padding-inline: calc(32px - 1px);
   }
 }
 
 .shell-header__menu {
+  padding-inline: calc(8px - 1px);
   border-top: 1px solid var(--border-rule);
 }
 

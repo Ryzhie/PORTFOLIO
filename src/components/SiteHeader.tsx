@@ -143,7 +143,7 @@ export function SiteHeader() {
         {open && (
           <nav
             id="site-menu"
-            className="border-t border-rule px-4 pb-4 pt-2 md:hidden"
+            className="shell-header__menu pb-4 pt-2 md:hidden"
             aria-label="Mobile"
           >
             <ul className="flex flex-col">

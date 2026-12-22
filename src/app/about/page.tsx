@@ -12,7 +12,7 @@ export const metadata = metadataFor("/about");
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-page px-8 py-16 md:px-8 md:py-16">
+    <div className="mx-auto max-w-page px-4 py-16 md:px-8">
       {/* fixed to the viewport, so its place in the tree is only a tab stop */}
       <Margin />
       {/* ── header ─────────────────────────────────────────── */}

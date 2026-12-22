@@ -323,6 +323,15 @@ body {
 .prose-archive p { max-width: var(--container-measure); line-height: 1.68; }
 .prose-archive p + p { margin-top: 1em; }
 
+/* Prose never leaves one or two words on the last line. `pretty` only moves a
+   line break, so it changes no measure and no rhythm; it is simply the
+   difference between "…note it came / out." and a paragraph that closes flat. */
+p, li, figcaption { text-wrap: pretty; }
+
+/* 20px at the title line-height of 1.3 is right for a heading and wrong for a
+   lede that runs to three lines and more on a phone. */
+.lede { line-height: 1.45; }
+
 /* ── specimen / figure framing ──────────────────────────────────────────── */
 .figure-frame {
   position: relative;

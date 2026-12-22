@@ -52,7 +52,7 @@ export function ArticleBody({ blocks }: { blocks: WritingBlock[] }) {
               <p
                 key={i}
                 dir="auto"
-                className={isLede ? "wrap-long text-title text-ink" : "mt-6 wrap-long"}
+                className={isLede ? "lede wrap-long text-title text-ink" : "mt-6 wrap-long"}
               >
                 {renderInline(block.text, seen)}
               </p>
