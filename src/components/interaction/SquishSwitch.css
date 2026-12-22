@@ -35,6 +35,8 @@
   border-radius: var(--radius-card);
   background: var(--text-secondary);
   transition: background-color var(--dur-hover) ease;
+  transform: translateX(var(--sq-x, 0px));
+  transform-origin: 50% 50%;
 }
 
 .sq-root[aria-checked="true"] .sq-thumb {
