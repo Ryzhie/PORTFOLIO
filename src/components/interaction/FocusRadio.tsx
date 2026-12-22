@@ -192,7 +192,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
     <div className={`border border-rule bg-surface rounded-card ${className}`}>
       <div className="flex items-baseline justify-between gap-4 border-b border-rule px-4 py-2">
         <div className="font-mono text-heading text-ink">
-          {(88 + pos * 20).toFixed(1)}
+          {(93 + pos * 20).toFixed(1)}
           <span className="ml-2 text-caption tracking-wide text-ink-muted">FM</span>
         </div>
         <div className="text-right text-caption text-ink-muted">
@@ -262,7 +262,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
 
       <canvas ref={canvas} width={1400} height={64} aria-hidden="true" className="block h-8 w-full" />
 
-      <div className="flex items-center gap-4 border-t border-rule px-4 py-2">
+      <div className="flex flex-wrap items-center gap-4 border-t border-rule px-4 py-2">
         <button
           type="button"
           onClick={scan}
@@ -273,7 +273,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
         >
           Scan
         </button>
-        <label className="flex flex-1 items-center gap-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2">
           <span className="text-caption text-ink-muted">Vol</span>
           <input
             type="range"
@@ -287,7 +287,7 @@ export function FocusRadio({ className = "" }: { className?: string }) {
               setVol(v);
               engine.current?.setVolume(v);
             }}
-            className="h-4 flex-1 cursor-pointer accent-accent"
+            className="h-4 min-w-0 flex-1 cursor-pointer accent-accent"
           />
           <span className="min-w-8 text-right font-mono text-caption text-ink-muted">
             {Math.round(vol * 100)}

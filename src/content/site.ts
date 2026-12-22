@@ -20,18 +20,21 @@ export const siteConfig = {
   locale: "en_GB",
   location: "United Kingdom",
   stage: "Year 12 student, Sixth Form",
-  // Three destinations. The wordmark carries the index; the CV is the record.
+  // Four destinations. The wordmark carries the index; the profile is the
+  // record and the hobbies are the half of the site nobody grades.
   nav: [
     { href: "/projects", label: "Projects" },
     { href: "/writing", label: "Writing" },
-    { href: "/profile", label: "CV" },
+    { href: "/hobbies", label: "Hobbies" },
+    { href: "/profile", label: "Profile" },
   ],
   // The complete map, kept in the footer where an index belongs.
   allPages: [
     { href: "/", label: "Home" },
     { href: "/projects", label: "Projects" },
     { href: "/writing", label: "Writing" },
-    { href: "/profile", label: "CV" },
+    { href: "/hobbies", label: "Hobbies" },
+    { href: "/profile", label: "Profile" },
     { href: "/about", label: "About RYZHE" },
   ],
   links: [
@@ -74,7 +77,13 @@ export const shareImage = {
   alt: "RYZHE, the living archive of Rishi Patel, on a dark field of violet interference contours.",
 } as const;
 
-export type RoutePath = "/" | "/projects" | "/writing" | "/profile" | "/about";
+export type RoutePath =
+  | "/"
+  | "/projects"
+  | "/writing"
+  | "/hobbies"
+  | "/profile"
+  | "/about";
 
 export const routeMeta: Record<
   RoutePath,
@@ -95,6 +104,12 @@ export const routeMeta: Record<
     title: "Writing",
     description:
       "Essays and short notes, published when they are finished rather than to fill a page.",
+    priority: 0.7,
+  },
+  "/hobbies": {
+    title: "Hobbies",
+    description:
+      "The half of RYZHE with no mark scheme: a cube at 15.876 seconds, a string's harmonics, two drawing certificates, an empty shelf and a five-station radio. Each entry labelled with how good it actually is.",
     priority: 0.7,
   },
   "/profile": {

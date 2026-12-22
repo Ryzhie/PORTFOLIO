@@ -1,0 +1,69 @@
+/* The certificate plate: halftone dots over the real scan, the dots masked
+   away under the pointer, and the scan shown outright while the link inside it
+   holds keyboard focus. */
+
+.certificate {
+  position: relative;
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface);
+}
+
+.certificate-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.certificate-scan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.certificate-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 200ms ease;
+  -webkit-mask-image: radial-gradient(
+    circle 130px at var(--mx, -999px) var(--my, -999px),
+    transparent 0,
+    transparent 46%,
+    black 100%
+  );
+  mask-image: radial-gradient(
+    circle 130px at var(--mx, -999px) var(--my, -999px),
+    transparent 0,
+    transparent 46%,
+    black 100%
+  );
+}
+
+.certificate-frame:has(.certificate-link:focus-visible) .certificate-dots {
+  opacity: 0;
+}
+
+.certificate-link {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 8px 16px;
+  background: var(--bg-canvas);
+  border-top: 1px solid var(--border-rule);
+  border-left: 1px solid var(--border-rule);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+}
+
+.certificate-link:hover {
+  text-decoration-color: var(--color-signal);
+}
+
+.certificate-link:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
