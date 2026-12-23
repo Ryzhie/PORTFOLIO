@@ -67,10 +67,17 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* The wipe completes as the heading comes into view, not after it is well
+       past the middle of it. With a `cover` range a heading already in the
+       first viewport of a freshly opened route sits at ~25% of its range — and
+       a route change puts the page at scroll 0, so it arrived half-clipped and
+       stayed that way until the visitor scrolled (Rishi, on a rail click).
+       `entry` spans bottom-edge-in to fully-inside: anything on screen at the
+       top of the page is at 100% the moment it is painted. */
     .sw-arrive {
       animation: sw-lift linear both;
       animation-timeline: view();
-      animation-range: cover 10% cover 32%;
+      animation-range: entry 0% entry 100%;
     }
 
     /* The plate is scaled by the same 4% it travels, so the lag never pulls an

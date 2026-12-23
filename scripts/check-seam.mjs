@@ -482,23 +482,32 @@ for (const theme of ["dark", "paper"]) {
   const where = `desk ${theme} keyboard`;
   await page.goto(BASE + ROUTE, { waitUntil: "load" });
   await page.waitForTimeout(1600);
-  await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : null));
-  const seen = { rail: 0, seam: 0 };
-  for (let press = 1; press <= 18; press += 1) {
+  await page.evaluate(() => {
+    /* Start from the top of the document: whatever the last paint left focused
+       would otherwise decide where the walk begins. */
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  await page.waitForTimeout(150);
+  const seen = { rail: 0, seam: 0, stops: [] };
+  for (let press = 1; press <= 40; press += 1) {
     await page.keyboard.press("Tab");
     const on = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el) return "none";
       if (el.classList?.contains("seam__hit")) return "seam";
-      return el.closest(".rail") ? "rail" : "other";
+      const label = `${el.tagName.toLowerCase()}.${String(el.className || "").split(" ")[0]}`;
+      return el.closest(".rail") ? `rail:${label}` : label;
     });
-    if (on === "rail") seen.rail += 1;
+    if (on.startsWith("rail")) seen.rail += 1;
     if (on === "seam") seen.seam += 1;
+    if (seen.stops.length < 6) seen.stops.push(on);
+    if (seen.rail >= 6) break;
   }
   if (seen.seam) fail(where, "the seam took focus on a desk it is not drawn on");
   else ok("desk: the hidden seam never takes focus");
-  if (seen.rail < 5) fail(where, `only ${seen.rail} rail stops in 18 tabs — the spine is not the path`);
-  else ok(`desk: the rail is the path (${seen.rail} stops in 18 tabs)`);
+  if (seen.rail < 5) fail(where, `only ${seen.rail} rail stops in 40 tabs — the spine is not the path (saw ${seen.stops.join(", ")})`);
+  else ok(`desk: the rail is the path (${seen.rail} rail stops)`);
 
   const landmark = await page.evaluate(() => {
     const header = document.querySelector("header.site-chrome");

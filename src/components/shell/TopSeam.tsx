@@ -350,7 +350,11 @@ export function TopSeam() {
      phone a timer is exactly the thing that arrives late. */
   useEffect(() => {
     const swallow = (event: MouseEvent) => {
-      if (performance.now() - openedAt.current > 400) return;
+      /* `event.timeStamp` is when the finger did it; `performance.now()` is
+         when this handler finally ran. A tap that queued 1.5s behind frame
+         work is still the same tap, and its click must not land on the panel
+         that has since appeared under it. */
+      if (event.timeStamp - openedAt.current > 400) return;
       const target = event.target as HTMLElement | null;
       if (!target?.closest?.(".seam__sheet, .seam__hit, .seam__backdrop")) return;
       event.preventDefault();
@@ -481,7 +485,7 @@ export function TopSeam() {
   const onHitDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (isOpen) return;
-    pressedAt.current = performance.now();
+    pressedAt.current = event.timeStamp;
     pressedScroll.current = window.scrollY;
     handledPointer.current = false;
     gesture.current = { y: event.clientY, x: event.clientX, moved: false };
@@ -600,7 +604,12 @@ export function TopSeam() {
         aria-hidden="true"
         tabIndex={-1}
         data-on={isOpen ? "true" : undefined}
-        onPointerDown={() => closePanel()}
+        onPointerDown={(event) => {
+          /* A finger that went down before the panel was open was aiming at
+             the line. It must not close the panel it asked for. */
+          if (event.timeStamp - openedAt.current < 400) return;
+          closePanel();
+        }}
       />
 
       <div

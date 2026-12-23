@@ -13,6 +13,7 @@
     "check:mobile": "node scripts/check-mobile.mjs",
     "check:cursor": "node scripts/check-cursor.mjs",
     "check:keyboard": "node scripts/keyboard-walk.mjs",
+    "check:a11y": "node scripts/check-a11y-focus-space.mjs",
     "check:meta": "node scripts/check-meta.mjs",
     "check:seam": "node scripts/check-seam.mjs"
   },
