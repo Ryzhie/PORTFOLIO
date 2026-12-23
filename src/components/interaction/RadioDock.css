@@ -138,6 +138,11 @@
   color: var(--color-signal);
 }
 
+/* The pill's one affordance. The glyph is a downward caret: it promises "this
+   expands a panel", the same reading the site's select gives the same caret,
+   and it can never be mistaken for a page-level "back to top". Opening turns
+   it to point into the panel that has just risen above it, which is what the
+   panel's own entrance does. */
 .radio-dock__chevron {
   transition: rotate var(--dur-hover) var(--ease-out);
 }
