@@ -55,3 +55,14 @@
 html:has(.fold-gradient) body {
   background-color: transparent;
 }
+
+/* Paper theme: the art stays dark, and the body sections are transparent, so
+   dark ink would sit directly on it. The hero already covers itself with the
+   theme's ground (hero-shade, --bg-canvas); these bands give the three body
+   sections the same ground, edge to edge, so the page returns to paper where
+   its ink does. Dark theme keeps the open field; no-JS is unchanged (the
+   theme attribute only exists with scripts). Structure-based selector so the
+   rule tracks the page's shape, not any component's class names. */
+[data-theme="paper"] .thread-scope > section:not(:first-of-type) {
+  background: var(--bg-canvas);
+}
