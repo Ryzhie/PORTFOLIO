@@ -24,7 +24,7 @@ const levelMeta: Record<ProjectStatus, { mark: MarkShape; progress?: number; col
     progress: 0.55,
     color: "var(--page-hue)",
     explanation:
-      "In daily use. The record grows as the work does — nothing here is final yet.",
+      "Open and unfinished. The record grows as the work does — nothing here is final yet.",
   },
   experimental: {
     mark: "pending",
