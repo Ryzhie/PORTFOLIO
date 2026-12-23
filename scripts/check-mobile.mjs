@@ -15,6 +15,9 @@
  *   · a control under 24x24 (the a11y floor) — `.tap` slop counts
  *   · a root that cannot paint the rubber band (no background on `html`)
  *   · a missing `viewport-fit=cover`, which zeroes every safe-area inset
+ *   · a top seam that is not the seam: no published geometry class, a hit
+ *     target that is not 176x56 centred on it, or a chrome bar reappearing
+ *     across the top of the page
  *
  * `next dev` does not hydrate on the build machine, so this judges a real
  * `next start` and nothing else.
@@ -89,6 +92,41 @@ const probe = () => {
     if (w < 23.5 || h < 23.5) {
       const label = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24);
       failures.push(`target ${w.toFixed(0)}x${h.toFixed(0)} on ${el.tagName.toLowerCase()} "${label}"`);
+    }
+  }
+
+  /* The top seam is the navigation on a phone: it must be classified, and it
+     must be reachable without hunting. */
+  const seam = document.querySelector(".seam");
+  if (!seam) failures.push("no .seam: the phone has no navigation");
+  else {
+    const cls = seam.getAttribute("data-seam");
+    if (!["island", "notch", "android", "browser", "desktop"].includes(cls)) {
+      failures.push(`seam publishes no geometry class (data-seam=${cls})`);
+    }
+    const hit = seam.querySelector(".seam__hit");
+    if (!hit) failures.push("the seam has no hit target");
+    else {
+      const box = hit.getBoundingClientRect();
+      if (Math.round(box.width) !== 176 || Math.round(box.height) !== 56) {
+        failures.push(`seam hit target ${box.width.toFixed(0)}x${box.height.toFixed(0)}, expected 176x56`);
+      }
+      if (Math.abs(box.left + box.width / 2 - vw / 2) > 1) {
+        failures.push(`seam hit target is not centred (${(box.left + box.width / 2).toFixed(1)} vs ${vw / 2})`);
+      }
+    }
+    /* No top bar came back. A bar is a *band* of chrome — at least 24px tall,
+       no taller than 96 — pinned across the top and carrying paint or content.
+       The seam itself is not a bar, and the crown scrim is allowed because it
+       carries nothing and takes no pointer. */
+    for (const el of document.querySelectorAll("body *")) {
+      const cs = getComputedStyle(el);
+      if (cs.position !== "fixed" && cs.position !== "sticky") continue;
+      if (el.classList.contains("seam__hit")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top > 8 || r.width <= vw / 2 || r.height < 24 || r.height > 96) continue;
+      if (el.dataset.seamScrim === "true" && cs.pointerEvents === "none") continue;
+      failures.push(`a fixed strip ${r.height.toFixed(0)}px tall sits across the top (.${String(el.className).slice(0, 32)})`);
     }
   }
 

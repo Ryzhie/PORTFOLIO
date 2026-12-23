@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pageKeyFor, siteConfig } from "@/content/site";
-import { ghostMark } from "@/content/mark";
-import { LayeredWord } from "./LayeredWord";
 import { RyzheMark } from "./RyzheMark";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
@@ -15,20 +13,22 @@ const LINKS = siteConfig.navLinks;
 /**
  * The spine.
  *
- * A wide screen gets a fixed rail down the left of the page: the mark
- * centred at its head, the five routes read down its length as an index, and
- * the theme and "Write to me" controls at its foot. Below 1200px the same
- * rail folds into a slim top bar and draws in from the edge on demand. The
- * list is `siteConfig.navLinks`, rendered once; there is no desktop copy and
- * mobile copy to drift apart.
+ * A wide screen gets a fixed rail down the left of the page: the mark centred
+ * at its head, the five routes read down its length as an index, and "Write to
+ * me" at its foot. The list is `siteConfig.navLinks`, rendered once; there is
+ * no second copy to drift out of step.
+ *
+ * Below 1200px there is no spine at all. The navigation there is the Top Seam
+ * — one line at the top of the screen, aligned to the hardware — and this
+ * component simply is not drawn. It used to fold itself into a slim top bar
+ * with a drawer behind a menu key; both are gone, because one seam opens
+ * everything the bar and the drawer did.
  *
  * The card route draws no header at all — that is a route-level rule, enforced
- * by the `(site)` layout group, not a check inside this component.
+ * by the route group, not a check inside this component.
  */
 export function SiteHeader() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLElement>(null);
   /* Sibling routes are prefetched, but not from the viewport: a first-time
      visitor was paying to parse the next route's chunk — and /profile's carries
@@ -43,35 +43,6 @@ export function SiteHeader() {
     document.documentElement.dataset.page = pageKeyFor(pathname);
   }, [pathname]);
 
-  /* A navigation closes the drawer; the route already changed under it. */
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  const close = useCallback(() => {
-    setOpen(false);
-    menuButton.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      close();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, close]);
-
-  /* On open the drawer takes focus at its first route, so a keyboard visitor
-     lands inside it rather than behind it; `visibility` has already made the
-     links focusable by the time this runs. */
-  useEffect(() => {
-    if (!open) return;
-    const first = rail.current?.querySelector<HTMLAnchorElement>(".rail__link");
-    first?.focus();
-  }, [open]);
-
   useEffect(() => {
     const arm = () => setSettled(true);
     if (document.readyState === "complete") arm();
@@ -82,115 +53,56 @@ export function SiteHeader() {
   const isActive = (href: string) => pathname.startsWith(href);
 
   return (
-    <>
-      <header className="site-bar">
-        <div className="site-bar__brand">
-          <Link
-            href="/"
-            aria-label="RYZHE, said like rise — home"
-            data-cursor-target=""
-            className="flex items-center"
-          >
-            <LayeredWord
-              className="font-display text-title font-medium text-ink"
-              opacity={ghostMark.opacity.header}
-            >
-              RYZHE
-            </LayeredWord>
-          </Link>
-          <span
-            aria-hidden="true"
-            className="text-caption text-ink-muted"
-          >
-            /rise/
-          </span>
-        </div>
-        <button
-          ref={menuButton}
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="site-index"
-          aria-label={open ? "Close menu" : "Open menu"}
-          data-open={open ? "true" : "false"}
-          className="site-bar__menu"
+    <aside ref={rail} id="site-index" className="rail">
+      {/* The mast is the mark alone: the name is on every title, the footer
+          and the hero already, so the head of the rail carries the glyph and
+          not the word again. "/rise/" sits under it as the phonetic key, and
+          the accessible name keeps the plain-speech hint. */}
+      <div className="rail__brand">
+        <Link
+          href="/"
+          aria-label="RYZHE, said like rise — home"
+          data-cursor-target=""
+          className="rail__word"
         >
-          <span className="site-bar__glyph" aria-hidden="true">
-            <span className="site-bar__bar" />
-            <span className="site-bar__bar" />
-          </span>
-        </button>
-      </header>
+          <RyzheMark className="h-16 w-auto text-ink" />
+        </Link>
+        <span aria-hidden="true" className="text-caption text-ink-muted">
+          /rise/
+        </span>
+      </div>
 
-      {open && (
-        <button
-          type="button"
-          aria-label="Close menu"
-          tabIndex={-1}
-          className="rail-scrim"
-          onClick={close}
-        />
-      )}
-
-      <aside
-        ref={rail}
-        id="site-index"
-        className="rail"
-        data-open={open ? "true" : "false"}
-      >
-        {/* The mast is the mark alone: the name is on every title, the footer
-            and the hero already, so the head of the rail carries the glyph and
-            not the word again. "/rise/" sits under it as the phonetic key, and
-            the accessible name keeps the plain-speech hint. */}
-        <div className="rail__brand">
-          <Link
-            href="/"
-            aria-label="RYZHE, said like rise — home"
-            data-cursor-target=""
-            className="rail__word"
-          >
-            <RyzheMark className="h-16 w-auto text-ink" />
-          </Link>
-          <span aria-hidden="true" className="text-caption text-ink-muted">
-            /rise/
-          </span>
-        </div>
-
-        <nav aria-label="Primary" className="rail__nav">
-          <ul>
-            {LINKS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  prefetch={settled ? undefined : false}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  className="rail__link text-small"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="rail__tick"
-                  />
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="rail__foot">
-          <Magnet className="rail__action">
-            <BorderGlow>
-              <a
-                href={`mailto:${siteConfig.links[0].value}`}
-                data-cursor-target=""
-                className="hw-key inline-flex min-h-11 items-center rounded-card border border-rule px-4 py-2 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+      <nav aria-label="Primary" className="rail__nav">
+        <ul>
+          {LINKS.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                prefetch={settled ? undefined : false}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className="rail__link text-small"
               >
-                Write to me
-              </a>
-            </BorderGlow>
-          </Magnet>
-        </div>
-      </aside>
-    </>
+                <span aria-hidden="true" className="rail__tick" />
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="rail__foot">
+        <Magnet className="rail__action">
+          <BorderGlow>
+            <a
+              href={`mailto:${siteConfig.links[0].value}`}
+              data-cursor-target=""
+              className="hw-key inline-flex min-h-11 items-center rounded-card border border-rule px-4 py-2 text-small text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+            >
+              Write to me
+            </a>
+          </BorderGlow>
+        </Magnet>
+      </div>
+    </aside>
   );
 }

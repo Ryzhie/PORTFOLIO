@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/SiteHeader";
+import { TopSeam } from "@/components/shell/TopSeam";
 import { SiteFooter } from "@/components/SiteFooter";
 
 /**
@@ -22,6 +23,7 @@ export default function SiteLayout({
         Skip to main content
       </a>
       <SiteHeader />
+      <TopSeam />
       <main id="main-content" className="flex-1">
         {children}
       </main>

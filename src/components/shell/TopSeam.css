@@ -1,0 +1,464 @@
+/* ── the top seam ────────────────────────────────────────────────────────────
+   One line at the top of the screen, aligned to the phone's hardware, that
+   opens into the menu. It is the only navigation on a narrow screen and the
+   smallest possible one on a desk.
+
+   Geometry is measured, never sniffed: `TopSeam.tsx` reads
+   `env(safe-area-inset-top)` and the display mode, and publishes one of five
+   classes in `data-seam`. Everything below is that table — line width, line
+   thickness and where the line sits — so the numbers live in one place and the
+   class on the element is the whole story of why a given phone looks like it
+   does.
+
+   The page cannot paint or receive a tap on the notch. What it can do is draw
+   in the hardware's own black right up to the edge of that zone, which is what
+   makes the line read as part of the device rather than as a chrome strip. */
+
+.seam {
+  --seam-line-w: 92px;
+  --seam-line-h: 5px;
+  --seam-top: 10px;
+  --seam-inset: 0px;
+  position: relative;
+  z-index: 55;
+}
+
+/* Rishi's table, in his order. Island: tucked against the island's bottom
+   edge. Notch: flush under it. Android: centred below the status bar in the
+   same black. Browser: below the browser's own chrome. Desk: a 104×4 line. */
+.seam[data-seam="island"] {
+  --seam-line-w: 148px;
+  --seam-top: calc(var(--seam-inset) - 12px);
+}
+.seam[data-seam="notch"] {
+  --seam-line-w: 132px;
+  --seam-top: calc(var(--seam-inset) - 4px);
+}
+.seam[data-seam="android"] {
+  --seam-line-w: 112px;
+  --seam-top: calc(var(--seam-inset) + 6px);
+}
+.seam[data-seam="browser"] {
+  --seam-line-w: 92px;
+  --seam-top: 10px;
+}
+.seam[data-seam="desktop"] {
+  --seam-line-w: 104px;
+  --seam-line-h: 4px;
+  --seam-top: 14px;
+}
+
+/* The ruler. It is invisible and takes no pointer; it exists to be measured,
+   because a component cannot ask a phone how much room its optics take. */
+.seam__probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: env(safe-area-inset-top);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The crown. In paper the status icons are painted white by iOS, which is
+   unreadable over cream; a feathered band of the seam's own black sits behind
+   the hardware's zone and the line reads as attached to it. In dark the page
+   is already the material, so the crown is not painted at all. It never takes
+   a pointer and carries no content — it is scrim, not a bar. */
+.seam__crown {
+  position: fixed;
+  z-index: 0;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: calc(var(--seam-inset) + 16px);
+  background-image: linear-gradient(
+    to bottom,
+    var(--seam-crown) 0%,
+    var(--seam-crown) 58%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-state) var(--ease-out);
+}
+
+.seam[data-seam="browser"] .seam__crown,
+.seam[data-seam="desktop"] .seam__crown {
+  display: none;
+}
+
+[data-theme="paper"] .seam__crown {
+  opacity: 1;
+}
+
+/* ── the line, and the panel it becomes ─────────────────────────────────── */
+
+.seam__sheet {
+  position: fixed;
+  z-index: 2;
+  inset-block-start: var(--seam-top);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  width: var(--seam-line-w);
+  height: var(--seam-line-h);
+  overflow: hidden;
+  border-radius: var(--seam-line-radius);
+  /* Hardware black: the bezel's tone, in both themes, on purpose. */
+  background-color: var(--seam-black);
+  /* The only thing that marks it as ours: a faint glow in the page's own
+     complement, computed from the hue the route is already painted in. */
+  box-shadow:
+    0 0 0 0.5px var(--seam-edge),
+    0 1px 14px -2px var(--seam-glow),
+    inset 0 1px 0 var(--seam-spec);
+  transition:
+    top var(--dur-seam-open) var(--seam-spring),
+    width var(--dur-seam-open) var(--seam-spring),
+    height var(--dur-seam-open) var(--seam-spring),
+    border-radius var(--dur-seam-open) var(--seam-spring),
+    background-color var(--dur-seam-open) var(--ease-out),
+    box-shadow var(--dur-seam-open) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
+}
+
+/* A press is the island growing a little: wider, thicker, brighter, and only
+   for as long as the finger is down. */
+.seam[data-state="pressing"] .seam__sheet {
+  width: calc(var(--seam-line-w) + 28px);
+  height: 7px;
+  box-shadow:
+    0 0 0 1px var(--seam-edge),
+    0 2px 22px 0 var(--seam-glow),
+    inset 0 1px 0 var(--seam-spec);
+  transition-duration: var(--dur-seam-press);
+  transition-timing-function: var(--ease-out);
+}
+
+/* Open: the same shape, grown downward into the menu.
+   `min(92vw, 430px)` capped again by the landscape cutout, because in
+   landscape the insets move to the sides and a full-width panel would run
+   under the notch. */
+.seam[data-state="opening"] .seam__sheet,
+.seam[data-state="open"] .seam__sheet {
+  inset-block-start: calc(var(--seam-inset) + var(--seam-open-top));
+  width: min(
+    92vw,
+    var(--seam-panel-w),
+    calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px)
+  );
+  height: var(--seam-open-h, var(--seam-line-h));
+  border-radius: var(--seam-panel-radius);
+  background-color: var(--bg-elevated);
+  box-shadow:
+    0 0 0 0 var(--seam-edge),
+    0 12px 32px -12px var(--seam-glow),
+    inset 0 0 0 1px var(--border-rule);
+}
+
+/* Close is the open read backwards, and slower than a press: 300ms, no
+   overshoot, because a panel leaving should not bounce. */
+.seam[data-state="closing"] .seam__sheet {
+  transition-duration: var(--dur-seam-close);
+  transition-timing-function: var(--seam-close-ease);
+  opacity: 1;
+}
+
+/* ── what is inside ───────────────────────────────────────────────────────
+   The body is laid out at the panel's final width while the sheet is still a
+   line, and clipped by it. Nothing reflows during the morph: the box grows
+   over a page that is already drawn. */
+
+.seam__body {
+  width: min(
+    92vw,
+    var(--seam-panel-w),
+    calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px)
+  );
+  max-height: calc(100svh - var(--seam-inset) - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seam__body > * {
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity var(--dur-state) var(--ease-out),
+    translate var(--dur-state) var(--ease-out);
+}
+
+/* Contents arrive after the box has done most of its travelling: 180ms, then
+   one 40ms step per group, so the panel settles as one movement rather than a
+   list arriving in a heap. */
+.seam[data-state="opening"] .seam__body > *,
+.seam[data-state="open"] .seam__body > * {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--seam-stagger) + var(--i, 0) * var(--seam-step));
+}
+
+.seam__body:focus {
+  outline: none;
+}
+
+.seam__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-inline: 4px;
+}
+
+.seam__word {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.seam__nav ul {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A row is a full-height target, not a line of type — the same 44px spine as
+   the rail, because it is the same list. */
+.seam__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--radius-card);
+  color: var(--text-ink-secondary);
+  text-decoration: none;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seam__link:hover {
+    color: var(--text-ink);
+  }
+}
+
+.seam__link[aria-current="page"] {
+  color: var(--text-ink);
+}
+
+/* The current route keeps the rail's mark: a bar of the page's own hue in a
+   milled slot. */
+.seam__tick {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: 3px;
+  height: 16px;
+  translate: 0 -50%;
+  border-radius: var(--radius-card);
+  background-color: var(--page-hue);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease-out);
+}
+
+.seam__link[aria-current="page"] .seam__tick {
+  opacity: 1;
+}
+
+.seam__prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 4px 0;
+  border-top: 1px solid var(--border-rule);
+}
+
+.seam__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+}
+
+/* Socials leaves the site, so it is a card rather than a sixth row in an
+   index of pages. */
+.seam__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
+  text-decoration: none;
+  transition:
+    border-color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seam__card:hover {
+    border-color: var(--page-hue);
+    background-color: var(--bg-hover);
+  }
+}
+
+/* ── the target ───────────────────────────────────────────────────────────
+   176×56, centred on the line: room to land a thumb without hunting, and it
+   reaches up beside the hardware and down below the line. The strip directly
+   over the island itself is dead — no page can receive that tap — which is
+   why the target is generous either side of it. */
+
+.seam__hit {
+  position: fixed;
+  z-index: 3;
+  inset-block-start: calc(
+    var(--seam-top) + (var(--seam-line-h) / 2) - (var(--seam-hit-h) / 2)
+  );
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  width: var(--seam-hit);
+  height: var(--seam-hit-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  /* The one place a drag belongs to the seam: a swipe starting here opens the
+     menu, and the page's scroll has every other square inch to itself. */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The target is invisible, so the focus ring has to be drawn on the thing the
+   visitor can see: the line grows its complement-coloured outline. */
+.seam__hit:focus-visible {
+  outline: none;
+}
+
+.seam:has(.seam__hit:focus-visible) .seam__sheet {
+  outline: 2px solid var(--seam-ring);
+  outline-offset: 4px;
+}
+
+/* While the panel is out the line's own lid is where the finger would land on
+   the brand, so the target stands down; Escape, the backdrop and a swipe up
+   are the ways back. */
+.seam[data-state="opening"] .seam__hit,
+.seam[data-state="open"] .seam__hit,
+.seam[data-state="closing"] .seam__hit {
+  pointer-events: none;
+}
+
+/* ── scroll: dim, never hide ─────────────────────────────────────────────── */
+
+.seam[data-scroll="down"] .seam__sheet {
+  opacity: var(--seam-scroll-opacity);
+}
+
+.seam[data-state="pressing"] .seam__sheet,
+.seam[data-state="opening"] .seam__sheet,
+.seam[data-state="open"] .seam__sheet {
+  opacity: 1;
+}
+
+/* ── the backdrop ──────────────────────────────────────────────────────── */
+
+/* Above the crown, below the panel. A negative z-index here was hit-tested
+   inconsistently by Chromium between the press and the release of one tap. */
+.seam__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: color-mix(in oklab, var(--bg-canvas) 58%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-state) var(--ease-out);
+}
+
+.seam__backdrop[data-on="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── the hint ──────────────────────────────────────────────────────────────
+   First visit only: the line draws itself out from its centre and says what it
+   is, once, for 1.6 seconds. Never again after the first open. */
+
+.seam__hint {
+  position: fixed;
+  z-index: 2;
+  inset-block-start: calc(var(--seam-top) + var(--seam-line-h) + 8px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seam[data-hint="draw"] .seam__sheet {
+  animation: seam-draw 640ms var(--ease-out) both;
+}
+
+.seam[data-hint="draw"] .seam__hint {
+  animation: seam-hint var(--dur-seam-hint) var(--ease-out) both;
+}
+
+@keyframes seam-draw {
+  from {
+    transform: scaleX(0.18);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes seam-hint {
+  0% {
+    opacity: 0;
+    translate: -50% -4px;
+  }
+  18%,
+  68% {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% 0;
+  }
+}
+
+/* Reduced motion: the panel is there or it is not. The global reduce rule
+   already zeroes every transition and animation; this keeps the hint from
+   drawing a line that then jumps. */
+@media (prefers-reduced-motion: reduce) {
+  .seam[data-hint="draw"] .seam__sheet,
+  .seam[data-hint="draw"] .seam__hint {
+    animation: none;
+  }
+}
+
+/* A phone in a browser tab still needs the page's content to start below the
+   hardware's zone; the field and the crown are the only things allowed up
+   there. On a desk there is no zone, so there is no padding. */
+@media (max-width: 1199px) {
+  body {
+    padding-block-start: env(safe-area-inset-top);
+  }
+}
+
+/* Forced colours: the line is a control, so it keeps an edge the OS can paint.
+   Its material is the one thing this component cannot keep, and that is the
+   right trade — a menu that a high-contrast visitor cannot find is not a
+   menu. */
+@media (forced-colors: active) {
+  .seam__sheet {
+    border: 1px solid CanvasText;
+    background-color: ButtonFace;
+  }
+  .seam__crown {
+    display: none;
+  }
+}
