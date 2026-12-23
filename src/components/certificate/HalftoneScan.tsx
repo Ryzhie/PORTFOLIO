@@ -104,14 +104,39 @@ export function HalftoneScan({
     if (!host) return;
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wants = () => nearRef.current && !still.matches && canReveal();
+
+    /* The reveal is awaited on the decoded bitmap: the plate's first frame
+       uploads the scan into a texture, and a decode that lands inside that
+       mount is the long task the scroll feels. decode() here schedules the
+       wait into the arming path instead, where nothing visible depends on
+       this frame, and the plate mounts on a scan the browser has already
+       decoded. A scan that cannot be decoded keeps the plain <img> — the
+       broken-src state below already owns that story. */
+    const armAfterDecode = async () => {
+      const img = hostRef.current?.querySelector("img");
+      if (!img) {
+        holdsRef.current = false;
+        releaseSlot();
+        return;
+      }
+      try {
+        await img.decode();
+      } catch {
+        holdsRef.current = false;
+        releaseSlot();
+        return;
+      }
+      if (!holdsRef.current || !wants()) return;
+      setArmed(true);
+    };
 
     const sync = () => {
-      const wants = nearRef.current && !still.matches && canReveal();
-      if (wants && !holdsRef.current) {
+      if (wants() && !holdsRef.current) {
         if (!takeSlot()) return;
         holdsRef.current = true;
-        setArmed(true);
-      } else if (!wants && holdsRef.current) {
+        void armAfterDecode();
+      } else if (!wants() && holdsRef.current) {
         holdsRef.current = false;
         setArmed(false);
         releaseSlot();
