@@ -102,12 +102,8 @@ const probe = () => {
   /* The top seam is the navigation on a phone: it must be classified, and it
      must be reachable without hunting. */
   const seam = document.querySelector(".seam");
-  // /socials is the card: the navigation control is deliberately absent there,
-  // so the cell asserts the opposite and leans on the footer's Pages rows.
-  const cardRoute = location.pathname === "/socials";
-  if (cardRoute && seam) failures.push("/socials carries a navigation control: the card is the page");
-  if (!cardRoute && !seam) failures.push("no .seam: the phone has no navigation");
-  if (!cardRoute && seam) {
+  if (!seam) failures.push("no .seam: the phone has no navigation");
+  if (seam) {
     const cls = seam.getAttribute("data-seam");
     if (!["island", "notch", "android", "browser", "desktop"].includes(cls)) {
       failures.push(`seam publishes no geometry class (data-seam=${cls})`);

@@ -86,9 +86,12 @@ const COLOUR_PREFIXES = /^(?:bg|text|border|divide|ring|decoration|outline|fill|
    the slider thumb is a 1px bar. The top seam's two are the named exceptions
    in Rishi's spec — the line is a full-radius pill and the panel it opens into
    is 24px — and they are tokens in globals.css rather than values at the call
-   site, so the set stays enumerable. Nothing else may declare a radius. */
+   site, so the set stays enumerable. `--seam-pull-r` is not a third radius:
+   it is those same two seam radii interpolated by the finger's pull distance,
+   declared in one place, so the set stays enumerable and still has two seam
+   radii in it. Nothing else may declare a radius. */
 const RADIUS_VALUE =
-  /^(?:var\(--radius-card\)|var\(--ff-r\)|var\(--seam-line-radius\)|var\(--seam-panel-radius\)|inherit|0|50%|1px)(?:\s+(?:var\(--radius-card\)|var\(--ff-r\)|var\(--seam-line-radius\)|var\(--seam-panel-radius\)|inherit|0|50%|1px))*$/;
+  /^(?:var\(--radius-card\)|var\(--ff-r\)|var\(--seam-line-radius\)|var\(--seam-panel-radius\)|var\(--seam-pull-r\)|inherit|0|50%|1px)(?:\s+(?:var\(--radius-card\)|var\(--ff-r\)|var\(--seam-line-radius\)|var\(--seam-panel-radius\)|var\(--seam-pull-r\)|inherit|0|50%|1px))*$/;
 
 const BORDER_NON_COLOUR =
   /^(?:[0-8]|b|t|l|r|x|y|s|e|dashed|dotted|double|solid|none|hidden|collapse|separate|spacing)$/;

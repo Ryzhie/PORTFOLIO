@@ -41,7 +41,6 @@ const TABLE = {
   notch: { w: 132, h: 5, top: (i) => i - 4 },
   android: { w: 112, h: 5, top: (i) => i + 6 },
   browser: { w: 92, h: 5, top: () => 10 },
-  desktop: { w: 104, h: 4, top: () => 14 },
 };
 
 const CELLS = [
@@ -93,15 +92,11 @@ const CELLS = [
     standalone: false,
     touch: true,
   },
-  {
-    name: "desktop",
-    expect: "desktop",
-    viewport: { width: 1440, height: 900 },
-    insets: { top: 0, bottom: 0, left: 0, right: 0 },
-    standalone: false,
-    touch: false,
-  },
 ];
+
+/* A desk is not a seam surface: Rishi, 16:27 — the desktop already has its
+   navigation, and a second line over the same page is a navbar it never asked
+   for. Asserted where the phone cells end. */
 
 /* The display mode is the one media query a test harness has to stub: a page
    opened by Playwright is always in a tab. Nothing in the component reads a
@@ -337,7 +332,6 @@ const behavioural = [
   CELLS[0], // island
   CELLS[2], // notch
   CELLS[4], // android
-  CELLS[6], // desktop
 ];
 
 for (const cell of behavioural) {
@@ -479,45 +473,40 @@ for (const cell of behavioural) {
 }
 
 /* ── 2b. keyboard on a desk ────────────────────────────────────────────────
-   Its own page: a focus path that starts wherever the last gesture left the
-   caret is not the path a keyboard visitor takes. */
+   The desk's navigation is the rail and nothing else, so the path a keyboard
+   visitor takes is the rail's. The seam is not in it — it is not even drawn. */
 
 for (const theme of ["dark", "paper"]) {
-  const { context, page } = await open(CELLS[6], theme);
-  const where = `desktop ${theme} keyboard`;
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const where = `desk ${theme} keyboard`;
+  await page.goto(BASE + ROUTE, { waitUntil: "load" });
+  await page.waitForTimeout(1600);
   await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : null));
-  let tabbed = -1;
-  for (let press = 1; press <= 25; press += 1) {
+  const seen = { rail: 0, seam: 0 };
+  for (let press = 1; press <= 18; press += 1) {
     await page.keyboard.press("Tab");
-    if (await page.evaluate(() => document.activeElement?.classList?.contains("seam__hit"))) {
-      tabbed = press;
-      break;
-    }
+    const on = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el) return "none";
+      if (el.classList?.contains("seam__hit")) return "seam";
+      return el.closest(".rail") ? "rail" : "other";
+    });
+    if (on === "rail") seen.rail += 1;
+    if (on === "seam") seen.seam += 1;
   }
-  if (tabbed < 0) fail(where, "the seam is not reachable by Tab");
-  else ok(`the seam is tab stop ${tabbed}`);
+  if (seen.seam) fail(where, "the seam took focus on a desk it is not drawn on");
+  else ok("desk: the hidden seam never takes focus");
+  if (seen.rail < 5) fail(where, `only ${seen.rail} rail stops in 18 tabs — the spine is not the path`);
+  else ok(`desk: the rail is the path (${seen.rail} stops in 18 tabs)`);
 
-  const ring = await page.evaluate(() => {
-    const cs = getComputedStyle(document.querySelector(".seam__sheet"));
-    return { style: cs.outlineStyle, width: cs.outlineWidth };
+  const landmark = await page.evaluate(() => {
+    const header = document.querySelector("header.site-chrome");
+    const cs = header ? getComputedStyle(header) : null;
+    return { banner: !!header, display: cs?.display ?? "none", links: document.querySelectorAll(".rail__link").length };
   });
-  if (ring.style === "none") fail(where, "the seam has no focus ring");
-  else ok(`the line carries the focus ring (${ring.width} ${ring.style})`);
-
-  await page.keyboard.press("Enter");
-  await waitState(page, "open").catch(() => {});
-  await waitPanel(page);
-  const opened = await read(page);
-  if (opened.state !== "open") fail(where, `Enter left state ${opened.state}`);
-  else if (opened.line.h < 120) fail(where, "keyboard open did not grow the panel");
-  else ok("Enter opens the panel from the keyboard");
-
-  await page.keyboard.press("Escape");
-  await waitState(page, "closed").catch(() => {});
-  const shut = await read(page);
-  if (shut.state !== "closed") fail(where, `Escape left state ${shut.state}`);
-  else if (!shut.focused.includes("seam__hit")) fail(where, `focus returned to ${shut.focused}`);
-  else ok("Escape closes and the seam takes focus back");
+  if (!landmark.banner || landmark.links < 5) fail(where, `banner ${landmark.banner}, ${landmark.links} rail routes`);
+  else ok(`desk: banner landmark carries ${landmark.links} routes`);
   await context.close();
 }
 
@@ -653,6 +642,36 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   await context.close();
 }
 
+/* ── 5b. the desk draws the rail and no seam at all ─────────────────────── */
+
+{
+  for (const width of [1440, 1280, 1200]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(BASE + ROUTE, { waitUntil: "load" });
+    await page.waitForTimeout(1800);
+    const desk = await page.evaluate(() => {
+      const shown = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== "none";
+      const parts = [".seam", ".seam__hit", ".seam__sheet", ".seam__crown", ".seam__hint", ".seam__backdrop", ".seam__nav"];
+      const painted = parts.filter((sel) => shown(document.querySelector(sel)));
+      const rail = document.querySelector(".rail");
+      return {
+        painted,
+        rail: !!rail && rail.getClientRects().length > 0,
+        banner: !!document.querySelector("header.site-chrome"),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    if (desk.painted.length) fail(`desk ${width}`, `the seam still paints: ${desk.painted.join(", ")}`);
+    else ok(`desk ${width}: none of the seam draws`);
+    if (!desk.rail) fail(`desk ${width}`, "the rail is missing, so the desk has no navigation");
+    else ok(`desk ${width}: the rail is the navigation`);
+    if (!desk.banner) fail(`desk ${width}`, "the banner landmark is missing");
+    if (desk.overflow > 0) fail(`desk ${width}`, `horizontal overflow ${desk.overflow}px`);
+    await context.close();
+  }
+}
+
 /* ── 6. the first-visit hint draws once ─────────────────────────────────── */
 
 {
@@ -706,7 +725,10 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
 /* ── 7. declarations ───────────────────────────────────────────────────── */
 
 {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  /* The theme now follows the system until someone chooses, so the cell pins
+     the system to dark: the assertion is that the meta follows the theme, not
+     that dark is the default. */
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto(BASE + ROUTE, { waitUntil: "load" });
   const head = await page.evaluate(() => ({
@@ -739,6 +761,91 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
     if (manifest[key] !== "#07070A") fail("declarations", `manifest ${key} ${manifest[key]}, expected the near-black field`);
   }
   ok("manifest launch colours near-black");
+  await context.close();
+}
+
+/* ── 7. the pull at the top opens the same panel ──────────────────────────
+   Overscroll is not something a browser can be asked to fake, so this drives
+   the touch sequence the finger makes (CDP touch events, Chromium's own
+   path into pointer events) and reads what the seam did with it. The
+   real-device rubber band stays Rishi's row. */
+{
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, bottom: 0, left: 0, right: 0 } });
+  await page.goto(BASE + "/journey", { waitUntil: "load" });
+  await page.waitForTimeout(2400);
+
+  const touch = (type, y) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" || type === "touchCancel" ? [] : [{ x: 60, y }],
+    });
+
+  const pull = async (from, to, steps = 6) => {
+    await touch("touchStart", from);
+    for (let i = 1; i <= steps; i += 1) {
+      await touch("touchMove", from + ((to - from) * i) / steps);
+      await page.waitForTimeout(24);
+    }
+    await touch("touchEnd", to);
+    await page.waitForTimeout(500);
+  };
+
+  const seamState = () =>
+    page.evaluate(() => {
+      const seam = document.querySelector(".seam");
+      return {
+        state: seam?.dataset.state ?? "none",
+        expanded: seam?.querySelector(".seam__hit")?.getAttribute("aria-expanded"),
+        pull: seam?.dataset.pull ?? null,
+        prop: seam?.style.getPropertyValue("--seam-pull") ?? "",
+        scroll: Math.round(window.scrollY),
+        top: Math.round(document.documentElement.scrollTop),
+      };
+    });
+
+  /* Under the threshold: the line gives, and settles back. */
+  await pull(280, 330);
+  const shy = await seamState();
+  if (shy.state !== "closed" || shy.expanded === "true" || shy.pull) {
+    fail("pull", `a short pull should settle back, got ${JSON.stringify(shy)}`);
+  } else ok("pull: a short pull at the top settles back and opens nothing");
+
+  /* Past it: the panel is what arrives. */
+  await pull(280, 420);
+  await waitState(page, "opening").catch(() => {});
+  await waitState(page, "open").catch(() => {});
+  const opened = await seamState();
+  if (!["opening", "open"].includes(opened.state)) {
+    fail("pull", `a full pull should open the panel, got ${JSON.stringify(opened)}`);
+  } else ok(`pull: a full pull at the top opens the panel (${opened.state})`);
+  await page.keyboard.press("Escape").catch(() => {});
+  await page.waitForTimeout(600);
+
+  /* Anywhere but the top, the page's scroll keeps the drag. The panel holds
+     the page still while it is open, so the scroll is only worth asserting
+     once the close has handed the page back. */
+  await waitState(page, "closed", 8000).catch(() => {});
+  await page.waitForTimeout(700);
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  const scrolledTo = await page
+    .waitForFunction(() => window.scrollY > 100, undefined, { timeout: 4000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!scrolledTo) fail("pull", "the page would not scroll — the mid-page cell cannot be measured");
+  await pull(280, 420);
+  const scrolled = await seamState();
+  if (scrolled.state === "open" || scrolled.state === "opening") {
+    fail("pull", `a pull mid-page must not open the menu, got ${JSON.stringify(scrolled)}`);
+  } else ok("pull: mid-page a downward drag is the page's scroll, not the menu");
+
   await context.close();
 }
 

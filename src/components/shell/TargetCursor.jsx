@@ -8,11 +8,22 @@ const CORNER_ANGLES = [0, 90, 180, 270];
 const QUARTER = Math.PI / 2;
 
 const spring = (state, goal, stiffness, damping, dt) => {
-  const steps = 2;
+  /* Explicit integration is stable only while h·√k stays small. Two fixed
+     substeps at the 50ms clamp are not: a stalled or dropped frame puts
+     h·√k at ~1.2, the velocity term overshoots, and the state diverges —
+     measured on this site as corner transforms of -6e25px, which is a reticle
+     that vanishes from the screen and then snaps back. Substeps follow the
+     spring's own frequency instead, so a long frame is walked, not leapt. */
+  const omega = Math.sqrt(stiffness);
+  const steps = Math.min(24, Math.max(2, Math.ceil((dt * omega) / 0.5)));
   const h = dt / steps;
   for (let i = 0; i < steps; i++) {
     state.v += (stiffness * (goal - state.x) - damping * state.v) * h;
     state.x += state.v * h;
+  }
+  if (!Number.isFinite(state.x) || !Number.isFinite(state.v)) {
+    state.x = goal;
+    state.v = 0;
   }
 };
 

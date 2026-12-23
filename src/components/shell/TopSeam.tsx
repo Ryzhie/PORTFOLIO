@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { siteConfig } from "@/content/site";
+import { RyzheMark } from "../RyzheMark";
 import "./TopSeam.css";
 
 const LINKS = siteConfig.navLinks;
@@ -80,11 +81,6 @@ function classify(inset: number): SeamClass {
  */
 export function TopSeam() {
   const pathname = usePathname();
-  /* /socials is the card: the page's substance is a list of destinations, and a
-     navigation control floating over it competes with the one thing it is for.
-     The route keeps the shell's banner landmark (it lives in SiteHeader) and the
-     footer's Pages rows carry every route, so nothing becomes unreachable. */
-  const cardRoute = pathname === "/socials";
 
   const [seamClass, setSeamClass] = useState<SeamClass>("browser");
   const [inset, setInset] = useState(0);
@@ -93,6 +89,7 @@ export function TopSeam() {
   const [scroll, setScroll] = useState<ScrollMode>("rest");
   const [drawing, setDrawing] = useState(false);
 
+  const root = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -268,6 +265,83 @@ export function TopSeam() {
     pendingClose.current = { focus: returnFocus };
     setState("closing");
   }, []);
+
+  /* ── the pull at the top ────────────────────────────────────────────────
+     At the very top of a page, a downward pull drags the line open the way a
+     rubber band would: the distance the finger travels is the progress of the
+     same morph the tap uses, past the threshold it opens, under it the line
+     settles back. The page's own scroll is never intercepted — the gesture
+     only exists at scrollTop 0, where there is no scroll to give — and
+     `overscroll-behavior-y: contain` keeps Android's pull-to-refresh from
+     reading the same drag. iOS bounce is native and needs no guard. */
+  const pullState = useRef({ start: null as number | null, progress: 0, height: 0 });
+
+  useEffect(() => {
+    const PULL_FULL = 140;
+    const PULL_OPEN_AT = 0.55;
+    const node = root.current;
+
+    const clear = () => {
+      pullState.current.start = null;
+      pullState.current.progress = 0;
+      if (!node) return;
+      node.removeAttribute("data-pull");
+      node.style.removeProperty("--seam-pull");
+    };
+
+    /* Touch, not pointer: once a finger starts moving, the browser claims the
+       sequence for scrolling and the pointer stream stops after the first
+       move — measured here as one pointermove for a whole drag. Touch events
+       keep arriving, and at the top there is no scroll for the browser to
+       take, because `overscroll-behavior: none` is already the page's rule. */
+    const onDown = (event: TouchEvent) => {
+      if (isOpen || event.touches.length !== 1) return;
+      if (window.scrollY > 0.5) return;
+      const panel = body.current?.getBoundingClientRect().height ?? 0;
+      if (!panel) return;
+      pullState.current.start = event.touches[0].clientY;
+      pullState.current.height = panel;
+    };
+
+    const onMove = (event: TouchEvent) => {
+      const start = pullState.current.start;
+      const touch = event.touches[0];
+      if (start === null || !touch || !node) return;
+      if (window.scrollY > 0.5) {
+        clear();
+        return;
+      }
+      const dy = touch.clientY - start;
+      const progress = Math.max(0, Math.min(1, dy / PULL_FULL));
+      pullState.current.progress = progress;
+      if (progress < 0.02) {
+        node.removeAttribute("data-pull");
+        node.style.removeProperty("--seam-pull");
+        return;
+      }
+      node.setAttribute("data-pull", "true");
+      node.style.setProperty("--seam-pull", progress.toFixed(3));
+      node.style.setProperty("--seam-pull-h", `${pullState.current.height}px`);
+    };
+
+    const onUp = () => {
+      const progress = pullState.current.progress;
+      const wasOpenable = progress >= PULL_OPEN_AT;
+      clear();
+      if (wasOpenable) openPanel();
+    };
+
+    window.addEventListener("touchstart", onDown, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: true });
+    window.addEventListener("touchend", onUp, { passive: true });
+    window.addEventListener("touchcancel", onUp, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onDown);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onUp);
+      window.removeEventListener("touchcancel", onUp);
+    };
+  }, [isOpen, openPanel]);
 
   /* The tap that opens the panel also produces a click, and by the time that
      click lands the panel is already under the finger: on a still open it
@@ -498,10 +572,9 @@ export function TopSeam() {
     "--seam-open-h": `${panelH}px`,
   } as CSSProperties;
 
-  if (cardRoute) return null;
-
   return (
     <div
+      ref={root}
       className="seam"
       data-seam={seamClass}
       data-state={state}
@@ -555,7 +628,10 @@ export function TopSeam() {
               aria-label="RYZHE, said like rise — home"
               onClick={dismiss}
             >
-              <span className="font-display text-title font-medium text-ink">RYZHE</span>
+              {/* The mark, not the word: the name is on every title and in the
+                  footer already, and the phone's panel opens on the same glyph
+                  identity the mast and the dock use. */}
+              <RyzheMark className="h-10 w-auto text-ink" />
             </Link>
             <span className="text-caption text-ink-muted" aria-hidden="true">
               /rise/
