@@ -63,7 +63,12 @@ const HOLD = 1.6;
 const INTRO_MS = 1100;
 
 const hexToRgb = (hex, fallback = [0, 0, 0]) => {
-  let h = String(hex || '').replace('#', '');
+  const raw = String(hex || '').trim();
+  /* Registered colour tokens (--page-hue) compute to an rgb triple rather
+     than a hex string; parse both so the ball screen reads the live hue. */
+  const rgb = raw.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+  if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255];
+  let h = raw.replace('#', '');
   if (h.length === 3) h = h.replace(/./g, (c) => c + c);
   const n = parseInt(h.slice(0, 6), 16);
   return Number.isNaN(n)
@@ -513,7 +518,7 @@ void main() {
   vec2 local = fract(px / uCell) - 0.5;
   float radius = sqrt(clamp(tone, 0.0, 1.0)) * 0.5;
   float aa = 1.0 / max(uCell, 1.0);
-  float coverage = 1.0 - smoothstep(radius - aa, radius + aa, length(local));
+  float coverage = (1.0 - smoothstep(radius - aa, radius + aa, length(local))) * smoothstep(0.0, 0.02, tone);
   vec2 n = local / max(radius, 0.001);
   float z = sqrt(max(0.0, 1.0 - dot(n, n)));
   vec3 normal = vec3(n, z);
@@ -1063,6 +1068,7 @@ const DitherVeil = ({
       image = img;
       imageTexture.image = img;
       cutout = hasAlpha(img);
+      container.dataset.cutout = cutout ? '1' : '0';
       try {
         if (samplerContext && !cutout) {
           const edge = measureEdge(samplerContext, img);

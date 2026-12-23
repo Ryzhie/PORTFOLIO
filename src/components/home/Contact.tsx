@@ -11,6 +11,10 @@ export function Contact() {
   return (
     <section aria-labelledby="contact-heading" className="home-section">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
+        <div className="thread-frame">
+          <div className="thread-row">
+            <span className="thread-indent" aria-hidden="true" />
+            <div className="thread-body">
         <div className="home-contact glass sw-rise">
           <div className="home-contact-copy">
             <h2
@@ -36,6 +40,9 @@ export function Contact() {
           <div className="home-contact-orb" aria-hidden="true">
             <span className="home-orb home-orb-contact" />
             <span className="home-orb home-orb-contact-small" />
+          </div>
+        </div>
+            </div>
           </div>
         </div>
       </div>

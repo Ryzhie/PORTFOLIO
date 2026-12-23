@@ -15,12 +15,12 @@ import "./FoldGradientAmbient.css";
  *
  * Two access rules live in this wrapper and nowhere in his files:
  *
- * - Reduced motion mounts the shader with speed 0. Paper's ShaderMount
+ * - The fold is a still frame, not a loop: speed 0. Paper's ShaderMount
  *   renders one frame and stops its rAF loop entirely when speed is 0 (its
  *   own contract: "If set to 0, rAF will stop entirely"), and redraws that
- *   frozen frame synchronously on resize — so reduced motion reads a still
- *   image with zero rAF frames after settle, the same standing exception
- *   MeshField holds on the other routes.
+ *   frozen frame synchronously on resize. The art is the frame; the page's
+ *   scroll-driven motion carries the movement, and idle is genuinely zero
+ *   rAF frames.
  * - WebGL2 is probed with a trial context before the shader mounts. Paper
  *   throws inside its init promise when the context is unavailable; the probe
  *   and an unhandled-rejection catch keep that off the page and send old
@@ -31,15 +31,9 @@ import "./FoldGradientAmbient.css";
  * only exists after hydration.
  */
 export function FoldGradientAmbient() {
-  const [reduced, setReduced] = useState(false);
   const [webgl2, setWebgl2] = useState(true);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-
     const probe = document.createElement("canvas");
     const gl = probe.getContext("webgl2");
     setWebgl2(Boolean(gl));
@@ -54,7 +48,6 @@ export function FoldGradientAmbient() {
     window.addEventListener("unhandledrejection", onRejection);
 
     return () => {
-      mq.removeEventListener("change", sync);
       window.removeEventListener("unhandledrejection", onRejection);
     };
   }, []);
@@ -62,7 +55,7 @@ export function FoldGradientAmbient() {
   return (
     <div className="fold-gradient" aria-hidden="true">
       <div className="fold-gradient__fallback" />
-      {webgl2 && <FoldGradient style={{ position: "fixed", inset: 0 }} speed={reduced ? 0 : 1} />}
+      {webgl2 && <FoldGradient style={{ position: "absolute", inset: 0 }} speed={0} />}
     </div>
   );
 }

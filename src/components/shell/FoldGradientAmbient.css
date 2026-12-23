@@ -17,9 +17,9 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 .fold-gradient {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -20;
   pointer-events: none;
 
   /* Peak strength of the wash's first stop, per theme — the values the
@@ -50,10 +50,6 @@
       color-mix(in oklab, var(--page-hue) calc(var(--fg-ink) * 0.5), transparent),
       transparent 74%
     );
-}
-
-html:has(.fold-gradient) body {
-  background-color: transparent;
 }
 
 /* Paper theme: the art stays dark, and the body sections are transparent, so

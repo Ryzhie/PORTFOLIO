@@ -48,7 +48,7 @@ def render(src, dst):
     radius = np.sqrt(t) * 0.5
     aa = 1.0 / CELL
     d = np.sqrt(local_x * local_x + local_y * local_y)
-    coverage = 1.0 - smoothstep(radius - aa, radius + aa, d)
+    coverage = (1.0 - smoothstep(radius - aa, radius + aa, d)) * smoothstep(0.0, 0.02, t)
 
     n = np.stack([local_x / np.maximum(radius, 0.001), local_y / np.maximum(radius, 0.001)], axis=-1)
     z = np.sqrt(np.maximum(0.0, 1.0 - (n[..., 0] ** 2 + n[..., 1] ** 2)))

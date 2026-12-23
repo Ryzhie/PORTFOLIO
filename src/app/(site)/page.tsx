@@ -44,15 +44,15 @@ const PORTRAIT_FIELD = {
   ball: true,
 };
 
-/* The route's hue. The identity accent is the violet this route owns, so the
-   page reads it rather than inventing a second colour for itself; when the
-   per-route token lands in the token file this is the one line that changes. */
+/* The route's hue. The home owns cobalt blue — the fold's blue family and the
+   moodboard's dominant colour — so the page, the ball portrait and the fold
+   behind it are one colour. The identity accent stays violet for the primary
+   action and focus rings. */
 const pageHue = { "--page-hue": "var(--hue-home)" } as CSSProperties;
 
 export default function HomePage() {
   return (
     <div className="thread-scope home-scope" style={pageHue}>
-      <FoldGradientAmbient />
       {/* The scroll ball: a blue sphere that travels the right edge as the page
           scrolls. CSS scroll-driven, zero rAF; hidden without a scroll timeline
           and parked at the top under reduced motion. */}
@@ -66,6 +66,7 @@ export default function HomePage() {
           back into the drawing. Its still copy is server-rendered underneath,
           so the hero is never an empty box before the canvas, or without it. */}
       <section className="home-hero relative isolate overflow-hidden border-b border-rule">
+        <FoldGradientAmbient />
         <div className="hero-plate sw-depth -z-10">
           <DitherPortrait
             src={PORTRAIT.src}
@@ -98,7 +99,7 @@ export default function HomePage() {
             </LayeredWord>
           </h1>
 
-          <p className="home-lede max-w-brief text-body text-ink md:text-heading">
+          <p className="home-lede max-w-brief text-body text-ink md:text-title lg:text-heading">
             {homeModule.lede}
           </p>
         </div>

@@ -118,7 +118,15 @@ export default function DitherPortrait({
     const webgl2 = (() => {
       try {
         const probe = document.createElement('canvas');
-        return Boolean(probe.getContext('webgl2'));
+        const gl = probe.getContext('webgl2');
+        if (!gl) return false;
+        /* A software rasteriser (SwiftShader, llvmpipe) cannot run the field at
+           a useful frame rate; the blue-ball poster is the same screen, so it
+           carries the plate there and the page stays responsive. */
+        const info = gl.getExtension('WEBGL_debug_renderer_info');
+        const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return !/swiftshader|llvmpipe|software/i.test(renderer);
       } catch {
         return false;
       }
