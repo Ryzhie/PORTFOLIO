@@ -96,7 +96,7 @@ export default function AboutPage() {
             <div key={item.title} className="border-t border-rule pt-4">
               <h3 className="display text-title text-ink">{item.title}</h3>
               <p className="mt-2 max-w-brief text-small text-ink-muted">
-                {emphasize(item.text)}
+                {emphasize(item.example)}
               </p>
             </div>
           ))}
