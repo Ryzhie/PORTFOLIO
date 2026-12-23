@@ -124,7 +124,7 @@ export function Presence() {
           <span className="font-mono text-data">{codes.join(", ")}</span>
         </>
       )}
-      . A country-level, cookie-free count of who is reading right now.
+      .
     </p>
   );
 }

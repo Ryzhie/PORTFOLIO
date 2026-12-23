@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getProjectBySlug } from "@/content/projects";
 import { StatusLevel } from "@/components/projects/StatusLevel";
+import { firstSentence } from "@/lib/summary";
 
 /**
  * The entry-point moment, the masterplan's P1-1: after the hero, the page
@@ -19,15 +20,9 @@ import { StatusLevel } from "@/components/projects/StatusLevel";
  */
 
 /* The featured line is the record's own first sentence, read from the entry
-   so the record stays the one home of the wording. The record's second
-   sentence speaks for the record page itself ("this page records …") and does
-   not travel. If the record's wording changes shape, the masterplan gate
-   pins the expected sentence and fails loudly rather than letting the two
+   so the record stays the one home of the wording. The shared helper in
+   `src/lib/summary.ts` cuts it, so the register rows and this door can never
    drift apart. */
-function firstSentence(text: string): string {
-  const cut = text.indexOf(". ");
-  return cut === -1 ? text : text.slice(0, cut + 1);
-}
 
 export function Entrance() {
   const krypton = getProjectBySlug("krypt-on");
@@ -81,7 +76,7 @@ export function Entrance() {
                   </span>
                   <span className="mt-2 block max-w-measure text-small text-ink-secondary">
                     School, experience and skills, each line at the level the
-                    evidence supports — and where it is pointed next.
+                    evidence supports.
                   </span>
                 </span>
               </Link>

@@ -299,7 +299,6 @@ export default function JourneyPage() {
 
       <footer className="page-rule mt-16 flex flex-col gap-4 border-t py-8 sm:flex-row sm:items-baseline sm:justify-between">
         <p className="text-small text-ink-muted">
-          The same person, off the record:{" "}
           <Link
             href={profileData.widerLayer.href}
             className="link-dotted page-link text-ink"

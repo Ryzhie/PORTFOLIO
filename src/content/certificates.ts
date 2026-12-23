@@ -258,7 +258,7 @@ export const certificates: Certificate[] = [
 ];
 
 export const certificateNote =
-  "Nineteen of the originals, photographed and cleaned, running from 2014 to 2026 across three schools. Each one opens at full size, and each keeps the date and the school printed on it.";
+  "Nineteen of the originals, photographed and cleaned, running from 2014 to 2026 across three schools.";
 
 export function certificateAlt(entry: Certificate) {
   const parts = [entry.title, entry.result, entry.body, entry.date];

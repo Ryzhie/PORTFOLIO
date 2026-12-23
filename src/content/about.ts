@@ -15,7 +15,7 @@ export const aboutPage = {
   pronunciation: "pronounced “rise”",
   identity: {
     lede: "RYZHE is the name I publish under — *my evolving personal identity*, and the place where my maths, engineering, reading and half-finished experiments sit next to each other. It grew out of my own name: Rishi, then Ryzhie, then this.",
-    note: "I’m Rishi Patel, in Year 12 in Harrow. Grades, subjects and work experience are a different kind of claim, and they have their own page.",
+    note: "I’m Rishi Patel, in Year 12 in Harrow.",
     links: [
       { label: "The formal record", href: "/journey" },
       { label: "Field notes", href: "/projects" },
@@ -72,7 +72,7 @@ export const aboutPage = {
   },
 
   exchange: {
-    line: "Competition calibrates; collaboration compounds.",
+    line: "What other people are for",
     paragraphs: [
       "The most useful hours of my school year have been in a debate and in Model UN, and not because I won them. Someone stood up, took the position I had prepared against, and made *a better case for it than I had*. I lost the exchange and left with a version of the argument I couldn’t have built alone.",
       "A number doesn’t do that. 15.876 seconds reports *the gap between what I think I can do and what I do* under conditions I didn’t choose, and then it stops. A person carrying the same information brings the part the number can’t: the order they learned things in, the wrong turns, what they would do differently now.",

@@ -117,7 +117,7 @@ export const projects: ProjectEntry[] = [
     status: "ongoing",
     pendingDisclosure: true,
     summary:
-      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation. The project is still in progress, so this page records what can be responsibly shared while the system and its documentation continue to settle.",
+      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a software system being developed from requirements through design, implementation, testing and evaluation. The project is still in progress, so this page records what can be responsibly shared while the system and its documentation settle.",
     motivation:
       "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.",
     nextSteps: ["The record follows the build."],
@@ -162,13 +162,13 @@ export const projects: ProjectEntry[] = [
     year: "2026",
     pendingDisclosure: false,
     summary:
-      "The site you're reading — built to hold a record of learning rather than a list of claims.",
+      "The site you're reading — a running record of learning, kept in public as the work happens.",
     overview:
       "Next.js on the App Router with TypeScript, and the writing kept in local content modules rather than a database or a CMS. Every route is *rendered on the server*, so the text of a page is in its HTML before any JavaScript runs.",
     motivation:
-      "Most personal sites are *a résumé with animations*. I wanted something that stays useful after the first application cycle.",
+      "I wanted something that stays useful after the first application cycle.",
     decisions: [
-      "Content lives in src/content as TypeScript modules, so an entry is *a file I edit* rather than a dashboard I log into.",
+      "Content lives in src/content as TypeScript modules: an entry is *a file I edit*.",
       "One closed set of design tokens — five type sizes, six spacing steps, one accent — enforced by a script that fails the build when a value is off the scale.",
       "The pages read with JavaScript switched off: the text is rendered on the server and *nothing has to hydrate it*.",
     ],

@@ -179,10 +179,11 @@ export function ArtefactsDesk() {
             <h2 id="desk-heading" className="display text-heading text-ink md:text-display">
               {INTRO}
             </h2>
-            <p className="mt-2 max-w-brief text-small text-ink-secondary md:text-body">
-              <span className="pointer-coarse:hidden">{HINT.fine}</span>
-              <span className="hidden pointer-coarse:inline">{HINT.coarse}</span>
-            </p>
+            {HINT.coarse && (
+              <p className="mt-2 max-w-brief text-small text-ink-secondary md:text-body">
+                <span className="hidden pointer-coarse:inline">{HINT.coarse}</span>
+              </p>
+            )}
           </div>
           <div className="relative min-h-0 flex-1 md:absolute md:inset-0">
             <div ref={host} aria-hidden="true" className="absolute inset-0" />

@@ -28,17 +28,14 @@ export function ProgressBand({ entry }: { entry: ProjectEntry }) {
       >
         Where it stands
       </h2>
+      {/* The phase runs as the band's opening line, not as a labelled row: the
+          status word already names it, so a "Status" label between the heading
+          and the sentence was a second label for the same fact. */}
+      <p className="mt-4 max-w-measure wrap-long border-b border-rule pb-4 text-body text-ink-secondary">
+        <span className="text-ink">{statusWord}.</span> {progress.phase}
+      </p>
 
       <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-        <div className="border-b border-rule py-4 sm:col-span-2">
-          <dt className="font-mono text-caption uppercase tracking-wide text-ink-muted">
-            Status
-          </dt>
-          <dd className="mt-2 max-w-measure wrap-long text-body text-ink-secondary">
-            <span className="text-ink">{statusWord}.</span> {progress.phase}
-          </dd>
-        </div>
-
         {progress.slots.map((slot) => (
           <div
             key={slot.name}

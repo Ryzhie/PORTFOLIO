@@ -42,7 +42,7 @@ export const homeModule = {
 
   turning: {
     title: "What I\u2019m turning over now",
-    lede: "Open one. Each is at a different stage, and none of them is finished.",
+    lede: "Each is at a different stage, and none of them is finished.",
     questions: [
       {
         id: "models",

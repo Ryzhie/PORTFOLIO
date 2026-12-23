@@ -162,10 +162,7 @@ export default function AboutPage() {
 
       <footer className="page-rule mt-16 border-t pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <p className="text-small text-ink-muted">A living snapshot.</p>
-            <Revised iso={routeRevised("/about")} />
-          </div>
+          <Revised iso={routeRevised("/about")} />
           <Link
             href="/journey"
             className="tap link-dotted page-link text-small text-ink-secondary"

@@ -113,9 +113,6 @@ export default function ExplorationsPage() {
           </div>
           <div className="mt-16 max-w-measure">
             <SolveGauge best={15.876} ceiling={30} />
-            <p className="mt-4 max-w-brief text-small text-ink-secondary">
-              {cube.gaugeNote}
-            </p>
             <p className="mt-8 max-w-brief text-small text-ink-secondary">
               The cube itself is on the{" "}
               <a href="#desk" className="link-dotted page-link text-ink">
@@ -162,7 +159,6 @@ export default function ExplorationsPage() {
             id="sketching-heading"
             title={sketching.title}
             level={sketching.level}
-            hint={sketching.hint}
           />
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             {certificates.map((scan) => (
@@ -209,7 +205,6 @@ export default function ExplorationsPage() {
             id="music-heading"
             title={music.title}
             level={music.level}
-            hint={music.hint}
           />
           <div className="mt-8 max-w-measure space-y-4">
             {music.body.map((paragraph) => (
