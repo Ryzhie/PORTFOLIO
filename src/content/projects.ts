@@ -115,10 +115,7 @@ export const projects: ProjectEntry[] = [
       "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation. The project is still in progress, so this page records what can be responsibly shared while the system and its documentation continue to settle.",
     motivation:
       "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.",
-    nextSteps: [
-      "The system is still being built; the record follows the build.",
-      "Each part still open is filled when its evidence exists, and not before.",
-    ],
+    nextSteps: ["The record follows the build."],
     progress: {
       phase:
         "The stage the work has reached is not on file yet, and no stage is claimed here before its evidence exists.",

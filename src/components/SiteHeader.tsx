@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { pageKeyFor, siteConfig } from "@/content/site";
 import { ghostMark } from "@/content/mark";
 import { LayeredWord } from "./LayeredWord";
+import { RyzheMark } from "./RyzheMark";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
 
@@ -14,7 +15,7 @@ const LINKS = siteConfig.navLinks;
 /**
  * The spine.
  *
- * A wide screen gets a fixed rail down the left of the page: the wordmark
+ * A wide screen gets a fixed rail down the left of the page: the mark
  * centred at its head, the five routes read down its length as an index, and
  * the theme and "Write to me" controls at its foot. Below 1200px the same
  * rail folds into a slim top bar and draws in from the edge on demand. The
@@ -137,9 +138,10 @@ export function SiteHeader() {
         className="rail"
         data-open={open ? "true" : "false"}
       >
-        {/* The wordmark links home and keeps a plain-speech name; "/rise/" sits
-            beside it rather than inside it, so the accessible name can carry a
-            hint without becoming a phonetic spelling. */}
+        {/* The mast is the mark alone: the name is on every title, the footer
+            and the hero already, so the head of the rail carries the glyph and
+            not the word again. "/rise/" sits under it as the phonetic key, and
+            the accessible name keeps the plain-speech hint. */}
         <div className="rail__brand">
           <Link
             href="/"
@@ -147,12 +149,7 @@ export function SiteHeader() {
             data-cursor-target=""
             className="rail__word"
           >
-            <LayeredWord
-              className="font-display text-title font-medium text-ink"
-              opacity={ghostMark.opacity.header}
-            >
-              RYZHE
-            </LayeredWord>
+            <RyzheMark className="h-16 w-auto text-ink" />
           </Link>
           <span aria-hidden="true" className="text-caption text-ink-muted">
             /rise/
