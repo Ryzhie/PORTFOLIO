@@ -12,6 +12,8 @@ import { NoContextMenu } from "@/components/shell/NoContextMenu";
 import { NoPageZoom } from "@/components/shell/NoPageZoom";
 import { GradualBlur } from "@/components/shell/GradualBlur";
 import { BootSequence } from "@/components/shell/BootSequence";
+import { MaiClock } from "@/components/shell/MaiClock";
+import { MaiSeam } from "@/components/shell/MaiSeam";
 import { FocusRadio } from "@/components/interaction/FocusRadio";
 
 export const metadata: Metadata = rootMetadata;
@@ -108,6 +110,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased flex flex-col">
         <BootSequence />
+        {/* The mài clock and the seam's seat: one tempo under every surface,
+            and the line's first body at the top of the page. Both render
+            nothing visible until the clock says the breath is on; the clock
+            itself renders nothing at all. */}
+        <MaiClock />
+        <MaiSeam />
         {/* One still frame of grain over a slight grey wash: `fps: 0` means the
             library's rAF loop is never scheduled, and the wash is `--text-muted`
             at a few percent, so it lifts near-black and deepens paper in each

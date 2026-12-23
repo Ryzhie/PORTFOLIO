@@ -1,0 +1,173 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Mài — the pulse layer. One line, one clock.
+
+   The mài (脉, pulse) is one invisible thread and one shared tempo running
+   through the site, so a visitor never consciously tracks it — they just
+   feel the site is one object. This file holds the tempo's CSS half; the
+   clock itself is `MaiClock.tsx`, one component in the mount layer that
+   renders nothing and owns the state on `<html>`:
+
+     data-mai="on"      the breath runs (the only state with animations)
+     data-mai="paused"  tab hidden or the visitor reading still — frozen,
+                        zero running animations, no frames
+     data-mai="still"   reduced motion (system or the site's calm switch):
+                        no animation at all — the line is present and static
+
+   The phase is set once with negative animation delays: the clock writes
+   `--mai-phase` (a negative delay) on `<html>` when the breath turns on and
+   again when a route changes, so every surface reading the variable anchors
+   to the same instant; a surface that mounts mid-route (the loader, a
+   portalled line) is put in phase by the clock writing the same variable on
+   the element itself. `--mai-cycle` is the one tempo control — acceleration
+   (phase 2) lowers it, never below the 900 ms floor.
+
+   Amplitudes live here, in one table, because the whole point is restraint:
+   the seam breathes 0.35–0.65, the fold swells 3%, the dock bars ride the
+   same beat. Nothing here animates layout; opacity and transform only.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* The shared breath: quietest at the cycle's edges, fullest at its middle.
+   `ease-in-out` per half-cycle reads as a slow inhale and exhale. */
+@keyframes mai-breathe {
+  0% {
+    opacity: var(--mai-min);
+  }
+  50% {
+    opacity: var(--mai-max);
+  }
+  100% {
+    opacity: var(--mai-min);
+  }
+}
+
+/* The same breath for transform surfaces — the equalizer bars. One shared
+   phase, per-bar amplitude through the same two variables. */
+@keyframes mai-swell {
+  0% {
+    transform: scaleY(var(--mai-min));
+  }
+  50% {
+    transform: scaleY(var(--mai-max));
+  }
+  100% {
+    transform: scaleY(var(--mai-min));
+  }
+}
+
+/* ── the seam's underglow ─────────────────────────────────────────────────
+   The Top Seam's underglow IS the pulse: the line (hardware black) sits in
+   the mount layer, and its complement glow breathes on the clock. This
+   placeholder holds the seam's seat — top centre, the Top Seam spec's
+   desktop geometry — until the Top Seam batch lands and claims
+   `data-mai-pulse="seam"` for its own line; the breathing moves with the
+   attribute, not with this element. */
+.mai-seam {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.mai-seam__line {
+  display: block;
+  width: 104px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-ink);
+}
+
+/* The underglow: a soft complement smear under the line, read through a
+   radial falloff rather than a blur (no filter in the layer). Static at the
+   midpoint of its breath, so a still page holds a present line. */
+.mai-seam::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  translate: -50% 0;
+  width: 104px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--line-complement), transparent);
+  opacity: 0.5;
+}
+
+/* ── the fold's brightness veil ────────────────────────────────────────────
+   The home's ambient leak swells a few percent in phase. The veil is the
+   mount layer's own overlay: a fixed layer sitting above the fold's art and
+   below every word, filled with the line's own colour, resting transparent
+   and lifting a few percent at the cycle's peak — the leak gains light in
+   the thread's tint, in step with the seam. Resting at transparent is
+   deliberate — it is the keyframe contract's rest state, so reduced motion
+   (and no-JS) hold exactly the shipped fold, and the only excursion is the
+   swell itself. The shader files and FoldGradientAmbient stay untouched;
+   the fold-tune dials' per-page base sits underneath this swell. */
+.mai-fold-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--line-complement);
+  opacity: 0;
+}
+
+/* ── the dock's equalizer ──────────────────────────────────────────────────
+   The pulse made visible beside the key that makes it audible. Markup lives
+   in the radio dock pill (FocusRadio); each bar carries its own amplitude
+   inline and shares the one phase. The animation, the pause and the still
+   state are declared in the per-surface block below — this file owns the
+   tempo, the bars own their geometry (RadioDock.css). Shell chrome keeps its
+   accent rule for everything else — the bars are the line, and the line
+   wears `--line-complement` by the mài spec. */
+
+/* ── per-surface declarations ──────────────────────────────────────────────
+   One rule per surface, all reading the same cycle and phase. A new surface
+   joins with one rule here plus `data-mai-pulse` in its markup — no script.
+   Amplitude table (the restraint the spec demands):
+     seam underglow   0.35 → 0.65   (the spec's own numbers)
+     fold veil        0 → 0.04      (a few percent of light at the peak)
+     dock bars        per-bar inline (0.3/0.72/0.5 → 1) */
+[data-mai="on"] [data-mai-pulse="seam"]::after {
+  animation: mai-breathe var(--mai-cycle) ease-in-out infinite;
+  animation-delay: var(--mai-phase, 0ms);
+  --mai-min: 0.35;
+  --mai-max: 0.65;
+}
+
+[data-mai="on"] [data-mai-pulse="fold"] {
+  animation: mai-breathe var(--mai-cycle) ease-in-out infinite;
+  animation-delay: var(--mai-phase, 0ms);
+  --mai-min: 0;
+  --mai-max: 0.04;
+}
+
+[data-mai="on"] [data-mai-pulse="dock"] {
+  animation: mai-swell var(--mai-cycle) ease-in-out infinite;
+  animation-delay: var(--mai-phase, 0ms);
+}
+
+/* Frozen, not gone: pausing holds every held phase (a paused breath does not
+   advance, so a hidden tab and a reading visitor cost no frames). Still
+   removes the animation entirely — the line simply is. */
+[data-mai="paused"] [data-mai-pulse],
+[data-mai="paused"] [data-mai-pulse="seam"]::after {
+  animation-play-state: paused;
+}
+
+[data-mai="still"] [data-mai-pulse],
+[data-mai="still"] [data-mai-pulse="seam"]::after {
+  animation: none;
+}
+
+/* The clock's takeover flag: while an element carries it, the stylesheet
+   breathing is off and the clock drives that surface's animation directly
+   (Web Animations API) — the one reliable way to re-anchor a surface that
+   came back from a hidden retained page, whose CSS animation timing the
+   engine re-anchors on its own and no delay can predict. The attribute is
+   set once per element and removed only when the element unmounts. */
+[data-mai-resync],
+[data-mai-resync][data-mai-pulse="seam"]::after {
+  animation: none !important;
+}

@@ -646,6 +646,24 @@ const PIECES = {
 
 const STATIONS = ['warm', 'blue', 'keys', 'drift', 'night'];
 
+/* The mài clock's second tempo input: the beat each station actually plays,
+   in BPM, read from the pieces' own `beat` constants above (warm 0.9 s,
+   blue 60/92, night 60/52). `null` marks the ametric pieces — keys and drift
+   are built to never land on a beat, so there is no tempo to take and the
+   clock keeps its own. The clock halves the period (one breath per two
+   beats) and clamps at its 900 ms floor, so the breath sits on the music
+   without ever rushing it. The measurable standard for this driver: sampled
+   audio-envelope peaks against the animation's peak frames, within one
+   frame — verified when the sound batch lands, against the engine's own
+   analyser tap. */
+export const PIECE_TEMPO = {
+  warm: 66.7,
+  blue: 92,
+  keys: null,
+  drift: null,
+  night: 52,
+};
+
 // ---- engine ----
 
 const LOOKAHEAD = 1.5;

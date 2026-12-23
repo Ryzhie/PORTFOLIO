@@ -484,6 +484,31 @@
   }
 }
 
+/* ── the mài equalizer ─────────────────────────────────────────────────────
+   The pulse made visible beside the transport: three bars on the site's one
+   clock (shell/MaiClock + shell/mai.css own the tempo and the phase; each
+   bar carries only its own amplitude inline). The animation, the pause and
+   the still state are declared in mai.css — this block is only the bars'
+   geometry. Static at the midpoint of each bar's ride, so a still page holds
+   a present mark. The bars are the mài line's dock face, so they wear the
+   page's complement; everything else in the dock keeps the shell's accent. */
+.mai-eq {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 16px;
+  padding: 0 2px;
+}
+
+.mai-eq__bar {
+  width: 2px;
+  height: 16px;
+  background: var(--line-complement);
+  transform: scaleY(calc((var(--mai-min, 0.5) + var(--mai-max, 1)) / 2));
+  transform-origin: 50% 100%;
+}
+
 /* ── phone: one icon in the thumb zone ──────────────────────────────────── */
 /* The pill folds to its affordance: a single 44px icon at the bottom right,
    inside the safe area. No wide bar on a phone at all. */
@@ -503,7 +528,8 @@
   }
 
   .radio-dock__pill .radio-dock__play,
-  .radio-dock__pill .radio-dock__name {
+  .radio-dock__pill .radio-dock__name,
+  .radio-dock__pill .mai-eq {
     display: none;
   }
 

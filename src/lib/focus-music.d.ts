@@ -32,3 +32,8 @@ export interface FocusMusic {
 }
 
 export function create(opts?: FocusMusicOptions): FocusMusic;
+
+/** The mài clock's second tempo input: the beat each station plays, in BPM,
+ *  read from the pieces' own beat constants. `null` = ametric (no beat to
+ *  take): keys and drift never land on a beat by design. */
+export const PIECE_TEMPO: Record<StationName, number | null>;

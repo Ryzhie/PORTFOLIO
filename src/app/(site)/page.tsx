@@ -62,6 +62,11 @@ export default function HomePage() {
   return (
     <div className="thread-scope" style={pageHue}>
       <FoldGradientAmbient />
+      {/* The mài layer's fold surface: a mount-layer veil above the leak's
+          art and below every word, resting transparent and lifting a few
+          percent at the breath's peak. The shader files and their wrapper
+          stay untouched — the swell belongs to the mount layer. */}
+      <div className="mai-fold-veil" data-mai-pulse="fold" aria-hidden="true" />
       {/* The field is drawn from the live tokens, so the plate inverts with the
           theme instead of forcing the section dark. The portrait is the plate:
           the halftone is dithered into the field and the brush resolves it back

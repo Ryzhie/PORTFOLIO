@@ -315,6 +315,22 @@ html:has([data-page="socials"]) { --page-hue: var(--hue-socials); }
   --page-rule: color-mix(in oklab, var(--page-hue) 42%, var(--border-rule));
 }
 
+/* The mài line's colour: the page hue turned to its complement. The rotation
+   happens in oklch with lightness and chroma held (chroma capped at 0.12 as
+   the dial-pending guard — every current page hue sits under it, so the cap
+   changes nothing today and keeps a future dial from shouting), so the
+   complement keeps the hue's own tone — and with it the hue's measured
+   contrast class, since WCAG luminance follows lightness. The hue term is a
+   bare number (`h + 180`, the form the relative-colour spec resolves;
+   `180deg` does not substitute). Declared twice on purpose: a browser that
+   cannot parse relative colours drops the second declaration and keeps the
+   hue itself, so the line is always a token colour, never a hole. */
+:root,
+[data-page] {
+  --line-complement: var(--page-hue);
+  --line-complement: oklch(from var(--page-hue) l min(c, 0.12) calc(h + 180));
+}
+
 /* ── the page-colour API ─────────────────────────────────────────────────────
    The only way a page colour reaches a component. Each is one property, and
    each exists because a page needed it: a word the page measures, a filled
@@ -1127,6 +1143,12 @@ p, li, figcaption { text-wrap: pretty; }
   --boot-line-delay: 260ms;
   --dur-boot-part: 260ms;
   --boot-part-delay: 320ms;
+  /* The mài clock: the site's one tempo. The breath runs on this; the
+     existing durations are its subdivisions (140/180/300/420 sit around the
+     120/240/480 the spec names). Acceleration (the loader's approach, a
+     pressed seam) lowers it and never goes under the 900 ms floor — an
+     archive, not a war film. */
+  --mai-cycle: 2400ms;
 }
 
 /* ── the boot ───────────────────────────────────────────────────────────────

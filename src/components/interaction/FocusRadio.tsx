@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronUp, Pause, Play } from "lucide-react";
 import { create, type FocusMusic, type StationName } from "@/lib/focus-music";
+import { PIECE_TEMPO } from "@/lib/focus-music";
+import { maiMusicTempo } from "@/components/shell/MaiClock";
 import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
 import { setPrefs, useMedia, usePrefs } from "./prefs";
 import { setEnabled, unlock } from "./sound";
@@ -360,6 +362,16 @@ export function FocusRadio() {
   const name = selected ? NAMES[selected] : "Static";
   const lampOn = playing && prefs.music > 0;
 
+  /* The mài clock's music driver: while a station with a beat actually plays
+     (not muted, not the ametric keys/drift), the pulse takes a two-beat
+     period from the station's own tempo; stopping hands the base tempo back.
+     Nothing per-frame — one retune on a play, stop or station change. */
+  useEffect(() => {
+    const bpm = playing && lampOn && selected ? (PIECE_TEMPO[selected] ?? null) : null;
+    maiMusicTempo(bpm, selected ?? "");
+    return () => maiMusicTempo(null, "");
+  }, [playing, lampOn, selected]);
+
   /* /links is the card: what an NFC tap opens in about eight seconds. It
      mounts no dock and no chrome at all — that is a route-level fact, so the
      component itself stands down rather than hiding behind a stylesheet. */
@@ -392,6 +404,29 @@ export function FocusRadio() {
             <Play size={16} aria-hidden="true" />
           )}
         </button>
+
+        {/* The equalizer: the pulse made visible beside the key that makes it
+            audible. Three bars on the site's one clock (see shell/mai.css);
+            each bar carries only its own amplitude, and the phase comes from
+            the mount layer. Decorative: aria-hidden, the radio's state is
+            already spoken by the transport and the tuner. */}
+        <span className="mai-eq" aria-hidden="true">
+          <span
+            className="mai-eq__bar"
+            data-mai-pulse="dock"
+            style={{ "--mai-min": 0.3, "--mai-max": 1 } as React.CSSProperties}
+          />
+          <span
+            className="mai-eq__bar"
+            data-mai-pulse="dock"
+            style={{ "--mai-min": 0.72, "--mai-max": 1 } as React.CSSProperties}
+          />
+          <span
+            className="mai-eq__bar"
+            data-mai-pulse="dock"
+            style={{ "--mai-min": 0.5, "--mai-max": 1 } as React.CSSProperties}
+          />
+        </span>
 
         {/* A status readout, not a control: what the dock is holding. The
             tuner's own valuetext announces changes to a screen reader. */}
