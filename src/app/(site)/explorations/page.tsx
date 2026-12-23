@@ -5,7 +5,7 @@ import {
   ExplorationsEntries,
   ExplorationsHeader,
 } from "@/components/explorations/ExplorationsIndex";
-import { MeshField } from "@/components/shell/MeshField";
+import { FoldGradientMount } from "@/components/shell/FoldGradientMount";
 import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 import { LevelMark } from "@/components/hobbies/LevelMark";
@@ -55,8 +55,8 @@ export default function ExplorationsPage() {
 
   return (
     <div data-page="explorations">
-      <MeshField variant="explorations" />
-      <div className="mx-auto max-w-rail ed3-rail px-4 pt-16 md:px-8">
+      <FoldGradientMount mode="explorations" />
+      <div className="fold-plate--gap mx-auto max-w-rail ed3-rail px-4 pt-16 md:px-8">
         <ExplorationsHeader />
       </div>
 
@@ -78,7 +78,7 @@ export default function ExplorationsPage() {
       <section
         id="hobbies"
         aria-labelledby="hobbies-heading"
-        className="mx-auto max-w-rail ed3-rail px-4 pt-8 pb-16 md:px-8"
+        className="fold-plate mx-auto max-w-rail ed3-rail px-4 pt-8 pb-16 md:px-8"
       >
         {/* A plain div: the section's own aria-labelledby already names this
             ground, and a second <header> tag here reads as a third banner to

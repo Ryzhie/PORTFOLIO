@@ -1,0 +1,430 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   FoldGradientMount — the shell around Rishi's FoldGradient shader.
+
+   The shader is the artwork and is never edited; everything here only places
+   it or keeps the page's ink legible over it. Layers, in paint order:
+
+     __wash    the static page-hue recipe the MeshField fallback held — what
+               a visitor without JavaScript or without WebGL2 sees, and what
+               the first paint holds before the canvas arrives
+     __art     the shader canvas, mounted through next/dynamic (own chunk);
+               its opacity is the FIELD DIAL (Rishi's per-page table)
+     __reading the READING FIELD — one continuous surface, strongest behind
+               the content column, feathered across the outer fifth of the
+               viewport each side, fading into the page top and bottom. On
+               paper it is the cream the hard plate used to hold, feathered;
+               on dark, near-black with a trace of violet. The page's ink
+               lives on this, not on the art.
+     __band    the narrower reinforcement behind the reading columns — the
+               same surface once more where the paragraphs sit
+
+   The text-bearing sections carry `.fold-plate`, declared here too: the
+   reading field again, feathered into the field with a mask so the plates
+   and the art read as one continuous surface instead of hard-cut boxes.
+   Every colour here is a token or a color-mix of one; the shader's own
+   palette lives only in its verbatim source.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.fold-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  /* Peak strength of the wash's first stop, per theme — the values the
+     MeshField fallback holds. */
+  --fg-ink: 6%;
+
+  /* The reading field. The centre is the dials Rishi named (dark 0.78–0.85,
+     paper 0.88–0.94); the edge is the feathered remainder over the outer
+     fifth of the viewport each side. Per-page the centre rides the field
+     dial table (the dials land on .fold-field from the wrapper). */
+  --fold-centre: 0.82;
+  --fold-edge: 0.16;
+
+  /* The reinforcement behind the reading columns. */
+  --fold-band: 0.14;
+}
+
+[data-theme="paper"] .fold-field {
+  --fg-ink: 9%;
+  --fold-centre: 0.94;
+  --fold-edge: 0.2;
+  --fold-band: 0.13;
+}
+
+/* The plate strength the contrast gate sets, not the eye: dark ink over the
+   dark theme's field needs the firmer ground. Set where every section rule
+   can inherit it (the ::before plates live on the sections, not in this
+   layer). */
+html:has(.fold-field) {
+  --fold-plate: 0.72;
+}
+
+html:has(.fold-field)[data-theme="paper"] {
+  --fold-plate: 0.74;
+}
+
+/* While the layer is present the body's coat drops, the same rule the
+   MeshField layer carries, so the fixed layer shows above the canvas ground
+   and beneath the text. */
+html:has(.fold-field) body {
+  background-color: transparent;
+}
+
+.fold-field__wash {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(
+      ellipse 72% 60% at 78% 16%,
+      color-mix(in oklab, var(--page-hue) var(--fg-ink), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 56% 48% at 18% 82%,
+      color-mix(in oklab, var(--page-hue) calc(var(--fg-ink) * 0.7), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 60% 56% at 84% 30%,
+      color-mix(in oklab, var(--page-hue) calc(var(--fg-ink) * 0.5), transparent),
+      transparent 74%
+    );
+}
+
+/* The hue probe: one invisible pixel whose computed colour is the live
+   `--page-hue`, so the palette can be derived from the cascade (including
+   its 240ms settle) without parsing token text. The same trick the
+   MeshField fallback used. */
+.fold-field__probe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  color: var(--page-hue);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The canvas mounts after idle off the home, so it fades in under the wash
+   instead of popping. The art dial lands here as the layer's own opacity —
+   the mount-layer-only lever (never the shader's internals). */
+.fold-field__art {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.fold-field__art[data-on="true"] {
+  opacity: var(--fold-art, 1);
+}
+
+/* The reading field. One horizontal feather across the whole viewport,
+   four stops, plus the vertical fades into the page's own ground at the
+   top and the bottom so the surface dissolves where the page begins and
+   ends instead of cutting. Two masks compose: the horizontal feather and
+   the vertical envelope. */
+.fold-field__reading {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in oklab, var(--bg-canvas) calc(var(--fold-centre) * 100%), transparent);
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgba(0, 0, 0, var(--fold-edge)) 0%,
+      black 20%,
+      black 80%,
+      rgba(0, 0, 0, var(--fold-edge)) 100%,
+      transparent 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      black 10%,
+      black 88%,
+      transparent 100%);
+  mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgba(0, 0, 0, var(--fold-edge)) 0%,
+      black 20%,
+      black 80%,
+      rgba(0, 0, 0, var(--fold-edge)) 100%,
+      transparent 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      black 10%,
+      black 88%,
+      transparent 100%);
+}
+
+/* The reinforcement behind the reading columns: the same page-toned surface
+   once more where the paragraphs actually sit. Feathers at its own edges
+   (mask, not a rectangle). */
+.fold-field__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(1180px, 100%);
+  transform: translateX(-50%);
+  background-color: color-mix(in oklab, var(--bg-canvas) calc(var(--fold-band) * 100%), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+/* ── the plates ──────────────────────────────────────────────────────────────
+   The reading field again, held by the sections whose text sits outside the
+   band (the page's own sections), feathered so the field and the plates
+   merge — Rishi's "elements disconnected from the page" fix. The skirt hangs
+   into the section's own margins (mt-16 = 64px), where no glyph ever is.
+   `--fold-plate` is set above on the html keyed by the layer's presence. */
+
+html:has(.fold-field) .fold-plate,
+html:has(.fold-field) .fold-plate--gap {
+  position: relative;
+}
+
+html:has(.fold-field) .fold-plate--gap::before {
+  content: "";
+  position: absolute;
+  inset: -48px 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--bg-canvas) calc(var(--fold-plate) * 100%), transparent);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
+}
+
+html:has(.fold-field) .fold-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--bg-canvas) calc(var(--fold-plate) * 100%), transparent);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
+}
+
+/* Sections that announce themselves with the page's rule get the plate by
+   structure: every master sections its body with `.page-section`, and its
+   margins (mt-16, 64px) are exactly where the feather lives. */
+html:has(.fold-field) .page-section {
+  position: relative;
+}
+
+html:has(.fold-field) .page-section::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--bg-canvas) calc(var(--fold-plate, 0.72) * 100%), transparent);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 40px,
+    black calc(100% - 40px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 40px,
+    black calc(100% - 40px),
+    transparent 100%
+  );
+}
+
+/* The home's body sections carry no margins — their own padding holds the
+   space — so their skirt feathers inside the section box. The hero, the
+   first section, stays open: his field is the hero's air. */
+html:has(.fold-field) .thread-scope > section:not(:first-of-type) {
+  position: relative;
+}
+
+html:has(.fold-field) .thread-scope > section:not(:first-of-type)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--bg-canvas) calc(var(--fold-plate, 0.72) * 100%), transparent);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 48px,
+    black calc(100% - 48px),
+    transparent 100%
+  );
+}
+
+/* The site footer: the same reading field, keyed off the layer's presence
+   so a route without the fold never gains one. The footer takes a stronger
+   wash than the plates: its paragraphs sit directly on the field with no
+   opaque plate under them, and the crease's darkest paper pixels (~73)
+   pierce 0.74 (0.74·246 + 0.26·73 = 201, muted ink 3.85:1). At 0.82 the
+   same worst pixel holds 4.6:1. Measured, not tuned by eye. (The 3.73 red
+   the matrix once showed here was the radio dock's own shadow over the
+   paragraph — chrome over ink, occluded and reported, not this wash.) */
+html:has(.fold-field) .site-footer {
+  position: relative;
+}
+
+html:has(.fold-field) .site-footer::before {
+  content: "";
+  position: absolute;
+  inset: -48px 0 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--bg-canvas) calc(max(var(--fold-plate, 0.72), 0.82) * 100%), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 48px, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 48px, black 100%);
+}
+
+/* ── Rishi's per-page dial table ────────────────────────────────────────────
+   Field dial = the art layer's opacity. Complement dial rides the palette
+   (the wrapper scales the +180° stop). Gutters-only (gallery) and card-off
+   (socials) narrow the reading field itself. The home's row keeps his own
+   speed medium. */
+.fold-field[data-dials="home"]        { --fold-art: 1; }
+.fold-field[data-dials="about"]       { --fold-art: 0.45; }
+.fold-field[data-dials="explorations"]{ --fold-art: 0.5; }
+.fold-field[data-dials="gallery"]     { --fold-art: 0.28; }
+.fold-field[data-dials="journey"]     { --fold-art: 0.22; }
+.fold-field[data-dials="projects"]    { --fold-art: 0.4; }
+.fold-field[data-dials="socials"]     { --fold-art: 0.55; }
+
+/* Gallery: the field holds the gutters only — the outer fifths — and never
+   sits behind the shelf spines or the article rows. */
+.fold-field[data-dials="gallery"] .fold-field__reading {
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      black 16%,
+      black 22%,
+      transparent 28%,
+      transparent 72%,
+      black 78%,
+      black 84%,
+      transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
+  mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      black 16%,
+      black 22%,
+      transparent 28%,
+      transparent 72%,
+      black 78%,
+      black 84%,
+      transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
+}
+.fold-field[data-dials="gallery"] .fold-field__band { display: none; }
+
+/* Socials: the card is printed — the reading field never covers it, and the
+   card itself is opaque (its own links.css background already is). */
+.fold-field[data-dials="socials"] .fold-field__reading {
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      black 0%,
+      black 14%,
+      transparent 26%,
+      transparent 74%,
+      black 86%,
+      black 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
+  mask-image:
+    linear-gradient(90deg,
+      black 0%,
+      black 14%,
+      transparent 26%,
+      transparent 74%,
+      black 86%,
+      black 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
+}
+.fold-field[data-dials="socials"] .fold-field__band { display: none; }
+
+/* ── the phone specifics ─────────────────────────────────────────────────────
+   A phone gets a higher reading centre (the column is nearly the whole
+   viewport and the field is proportionally brighter), a narrower feather,
+   and the landscape outlier goes subtle. */
+@media (max-width: 759px) {
+  .fold-field {
+    --fold-centre: 0.85;
+    --fold-edge: 0.1;
+    --fold-band: 0.08;
+  }
+
+  [data-theme="paper"] .fold-field {
+    --fold-centre: 0.94;
+    --fold-edge: 0.12;
+    --fold-band: 0.05;
+  }
+
+  .fold-field__band {
+    width: 100%;
+  }
+
+  .fold-field__reading {
+    -webkit-mask-image:
+      linear-gradient(90deg,
+        transparent 0%,
+        rgba(0, 0, 0, var(--fold-edge)) 0%,
+        black 8%,
+        black 92%,
+        rgba(0, 0, 0, var(--fold-edge)) 100%,
+        transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
+    mask-image:
+      linear-gradient(90deg,
+        transparent 0%,
+        rgba(0, 0, 0, var(--fold-edge)) 0%,
+        black 8%,
+        black 92%,
+        rgba(0, 0, 0, var(--fold-edge)) 100%,
+        transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .fold-field {
+    --fold-centre: 0.62;
+    --fold-edge: 0.12;
+  }
+}

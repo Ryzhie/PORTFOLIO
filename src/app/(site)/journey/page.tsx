@@ -10,7 +10,7 @@ import { SloshGauge, type SloshLevel } from "./_components/SloshGauge";
 import { isFilled } from "@/content/shape";
 import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
-import { MeshField } from "@/components/shell/MeshField";
+import { FoldGradientMount } from "@/components/shell/FoldGradientMount";
 import { emphasize } from "@/lib/emphasis";
 
 export const metadata = metadataFor("/journey");
@@ -59,8 +59,8 @@ export default function JourneyPage() {
 
   return (
     <div data-page="journey" className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
-      <MeshField variant="journey" />
-      <header>
+      <FoldGradientMount mode="journey" />
+      <header className="fold-plate--gap">
         <ReflectiveCard
           name={profileData.name}
           role={record.role}

@@ -46,7 +46,7 @@ export default async function ProjectDetailPage({
   ].filter(Boolean);
 
   return (
-    <article data-page="projects" className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
+    <article data-page="projects" className="fold-plate mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
       <Link
         href="/projects"
         className="tap text-caption text-ink-muted transition-colors hover:text-ink"

@@ -1,6 +1,6 @@
 import { metadataFor, siteConfig } from "@/content/site";
 import { RyzheMark } from "@/components/RyzheMark";
-import { MeshField } from "@/components/shell/MeshField";
+import { FoldGradientMount } from "@/components/shell/FoldGradientMount";
 import { FoldSend } from "@/components/home/FoldSend";
 import { CopyLink } from "./CopyLink";
 import { PageMark } from "./LinkMarks";
@@ -70,7 +70,7 @@ export default function SocialsPage() {
 
   return (
     <div data-page="socials" className="links-page">
-      <MeshField variant="socials" />
+      <FoldGradientMount mode="socials" />
       <section className="links-card" aria-labelledby="card-name">
         {/* The plate carries the mark, and the photo sits in its corner the way
             a portrait is glued to a printed card. The file is a crop of the

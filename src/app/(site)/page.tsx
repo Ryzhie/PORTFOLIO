@@ -11,7 +11,7 @@ import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
 import "@/components/home/home.css";
-import { FoldGradientAmbient } from "@/components/shell/FoldGradientAmbient";
+import { FoldGradientMount } from "@/components/shell/FoldGradientMount";
 
 export const metadata = metadataFor("/");
 
@@ -60,7 +60,7 @@ const pageHue = { "--page-hue": "var(--hue-home)" } as CSSProperties;
 export default function HomePage() {
   return (
     <div className="thread-scope" style={pageHue}>
-      <FoldGradientAmbient />
+      <FoldGradientMount mode="lead" />
       {/* The field is drawn from the live tokens, so the plate inverts with the
           theme instead of forcing the section dark. The portrait is the plate:
           the halftone is dithered into the field and the brush resolves it back

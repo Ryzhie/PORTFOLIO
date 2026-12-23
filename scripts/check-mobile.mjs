@@ -9,6 +9,12 @@
  *   npm run build && npm start -- -p 3141
  *   BASE=http://127.0.0.1:3141 npm run check:mobile
  *
+ * The width list is Rishi's device classes (docs/DEVICE-TEST-MATRIX): the
+ * small phones 320/360/375, the standard and tall phones 390/393/414/430,
+ * the landscape outlier 640×360, and the tablets 768×1024, 820×1180,
+ * 1180×820 — the last sitting just under the 1200px rail breakpoint, so the
+ * drawer→spine transition is exercised every run.
+ *
  * It fails, with a line per failure, on:
  *   · any horizontal scroll, measured to the pixel (WCAG 1.4.10 reflow)
  *   · a text field under 16px on a coarse pointer (the iOS focus zoom)
@@ -32,9 +38,15 @@ const ROUTES = (
 const WIDTHS = [
   [320, 780],
   [360, 780],
+  [375, 667],
   [390, 844],
+  [393, 852],
+  [414, 896],
   [430, 932],
   [640, 360],
+  [768, 1024],
+  [820, 1180],
+  [1180, 820],
 ];
 
 const probe = () => {

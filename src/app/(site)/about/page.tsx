@@ -5,7 +5,7 @@ import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 import { ContactDock } from "@/components/about/ContactDock";
 import { ProfileCard } from "@/components/about/ProfileCard";
-import { MeshField } from "@/components/shell/MeshField";
+import { FoldGradientMount } from "@/components/shell/FoldGradientMount";
 import { emphasize } from "@/lib/emphasis";
 
 export const metadata = metadataFor("/about");
@@ -39,9 +39,9 @@ function Section({
 export default function AboutPage() {
   return (
     <div data-page="about" className="mx-auto max-w-page px-4 py-16 md:px-8">
-      <MeshField variant="about" />
+      <FoldGradientMount mode="about" />
       {/* ── header ─────────────────────────────────────────── */}
-      <header className="grid gap-8 md:grid-cols-12 md:items-end md:gap-16">
+      <header className="fold-plate--gap grid gap-8 md:grid-cols-12 md:items-end md:gap-16">
         <div className="md:col-span-7">
           <h1 className="display text-mega page-ink">RYZHE</h1>
           <p className="mt-2 text-small text-ink-muted">

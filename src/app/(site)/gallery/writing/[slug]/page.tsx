@@ -63,7 +63,7 @@ export default async function WritingDetailPage({
       <ReadingProgress />
       {showSections && <ArticleSidebar sections={sections} />}
 
-      <article data-page="gallery" className="mx-auto max-w-rail px-4 py-16 md:px-8">
+      <article data-page="gallery" className="fold-plate mx-auto max-w-rail px-4 py-16 md:px-8">
         <Link
           href="/gallery"
           className="tap text-caption text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"

@@ -10,7 +10,7 @@ import { GalleryCards } from "@/components/gallery/GalleryCards";
 import { LiminalCanvas } from "@/components/gallery/LiminalCanvas";
 import { Bookshelf } from "@/components/library/Bookshelf";
 import { EmptyShelf } from "@/components/library/EmptyShelf";
-import { MeshField } from "@/components/shell/MeshField";
+import { FoldGradientMount } from "@/components/shell/FoldGradientMount";
 import { foldText } from "@/lib/writing-search";
 import "@/components/library/bookshelf.css";
 import { Revised } from "@/components/Revised";
@@ -65,8 +65,8 @@ export default async function GalleryPage({
 
   return (
     <div data-page="gallery" className="mx-auto max-w-page px-4 py-16 md:px-8">
-      <MeshField variant="gallery" />
-      <header>
+      <FoldGradientMount mode="gallery" />
+      <header className="fold-plate--gap">
         <h1 className="display text-mega page-ink">Gallery</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
           The writing and the shelf it sits beside, in one cabinet.
