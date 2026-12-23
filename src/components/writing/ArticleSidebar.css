@@ -1,11 +1,8 @@
-/* Section navigation: one list, one custom property moving, no elevation.
-   The list sits beside the shell rail, never under it: the rail is a fixed
-   148px spine with an opaque ground, so a gutter measured from the viewport
-   edge buried the first words of every label behind it. */
+/* Section navigation: one list, one custom property moving, no elevation. */
 .article-nav {
   position: fixed;
   top: 50%;
-  left: calc(var(--rail-w, 148px) + 2rem);
+  left: var(--rail-gutter, 2rem);
   z-index: 30;
   transform: translateY(-50%);
 }
