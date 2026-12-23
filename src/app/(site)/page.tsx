@@ -56,7 +56,7 @@ const PORTRAIT_FIELD = {
 /* The route's hue. The identity accent is the violet this route owns, so the
    page reads it rather than inventing a second colour for itself; when the
    per-route token lands in the token file this is the one line that changes. */
-const pageHue = { "--page-hue": "var(--color-signal)" } as CSSProperties;
+const pageHue = { "--page-hue": "var(--hue-home)" } as CSSProperties;
 
 export default function HomePage() {
   return (
