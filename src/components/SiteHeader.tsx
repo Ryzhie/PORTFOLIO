@@ -86,7 +86,11 @@ export function SiteHeader() {
   const isActive = (href: string) => pathname.startsWith(href);
 
   return (
-    <>
+    /* The shell's chrome is a `header`: the rail on a wide screen, the one key
+       and the drawer on a narrow one. Removing the phone bar removed the
+       banner landmark with it, so the region is declared here instead of being
+       implied by whichever bar happened to be on screen. */
+    <header className="site-chrome">
       <button
         ref={menuButton}
         type="button"
@@ -172,6 +176,6 @@ export function SiteHeader() {
           </Magnet>
         </div>
       </aside>
-    </>
+    </header>
   );
 }

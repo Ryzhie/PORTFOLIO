@@ -432,6 +432,14 @@
    `button.menu-key` rather than `.menu-key`: `.hw-key` declares
    `position: relative`, and this element carries both classes, so the element
    selector is what makes the fixed corner outrank it outright. */
+/* The chrome region itself is a header, so the page keeps its banner landmark
+   on every width. It carries no box of its own: the rail, the key and the
+   drawer are all fixed, and a header in flow would add a band the page does
+   not have any more. */
+.site-chrome {
+  display: contents;
+}
+
 button.menu-key {
   position: fixed;
   inset-block-start: calc(16px + env(safe-area-inset-top));
@@ -504,7 +512,15 @@ button.menu-key {
    element selector here matches the rule above it: a bare `.menu-key` would
    lose `display` to that rule's greater specificity. */
 @media (min-width: 1200px) {
-  button.menu-key {
+  /* The chrome region itself is a header, so the page keeps its banner landmark
+   on every width. It carries no box of its own: the rail, the key and the
+   drawer are all fixed, and a header in flow would add a band the page does
+   not have any more. */
+.site-chrome {
+  display: contents;
+}
+
+button.menu-key {
     display: none;
   }
 }
