@@ -11,7 +11,7 @@ RYZHE is the name I work under. It started as a variation of my own name, went t
 The identity has two layers, and the site keeps them apart on purpose:
 
 - **RYZHE** — the wider layer. Curiosity, notes, experiments, taste. This is `/` and `/about`.
-- **Rishi Patel** — the formal record. Subjects, results, experience, skills. This is `/profile`.
+- **Rishi Patel** — the formal record. Subjects, results, experience, skills. This is `/journey`.
 
 One person in two registers. Blending them into a single "about me" page would produce something that serves neither a reader who wants to know what I am curious about nor one who wants to know what I have done.
 
@@ -21,7 +21,7 @@ One person in two registers. Blending them into a single "about me" page would p
 
 That rule is not a line in a style guide, it is a shape in the data model. A project record carries one of four words — `completed`, `ongoing`, `experimental`, `planned` — drawn as a mark and explained in place, so the word is never decoration. A skill carries `Practised`, `Familiar` or `Exploring` and keeps the evidence sentence for it on the back of the card. The certificate block says the original documents have not been audited against the page. Nothing is described as finished before it is.
 
-The cost is visible: five project records, one essay, evidence slots that are mostly empty. A portfolio would fill them. The archive is sparse because the alternative is inventing things, and an invented measurement is worse than a missing one.
+The cost is visible: two project records, one essay, evidence slots that are mostly empty. A portfolio would fill them. The archive is sparse because the alternative is inventing things, and an invented measurement is worse than a missing one.
 
 ## The routes
 
@@ -33,9 +33,8 @@ The cost is visible: five project records, one essay, evidence slots that are mo
 | `/gallery` | The master for the writing and the shelf: one server-side search over essays and books, tag chips from the entries' own topics, the bookshelf as a panel of the same page. |
 | `/journey` | The record, reframed as a route: education, GCSE results, experience, certificates, skills, the direction under consideration. |
 | `/socials` | The card. One object, one sentence, every destination the site has, with add-to-contacts and copy-link on top. Printed rather than interfaced. |
-| `/projects` | The register: field notes on practical work, filterable by status. |
-| `/projects/[slug]` | One record in eight parts, with a ruler above it showing which parts are on record and which are still slots. |
-| `/projects/status/[status]` | The same register filtered to one level (`completed`, `ongoing`, `experimental`, `planned`). Generated so a filtered view is a real URL. |
+| `/projects` | The register: field notes on practical work, each row labelled with how far it actually got. |
+| `/projects/[slug]` | One record. The parts with something filed render; the ones that don't are named slots, and a record still being built carries a progress band in place of a half-claimed artefact. |
 | `/gallery/writing/[slug]` | One piece. Long pieces get a section rail and a reading-progress rule; every title is server-rendered text, never revealed by script. |
 | `/gate` | The inside view: the parts of the system that are still being built. |
 
@@ -54,7 +53,7 @@ Next.js App Router with server components by default. Every route is prerendered
 
 Three ideas carry most of the site:
 
-**The record structure.** A project is not a prose page. It is eight named parts, and `src/components/projects/RecordRuler.tsx` decides which are on record, which are open slots and which the entry does not have. Sections with nothing in them are not rendered. The evidence slot is always rendered, because "no photograph filed yet" is information a reader is entitled to.
+**The record structure.** A project is not a prose page. Each part of the record is optional in the data: a part with nothing filed either renders as a named slot or does not render at all. Sections with nothing in them are not rendered. The evidence slot is always rendered, because "no photograph filed yet" is information a reader is entitled to.
 
 **Two image treatments, both procedural.** The home field is an interference pattern dithered to ink and paper — ordered, noise or line screening, with error diffusion on top — that resolves into colour only near the pointer. Record plates are a halftone screen: dots at a fixed cell size and angle that swell into the real photograph under the cursor. Both read their ink and paper from the design tokens at mount, so a plate inverts with the theme instead of forcing a dark section. Both honour `prefers-reduced-motion` — the automatic wander stops, and the halftone plate skips its entrance as well — and neither takes a pointer event it does not need.
 
@@ -111,7 +110,7 @@ The problems are more useful than the result, so they are recorded as they happe
 ## What is not finished
 
 - **One essay.** The writing archive is deliberately allowed to be empty rather than padded.
-- **Evidence slots.** All five records have the slot open and no photograph or measurement filed in it yet. The pages say so, in those words.
+- **Evidence slots.** The KRYPT//ON record's evidence slot is open with nothing filed in it yet; the archive record carries its public repository. The pages say so, in those words.
 - **Certificates.** The page shows placeholder placards for the awards; the original documents have not been checked against it, and the page states that too.
 - **No test suite.** See the checks above. The gates catch drift in values, types and contrast, not in behaviour.
 - **`public/hero-field.png` is 3.2 MB.** It is the largest asset on the site and should be a WebP. It is not a design decision, just an unfinished one.
