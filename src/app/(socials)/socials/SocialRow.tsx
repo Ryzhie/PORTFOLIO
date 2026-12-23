@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { siteConfig } from "@/content/site";
 import { LinkMark } from "./LinkMarks";
 
 /**
- * The Elsewhere rows, dynamic by device.
+ * One destination row, dynamic by device.
  *
  * On a coarse pointer whose platform hints at a phone, Instagram and X try
  * their app first — the two schemes that are reliable and documented, and the
@@ -45,7 +44,8 @@ function wantsAppFirst(): boolean {
   return coarse && phone;
 }
 
-function SocialRow({
+/** One destination row, dynamic by device. */
+export function SocialRow({
   label,
   href,
   value,
@@ -100,18 +100,5 @@ function SocialRow({
         <bdi>{value}</bdi>
       </span>
     </a>
-  );
-}
-
-/** The card's Elsewhere list, one row per account in the site's own order. */
-export function SocialList() {
-  return (
-    <>
-      {siteConfig.links.map((link) => (
-        <li key={link.label}>
-          <SocialRow label={link.label} href={link.href} value={link.value} />
-        </li>
-      ))}
-    </>
   );
 }

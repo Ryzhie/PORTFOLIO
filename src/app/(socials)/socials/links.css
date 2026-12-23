@@ -86,11 +86,12 @@
 }
 
 /* ── the keys ─────────────────────────────────────────────────────────────
-   Save the contact, copy the link. They sit on the card like two raised
-   buttons: a hairline box, a press that sinks a pixel, no fill until hover. */
+   Save the contact, copy the link. They stack as two keys on the card, the
+   loud one first and the labelled one under it: each gets the full card
+   width, the way a card's raised buttons sit one above the other. */
 .links-keys {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr;
   align-items: stretch;
   gap: 8px;
   padding: 0 16px 16px;
@@ -114,16 +115,18 @@
     0 1px 0 var(--hw-face-lo);
 }
 
-/* The copy control: a thin glyph with no label. Still a 48px target beside the
-   broad key, and it answers by changing the glyph, not by growing. */
+/* The copy control: the same key material as the broad key, quieter — no fill
+   until hover, a hairline box, and its own words so a visitor meets a control
+   rather than a puzzle. It answers on the spot by swapping the label for the
+   confirmation and drawing a tick in the page hue. */
 .links-copy {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   min-height: 48px;
-  align-self: stretch;
-  padding: 0;
+  padding: 0 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background-color: transparent;
@@ -158,6 +161,21 @@
 
 .links-copy__glyph {
   display: block;
+  flex: none;
+}
+
+.links-copy__label {
+  display: block;
+  min-width: 0;
+}
+
+.links-copy__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .links-copy__check {
@@ -182,15 +200,6 @@
   .links-copy:active {
     transform: none;
   }
-}
-
-.links-copy__status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* ── the groups ───────────────────────────────────────────────────────────
@@ -308,9 +317,10 @@
 /* ── the entrance ─────────────────────────────────────────────────────────
    Quiet, print-shaped, and over in under a second: the plate's screen settles
    from a coarse dot to the printed 3px, the mark prints down onto it, and the
-   rules draw themselves in reading order. Pure CSS, so it starts before any
-   JavaScript and every animation is finished and removed by the time a thumb
-   reaches the card — no rAF, no loop, nothing running at idle. */
+   rules draw in reading order — one beat per row, a beat's pause between
+   groups. Pure CSS, so it starts before any JavaScript and every animation
+   is finished and removed by the time a thumb reaches the card — no rAF, no
+   loop, nothing running at idle. */
 @media (prefers-reduced-motion: no-preference) {
   .links-plate {
     animation: links-ink 560ms var(--ease-ink) both;
@@ -324,42 +334,39 @@
     animation: links-ruling 520ms var(--ease-rule) backwards;
   }
 
-  .links-card nav:nth-of-type(1) .links-row::before {
-    animation-delay: 120ms;
-  }
-  .links-card nav:nth-of-type(1) li:nth-child(2) .links-row::before {
-    animation-delay: 160ms;
-  }
-  .links-card nav:nth-of-type(1) li:nth-child(3) .links-row::before {
-    animation-delay: 200ms;
-  }
-  .links-card nav:nth-of-type(1) li:nth-child(4) .links-row::before {
-    animation-delay: 240ms;
-  }
-  .links-card nav:nth-of-type(1) li:nth-child(5) .links-row::before {
-    animation-delay: 280ms;
-  }
-  .links-card nav:nth-of-type(1) li:nth-child(6) .links-row::before {
-    animation-delay: 320ms;
-  }
-  .links-card nav:nth-of-type(1) li:nth-child(7) .links-row::before {
-    animation-delay: 360ms;
-  }
-  .links-card nav:nth-of-type(1) li:nth-child(8) .links-row::before {
-    animation-delay: 400ms;
+  .links-card nav:nth-of-type(1) li:nth-child(1) .links-row::before {
+    animation-delay: 100ms;
   }
 
   .links-card nav:nth-of-type(2) li:nth-child(1) .links-row::before {
-    animation-delay: 340ms;
+    animation-delay: 160ms;
   }
   .links-card nav:nth-of-type(2) li:nth-child(2) .links-row::before {
+    animation-delay: 200ms;
+  }
+
+  .links-card nav:nth-of-type(3) li:nth-child(1) .links-row::before {
+    animation-delay: 260ms;
+  }
+  .links-card nav:nth-of-type(3) li:nth-child(2) .links-row::before {
+    animation-delay: 300ms;
+  }
+  .links-card nav:nth-of-type(3) li:nth-child(3) .links-row::before {
+    animation-delay: 340ms;
+  }
+
+  .links-card nav:nth-of-type(4) li:nth-child(1) .links-row::before {
     animation-delay: 380ms;
   }
-  .links-card nav:nth-of-type(2) li:nth-child(3) .links-row::before {
+
+  .links-card nav:nth-of-type(5) li:nth-child(1) .links-row::before {
     animation-delay: 420ms;
   }
-  .links-card nav:nth-of-type(2) li:nth-child(4) .links-row::before {
+  .links-card nav:nth-of-type(5) li:nth-child(2) .links-row::before {
     animation-delay: 460ms;
+  }
+  .links-card nav:nth-of-type(5) li:nth-child(3) .links-row::before {
+    animation-delay: 500ms;
   }
 }
 

@@ -35,22 +35,25 @@ export const aboutPage = {
 
   method: {
     title: "How I work",
+    /* One scannable claim and one concrete example each — the examples are
+       cut from the page's own prose, so nothing here claims more than the
+       story and the record already carry. */
     items: [
       {
         title: "I want the reason before the result.",
-        text: "A number I can’t explain is a number I don’t have yet. When a boot fails, the log says what broke; guessing only tells me *what I hoped broke*. On the laptop it means running the same handful of prompts across model sizes instead of judging two models by feel.",
+        example: "When a boot fails, the log says what broke; guessing only tells me *what I hoped broke*.",
       },
       {
         title: "I keep the subjects talking.",
-        text: "Philosophy is where the question comes from, maths says what the relationship is, and physics decides whether the explanation survives an object. A guitar string is a standing wave, and where you pluck it decides which harmonics you hear — *the same superposition* as the physics paper, with worse tuning.",
+        example: "A guitar string is a standing wave, and where you pluck it decides which harmonics you hear — *the same superposition* as the physics paper, with worse tuning.",
       },
       {
         title: "I say how far a thing got.",
-        text: "Every entry here carries its real level — practised, familiar, exploring. The reading shelf is empty because I haven’t written the list, which is a different thing from the list being short. The cube time is a stopwatch single at home, so it is a personal best and not a competition result.",
+        example: "The reading shelf is empty because I haven’t written the list, which is a different thing from the list being short.",
       },
       {
         title: "I put the idea in front of someone who will disagree.",
-        text: "It is the quickest way to find the hole in it, and the quickest way to notice that I have been repeating something I read rather than something I thought through. Coordinating a debate at school and sitting in Model UN sessions are where most of my practice at it comes from.",
+        example: "Coordinating a debate at school and sitting Model UN sessions is where most of that practice comes from.",
       },
     ],
   },

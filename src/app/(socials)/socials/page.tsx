@@ -4,7 +4,7 @@ import { MeshField } from "@/components/shell/MeshField";
 import { FoldSend } from "@/components/home/FoldSend";
 import { CopyLink } from "./CopyLink";
 import { PageMark } from "./LinkMarks";
-import { SocialList } from "./SocialRow";
+import { SocialRow } from "./SocialRow";
 
 import "./links.css";
 
@@ -26,9 +26,9 @@ import "./links.css";
  *
  * Dynamic by device: on a phone the Instagram and X rows try the app first
  * with the web URL as the fallback (the link itself, so no-JS is unchanged);
- * the add-to-contacts key is the loud 56px action; on desktop the rows are
- * standard links and the copy affordance leads. Detection is
- * `pointer: coarse` plus a platform UA hint — never a device-model string.
+ * the add-to-contacts key is the loud 56px action and the copy key beneath it
+ * is the labelled, quieter one. Detection is `pointer: coarse` plus a platform
+ * UA hint — never a device-model string.
  */
 
 export const metadata = metadataFor("/socials");
@@ -46,9 +46,27 @@ const SITE_ROWS = [
   { href: "/journey", label: "Journey" },
 ] as const;
 
+/* The accounts, grouped by what a person does with them: how to write to
+   RYZHE, where the work and the record live, where things get published, and
+   what gets listened to. The labels are `siteConfig.links`'s own — a row
+   without a group here is a destination the card silently drops, so the type
+   below fails the build on a label that does not exist. */
+const GROUPS = [
+  { title: "Contact", labels: ["Email"] },
+  { title: "Professional", labels: ["GitHub", "LinkedIn"] },
+  { title: "Publishing", labels: ["Medium", "Instagram", "X"] },
+  { title: "Listening", labels: ["Spotify"] },
+] as const satisfies readonly { title: string; labels: readonly (typeof siteConfig.links)[number]["label"][] }[];
+
 export default function SocialsPage() {
   const address = new URL(siteConfig.url).host;
   const cardUrl = `${siteConfig.url}/socials`;
+  const grouped = GROUPS.map((group) => ({
+    ...group,
+    links: siteConfig.links.filter((link) =>
+      (group.labels as readonly string[]).includes(link.label)
+    ),
+  }));
 
   return (
     <div data-page="socials" className="links-page">
@@ -99,14 +117,26 @@ export default function SocialsPage() {
           <CopyLink url={cardUrl} />
         </div>
 
-        <nav aria-labelledby="links-elsewhere">
-          <h2 id="links-elsewhere" className="links-group text-caption">
-            Elsewhere
-          </h2>
-          <ul className="links-list">
-            <SocialList />
-          </ul>
-        </nav>
+        {/* The destinations, grouped by what each one is for. One nav and one
+            heading per group — the same shape the card always had, now named
+            for what a visitor does with it. */}
+        {grouped.map((group) => (
+          <nav key={group.title} aria-labelledby={`links-group-${group.title.toLowerCase()}`}>
+            <h2
+              id={`links-group-${group.title.toLowerCase()}`}
+              className="links-group text-caption"
+            >
+              {group.title}
+            </h2>
+            <ul className="links-list">
+              {group.links.map((link) => (
+                <li key={link.label}>
+                  <SocialRow label={link.label} href={link.href} value={link.value} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
 
         <nav aria-labelledby="links-here">
           <h2 id="links-here" className="links-group text-caption">
