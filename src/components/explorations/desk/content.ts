@@ -15,8 +15,10 @@ export interface ArtefactCopy {
 
 export const INTRO = "Four things from my desk.";
 
+/* On a touch screen the desk's tap-to-open has no hover to lean on, so the
+   one line stays; with a pointer the scene answers the scroll and the four
+   buttons say what opens, so the desktop needs no instruction. */
 export const HINT = {
-  fine: "Scroll to move between them, or open one.",
   coarse: "Tap one to open it.",
 };
 
@@ -25,7 +27,7 @@ export const ARTEFACTS: ArtefactCopy[] = [
     id: "cube",
     short: "Cube",
     name: "Rubik’s cube",
-    about: "It solves itself as you move. Open it to scramble it and have a go yourself.",
+    about: "It solves itself as you move.",
     action: "Open the cube",
   },
   {
@@ -39,7 +41,7 @@ export const ARTEFACTS: ArtefactCopy[] = [
     id: "guitar",
     short: "Guitar",
     name: "Guitar",
-    about: "In tune and plugged in. Strum it with your pointer or play it from the keyboard.",
+    about: "In tune and plugged in.",
     action: "Play the guitar",
   },
   {

@@ -137,9 +137,7 @@ export function ExplorationsHeader() {
     <header className="pb-8 md:pb-16">
       <h1 className="display text-display page-ink">Explorations</h1>
       <p className="mt-4 max-w-measure text-body text-ink-secondary">
-        Things I have taken to a bench to find out. Each entry keeps the
-        question it started from, what was tried, what came back, and what is
-        still loose.
+        Things I have taken to a bench to find out.
       </p>
     </header>
   );

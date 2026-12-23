@@ -11,9 +11,7 @@ export function RegisterHeader() {
     <header className="page-plate space-y-4 px-4 py-8 md:px-8">
       <h1 className="display text-display page-ink md:text-mega">Projects</h1>
       <p className="max-w-measure text-small text-ink-secondary md:text-body">
-        Things I&rsquo;m building. Each row says how far the work actually got, and the
-        record behind it says what exists to look at &mdash; a repository, a
-        file, a photograph &mdash; or that nothing does yet.
+        Things I&rsquo;m building.
       </p>
       {/* A record's own date is its year, printed on its row. This is the day
           the register itself last changed, which is a different fact. */}

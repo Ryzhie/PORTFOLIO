@@ -69,9 +69,7 @@ export default async function GalleryPage({
       <header>
         <h1 className="display text-mega page-ink">Gallery</h1>
         <p className="mt-4 max-w-measure text-body text-ink-secondary">
-          The writing and the shelf it sits beside, in one cabinet. A piece
-          appears when it is finished; a book stands on the shelf with an open
-          slot for its review.
+          The writing and the shelf it sits beside, in one cabinet.
         </p>
       </header>
 
@@ -153,8 +151,7 @@ export default async function GalleryPage({
             )}
           </div>
 
-          <p className="mt-4 flex flex-wrap items-baseline justify-between gap-4 border-t border-rule pt-2 text-caption text-ink-muted">
-            <span>{libraryPage.shelf.order}</span>
+          <p className="mt-4 flex flex-wrap items-baseline justify-end gap-4 border-t border-rule pt-2 text-caption text-ink-muted">
             <span className="font-mono tabular-nums">
               {shelfBooks.length} {shelfBooks.length === 1 ? "book" : "books"}
             </span>

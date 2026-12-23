@@ -73,8 +73,6 @@ That is the asymmetry. A score is a scalar: it compresses everything onto one ax
 
 The two work together. Competition calibrates; collaboration compounds. One reports the gap, the other closes it.
 
-> Compete to calibrate. Collaborate to compound.
-
 In practice that means entering the thing that will tell me where I am, taking the number seriously as a measurement, and then finding the person who is past it and asking how. It also means being the person someone else asks. Sharing what I have worked out costs me nothing, and it is the only reason any of this is legible to anyone but me.[^2]
 
 ## What this archive is for

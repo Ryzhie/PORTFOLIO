@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ProjectEntry } from "@/content/projects";
+import { firstSentence } from "@/lib/summary";
 import { WarmTooltipGroup } from "./reactbits/WarmTooltip";
 import { StatusLevel } from "./StatusLevel";
 import { FigureCorners } from "./figureCorners";
@@ -16,8 +17,10 @@ function RegisterRow({ entry }: { entry: ProjectEntry }) {
             >
               {entry.title}
             </span>
+            {/* The row carries the record's first sentence only: the rest of
+                the summary speaks for the record page the row points into. */}
             <span dir="auto" className="wrap-long mt-2 block max-w-measure text-small text-ink-muted">
-              {entry.summary}
+              {firstSentence(entry.summary)}
             </span>
             <span className="mt-4 block text-caption text-ink-muted md:hidden">
               {entry.status}

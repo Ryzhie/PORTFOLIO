@@ -63,12 +63,11 @@ export type Book = {
 };
 
 export const libraryPage = {
-  lede: "The books I've put on the shelf, in the order I listed them. Each entry carries the book and an open slot for my review of it — why it's here and what I took from it — filed here as I write it.",
+  lede: "The books I've put on the shelf, in the order I listed them. Each one stands with an open slot for my review.",
   shelf: {
     heading: "Nothing on the shelf.",
     body: "An entry is one book, its section and my review of it. The shelf fills as I file entries.",
     waiting: "First entry to come",
-    order: "Non-fiction, then fiction, in the order I listed them",
   },
 } as const;
 

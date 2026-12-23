@@ -28,7 +28,7 @@ export type ShelfEntry = {
 };
 
 export const hobbiesPage = {
-  lede: "What I do when there is nothing to hand in. The qualifications and the work experience are on the journey page; this is everything else. Each entry carries one of the three levels the record uses, and it is *the honest one*.",
+  lede: "What I do when there is nothing to hand in. Each entry carries one of the three levels the record uses, and it is *the honest one*.",
 } as const;
 
 export const cube = {
@@ -38,8 +38,6 @@ export const cube = {
     "I solve a 3×3 in *under thirty seconds*. My best single solve is 15.876 seconds, and those are the only two numbers I have kept.",
     "No average, no split times, no history. The 15.876 came off a stopwatch at home, so it is *a good single* rather than a competition result, and it is the only figure on this page with three decimals in it.",
   ],
-  gaugeNote:
-    "Fifteen-point-eight-seven-six is the fastest I have actually had it. Thirty is the ceiling I claim.",
 } as const;
 
 export const guitar = {
@@ -56,9 +54,7 @@ export const sketching = {
   title: "Sketching",
   body: [
     "I can draw. The evidence is two certificates from two schools eight years apart: I drew in bursts and never kept a sketchbook running.",
-    "Both are real documents rather than reproductions. Each plate is a halftone, and the scan underneath *resolves when you put a cursor on it*.",
   ],
-  hint: "Hover or tap a plate and the scan underneath resolves. It opens on focus for the keyboard too.",
   slots: {
     heading: "A drawing of my own",
     body: "No scan yet. One may come.",
@@ -95,7 +91,7 @@ export const reading = {
   ],
   shelf: {
     heading: "The notes are still owed.",
-    body: "This shelf prints what I finished and when, with what it left behind. The books are on the shelf in the gallery; the write-ups land there as I file them.",
+    body: "This shelf prints what I finished and when, with what it left behind.",
     waiting: "First entry to come",
   },
   // The list stands on the shelf in the gallery. This shelf takes a finished
@@ -111,7 +107,6 @@ export const music = {
     "Listening is the one thing I can do for three hours straight and still call work. This radio plays five stations of music generated in the browser, with a hiss between them and *nothing that loops back around*, so it can sit under a maths paper without going stale.",
     "The dial lives in the dock at the bottom of every page, beside the site's one sound switch.",
   ],
-  hint: "Drag the dial in the dock, or tap a station to tune.",
   /** Playlist URLs he has picked, each `https://open.spotify.com/playlist/<id>`.
    *  The page renders each as the official Spotify embed; absent until he
    *  picks, and the plate says so instead of inventing one. */
