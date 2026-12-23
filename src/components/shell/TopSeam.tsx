@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { siteConfig } from "@/content/site";
+import { cue } from "../interaction/sound";
 import { RyzheMark } from "../RyzheMark";
 import "./TopSeam.css";
 
@@ -256,12 +257,14 @@ export function TopSeam() {
     }
     lockScroll();
     openedAt.current = performance.now();
+    cue("open");
     setState("opening");
   }, [lockScroll]);
 
   const closePanel = useCallback((returnFocus = true) => {
     window.clearTimeout(timer.current);
     window.clearTimeout(pressTimer.current);
+    cue("close");
     pendingClose.current = { focus: returnFocus };
     setState("closing");
   }, []);
@@ -599,6 +602,7 @@ export function TopSeam() {
         className="seam__backdrop"
         aria-hidden="true"
         tabIndex={-1}
+        data-silent=""
         data-on={isOpen ? "true" : undefined}
         onPointerDown={() => closePanel()}
       />
@@ -679,6 +683,7 @@ export function TopSeam() {
         aria-label={isOpen ? "Close menu" : "Open menu"}
         aria-expanded={isOpen}
         aria-controls="seam-panel"
+        data-silent=""
         data-shut={isShut ? "true" : undefined}
         onClick={onHitClick}
         onPointerDown={onHitDown}

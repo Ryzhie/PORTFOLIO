@@ -124,14 +124,16 @@ export function ExperienceSettingsProvider({
         playTick();
         router.push(map[key]);
       } else if (key === "t") {
-        playTick();
+        /* The theme switch by keyboard answers its own direction, as the
+           panel's switch does: to paper is on, back to dark is off. */
+        cue(theme === "dark" ? "toggle-on" : "toggle-off");
         toggleTheme();
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router, playTick, toggleTheme, prefs.keys]);
+  }, [router, playTick, toggleTheme, prefs.keys, theme]);
 
   return (
     <ExperienceContext.Provider
