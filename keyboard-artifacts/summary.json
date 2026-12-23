@@ -1,0 +1,584 @@
+{
+  "base": "http://127.0.0.1:3350",
+  "mode": "reduced",
+  "counts": {
+    "unnamed-control": 16,
+    "no-visible-focus": 43,
+    "skipped-control": 16,
+    "escape-does-not-close": 15,
+    "focus-covered": 2,
+    "load-failed": 3
+  },
+  "findings": [
+    {
+      "route": "/",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 40: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/projects",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/projects",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/projects",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 35: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/projects",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 62: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/projects",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/projects",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 35: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 62: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/explorations",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/explorations",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/explorations",
+      "width": "1440x900",
+      "kind": "focus-covered",
+      "detail": "walk step 16: link \"Open the scan\" [a.link-dotted.page-link] @650,856 is covered by \"radio-dock__pill\""
+    },
+    {
+      "route": "/explorations",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 44: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/explorations",
+      "width": "1440x900",
+      "kind": "focus-covered",
+      "detail": "walk step 52: link \"Open the scan\" [a.link-dotted.page-link] @650,856 is covered by \"radio-dock__pill\""
+    },
+    {
+      "route": "/explorations",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/explorations",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/gallery",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/gallery",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 47: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/gallery",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 49: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/journey",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/journey",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/journey",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 59: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/journey",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/journey",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/about",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/about",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/about",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 48: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/about",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/about",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/gate",
+      "width": "1440x900",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/gate",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 8: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/gate",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 36: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/gate",
+      "width": "1440x900",
+      "kind": "no-visible-focus",
+      "detail": "walk step 64: button \"Open menu\" [button.seam__hit] @632,-12 has no visible focus indicator"
+    },
+    {
+      "route": "/gate",
+      "width": "1440x900",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/gate",
+      "width": "1440x900",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/",
+      "width": "390x844",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 1: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 25: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 49: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/",
+      "width": "390x844",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/",
+      "width": "390x844",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/projects",
+      "width": "390x844",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/projects",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 1: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 20: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 39: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 58: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects",
+      "width": "390x844",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/projects",
+      "width": "390x844",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "390x844",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 1: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 20: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 39: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 58: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "390x844",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/projects/krypt-on",
+      "width": "390x844",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/explorations",
+      "width": "390x844",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/explorations",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 1: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/explorations",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 29: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/explorations",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 57: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/explorations",
+      "width": "390x844",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/explorations",
+      "width": "390x844",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/gallery",
+      "width": "390x844",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/gallery",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 1: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 32: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 63: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery",
+      "width": "390x844",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/gallery",
+      "width": "390x844",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "390x844",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 1: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 27: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 53: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "390x844",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/gallery/writing/what-the-timer-measures",
+      "width": "390x844",
+      "kind": "escape-does-not-close",
+      "detail": "seam sheet: Escape did not close the overlay"
+    },
+    {
+      "route": "/journey",
+      "width": "390x844",
+      "kind": "unnamed-control",
+      "detail": "button seam__backdrop"
+    },
+    {
+      "route": "/journey",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 1: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/journey",
+      "width": "390x844",
+      "kind": "no-visible-focus",
+      "detail": "walk step 44: button \"Open menu\" [button.seam__hit] @107,-15 has no visible focus indicator"
+    },
+    {
+      "route": "/journey",
+      "width": "390x844",
+      "kind": "skipped-control",
+      "detail": "8 visible tabbable(s) the walk never reached: button:, a:RYZHE, a:About, a:Explorations, a:Gallery, a:Journey"
+    },
+    {
+      "route": "/socials",
+      "width": "390x844",
+      "kind": "load-failed",
+      "detail": "goto did not finish (30s)"
+    },
+    {
+      "route": "/about",
+      "width": "390x844",
+      "kind": "load-failed",
+      "detail": "goto did not finish (30s)"
+    },
+    {
+      "route": "/gate",
+      "width": "390x844",
+      "kind": "load-failed",
+      "detail": "goto did not finish (30s)"
+    }
+  ]
+}

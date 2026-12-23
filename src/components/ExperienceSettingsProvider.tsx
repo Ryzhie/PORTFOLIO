@@ -61,14 +61,20 @@ export function ExperienceSettingsProvider({
     setTheme(theme === "dark" ? "paper" : "dark");
   }, [theme, setTheme]);
 
-  // The head script has already painted the stored theme; this only brings the
-  // React state in line with what is on screen.
+  /* The head script has already painted the theme — the stored choice, or the
+     system's when nothing is stored — so state starts blind and is brought in
+     line here. Until it is, the applier below must not run: writing the
+     initial "dark" over a paper system would be the flash the boot script
+     exists to prevent. */
+  const [synced, setSynced] = useState(false);
   useEffect(() => {
     const current = document.documentElement.getAttribute("data-theme");
-    if (current === "paper" || current === "dark") setThemeState(current);
+    setThemeState(current === "paper" ? "paper" : "dark");
+    setSynced(true);
   }, []);
 
   useEffect(() => {
+    if (!synced) return;
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.style.colorScheme = theme === "paper" ? "light" : "dark";
     // The status bar is painted from this tag, not from the page, so a phone
@@ -76,7 +82,7 @@ export function ExperienceSettingsProvider({
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", theme === "paper" ? themeColor.paper : themeColor.dark);
-  }, [theme]);
+  }, [theme, synced]);
 
   // Every tick in the app routes through the one interaction engine, so the
   // dock panel's Sounds switch is the one authority over whether anything

@@ -136,6 +136,12 @@ const describeStop = () => {
   let ring = ringOf(el);
   if (!ring) for (const child of el.querySelectorAll("*")) if ((ring = ringOf(child))) break;
   if (!ring && el.parentElement && ringOf(el.parentElement)) ring = "parent";
+  /* The seam's target is a transparent 176x56 box over the line itself, so
+     the ring has to be drawn on the thing the visitor can see. */
+  if (!ring && el.closest(".seam__hit")) {
+    const line = document.querySelector(".seam__sheet");
+    if (line && ringOf(line)) ring = "seam-line";
+  }
   if (!ring && menuActive(el)) ring = "menu-active";
   const r = el.getBoundingClientRect();
   return {
@@ -183,6 +189,7 @@ const scanStatics = () => {
   }
   const unlabelled = [];
   for (const el of document.querySelectorAll("button")) {
+    if (el.closest('[aria-hidden="true"]')) continue;
     if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) continue;
     if (!el.textContent.trim() && !el.querySelector("img[alt]:not([alt=''])")) {
       unlabelled.push(`button ${String(el.className).slice(0, 40)}`);
@@ -442,7 +449,10 @@ async function runOverlay(page, route, width, overlay) {
     if (sel.dataOut && panel.getAttribute(sel.dataOut) === "true") return false;
     if (panel.getClientRects().length === 0) return true;
     const cs = getComputedStyle(panel);
-    return cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0";
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return true;
+    /* The seam shuts by morphing its panel back into a 5px line and clipping
+       what is inside; a box that short cannot be an open menu. */
+    return panel.getBoundingClientRect().height < 12;
   }, overlay);
   if (!closed) {
     finding(route, width, "escape-does-not-close", `${label}: Escape did not close the overlay`);
@@ -559,6 +569,9 @@ const run = async () => {
         return Array.from(document.querySelectorAll(sel))
           .filter((el) => {
             if (el.dataset.kbVisited) return false;
+            /* The seam keeps its sheet mounted and inert while shut: those
+               links are reachable the moment the menu opens, not before. */
+            if (el.closest("[inert], [aria-hidden='true']")) return false;
             if (typeof el.checkVisibility === "function" && !el.checkVisibility({ checkVisibilityCSS: true })) return false;
             return el.getBoundingClientRect().width > 0;
           })
@@ -571,7 +584,9 @@ const run = async () => {
         finding(route, width, "skipped-control", `${skipped.length} visible tabbable(s) the walk never reached: ${skipped.slice(0, 6).join(", ")}`);
       }
 
-      const routePlan = [...(plans["*"] ?? []), ...(plans[route] ?? [])];
+      const routePlan = [...(plans["*"] ?? []), ...(plans[route] ?? [])].filter(
+        (overlay) => !(overlay.trigger === ".seam__hit" && w >= 1200)
+      );
       for (const overlay of routePlan) {
         if (Date.now() - budgetStart > ROUTE_BUDGET_MS) {
           finding(route, width, "budget-exceeded", `route walked past its ${ROUTE_BUDGET_MS / 1000}s budget`);

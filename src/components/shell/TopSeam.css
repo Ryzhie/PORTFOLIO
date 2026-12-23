@@ -265,22 +265,6 @@
   opacity: 1;
 }
 
-.seam__prefs {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 4px 0;
-  border-top: 1px solid var(--border-rule);
-}
-
-.seam__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 32px;
-}
-
 /* Socials leaves the site, so it is a card rather than a sixth row in an
    index of pages. */
 .seam__card {
@@ -446,6 +430,17 @@
 @media (max-width: 1199px) {
   body {
     padding-block-start: env(safe-area-inset-top);
+  }
+}
+
+/* The seam is the phone's navigation and nothing else. A desk already reads
+   the rail, and a second navigation line over the same page is a navbar the
+   desktop was never meant to carry — Rishi's 16:27 ruling. Below 1200 the
+   seam draws; at 1200 and up not one pixel of it exists, crown, hint, target
+   and sheet included, because the whole tree hangs off this root. */
+@media (min-width: 1200px) {
+  .seam {
+    display: none;
   }
 }
 

@@ -11,9 +11,6 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { siteConfig } from "@/content/site";
-import { useExperienceSettings } from "../ExperienceSettingsProvider";
-import { setPrefs, usePrefs } from "../interaction/prefs";
-import { SquishSwitch } from "../interaction/SquishSwitch";
 import "./TopSeam.css";
 
 const LINKS = siteConfig.navLinks;
@@ -88,8 +85,6 @@ export function TopSeam() {
      The route keeps the shell's banner landmark (it lives in SiteHeader) and the
      footer's Pages rows carry every route, so nothing becomes unreachable. */
   const cardRoute = pathname === "/socials";
-  const { theme, setTheme } = useExperienceSettings();
-  const prefs = usePrefs();
 
   const [seamClass, setSeamClass] = useState<SeamClass>("browser");
   const [inset, setInset] = useState(0);
@@ -585,31 +580,12 @@ export function TopSeam() {
             </ul>
           </nav>
 
-          <div className="seam__prefs" style={{ "--i": 2 } as CSSProperties}>
-            <div className="seam__row">
-              <span className="text-caption text-ink-muted">Theme</span>
-              <SquishSwitch
-                checked={theme === "paper"}
-                onChange={(paper) => setTheme(paper ? "paper" : "dark")}
-                label="Paper theme"
-              />
-            </div>
-            <div className="seam__row">
-              <span className="text-caption text-ink-muted">Sounds</span>
-              <SquishSwitch
-                checked={prefs.sound}
-                onChange={(next) => setPrefs({ sound: next, decided: true })}
-                label="Interface sound"
-              />
-            </div>
-          </div>
-
           {/* Socials is a card, not a sixth row: it leaves the site's own
               pages, and the row list is an index of those. */}
           <Link
             href="/socials"
             className="seam__card"
-            style={{ "--i": 3 } as CSSProperties}
+            style={{ "--i": 2 } as CSSProperties}
             onClick={dismiss}
           >
             <span className="text-body text-ink">Socials</span>
