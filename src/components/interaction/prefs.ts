@@ -5,17 +5,22 @@ import { useSyncExternalStore } from "react";
 export type Prefs = {
   /** Sound on. Silent until the visitor's first deliberate interaction. */
   sound: boolean;
-  /** Has that first interaction happened? Drives whether the toggle is shown. */
+  /**
+   * Marks that a choice about sound exists — made by this visit's first
+   * gesture or remembered from a previous one — so a returning visitor who
+   * muted is left muted instead of being re-armed by the next gesture.
+   */
   decided: boolean;
   /**
    * The focus radio's level, 0–100. The cue bus has no level: it is fixed and
-   * quiet (see GAIN in ./sound), and the only control over it is the footer's
-   * Sounds switch. The music trim must never touch the cues, and vice versa.
+   * quiet (see GAIN in ./sound), and the only control over it is the dock
+   * panel's Sounds switch. The music trim must never touch the cues, and vice
+   * versa.
    */
   music: number;
   /** Hard kill switch: no sound, no sparks, no page turn, no press response. */
   calm: boolean;
-  /** Single-key shortcuts (t for theme, h/p/w/r/a for pages). WCAG 2.1.4 wants a way off. */
+  /** Single-key shortcuts (t for theme; h a e g j s p for pages). WCAG 2.1.4 wants a way off. */
   keys: boolean;
 };
 

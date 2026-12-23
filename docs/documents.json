@@ -68,6 +68,21 @@
     ]
   },
   {
+    "id": "taxonomy",
+    "title": "TAXONOMY — the words a badge may carry",
+    "kind": "design",
+    "path": "docs/TAXONOMY.md",
+    "summary": "The two badge vocabularies — work status for projects, personal confidence for hobbies and skills — the never-mix rule, and the notebook's third axis.",
+    "status": "current",
+    "updated": "2026-12-23",
+    "tags": [
+      "design",
+      "content",
+      "badges",
+      "evidence"
+    ]
+  },
+  {
     "id": "0001-closed-token-set",
     "title": "0001 — The token set is closed",
     "kind": "decision",

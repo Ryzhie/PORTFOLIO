@@ -20,8 +20,6 @@ interface ExperienceSettings {
   theme: ThemeMode;
   setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
-  soundEnabled: boolean;
-  setSoundEnabled: (v: boolean) => void;
   clickSparks: boolean;
   setClickSparks: (v: boolean) => void;
   spotlightCards: boolean;
@@ -39,7 +37,6 @@ export function ExperienceSettingsProvider({
   const router = useRouter();
   const prefs = usePrefs();
   const [theme, setThemeState] = useState<ThemeMode>("dark");
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [clickSparks, setClickSparks] = useState<boolean>(true);
   const [spotlightCards, setSpotlightCards] = useState<boolean>(true);
 
@@ -88,13 +85,15 @@ export function ExperienceSettingsProvider({
   }, [theme]);
 
   // Every tick in the app routes through the one interaction engine, so the
-  // header's mute switch is authoritative instead of one of several.
+  // dock panel's Sounds switch is the one authority over whether anything
+  // sounds at all.
   const playTick = useCallback((_freq?: number, _duration?: number) => {
     cue("press");
   }, []);
 
   // Single-key keyboard shortcuts inspired by matthewtrent.me. They can be
-  // switched off in the footer, which is what WCAG 2.1.4 asks of a bare letter.
+  // switched off in the dock panel, which is what WCAG 2.1.4 asks of a bare
+  // letter.
   useEffect(() => {
     if (!prefs.keys) return undefined;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -140,8 +139,6 @@ export function ExperienceSettingsProvider({
         theme,
         setTheme,
         toggleTheme,
-        soundEnabled,
-        setSoundEnabled,
         clickSparks,
         setClickSparks,
         spotlightCards,

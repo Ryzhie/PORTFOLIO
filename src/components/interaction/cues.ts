@@ -46,18 +46,16 @@ export async function writeClipboard(text: string) {
   }
 }
 
-/** The whole layer's only event source: one listener set, semantic cues only. */
+/**
+ * The whole layer's only event source: one listener set, semantic cues only,
+ * and no hover listener — sound answers an action the visitor took, never a
+ * place the pointer rested (see the engine header in ./sound).
+ */
 export function useInteractionCues({
-  soundOn,
-  calm,
   pushToast,
 }: {
-  soundOn: boolean;
-  calm: boolean;
   pushToast: (input: ToastInput) => void;
 }) {
-  const on = soundOn && !calm;
-
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
       const node = event.target as Element | null;
@@ -69,22 +67,11 @@ export function useInteractionCues({
       cue(named === "success" || named === "error" ? named : "press");
     };
 
-    const onOver = (event: PointerEvent) => {
-      if (!on || event.pointerType !== "mouse") return;
-      const node = event.target as Element | null;
-      if (!node || typeof node.closest !== "function") return;
-      if (!node.closest("header nav a, header a[href], header button")) return;
-      const control = node.closest("[data-cue]");
-      cue(control?.getAttribute("data-cue") === "select" ? "select" : "hover");
-    };
-
     document.addEventListener("pointerdown", onDown, { capture: true, passive: true });
-    document.addEventListener("pointerover", onOver, { capture: true, passive: true });
     return () => {
       document.removeEventListener("pointerdown", onDown, { capture: true });
-      document.removeEventListener("pointerover", onOver, { capture: true });
     };
-  }, [on]);
+  }, []);
 
   const copy = useCallback(
     async (text: string, label?: string) => {
@@ -122,10 +109,11 @@ export function useInteractionCues({
  * The page's first gesture does two things, and they cannot share an event.
  *
  * The engine starts on `pointerdown`, synchronously: iOS grants an AudioContext
- * a start only from inside a trusted event, and a phone emits no hover, so the
- * tap that lands is the only chance there is — deferring it even one render
- * meant the first tap was always silent. The prefs change that mounts the
- * header's sound control still happens on `pointerup`, for the reason below.
+ * a start only from inside a trusted event, so the tap that lands is the only
+ * chance there is — deferring it even one render meant the first tap was always
+ * silent. The recorded choice lands on `pointerup`, still inside the same
+ * gesture: the press is answered first, and the re-render the preference write
+ * triggers follows the press instead of racing it.
  */
 export function useFirstGesture(onFirst: () => void, onPress?: () => void) {
   const fired = useRef(false);
@@ -139,11 +127,10 @@ export function useFirstGesture(onFirst: () => void, onPress?: () => void) {
       fired.current = true;
       onFirst();
     };
-    // On pointerup, not pointerdown: the first gesture mounts the sound control
-    // in the header, which reflows the bar. Firing on pointerdown moved the nav
-    // out from under the pointer before the click was dispatched, so the first
-    // click on a header link landed on the nav and went nowhere. pointerup is
-    // still inside the gesture, so the audio unlock still counts.
+    // The cue is answered on `pointerdown`, inside the gesture that made it.
+    // The recorded choice lands on `pointerup` — still the same gesture — so
+    // the re-render the write triggers follows the press rather than moving
+    // the page under the pointer before the click dispatches.
     document.addEventListener("pointerdown", press, { capture: true, passive: true });
     document.addEventListener("touchstart", press, { capture: true, passive: true });
     document.addEventListener("pointerup", fire, { capture: true, once: true });

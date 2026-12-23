@@ -66,7 +66,7 @@ export function InteractionProvider({ children }: { children: React.ReactNode })
     };
   }, [calm]);
 
-  const copy = useInteractionCues({ soundOn: prefs.sound, calm, pushToast: push }).copy;
+  const copy = useInteractionCues({ pushToast: push }).copy;
 
   const toast = useCallback((input: ToastInput) => push(input), [push]);
 

@@ -109,7 +109,7 @@ export const music = {
   title: "Music",
   body: [
     "Listening is the one thing I can do for three hours straight and still call work. This radio plays five stations of music generated in the browser, with a hiss between them and *nothing that loops back around*, so it can sit under a maths paper without going stale.",
-    "The header keeps the small sound switch; the dial lives in the dock at the bottom of every page.",
+    "The dial lives in the dock at the bottom of every page, beside the site's one sound switch.",
   ],
   hint: "Drag the dial in the dock, or tap a station to tune.",
   /** Playlist URLs he has picked, each `https://open.spotify.com/playlist/<id>`.

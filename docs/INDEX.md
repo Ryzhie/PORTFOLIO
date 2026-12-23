@@ -6,8 +6,8 @@ what it covers, and when to read it** — not just a link. The machine-readable 
 [`documents.json`](documents.json), which is generated from `scripts/index-docs.mjs` so it cannot
 drift from the files it lists.
 
-Ten documents: three orientation files, four decision records, one design system and a pointer to
-it, and one guide to the vault that feeds the site.
+Eleven documents: three orientation files, four decision records, one design system, one taxonomy,
+a pointer to the design system, and one guide to the vault that feeds the site.
 
 ## If you are looking for…
 
@@ -16,6 +16,7 @@ it, and one guide to the vault that feeds the site.
 | what this site is, who it is for, and why it exists | [README.md](../README.md) |
 | how to run it and which checks must pass before a change ships | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | which type sizes, spacing, radii and colours are allowed | [docs/design-system.md](design-system.md) |
+| which status or level word a badge may carry | [docs/TAXONOMY.md](TAXONOMY.md) |
 | why a value or a rule was locked in the first place | [docs/decisions/](decisions/) |
 | how to add an essay, a book or an exploration | [vault/README.md](../vault/README.md) |
 | where the old design notes went | [DESIGN.md](../DESIGN.md) |
@@ -59,6 +60,10 @@ are touching; each states the problem, the decision, and the consequences (good 
   colour slots, two themes), the rules `scripts/check-tokens.mjs` enforces, the contrast floor, and
   the chrome the site refuses. *Read when building or reviewing any UI.* If this document and the
   code disagree, the code is right and this document is a bug.
+- **[docs/TAXONOMY.md](TAXONOMY.md)** — the two badge vocabularies: work status (projects) and
+  personal confidence (hobbies and skills), the never-mix rule between them, and the third axis
+  (the notebook's open/parked/resolved) that must not be confused with either. *Read before
+  rendering or writing any status or level label.*
 - **[DESIGN.md](../DESIGN.md)** — a pointer kept because it is the address people already have. It
   forwards to `docs/design-system.md` and carries a one-paragraph summary. *Read only if you
   followed an old link; otherwise go to the design system.*

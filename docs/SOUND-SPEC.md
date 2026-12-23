@@ -4,6 +4,16 @@ Branch `swarm/architecture-docs` @ `origin/swarm/integration` `0d20c13a`. Measur
 PROT-72's (the cue pack report) plus the engine source. Nothing here is re-measured; where a
 number is owed it is named.
 
+**Amended 2026-12-23 on `swarm/mp-shell-audio` (masterplan P1-4):** the hover cue is **gone** —
+deleted from `CueName`, the `HITS`/`RECIPES` tables, the cue-name list and the `pointerover`
+handler, so the inventory table's `hover` row and policy 2's first half are now history; no hover
+or passive-scroll sound path may be re-added silently (the engine header states the rule). The one
+sound control is the **dock panel's Sounds switch** — the header and footer switches the inventory
+and the policy text name are retired, and the mute authority reads "dock panel" wherever it said
+"footer". `select` stays as the confirm cue the dock's switches fire on their detent; whether it
+too leaves the set is RYZHE-SOUND-001's call, still open. The pack stands: three files, 52,410
+bytes, fixed gain.
+
 ## Current inventory
 
 **One engine for cues** (`src/components/interaction/sound.ts`): one `AudioContext`, built only
@@ -63,10 +73,14 @@ copyable report. This is the tool for the one-phone test in NOTES.
    and the `pointerover` handler (`cues.ts:72-79`). The site's rule becomes: sound answers an
    action the visitor took, never a place the pointer rested. Passive scroll already fires
    nothing — keep it that way and say so in the engine header so it stays true.
+   *(2026-12-23: hover landed as proposed — handler, cue name and recipes deleted. `select`
+   stayed, because the dock's switches fire it on their detent: an action taken, not a place
+   rested. Its removal remains RYZHE-SOUND-001's open call.)*
 3. **One global mute.** `prefs.sound` silences **every generated sound** — cues, the radio, and
    any future ambient bed. Compliance rule for any new audio path: check `enabled` before
-   scheduling, exactly as `FocusRadio` does today. The footer's Sounds switch stays the one
-   authority; no second mute may appear.
+   scheduling, exactly as `FocusRadio` does today. The dock panel's Sounds switch is the one
+   authority; no second mute may appear. *(Amended 2026-12-23: the switch's home is the dock
+   panel, not the footer.)*
 4. **Music pause stays separate, and the global mute wins over both.** The dock keeps its
    play/pause; muting while paused stays paused; unmuting does not resume a paused radio. The
    existing `prefs.sound` vs `prefs.music` split is the correct one and is kept verbatim.

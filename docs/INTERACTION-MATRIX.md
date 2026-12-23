@@ -14,6 +14,14 @@ JSX anywhere sets `data-cue` or `data-silent` (rg: 0 hits), so `select`, `toggle
 `toggle-off` and `success` are **engine states with no caller** today. **Haptics: none exist**
 (`rg vibrate|haptic` = 0 hits in `src`).
 
+> **Amended 2026-12-23 on `swarm/mp-shell-audio` (masterplan P1-4).** The settings toggles
+> (Theme / Motion / Sounds / Keyboard shortcuts) live in the **dock panel** — the row that named
+> footer toggles and `MotionToggle.tsx` is history, and the shortcuts' off-switch is the dock
+> panel's, not the footer's. The **hover cue is deleted**: there is no `pointerover` listener
+> any more, so every "hover (mouse, header zone only)" entry in the Snd column below is history.
+> The cue pack stands at three files, 52,410 bytes, fixed gain, one mute (`prefs.sound`) gated
+> from the dock panel.
+
 ## Global chrome — mounted on every route
 
 | Control | In | KB | States | RM | Snd | Hap | Target | Evidence |
