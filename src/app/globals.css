@@ -297,6 +297,11 @@
    what makes the hue server-rendered — and the shell otherwise sets it on the
    document element for the route it is showing. */
 [data-page="home"] { --page-hue: var(--hue-home); }
+/* On the document root the home's hue has to outrank the theme's own
+   `:root` declaration, which sets the accent: same specificity would leave the
+   paper theme showing the violet on the root while the page's own wrapper read
+   the cyan. One element selector settles it in both themes. */
+html[data-page="home"] { --page-hue: var(--hue-home); }
 [data-page="about"] { --page-hue: var(--hue-about); }
 [data-page="projects"] { --page-hue: var(--hue-projects); }
 [data-page="explorations"] { --page-hue: var(--hue-explorations); }
