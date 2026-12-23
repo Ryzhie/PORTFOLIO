@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import bundleAnalyzer from "@next/bundle-analyzer";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -89,4 +92,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default bundleAnalyzer({ enabled: process.env.ANALYZE === "true" })(nextConfig);
+/* The design lock is only a lock if no build path can skip it. `npm run build`
+   runs `check:tokens` before Next starts, which gives the clearest failure
+   message; this runs the same gate from inside the build so a bare
+   `next build` — what Vercel and any direct invocation runs — fails too.
+   `next start` and `next dev` load this file as well and are not builds, so
+   the phase check keeps the gate off the request path. */
+export default (phase: string) => {
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    execFileSync(process.execPath, [join(process.cwd(), "scripts/check-tokens.mjs")], {
+      stdio: "inherit",
+    });
+  }
+  return bundleAnalyzer({ enabled: process.env.ANALYZE === "true" })(nextConfig);
+};
