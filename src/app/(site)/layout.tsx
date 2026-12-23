@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/SiteHeader";
+import { FoldField } from "@/components/shell/FoldField";
 import { SiteFooter } from "@/components/SiteFooter";
 
 /**
@@ -21,6 +22,7 @@ export default function SiteLayout({
       >
         Skip to main content
       </a>
+      <FoldField />
       <SiteHeader />
       <main id="main-content" className="flex-1">
         {children}

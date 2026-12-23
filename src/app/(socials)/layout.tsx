@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/SiteHeader";
+import { FoldField } from "@/components/shell/FoldField";
 
 /**
  * The shell the Socials page shares, without the footer index.
@@ -25,6 +26,7 @@ export default function SocialsLayout({
       >
         Skip to main content
       </a>
+      <FoldField />
       <SiteHeader />
       <main id="main-content" className="flex-1">
         {children}

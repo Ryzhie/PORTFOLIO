@@ -1,0 +1,180 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   FoldField — the shell around Rishi's FoldGradient shader.
+
+   Three layers, in order, all behind the page's content:
+
+   1. the wash — the static treatment: what a visitor without JavaScript sees,
+      what a device without WebGL2 sees, and what shows if the context is lost.
+      The same page-hue recipe the MeshField fallback uses, at the same weights.
+   2. the canvas — his art, placed. Fixed, so the page scrolls over it.
+   3. the scrim — a page-ground veil between the art and the text. This is the
+      layer that makes the art survive its first critique: sampled over the
+      whole page, the art's hot sheets sat within 1.0:1 of the body ink, so text
+      vanished where a sheet passed behind it. Every colour here is a token or a
+      color-mix of one; the shader's own palette lives only in its source.
+
+   The home leads: the veil is a reading-column gradient that leaves the right
+   of the page (where the portrait and the art are the subject) largely clear.
+   Every other master whispers: a stronger, flatter veil and a dimmer canvas,
+   so the field is atmosphere behind that page's own content.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* The plate is read by the body's sections, which are siblings of this layer,
+   so it lives at the root and the layer just carries its own copy. */
+:root {
+  --fold-plate: color-mix(in oklab, var(--bg-canvas) 88%, transparent);
+}
+
+[data-theme="paper"] {
+  --fold-plate: color-mix(in oklab, var(--bg-canvas) 90%, transparent);
+}
+
+.fold-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  /* Peak strength of the wash's first stop, per theme — the values the
+     MeshField fallback holds. */
+  --fg-ink: 6%;
+
+  /* Veil alphas. The art's brightest sampled sheet sits at luminance 0.576
+     against ink at 0.580, so a text-bearing surface needs the veil near 0.85
+     before the pair clears 4.5:1: measured, not chosen by eye. */
+  --fold-veil-edge: 22%;
+  --fold-veil-column: 90%;
+  --fold-veil-quiet: 88%;
+  --fold-canvas-dim: 1;
+}
+
+[data-theme="paper"] .fold-field {
+  --fg-ink: 9%;
+  --fold-veil-edge: 20%;
+  --fold-veil-column: 92%;
+  --fold-veil-quiet: 91%;
+}
+
+.fold-field__fallback {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(
+      ellipse 72% 60% at 78% 16%,
+      color-mix(in oklab, var(--page-hue) var(--fg-ink), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 56% 48% at 18% 82%,
+      color-mix(in oklab, var(--page-hue) calc(var(--fg-ink) * 0.7), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 60% 56% at 84% 30%,
+      color-mix(in oklab, var(--page-hue) calc(var(--fg-ink) * 0.5), transparent),
+      transparent 74%
+    );
+}
+
+.fold-field__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Lead — the home. The reading column is veiled to the measured floor; the
+   right third is left nearly clear so the art and the portrait lead there.
+   A posterior veil on the lower band keeps the body's first lines safe where
+   the column edges widen on smaller laptops. */
+.fold-field--lead .fold-field__scrim {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 62%,
+      color-mix(in oklab, var(--bg-canvas) 42%, transparent) 78%,
+      color-mix(in oklab, var(--bg-canvas) 62%, transparent) 100%
+    ),
+    linear-gradient(
+      100deg,
+      color-mix(in oklab, var(--bg-canvas) var(--fold-veil-column), transparent) 0%,
+      color-mix(in oklab, var(--bg-canvas) calc(var(--fold-veil-column) - 6%), transparent) 44%,
+      color-mix(in oklab, var(--bg-canvas) 52%, transparent) 70%,
+      color-mix(in oklab, var(--bg-canvas) var(--fold-veil-edge), transparent) 100%
+    );
+}
+
+/* Quiet — every other master. Flat and strong; the canvas is dimmed as well, so
+   the field reads as a tint in the paper rather than a picture behind it. */
+.fold-field--quiet {
+  --fold-canvas-dim: 0.62;
+}
+
+[data-theme="paper"] .fold-field--quiet {
+  --fold-canvas-dim: 0.5;
+}
+
+.fold-field--quiet .fold-field__scrim {
+  background: linear-gradient(
+    color-mix(in oklab, var(--bg-canvas) var(--fold-veil-quiet), transparent),
+    color-mix(in oklab, var(--bg-canvas) var(--fold-veil-quiet), transparent)
+  );
+}
+
+.fold-field canvas {
+  opacity: var(--fold-canvas-dim);
+  transition: opacity 600ms var(--ease-out, ease-out);
+}
+
+/* Phones: the copy spans the full width, so a left-to-right column veil no
+   longer matches where the text is. The veil becomes near-uniform and the art
+   keeps its life in the space above and below the type. */
+@media (max-width: 759px) {
+  .fold-field {
+    --fold-veil-column: 93%;
+    --fold-veil-edge: 74%;
+    --fold-veil-quiet: 92%;
+  }
+
+  [data-theme="paper"] .fold-field {
+    --fold-veil-column: 94%;
+    --fold-veil-edge: 80%;
+    --fold-veil-quiet: 94%;
+  }
+
+  .fold-field--lead .fold-field__scrim {
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--bg-canvas) var(--fold-veil-edge), transparent) 0%,
+        color-mix(in oklab, var(--bg-canvas) var(--fold-veil-column), transparent) 26%,
+        color-mix(in oklab, var(--bg-canvas) var(--fold-veil-column), transparent) 78%,
+        color-mix(in oklab, var(--bg-canvas) var(--fold-veil-edge), transparent) 100%
+      );
+  }
+}
+
+html:has(.fold-field) body {
+  background-color: transparent;
+}
+
+/* The body's sections sit on the plate, and the plate has no edges: it fades in
+   over the hero's own foot and out again at the section's last 72px, so the
+   field breathes between the bands instead of being cut into rectangles. This
+   replaces the hard `background: var(--bg-canvas)` the paper theme used, which
+   is what made the sections read as planes floating over the art. Both themes
+   carry it, because the art sits behind every page now.
+   Structure-based selector so the rule tracks the page's shape, not any
+   component's class names. */
+body:has(.fold-field) .thread-scope > section:not(:first-of-type) {
+  background: linear-gradient(
+    to bottom,
+    var(--fold-plate) 0,
+    var(--fold-plate) calc(100% - 72px),
+    color-mix(in oklab, var(--bg-canvas) 30%, transparent) 100%
+  );
+}
+
+/* The last band meets the footer, so it keeps its plate to the edge. */
+body:has(.fold-field) .thread-scope > section:last-of-type {
+  background: var(--fold-plate);
+}
