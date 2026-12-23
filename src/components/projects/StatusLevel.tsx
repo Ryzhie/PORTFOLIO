@@ -6,18 +6,16 @@ import type { ProjectStatus } from "@/content/projects";
 import type { MarkShape } from "./StatusMark";
 
 /**
- * Evidence level → StatusMark glyph + mono label.
- * The glyph encodes the level itself: a drawn check for completed,
- * a partial arc for ongoing, an open ring for exploratory or not-yet.
- * Motion is a one-time entrance on mount, then static, so no row is
- * ever animating on its own.
+ * Work status → StatusMark glyph + mono label. The glyph encodes the status
+ * itself: a drawn tick for resolved work, a partial arc for ongoing work, an
+ * open ring for not-yet or stopped. Motion is a one-time entrance on mount,
+ * then static, so no row is ever animating on its own.
  */
 const levelMeta: Record<ProjectStatus, { mark: MarkShape; progress?: number; color: string; explanation: string }> = {
-  completed: {
-    mark: "done",
-    color: "var(--accent-data)",
-    explanation:
-      "Finished and observed. The entry is closed and its account is on the record.",
+  planned: {
+    mark: "pending",
+    color: "var(--text-muted)",
+    explanation: "Not started yet. Nothing on the bench to photograph.",
   },
   ongoing: {
     mark: "running",
@@ -26,16 +24,17 @@ const levelMeta: Record<ProjectStatus, { mark: MarkShape; progress?: number; col
     explanation:
       "In daily use. The record grows as the work does — nothing here is final yet.",
   },
-  experimental: {
+  resolved: {
+    mark: "done",
+    color: "var(--accent-data)",
+    explanation:
+      "The work reached its end. The record keeps what was built and what it produced.",
+  },
+  archived: {
     mark: "pending",
     color: "var(--text-secondary)",
     explanation:
-      "A direction under test. Treated as a sketch on the bench, not a result.",
-  },
-  planned: {
-    mark: "pending",
-    color: "var(--text-muted)",
-    explanation: "Not started yet. Nothing on the bench to photograph.",
+      "The work stopped. What exists stays on the record; nothing more is promised.",
   },
 };
 
@@ -58,7 +57,7 @@ export function StatusLevel({
             progress={meta.progress}
             size={size}
             color={meta.color}
-            srLabel={`Evidence level: ${status}`}
+            srLabel={`Work status: ${status}`}
           />
         </span>
         <span style={{ color: meta.color }}>{status}</span>

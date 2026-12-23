@@ -8,9 +8,10 @@ import type { ProjectStatus } from "@/content/projects";
  * announced itself as a live region. An evidence level is not an event. It is
  * a shape you read once.
  *
- *   completed    a drawn tick
+ *   planned      an open ring: named, not started
  *   ongoing      an arc at the point the work has actually reached
- *   experimental an open ring: a direction, not a result
+ *   resolved     a drawn tick
+ *   archived     an open ring again: stopped, kept, not promised
  */
 export type MarkShape = "done" | "running" | "pending";
 
@@ -71,7 +72,7 @@ export function StatusMark({
 }
 
 export function markFor(status: ProjectStatus): MarkShape {
-  if (status === "completed") return "done";
+  if (status === "resolved") return "done";
   if (status === "ongoing") return "running";
   return "pending";
 }

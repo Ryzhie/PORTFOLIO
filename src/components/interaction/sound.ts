@@ -12,7 +12,12 @@
  *    only voice again: drop the SAMPLES table and `sampled()` never runs.
  *
  * The gain is fixed and quiet: a texture under the page, not a control the
- * visitor can turn up. On and off is the footer's Sounds switch.
+ * visitor can turn up. On and off is the dock panel's Sounds switch — the
+ * site's one sound control, and no other may appear beside it.
+ *
+ * Sound answers an action the visitor took — a press, a copy, a page turn —
+ * never a place the pointer rested. There is no hover cue and no
+ * passive-scroll cue, and none may be re-added silently.
  *
  * Nothing exists before the visitor's first deliberate interaction — no
  * AudioContext, no buffer, no request, no timer. Files are fetched from inside
@@ -22,7 +27,6 @@
  */
 
 export type CueName =
-  | "hover"
   | "press"
   | "select"
   | "toggle-on"
@@ -207,8 +211,6 @@ interface Hit {
 
 /** One cue as the sampled pack plays it: what the synthesiser table says, in samples. */
 const HITS: Record<CueName, Hit[]> = {
-  // The same key, touched rather than pressed: quieter and a little brighter.
-  hover: [{ at: 0, sample: "press", gain: 0.4, rate: 1.08 }],
   press: [{ at: 0, sample: "press", gain: 1, rate: 1 }],
   select: [{ at: 0, sample: "select", gain: 1, rate: 1 }],
   // Down, then the softer gleam as it settles; the reverse for off.
@@ -326,8 +328,6 @@ const key = (body: number, at = 0, gain = 1): Strike => ({
 });
 
 const RECIPES: Record<CueName, Strike[]> = {
-  // A muted tick on a nav link — a key being touched, not pressed.
-  hover: [{ at: 0, gain: 0.5, body: 420, bodyGain: 0.22, decay: 0.035, air: 0.05, airHz: 1800 }],
   press: [key(205)],
   select: [{ at: 0, gain: 1, body: 175, bodyGain: 0.92, decay: 0.1, air: 0.15, airHz: 1000 }],
   // Down, then up 46 ms later — the release is lighter and a little higher.
@@ -353,8 +353,8 @@ const RECIPES: Record<CueName, Strike[]> = {
 export function cue(name: CueName) {
   if (!enabled) return;
   if (!ctx) {
-    /* A phone has no hover: the tap that asks for a cue is also the only
-       chance the engine has to start. */
+    /* The engine may only start inside the visitor's gesture, and the tap
+       that asks for a cue is that gesture. */
     if (!inGesture()) return;
     unlock();
   }
@@ -393,7 +393,6 @@ function play(name: CueName) {
    Read by `?audio=debug`. Nothing here runs unless that panel is open. */
 
 export const CUE_NAMES: CueName[] = [
-  "hover",
   "press",
   "select",
   "toggle-on",

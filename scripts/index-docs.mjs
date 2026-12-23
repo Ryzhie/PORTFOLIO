@@ -114,6 +114,12 @@ const REPO = {
       "The closed value set — five type sizes, six spacing steps, one radius, twelve colour slots, two themes — and the checks that enforce it.",
     tags: ["design", "tokens", "themes", "contrast"],
   },
+  "docs/TAXONOMY.md": {
+    kind: "design",
+    summary:
+      "The two badge vocabularies — work status for projects, personal confidence for hobbies and skills — the never-mix rule, and the notebook's third axis.",
+    tags: ["design", "content", "badges", "evidence"],
+  },
   "docs/decisions/0001-closed-token-set.md": {
     kind: "decision",
     summary:
@@ -153,6 +159,7 @@ const REPO_ORDER = [
   "DESIGN.md",
   "docs/INDEX.md",
   "docs/design-system.md",
+  "docs/TAXONOMY.md",
   "docs/decisions/0001-closed-token-set.md",
   "docs/decisions/0002-replacing-four-library-components.md",
   "docs/decisions/0003-evidence-first.md",

@@ -1,8 +1,15 @@
+/**
+ * The work-status vocabulary, one of the site's two badge taxonomies (see
+ * docs/TAXONOMY.md). It says how far a piece of *work* has got — never how
+ * confident its author is, which is the other taxonomy and belongs to the
+ * hobbies and the skills ledger. A project badge carries exactly one of these
+ * words and nothing from the confidence scale.
+ */
 export type ProjectStatus =
-  | "completed"
+  | "planned"
   | "ongoing"
-  | "experimental"
-  | "planned";
+  | "resolved"
+  | "archived";
 
 export type ProjectCategory =
   | "Software"
@@ -96,14 +103,12 @@ export interface ProjectEntry {
 
 /**
  * Field notes, not a portfolio of trophies.
- * Each entry is labelled by how far it actually got:
- * completed · ongoing · experimental.
- * Nothing here claims a result that hasn't been observed.
- *
- * This register holds things that were built. The local-model work, the Arch
- * daily driver, the Kindle and the bench practice are investigations, and they
- * live in `/explorations` (src/content/explorations.ts) where a missing
- * conclusion is allowed to be the result.
+ * Each entry is labelled by how far the work actually got, in the work-status
+ * vocabulary: planned · ongoing · resolved · archived.
+ * Nothing here claims a result that hasn't been observed. A direction still
+ * under test is not a project: it is an investigation, and it lives in
+ * `/explorations` (src/content/explorations.ts) where a missing conclusion is
+ * allowed to be the result.
  */
 export const projects: ProjectEntry[] = [
   {
@@ -186,10 +191,10 @@ export const projects: ProjectEntry[] = [
 ];
 
 const STATUS_ORDER: ProjectStatus[] = [
-  "completed",
-  "ongoing",
-  "experimental",
   "planned",
+  "ongoing",
+  "resolved",
+  "archived",
 ];
 
 /**
