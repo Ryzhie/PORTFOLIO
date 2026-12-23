@@ -995,7 +995,7 @@ summary,
    not `display`, keeps every box in place, so nothing shifts when the rest
    arrives. With JavaScript off the attribute is never set and the whole page
    paints as before. */
-html[data-intro="boot"] .site-bar,
+html[data-intro="boot"] .menu-key,
 html[data-intro="boot"] .rail,
 html[data-intro="boot"] .radio-dock,
 html[data-intro="boot"] .target-cursor,
@@ -1289,13 +1289,13 @@ a.button:active,
 .desk-dialog.closing::backdrop { opacity: 0; }
 
 /* ── print ──────────────────────────────────────────────────────────────── */
-/* An essay prints as prose: the shell's chrome (rail, top bar, footer, dock,
+/* An essay prints as prose: the shell's chrome (rail, menu key, footer, dock,
    cursor, grain, blur band) is a screen apparatus, not part of the writing.
    The page grounds go white so a printer spends no toner on a dark field, and
    every heading and link resolves to ink. */
 @media print {
   .rail,
-  .site-bar,
+  .menu-key,
   .rail-scrim,
   .site-footer,
   .noise,

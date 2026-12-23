@@ -4,8 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pageKeyFor, siteConfig } from "@/content/site";
-import { ghostMark } from "@/content/mark";
-import { LayeredWord } from "./LayeredWord";
 import { RyzheMark } from "./RyzheMark";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
@@ -18,11 +16,17 @@ const LINKS = siteConfig.navLinks;
  * A wide screen gets a fixed rail down the left of the page: the mark
  * centred at its head, the five routes read down its length as an index, and
  * the theme and "Write to me" controls at its foot. Below 1200px the same
- * rail folds into a slim top bar and draws in from the edge on demand. The
- * list is `siteConfig.navLinks`, rendered once; there is no desktop copy and
- * mobile copy to drift apart.
+ * rail docks out of sight and draws in from the edge on demand. The list is
+ * `siteConfig.navLinks`, rendered once; there is no desktop copy and mobile
+ * copy to drift apart.
  *
- * The card route draws no header at all — that is a route-level rule, enforced
+ * A narrow screen gets no header at all — not a bar across the page and a
+ * button inside it, just one key in the corner. The page begins at its own
+ * top edge; the mark and the phonetic key live in the drawer with the routes.
+ * The key sits by `env()` safe-area insets, so it clears the notch and the
+ * rounded corner on a phone that has them.
+ *
+ * The card route draws no spine at all — that is a route-level rule, enforced
  * by the `(site)` layout group, not a check inside this component.
  */
 export function SiteHeader() {
@@ -37,7 +41,7 @@ export function SiteHeader() {
   const [settled, setSettled] = useState(false);
 
   /* The hue the page is drawn in. It normally belongs on the route's own
-     wrapper, which is below this header, so the shell also declares it on the
+     wrapper, which is below the shell, so the shell also declares it on the
      document element: the spine's current-route tick reads one property. */
   useEffect(() => {
     document.documentElement.dataset.page = pageKeyFor(pathname);
@@ -83,44 +87,21 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="site-bar">
-        <div className="site-bar__brand">
-          <Link
-            href="/"
-            aria-label="RYZHE, said like rise — home"
-            data-cursor-target=""
-            className="flex items-center"
-          >
-            <LayeredWord
-              className="font-display text-title font-medium text-ink"
-              opacity={ghostMark.opacity.header}
-            >
-              RYZHE
-            </LayeredWord>
-          </Link>
-          <span
-            aria-hidden="true"
-            className="text-caption text-ink-muted"
-          >
-            /rise/
-          </span>
-        </div>
-        <button
-          ref={menuButton}
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="site-index"
-          aria-label={open ? "Close menu" : "Open menu"}
-          data-open={open ? "true" : "false"}
-          className="site-bar__menu"
-        >
-          <span className="site-bar__glyph" aria-hidden="true">
-            <span className="site-bar__bar" />
-            <span className="site-bar__bar" />
-          </span>
-        </button>
-      </header>
+      <button
+        ref={menuButton}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="site-index"
+        aria-label={open ? "Close menu" : "Open menu"}
+        data-open={open ? "true" : "false"}
+        className="menu-key hw-key"
+      >
+        <span className="menu-key__glyph" aria-hidden="true">
+          <span className="menu-key__bar" />
+          <span className="menu-key__bar" />
+        </span>
+      </button>
 
       {open && (
         <button
