@@ -1093,6 +1093,13 @@ p, li, figcaption { text-wrap: pretty; }
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    /* A 0.01ms duration is visually instant, but the browser still creates a
+       CSSTransition object for the property that flips — the boot lift's
+       visibility changes each held one running for that instant, and the idle
+       gate counts it. Under reduce nothing runs at all: the property switch is
+       simply not a transition. (PROT-119; no listener anywhere depends on
+       transition events.) */
+    transition-property: none !important;
   }
 }
 

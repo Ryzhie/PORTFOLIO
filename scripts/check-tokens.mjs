@@ -22,6 +22,12 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const SRC = join(ROOT, "src");
 const TOKEN_FILE = "src/app/globals.css";
 
+/* Rishi's FoldGradient handoff (PROT-119) ships verbatim — the Captain's order
+   is that the shader source and its component are never edited, so its palette
+   is the artwork's own, outside the design system the way a photograph is.
+   The gate wraps around these two files; it never rewrites them. */
+const VERBATIM_FILES = new Set(["src/FoldGradient.tsx", "src/foldGradientShader.ts"]);
+
 const ALLOWED_TEXT_SIZES = new Set([
   "caption",
   "small",
@@ -194,7 +200,7 @@ function checkClassToken(file, line, raw) {
 
 for (const file of FILES) {
   const rel = relative(ROOT, file);
-  if (rel === TOKEN_FILE) continue;
+  if (rel === TOKEN_FILE || VERBATIM_FILES.has(rel)) continue;
   const text = readFileSync(file, "utf8");
 
   if (/\.(ts|tsx|js|jsx)$/.test(file)) {

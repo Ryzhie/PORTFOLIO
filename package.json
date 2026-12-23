@@ -15,6 +15,7 @@
     "check:meta": "node scripts/check-meta.mjs"
   },
   "dependencies": {
+    "@paper-design/shaders-react": "^0.0.84",
     "cannon-es": "^0.20.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.94.0",
