@@ -712,11 +712,22 @@ function buildNotesRegistry(
   return notes;
 }
 
+/**
+ * One vault, parsed once per root. The three content loaders read the same
+ * `vault/` tree, so without the cache a process that imports all three parses
+ * every note three times before the first page renders.
+ */
+let vaultCache: {
+  root: string;
+  content: { writing: WritingEntry[]; books: Book[]; explorations: ExplorationEntry[] };
+} | null = null;
+
 function loadVault(vaultRoot: string): {
   writing: WritingEntry[];
   books: Book[];
   explorations: ExplorationEntry[];
 } {
+  if (vaultCache && vaultCache.root === vaultRoot) return vaultCache.content;
   const errors: string[] = [];
   const files = readVault(vaultRoot, errors);
   const notes = buildNotesRegistry(files, errors);
@@ -1124,7 +1135,9 @@ function loadVault(vaultRoot: string): {
     );
   }
 
-  return { writing, books, explorations };
+  const content = { writing, books, explorations };
+  vaultCache = { root: vaultRoot, content };
+  return content;
 }
 
 function vaultRoot(): string {
@@ -1219,12 +1232,4 @@ export function loadGalleryPhotographs(root: string = vaultRoot()): GalleryPhoto
   }
 
   return drafts.map((draft) => draft.photo);
-}
-
-export function loadVaultContent(root: string = vaultRoot()): {
-  writing: WritingEntry[];
-  books: Book[];
-  explorations: ExplorationEntry[];
-} {
-  return loadVault(root);
 }

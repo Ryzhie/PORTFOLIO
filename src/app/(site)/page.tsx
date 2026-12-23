@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import DitherPortrait from "@/components/bits/DitherPortrait";
 import { DecryptedText } from "@/components/bits/DecryptedText";
 import { metadataFor } from "@/content/site";

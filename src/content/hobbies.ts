@@ -113,17 +113,6 @@ export const music = {
   spotifyPlaylists: [] as string[],
 } as const;
 
-export const radio = {
-  stations: [
-    { id: "warm", name: "Warm", frequency: "93.0", bed: "rain" },
-    { id: "blue", name: "Blue", frequency: "98.0", bed: "fire" },
-    { id: "keys", name: "Keys", frequency: "103.0", bed: "forest" },
-    { id: "drift", name: "Drift", frequency: "108.0", bed: "wind" },
-    { id: "night", name: "Night", frequency: "113.0", bed: "rain" },
-  ],
-  band: { low: 93, high: 113 },
-} as const;
-
 export const video = {
   level: "Exploring" as HobbyLevel,
   title: "Video and presentations",

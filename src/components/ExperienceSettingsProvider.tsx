@@ -20,10 +20,6 @@ interface ExperienceSettings {
   theme: ThemeMode;
   setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
-  clickSparks: boolean;
-  setClickSparks: (v: boolean) => void;
-  spotlightCards: boolean;
-  setSpotlightCards: (v: boolean) => void;
   playTick: (freq?: number, duration?: number) => void;
 }
 
@@ -37,8 +33,6 @@ export function ExperienceSettingsProvider({
   const router = useRouter();
   const prefs = usePrefs();
   const [theme, setThemeState] = useState<ThemeMode>("dark");
-  const [clickSparks, setClickSparks] = useState<boolean>(true);
-  const [spotlightCards, setSpotlightCards] = useState<boolean>(true);
 
   const persist = useCallback((mode: ThemeMode) => {
     try {
@@ -139,10 +133,6 @@ export function ExperienceSettingsProvider({
         theme,
         setTheme,
         toggleTheme,
-        clickSparks,
-        setClickSparks,
-        spotlightCards,
-        setSpotlightCards,
         playTick,
       }}
     >

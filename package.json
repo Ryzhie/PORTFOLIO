@@ -19,9 +19,7 @@
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.84",
     "cannon-es": "^0.20.0",
-    "gsap": "^3.15.1",
     "lucide-react": "^1.94.0",
-    "matter-js": "^0.20.0",
     "next": "16.5.3",
     "ogl": "^1.0.11",
     "react": "19.3.1",
@@ -31,7 +29,6 @@
   "devDependencies": {
     "@next/bundle-analyzer": "^16.5.3",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/matter-js": "^0.19.8",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

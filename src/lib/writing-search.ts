@@ -1,9 +1,10 @@
 import type { WritingEntry } from "@/content/writing";
+import { entryText } from "@/content/writing";
 
 /**
- * The search index for /writing. One pass over the content array, no library:
- * the archive is a static array, so the only work is deciding what counts as a
- * match, and doing the same fold on both sides of the comparison.
+ * The search index for the gallery's writing. One pass over the content array,
+ * no library: the archive is a static array, so the only work is deciding what
+ * counts as a match, and doing the same fold on both sides of the comparison.
  */
 
 export interface SearchRecord {
@@ -64,28 +65,12 @@ export function queryTerms(query: string): string[] {
   return foldText(query).split(/\s+/).filter(Boolean);
 }
 
-function blockText(entry: WritingEntry): string {
-  const parts: string[] = [];
-  for (const block of entry.body) {
-    if (block.type === "list") parts.push(...block.items);
-    else if (block.type === "image") {
-      if (block.alt) parts.push(block.alt);
-    } else if (block.type === "quote" && block.attribution) {
-      parts.push(`${block.text} ${block.attribution}`);
-    } else parts.push(block.text);
-  }
-  for (const note of entry.notes ?? []) parts.push(note.text);
-  // Footnote markers belong to the reading view, not to a sentence.
-  return parts.join(" ").replace(/\[\^\d+\]/g, " ").replace(/\s+/g, " ").trim();
-}
-
-function words(value: string): number {
-  return value.split(/\s+/).filter(Boolean).length;
-}
+const words = (value: string): number =>
+  value.split(/\s+/).filter(Boolean).length;
 
 export function buildSearchRecords(entries: WritingEntry[]): SearchRecord[] {
   return entries.map((entry) => {
-    const text = blockText(entry);
+    const text = entryText(entry);
     return {
       slug: entry.slug,
       title: entry.title,

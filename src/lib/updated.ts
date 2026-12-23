@@ -70,11 +70,6 @@ export function routeRevised(path: RoutePath): string | undefined {
 /** The day the project register last changed. Datable to the file, not a record. */
 export const projectsRevised = newestDay(fileDates["src/content/projects.ts"]);
 
-/** A piece of writing is dated by its own publication day, not by the file. */
-export function writingRevised(entry: { dateISO: string }): string {
-  return entry.dateISO;
-}
-
 /**
  * The newest day anything on the site changed, which is what the footer prints.
  * It takes the route revisions plus every dated entry in `archiveItems`, so a

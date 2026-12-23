@@ -212,7 +212,7 @@ export const pageKeys = {
 
 export type PageKey = (typeof pageKeys)[keyof typeof pageKeys];
 
-/** Longest first, so `/projects/stata` finds `/projects` and never `/`. */
+/** Longest first, so `/projects/krypt-on` finds `/projects` and never `/`. */
 const PAGE_ROUTES = (Object.entries(pageKeys) as [string, PageKey][])
   .filter(([path]) => path !== "/")
   .sort((a, b) => b[0].length - a[0].length);
@@ -257,9 +257,6 @@ export function shareImageFor(path: string, section?: RoutePath, alt?: string) {
     alt: label,
   };
 }
-
-/** The site-wide fallback card, still used by the root metadata. */
-export const shareImage = shareImageFor("/");
 
 /**
  * Metadata for one route: its own title and description, its canonical URL,

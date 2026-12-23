@@ -1,133 +1,19 @@
 /* ── shell layer ─────────────────────────────────────────────
-   The four things that wrap every route: the glass header, the page
-   grain, the cursor brackets and the bottom edge fade.
+   The page grain, the cursor brackets and the bottom edge fade wrap every
+   route.
 
    Every rule is additive and keyed on a data attribute this layer owns,
    so with the components unmounted the page renders exactly as the
    integration left it. Tokens only: no literal colour, no literal size,
    no radius but --radius-card. */
 
-/* ── GlassSurface ─────────────────────────────────────────────
-   Four stacked siblings, not nested: an element with backdrop-filter
-   becomes a backdrop root for its children, so the frost and the
-   refracted rim have to sample the page from the same level. */
-
-.glass {
-  position: relative;
-  isolation: isolate;
-  border: 1px solid var(--border-rule);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  background-color: transparent;
-}
-
-.glass-frost,
-.glass-bend,
-.glass-edge {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* The tint is the page colour, so the bar stays legible over the dark dither
-   hero in the paper theme, and it is deeper in the dark theme, where the page
-   behind it is already the same value. The blur is what makes it glass. */
-.glass {
-  --glass-mix: 88%;
-  --glass-rim: 30px;
-}
-
-.glass[data-settled] {
-  --glass-mix: 94%;
-}
-
-[data-theme="dark"] .glass {
-  --glass-mix: 74%;
-}
-
-[data-theme="dark"] .glass[data-settled] {
-  --glass-mix: 84%;
-}
-
-.glass-frost {
-  background-color: color-mix(
-    in oklab,
-    var(--bg-canvas) var(--glass-tint, var(--glass-mix)),
-    transparent
-  );
-  transition: background-color 320ms var(--ease-out);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 8px));
-  backdrop-filter: blur(var(--glass-blur, 8px));
-  /* The rim is left to the displacement layer below. */
-  -webkit-mask-image: linear-gradient(to top, transparent 0, transparent 14px, black 30px);
-  mask-image: linear-gradient(to top, transparent 0, transparent 14px, black 30px);
-}
-
-/* The machined rim: the page is displaced as it passes the bottom edge,
-   which is the only place a lens of this thickness bends anything. It has to
-   be painted before the tint, because a backdrop-filter samples what is
-   already behind the element — a rim on top of an opaque tint would displace
-   a flat colour and show nothing. */
-.glass-bend {
-  top: auto;
-  height: var(--glass-rim, 30px);
-  -webkit-backdrop-filter: url(#ryzhe-glass-bend);
-  backdrop-filter: url(#ryzhe-glass-bend);
-  -webkit-mask-image: linear-gradient(to top, black 0%, black 45%, transparent 100%);
-  mask-image: linear-gradient(to top, black 0%, black 45%, transparent 100%);
-}
-
-.glass-edge {
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--text-ink) 13%, transparent),
-    inset 0 -1px 0 0 color-mix(in oklab, var(--bg-canvas) 55%, transparent);
-}
-
-.glass-body {
-  position: relative;
-  z-index: 1;
-}
-
-.glass-filter {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* ── the phone drops the two most expensive layers ────────────────────────
-   Frame deltas at 390x844, 3x, 4x CPU throttle, scrolling / from the top to
-   the foot. The first row is what both layers cost before this rule:
-
-     with both layers        p50 44ms  p90 124ms
-     without the rim         p50 32ms  p90  62ms
-     without rim and band    p50 18ms  p90  33ms
-     with this rule shipped  p50 21ms  p90  50ms
-
-   A displaced backdrop-filter over a scrolling page is re-rastered every
-   frame, and a 30px lens rim at phone scale is a detail nobody can see; the
-   frost below is what makes the bar glass, and it stays. The blur band's two
-   filtered layers go the same way: the third layer is the page colour itself,
-   so content still dissolves into the ground, and on a phone that gradient is
-   the whole visible effect. */
+/* ── the phone drops the most expensive band layers ──────────────────────
+   The blur band's first two filtered layers go on a phone; the third layer
+   is the page colour itself, so content still dissolves into the ground, and
+   on a phone that gradient is the whole visible effect. */
 @media (pointer: coarse) {
-  .glass-bend {
-    display: none;
-  }
   .gb-layer[data-depth="1"],
   .gb-layer[data-depth="2"] {
-    display: none;
-  }
-}
-
-/* Frosted, but opaque: without a backdrop to blur, translucency is a
-   legibility bug rather than a material. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-frost {
-    background-color: var(--bg-canvas);
-  }
-  .glass-bend {
     display: none;
   }
 }

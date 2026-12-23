@@ -19,7 +19,7 @@ One person in two registers. Blending them into a single "about me" page would p
 
 **Every claim sits at the level it actually reached.**
 
-That rule is not a line in a style guide, it is a shape in the data model. A project record carries one of four words — `completed`, `ongoing`, `experimental`, `planned` — drawn as a mark and explained in place, so the word is never decoration. A skill carries `Practised`, `Familiar` or `Exploring` and keeps the evidence sentence for it on the back of the card. The certificate block says the original documents have not been audited against the page. Nothing is described as finished before it is.
+That rule is not a line in a style guide, it is a shape in the data model. A project record carries one of four words — `planned`, `ongoing`, `resolved`, `archived` — drawn as a mark and explained in place, so the word is never decoration ([TAXONOMY](docs/TAXONOMY.md)). A skill carries `Practised`, `Familiar` or `Exploring` with the evidence sentence beside it in the ledger, at the level the use supports. The certificate shelf prints the date and school each document itself carries. Nothing is described as finished before it is.
 
 The cost is visible: two project records, one essay, evidence slots that are mostly empty. A portfolio would fill them. The archive is sparse because the alternative is inventing things, and an invented measurement is worse than a missing one.
 
@@ -36,7 +36,7 @@ The cost is visible: two project records, one essay, evidence slots that are mos
 | `/projects` | The register: field notes on practical work, each row labelled with how far it actually got. |
 | `/projects/[slug]` | One record. The parts with something filed render; the ones that don't are named slots, and a record still being built carries a progress band in place of a half-claimed artefact. |
 | `/gallery/writing/[slug]` | One piece. Long pieces get a section rail and a reading-progress rule; every title is server-rendered text, never revealed by script. |
-| `/gate` | The inside view: the parts of the system that are still being built. |
+| `/gate` | The access component, running on its own page: six digits checked on the server, a rate window, and nothing behind it — every route is public, and the page says so. |
 
 The five masters are `/about`, `/explorations`, `/gallery`, `/journey` and `/projects`; `/socials` is
 the card and reaches the rest through the footer. The pre-v2 addresses are 301s and stay that way:
@@ -45,7 +45,7 @@ the card and reaches the rest through the footer. The pre-v2 addresses are 301s 
 
 The table is the set as it stands; routes and their metadata are declared in `src/content/site.ts`, so adding one is an entry there plus a folder in `src/app/`.
 
-Site copy is not in components. It is in `src/content/`, one typed object per record, and the route, the sitemap entry and the metadata are all generated from it. There is no CMS, no database, and no markdown pipeline: a written piece is an array of typed blocks, so an entry is edited in the same commit as the code that renders it.
+Site copy is not in components. The records the code renders directly — the projects, the skills, the certificates, the site's own metadata — live in `src/content/`, one typed object per record, and the route, the sitemap entry and the metadata are generated from it. The writing, the book shelf and the bench notes live as markdown in `vault/`, read at build time by a loader that fails the build on a missing field, a bad date or a broken wikilink; [vault/README.md](vault/README.md) is the schema in the author's words. There is no CMS and no database.
 
 ## How it works
 
@@ -66,10 +66,10 @@ Three ideas carry most of the site:
 | Framework | Next.js 16, App Router, Turbopack, Cache Components | Static prerender for a site that changes when I commit, streamed shell where a section is interactive |
 | UI | React 19, TypeScript | Types are how the content model stays honest: a missing field is a compile error, not a blank section |
 | Styling | Tailwind 4 with `@theme` in `src/app/globals.css` | The token file is also the utility manifest, so there is one place a value can be defined |
-| Type | `next/font` — Bricolage Grotesque, JetBrains Mono | Self-hosted at build, no third-party font request, one grotesque for reading and one mono for real data |
-| WebGL | `ogl` | Two shaders, no scene graph; three.js would be most of the page budget for none of the benefit |
-| Motion | `motion`, GSAP, Matter.js | Each is used by one or two interactions where a gesture could not be written in CSS, and each is measured before it is adopted. Interface sound is a Web Audio engine written here, not a sampled pack |
-| Icons | `lucide-react` | The header needs three: theme, sound, menu |
+| Type | Self-hosted WOFF2 — Anybody, Bricolage Grotesque, JetBrains Mono | Served from `/public` with `@font-face` and preloaded from the document; Anybody carries the wordmark and headings, Bricolage the reading, JetBrains Mono real data. No third-party font request |
+| WebGL / 3D | `ogl`, `three` | `ogl` drives the hero's dither field; `three` drives the desk on `/explorations` — the one heavy route, by design. No scene graph anywhere it is not earning its place |
+| Motion | CSS transitions and keyframes; hand-written springs where a gesture needs one | No animation library: framer-motion (69 KB gz on every route), GSAP and Matter.js were each removed after nothing that shipped still used them. Interface sound is a Web Audio engine written here, not a sampled pack |
+| Icons | `lucide-react` | The dock's play/pause and chevron, the record's tool tiles, the toast's glyph — a handful of marks, nothing decorative |
 | Hosting | Vercel | `main` deploys to production; pull requests get their own URL |
 
 ## Running it
@@ -86,16 +86,19 @@ npm run build && npm start   # http://localhost:3000
 | Command | What it fails on |
 | --- | --- |
 | `npm run check:tokens` | Any value outside the closed design scale, in any file under `src/` except the token file |
-| `npm run check:contrast` | Any ink against any surface below 4.5:1, in either theme |
 | `npx tsc --noEmit` | Type errors, including a content entry missing a required field |
 | `npm run build` | Runs `check:tokens` first, then the production build |
+| `npm run check:contrast` | Any ink against any surface below 4.5:1, in either theme, plus every page hue |
+| `BASE=http://127.0.0.1:<port> npm run check:mobile` | Horizontal overflow to the pixel, sub-16px inputs on a coarse pointer, controls under 24×24, and the viewport meta — against a running `next start` |
+| `BASE=http://127.0.0.1:<port> npm run check:cursor` | Every control's pointer promise, measured with `elementFromPoint` at desktop and phone widths |
+| `BASE=http://127.0.0.1:<port> npm run check:meta` | What a crawler receives: one `<title>` per route, its own description and card, no brand repeated inside one string |
 | `node scripts/shots.mjs` | Not a gate: screenshots every route at 1440 and 360 in both themes and prints any console error or horizontal overflow it saw |
 
 These are static analysis and a browser pass. There is no unit-test suite, and nothing here would catch a component that renders badly while staying on the scale. The browser pass is not optional for that reason.
 
 ## The design system, in a paragraph
 
-Every value the site may use is in one file and nowhere else: five type sizes (12/14/16/20/26px) and two display clamps, six spacing steps (4/8/16/32/64/128px), one 2px radius, four measures, two typefaces, and a palette of nine neutral slots plus one accent and one data colour, defined once per theme. It is closed, and it is enforced rather than promised — `check:tokens` walks `src/` and fails the build on an arbitrary Tailwind value, a literal colour, an off-scale size or an alpha modifier, and it is the first step of `npm run build`. Closing the set was the intervention that made the site stop looking machine-made: a documented scale with no check is decoration. The full set, the enforced rules, the contrast floor and the marks the site refuses to use are in [docs/design-system.md](docs/design-system.md).
+Every value the site may use is in one file and nowhere else: five type sizes (12/14/16/20/26px) and two display clamps, six spacing steps (4/8/16/32/64/128px), one 10px squircle radius, four measures, two typefaces, and a palette of nine neutral slots plus one accent and one data colour, defined once per theme. It is closed, and it is enforced rather than promised — `check:tokens` walks `src/` and fails the build on an arbitrary Tailwind value, a literal colour, an off-scale size or an alpha modifier, and it is the first step of `npm run build`. Closing the set was the intervention that made the site stop looking machine-made: a documented scale with no check is decoration. The full set, the enforced rules, the contrast floor and the marks the site refuses to use are in [docs/design-system.md](docs/design-system.md).
 
 ## What went wrong, and what I did
 
@@ -111,9 +114,9 @@ The problems are more useful than the result, so they are recorded as they happe
 
 - **One essay.** The writing archive is deliberately allowed to be empty rather than padded.
 - **Evidence slots.** The KRYPT//ON record's evidence slot is open with nothing filed in it yet; the archive record carries its public repository. The pages say so, in those words.
-- **Certificates.** The page shows placeholder placards for the awards; the original documents have not been checked against it, and the page states that too.
+- **Reviews owed.** The books stand on the shelf; the review beside each one is an open slot until it is written.
+- **Two certificates held back.** Both say only that a special mention was received and neither names a subject, so neither is captioned until there is something honest to caption it with.
 - **No test suite.** See the checks above. The gates catch drift in values, types and contrast, not in behaviour.
-- **`public/hero-field.png` is 3.2 MB.** It is the largest asset on the site and should be a WebP. It is not a design decision, just an unfinished one.
 
 ## Decisions
 
