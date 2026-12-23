@@ -52,6 +52,21 @@ export function SiteHeader() {
     setOpen(false);
   }, [pathname]);
 
+  /* While the drawer is out it is the only thing a keyboard visitor can reach:
+     the page behind the scrim — the bar's own brand link, the skip link and
+     the floating music pill included — leaves the tab order and assistive
+     tech both, via `inert`, instead of a hand-rolled Tab interceptor. The
+     menu button stays live: it is the way back (Escape answers to it and
+     focus returns to it on close). */
+  useEffect(() => {
+    if (!open) return undefined;
+    const held = document.querySelectorAll<HTMLElement>(
+      "main#main-content, footer.site-footer, .site-bar__brand a, .skip-link, .radio-dock"
+    );
+    held.forEach((el) => (el.inert = true));
+    return () => held.forEach((el) => (el.inert = false));
+  }, [open]);
+
   const close = useCallback(() => {
     setOpen(false);
     menuButton.current?.focus();
