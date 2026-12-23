@@ -4,7 +4,7 @@ import { profileData } from "@/content/profile";
 import { siteConfig } from "@/content/site";
 import { certificates, certificateNote } from "@/content/certificates";
 import { ToolGlass } from "./_components/ToolGlass";
-import { CertificateShelf } from "./_components/CertificateShelf";
+import { CertificateIndex } from "./_components/CertificateIndex";
 import { ReflectiveCard } from "./_components/ReflectiveCard";
 import { SloshGauge, type SloshLevel } from "./_components/SloshGauge";
 import { isFilled } from "@/content/shape";
@@ -187,26 +187,6 @@ export default function JourneyPage() {
       </section>
 
       <section
-        aria-labelledby="certificates-heading"
-        className="page-section mt-16 pt-8"
-      >
-        <SectionHeading
-          id="certificates-heading"
-          title="Certificates"
-          note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
-        />
-        <div className="mt-8">
-          {certificates.length === 0 ? (
-            <p className="text-small text-ink-muted">
-              No scan has been filed on this page yet.
-            </p>
-          ) : (
-            <CertificateShelf />
-          )}
-        </div>
-      </section>
-
-      <section
         aria-labelledby="skills-heading"
         className="page-section mt-16 pt-8"
       >
@@ -266,6 +246,26 @@ export default function JourneyPage() {
           <div className="mt-8 overflow-x-clip">
             <ToolGlass />
           </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="certificates-heading"
+        className="page-section mt-16 pt-8"
+      >
+        <SectionHeading
+          id="certificates-heading"
+          title="Certificates"
+          note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
+        />
+        <div className="mt-8">
+          {certificates.length === 0 ? (
+            <p className="text-small text-ink-muted">
+              No scan has been filed on this page yet.
+            </p>
+          ) : (
+            <CertificateIndex />
+          )}
         </div>
       </section>
 
