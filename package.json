@@ -15,7 +15,8 @@
     "check:keyboard": "node scripts/keyboard-walk.mjs",
     "check:a11y": "node scripts/check-a11y-focus-space.mjs",
     "check:meta": "node scripts/check-meta.mjs",
-    "check:seam": "node scripts/check-seam.mjs"
+    "check:seam": "node scripts/check-seam.mjs",
+    "check:perf": "node scripts/perf-brutal.mjs"
   },
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.84",
