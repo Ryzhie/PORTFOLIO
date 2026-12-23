@@ -473,6 +473,36 @@ const measureControl = async (browser) => {
   };
 };
 
+/* How much slower is this box than its own best? A fixed loop of 20 million
+   iterations takes the same time on an idle machine every time; run it twenty
+   times and the minimum is the machine's real speed while the median is what a
+   measurement actually got. The ratio is the contention factor, measured
+   rather than asserted — it is the number to divide a red by before believing
+   it, and the reason a row can be CONTENDED instead of FAIL. */
+const measureCpuCalibration = async (browser) => {
+  const page = await browser.newPage();
+  await page.goto("about:blank");
+  const samples = await page.evaluate(() => {
+    const out = [];
+    for (let k = 0; k < 20; k++) {
+      const t0 = performance.now();
+      let x = 0;
+      for (let i = 0; i < 2e7; i++) x += i % 7;
+      out.push(performance.now() - t0);
+    }
+    return out;
+  });
+  await page.close();
+  const lo = min(samples);
+  const mid = median(samples);
+  return {
+    min: round(lo, 1),
+    median: round(mid, 1),
+    max: round(max(samples), 1),
+    factor: lo > 0 ? round(mid / lo, 2) : null,
+  };
+};
+
 /* ── ambient attribution ─────────────────────────────────────────────────── */
 
 /* PROT-148 flags FoldGradientAmbient — a full-viewport WebGL shader at speed 1
@@ -825,6 +855,7 @@ const main = async () => {
   const { browser, renderer, software, backend } = await openBrowser();
   const refreshHz = await measureRefresh(browser);
   const control = await measureControl(browser);
+  const cpuCalibration = await measureCpuCalibration(browser);
 
   const device = {
     label: LABEL || BASE,
@@ -855,6 +886,10 @@ const main = async () => {
   console.log(
     `      control  blank page: ${control.longTasks} long task${control.longTasks === 1 ? "" : "s"}` +
       `${control.longMax ? ` (worst ${round(control.longMax, 0)}ms)` : ""}, ${control.idleFrames} idle rAF/2s at ${control.fps}fps`,
+  );
+  console.log(
+    `      cpu      20M-iteration loop: best ${cpuCalibration.min}ms, median ${cpuCalibration.median}ms` +
+      ` — this box is running ${cpuCalibration.factor}x slower than its own best`,
   );
   console.log("");
 
@@ -1005,6 +1040,26 @@ const main = async () => {
     );
   }
 
+  /* the box's own speed, so a red can be read against it */
+  record(
+    "device",
+    "CPU calibration (best of 20)",
+    null,
+    cpuCalibration.min,
+    "ms",
+    "—",
+    `median ${cpuCalibration.median}ms, worst ${cpuCalibration.max}ms`,
+  );
+  record(
+    "device",
+    "contention factor",
+    null,
+    cpuCalibration.factor,
+    "x",
+    "—",
+    "median / best — divide a red by this before believing it",
+  );
+
   /* ambient attribution — is the fold the continuous-rAF offender? */
   const ambient = await measureAmbientAttribution(browser, "/");
   const attributable = ambient.withAmbient.frames - ambient.withoutAmbient.frames;
@@ -1133,8 +1188,28 @@ const main = async () => {
   const inter = interSamples[0];
   const interContended = interSamples.filter((s) => s.contended).length > interSamples.length / 2;
   const pick = (key) => interSamples.map((s) => s[key]).filter((v) => v !== null && v !== undefined);
+  const clicks = pick("click");
+  const hovers = pick("hover");
+  const transitions = pick("transition");
+  /* The detail line must describe the same sample the value came from, or a
+     row reads "128ms PASS — pointerdown 832ms" and nobody trusts it. */
+  const nearest = (key, target) => {
+    const withKey = interSamples.filter((s) => s[key] !== null && s[key] !== undefined);
+    if (!withKey.length) return interSamples[0];
+    return withKey.reduce((a, b) => (Math.abs(b[key] - target) < Math.abs(a[key] - target) ? b : a));
+  };
+  const clickSample = clicks.length ? nearest("click", median(clicks)) : interSamples[0];
+  const hoverSample = hovers.length ? nearest("hover", median(hovers)) : interSamples[0];
+  const transitionSample = transitions.length ? nearest("transition", median(transitions)) : interSamples[0];
+  const interactionSummary = {
+    railCount: inter.railCount,
+    inp: clicks.length ? round(median(clicks), 0) : null,
+    hover: hovers.length ? round(median(hovers), 0) : null,
+    transition: transitions.length ? round(median(transitions), 0) : null,
+    samples: interSamples.map((s) => ({ inp: s.click, hover: s.hover, transition: s.transition })),
+    nav: inter.nav ? { path: inter.nav.path, tPath: round(inter.nav.tPath, 0), tPaint: round(inter.nav.tPaint, 0) } : null,
+  };
   if (inter.railCount > 1) {
-    const clicks = pick("click");
     record(
       "/",
       "INP (rail click → route)",
@@ -1142,9 +1217,8 @@ const main = async () => {
       clicks.length ? round(median(clicks), 0) : null,
       "ms",
       clicks.length ? verdictOf(median(clicks) < BAR.inp, interContended) : "—",
-      [inter.clickDetail, spread(clicks)].filter(Boolean).join(" · "),
+      [clickSample.clickDetail, spread(clicks)].filter(Boolean).join(" · "),
     );
-    const hovers = pick("hover");
     record(
       "/",
       "hover latency (rail link)",
@@ -1152,11 +1226,10 @@ const main = async () => {
       hovers.length ? round(median(hovers), 0) : null,
       "ms",
       verdictOf(!hovers.length || median(hovers) < BAR.inp, interContended),
-      [hovers.length ? "" : "no event over 16ms", inter.hoverDetail, spread(hovers)]
+      [hovers.length ? "" : "no event over 16ms", hoverSample.hoverDetail, spread(hovers)]
         .filter(Boolean)
         .join(" · "),
     );
-    const transitions = pick("transition");
     record(
       "/",
       "route transition (pointerdown → painted)",
@@ -1165,7 +1238,9 @@ const main = async () => {
       "ms",
       transitions.length ? verdictOf(median(transitions) < BAR.inp, interContended) : "—",
       [
-        inter.nav ? `${inter.nav.path} · path at ${round(inter.nav.tPath, 0)}ms` : "",
+        transitionSample.nav
+          ? `${transitionSample.nav.path} · path at ${round(transitionSample.nav.tPath, 0)}ms`
+          : "",
         spread(transitions),
       ]
         .filter(Boolean)
@@ -1239,6 +1314,7 @@ const main = async () => {
   const payload = {
     device,
     control,
+    cpuCalibration,
     bar: BAR,
     rows,
     perRoute,
@@ -1246,13 +1322,7 @@ const main = async () => {
     noJs,
     reducedContent: rmContent,
     scrolls,
-    interaction: {
-      railCount: inter.railCount,
-      inp: inter.click,
-      hover: inter.hover,
-      transition: inter.transition,
-      nav: inter.nav ? { path: inter.nav.path, tPath: inter.nav.tPath, tPaint: inter.nav.tPaint } : null,
-    },
+    interaction: interactionSummary,
     elapsedSeconds: Number(elapsed),
     verdict: fails.length ? "FAIL" : contended.length ? "CONTENDED" : "PASS",
   };
