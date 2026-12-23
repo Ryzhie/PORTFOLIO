@@ -416,50 +416,30 @@
   }
 }
 
-/* ── the docked bar ─────────────────────────────────────────────
-   Below 1200px the spine is folded into a slim top bar that carries the
-   wordmark and the one control that draws the rail back out. It is the same
-   neutral surface and hairline as the rail, so the two read as one object in
-   two positions. */
+/* ── the menu key ────────────────────────────────────────────────
+   Below 1200px the spine is folded away and the page carries no bar: no
+   wordmark across the top, no strip, no reserved strip of height. The only
+   navigation on the page is one key in a corner, and the page begins at its
+   own top edge.
 
-.site-bar {
-  display: none;
-}
+   The key is the instrument's key (`.hw-key`), so it has the same face, foot
+   and travel as the rail's foot; all this rule adds is where it sits, its
+   44px square and the hairline frame. It is held off the corner by
+   `env()`, so on a phone with a notch or a rounded screen it sits in the safe
+   area rather than under the cutout. It floats above the drawer's scrim and
+   becomes the drawer's close control: the same key, turned into a cross.
 
-@media (max-width: 1199px) {
-  .site-bar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    height: 56px;
-    padding-block: 0;
-    padding-inline: calc(16px + env(safe-area-inset-left)) calc(16px + env(safe-area-inset-right));
-    padding-top: env(safe-area-inset-top);
-    background-color: color-mix(in oklab, var(--bg-canvas) 88%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border-rule);
-    box-shadow: 0 1px 0 color-mix(in oklab, var(--hw-spec) 40%, transparent);
-  }
-}
-
-.site-bar__brand {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-/* The trigger: a 44px machined key with a drawn glyph, pulled back by the
-   half-difference so the glyph keeps the bar's optical edge. */
-.site-bar__menu {
+   `button.menu-key` rather than `.menu-key`: `.hw-key` declares
+   `position: relative`, and this element carries both classes, so the element
+   selector is what makes the fixed corner outrank it outright. */
+button.menu-key {
+  position: fixed;
+  inset-block-start: calc(16px + env(safe-area-inset-top));
+  inset-inline-end: calc(16px + env(safe-area-inset-right));
+  z-index: 51;
   display: grid;
   width: 44px;
   height: 44px;
-  margin-right: calc((44px - 18px) / -2);
   place-items: center;
   border: 1px solid var(--border-rule);
   border-radius: var(--radius-card);
@@ -467,17 +447,23 @@
   color: var(--text-ink);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .menu-key:hover {
+    border-color: var(--border-strong);
+  }
+}
+
 /* Two rules at the optical weight the type uses, sized in whole pixels so they
    stay crisp at 1x and 2x. On open the top rule travels down and the bottom
    up until their centres meet, then each rotates to a diagonal. */
-.site-bar__glyph {
+.menu-key__glyph {
   position: relative;
   display: block;
   width: 18px;
   height: 10px;
 }
 
-.site-bar__bar {
+.menu-key__bar {
   position: absolute;
   left: 0;
   width: 18px;
@@ -488,23 +474,32 @@
   transition: transform var(--dur-hover) var(--ease-out);
 }
 
-.site-bar__bar:first-child {
+.menu-key__bar:first-child {
   top: 0;
 }
-.site-bar__bar:last-child {
+.menu-key__bar:last-child {
   top: 8px;
 }
 
-.site-bar__menu[data-open="true"] .site-bar__bar:first-child {
+.menu-key[data-open="true"] .menu-key__bar:first-child {
   transform: translateY(4px) rotate(45deg);
 }
 
-.site-bar__menu[data-open="true"] .site-bar__bar:last-child {
+.menu-key[data-open="true"] .menu-key__bar:last-child {
   transform: translateY(-4px) rotate(-45deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-bar__bar {
+  .menu-key__bar {
     transition: none;
+  }
+}
+
+/* At 1200px the rail is the navigation and there is no key to draw. The
+   element selector here matches the rule above it: a bare `.menu-key` would
+   lose `display` to that rule's greater specificity. */
+@media (min-width: 1200px) {
+  button.menu-key {
+    display: none;
   }
 }
