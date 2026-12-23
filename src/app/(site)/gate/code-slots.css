@@ -180,9 +180,9 @@
    keyboard without the page having to scroll. */
 @media (max-height: 700px) {
   .gate-page {
-    padding-top: 24px;
+    padding-top: 16px;
   }
   .gate-door {
-    margin-top: 24px;
+    margin-top: 16px;
   }
 }
