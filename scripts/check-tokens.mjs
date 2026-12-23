@@ -83,9 +83,12 @@ const COLOUR_PREFIXES = /^(?:bg|text|border|divide|ring|decoration|outline|fill|
 
 /* The one radius is `--radius-card` (10px squircle). FolderFloat aliases it
    as `--ff-r`; `inherit` follows a parent; the cursor dot is a true circle and
-   the slider thumb is a 1px bar. Nothing else may declare a radius. */
+   the slider thumb is a 1px bar. The top seam's two are the named exceptions
+   in Rishi's spec — the line is a full-radius pill and the panel it opens into
+   is 24px — and they are tokens in globals.css rather than values at the call
+   site, so the set stays enumerable. Nothing else may declare a radius. */
 const RADIUS_VALUE =
-  /^(?:var\(--radius-card\)|var\(--ff-r\)|inherit|0|50%|1px)(?:\s+(?:var\(--radius-card\)|var\(--ff-r\)|inherit|0|50%|1px))*$/;
+  /^(?:var\(--radius-card\)|var\(--ff-r\)|var\(--seam-line-radius\)|var\(--seam-panel-radius\)|inherit|0|50%|1px)(?:\s+(?:var\(--radius-card\)|var\(--ff-r\)|var\(--seam-line-radius\)|var\(--seam-panel-radius\)|inherit|0|50%|1px))*$/;
 
 const BORDER_NON_COLOUR =
   /^(?:[0-8]|b|t|l|r|x|y|s|e|dashed|dotted|double|solid|none|hidden|collapse|separate|spacing)$/;

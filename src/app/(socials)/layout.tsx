@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/SiteHeader";
+import { TopSeam } from "@/components/shell/TopSeam";
 
 /**
  * The shell the Socials page shares, without the footer index.
@@ -26,6 +27,7 @@ export default function SocialsLayout({
         Skip to main content
       </a>
       <SiteHeader />
+      <TopSeam />
       <main id="main-content" className="flex-1">
         {children}
       </main>

@@ -12,7 +12,8 @@
     "dates": "node scripts/content-dates.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
     "check:cursor": "node scripts/check-cursor.mjs",
-    "check:meta": "node scripts/check-meta.mjs"
+    "check:meta": "node scripts/check-meta.mjs",
+    "check:seam": "node scripts/check-seam.mjs"
   },
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.84",

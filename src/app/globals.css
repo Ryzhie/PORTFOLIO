@@ -1004,7 +1004,7 @@ summary,
    not `display`, keeps every box in place, so nothing shifts when the rest
    arrives. With JavaScript off the attribute is never set and the whole page
    paints as before. */
-html[data-intro="boot"] .menu-key,
+html[data-intro="boot"] .seam,
 html[data-intro="boot"] .rail,
 html[data-intro="boot"] .radio-dock,
 html[data-intro="boot"] .target-cursor,
@@ -1136,6 +1136,50 @@ p, li, figcaption { text-wrap: pretty; }
   --boot-line-delay: 260ms;
   --dur-boot-part: 260ms;
   --boot-part-delay: 320ms;
+}
+
+/* ── the top seam ────────────────────────────────────────────────────────────
+   Rishi's spec names three exceptions to the closed set, and this is where
+   they live: the line's full radius, the panel's 24px, and hardware black as a
+   material in both themes. The rest of the seam's geometry is measured on the
+   device at runtime (`env(safe-area-inset-top)` plus the display mode), so the
+   class that decides it is published on the element, not baked into a
+   stylesheet by user agent.
+
+   The seam is the navigation on a phone and a 104px line on a desk; its motion
+   is the site's own family — 120ms press, 420ms open on one spring, 300ms
+   close — with the contents arriving after 180ms. */
+:root {
+  /* Hardware black: the bezel's own tone, darker than the page's canvas, the
+     same in both themes because the material it imitates does not change. */
+  --seam-black: #040406;
+  /* The crown that lets white status icons read over cream. */
+  --seam-crown: rgb(4 4 6 / 0.94);
+  --seam-line-radius: 999px; /* exception: the line is a full-radius pill */
+  --seam-panel-radius: 24px; /* exception: the panel it opens into */
+  --seam-hit: 176px; /* the invisible target, centred on the line */
+  --seam-hit-h: 56px;
+  --seam-panel-w: 430px;
+  --seam-open-top: 12px; /* the panel's top, below the hardware's zone */
+  --seam-scroll-opacity: 0.55;
+  --dur-seam-press: 120ms;
+  --dur-seam-open: 420ms;
+  --dur-seam-close: 300ms;
+  --seam-stagger: 180ms;
+  --seam-step: 40ms;
+  --dur-seam-hint: 1600ms;
+  /* The open is a spring: passes its target slightly, then seats. */
+  --seam-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --seam-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* The complement of the page's hue, computed from it rather than stored:
+     `hsl(from …)` rotates the hue the route already carries, so no new colour
+     enters the set and every page glows in its own opposite. */
+  --seam-glow: hsl(from var(--page-hue) calc(h + 180) s l / 0.5);
+  /* The seam's own lit edge: a hairline of the same complement, which is what
+     keeps a black line legible on a near-black page without making it a bar. */
+  --seam-edge: hsl(from var(--page-hue) calc(h + 180) s l / 0.34);
+  --seam-spec: rgb(255 255 255 / 0.09);
+  --seam-ring: hsl(from var(--page-hue) calc(h + 180) s l / 0.9);
 }
 
 /* ── the boot ───────────────────────────────────────────────────────────────
@@ -1298,14 +1342,13 @@ a.button:active,
 .desk-dialog.closing::backdrop { opacity: 0; }
 
 /* ── print ──────────────────────────────────────────────────────────────── */
-/* An essay prints as prose: the shell's chrome (rail, menu key, footer, dock,
+/* An essay prints as prose: the shell's chrome (rail, seam, footer, dock,
    cursor, grain, blur band) is a screen apparatus, not part of the writing.
    The page grounds go white so a printer spends no toner on a dark field, and
    every heading and link resolves to ink. */
 @media print {
   .rail,
-  .menu-key,
-  .rail-scrim,
+  .seam,
   .site-footer,
   .noise,
   .gradual-blur,

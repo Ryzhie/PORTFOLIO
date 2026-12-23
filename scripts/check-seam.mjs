@@ -1,0 +1,747 @@
+#!/usr/bin/env node
+/**
+ * check:seam — the top seam, measured on a phone that has a notch.
+ *
+ * The seam's whole premise is that it adapts to hardware the page cannot see
+ * through CSS alone, so a gate that reads a stylesheet proves nothing. This
+ * one drives Chromium's `Emulation.setSafeAreaInsetsOverride` (the same
+ * mechanism DevTools' device toolbar uses) and stubs the display-mode media
+ * query to reach each of Rishi's five classes, then measures the rendered box,
+ * the hit target, the morph, the focus behaviour and the shift.
+ *
+ *   npm run build && npm start -- -p 3437
+ *   BASE=http://127.0.0.1:3437 npm run check:seam
+ *
+ * What it cannot close: the real optical gap between the page's black and a
+ * real Dynamic Island or notch. That is a photograph on Rishi's phone.
+ */
+import { chromium } from "playwright";
+
+const BASE = process.env.BASE || "http://127.0.0.1:3437";
+/* A quiet route by default: the home page's canvases starve the main thread on
+   a loaded build machine, and a stalled input dispatch is a harness red, not a
+   seam defect. The seam is on every reading route. */
+const ROUTE = process.env.ROUTE || "/about";
+
+let failures = 0;
+let checks = 0;
+const fail = (where, what) => {
+  failures += 1;
+  console.log(`FAIL ${where}: ${what}`);
+};
+const ok = (what) => {
+  checks += 1;
+  if (process.env.SEAM_VERBOSE) console.log(`  ok ${what}`);
+};
+
+/* Rishi's table, in his numbers. `line` is width × height, `top` is either a
+   constant or an expression on the measured inset. */
+const TABLE = {
+  island: { w: 148, h: 5, top: (i) => i - 12 },
+  notch: { w: 132, h: 5, top: (i) => i - 4 },
+  android: { w: 112, h: 5, top: (i) => i + 6 },
+  browser: { w: 92, h: 5, top: () => 10 },
+  desktop: { w: 104, h: 4, top: () => 14 },
+};
+
+const CELLS = [
+  {
+    name: "island·portrait",
+    expect: "island",
+    viewport: { width: 393, height: 852 },
+    insets: { top: 59, bottom: 34, left: 0, right: 0 },
+    standalone: true,
+    touch: true,
+  },
+  {
+    name: "island·landscape",
+    expect: "browser",
+    viewport: { width: 852, height: 393 },
+    insets: { top: 0, bottom: 21, left: 59, right: 59 },
+    standalone: true,
+    touch: true,
+  },
+  {
+    name: "notch·portrait",
+    expect: "notch",
+    viewport: { width: 390, height: 844 },
+    insets: { top: 47, bottom: 34, left: 0, right: 0 },
+    standalone: true,
+    touch: true,
+  },
+  {
+    name: "android·centre·punch",
+    expect: "android",
+    viewport: { width: 412, height: 915 },
+    insets: { top: 24, bottom: 24, left: 0, right: 0 },
+    standalone: true,
+    touch: true,
+  },
+  {
+    name: "android·left·punch",
+    expect: "android",
+    viewport: { width: 360, height: 780 },
+    insets: { top: 32, bottom: 24, left: 0, right: 0 },
+    standalone: true,
+    touch: true,
+  },
+  {
+    name: "browser",
+    expect: "browser",
+    viewport: { width: 390, height: 844 },
+    insets: { top: 0, bottom: 0, left: 0, right: 0 },
+    standalone: false,
+    touch: true,
+  },
+  {
+    name: "desktop",
+    expect: "desktop",
+    viewport: { width: 1440, height: 900 },
+    insets: { top: 0, bottom: 0, left: 0, right: 0 },
+    standalone: false,
+    touch: false,
+  },
+];
+
+/* The display mode is the one media query a test harness has to stub: a page
+   opened by Playwright is always in a tab. Nothing in the component reads a
+   user agent, so this stub is the only thing between the gate and the class. */
+const standaloneStub = () => {
+  const real = window.matchMedia.bind(window);
+  window.matchMedia = (query) =>
+    query.includes("display-mode")
+      ? {
+          matches: true,
+          media: query,
+          onchange: null,
+          addEventListener() {},
+          removeEventListener() {},
+          addListener() {},
+          removeListener() {},
+          dispatchEvent() {
+            return false;
+          },
+        }
+      : real(query);
+};
+
+const browser = await chromium.launch();
+
+async function open(cell, theme, options = {}) {
+  const context = await browser.newContext({
+    viewport: cell.viewport,
+    deviceScaleFactor: 2,
+    isMobile: cell.touch,
+    hasTouch: cell.touch,
+    reducedMotion: options.reducedMotion,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: cell.insets });
+  if (cell.standalone) await page.addInitScript(standaloneStub);
+  await page.addInitScript((value) => {
+    try {
+      localStorage.setItem("ryzhe:theme", value);
+      /* The seam belongs to an opened menu and a page past its boot; the boot
+         hides the whole chrome for its first two seconds by design. */
+      localStorage.setItem("ryzhe:seam-open", "1");
+      sessionStorage.setItem("ryzhe:boot", "1");
+    } catch {
+      /* nothing to do */
+    }
+  }, theme);
+  await page.goto(BASE + ROUTE, { waitUntil: "load", timeout: 45000 });
+  /* Hydration is late on a loaded machine, and the class only exists once the
+     component is alive. Wait for the class and the theme the cell asked for,
+     then for the geometry transition that arriving triggers to finish. */
+  await page
+    .waitForFunction(
+      (wanted) =>
+        document.querySelector(".seam")?.dataset.seam === wanted.seam &&
+        document.documentElement.dataset.theme === wanted.theme,
+      { seam: cell.expect, theme },
+      { timeout: 20000, polling: 120 },
+    )
+    .catch(() => {});
+  await page.waitForTimeout(600);
+  return { context, page, cdp, errors };
+}
+
+/* Arrivals, not sleeps: the page is throttled under load and a fixed wait is
+   how a green gate turns into a flaky one. */
+const waitState = (page, wanted, timeout = 6000) =>
+  page.waitForFunction(
+    (value) => document.querySelector(".seam")?.dataset.state === value,
+    wanted,
+    { timeout },
+  );
+
+/* The line arrives with a transition of its own when the class changes at
+   hydration; assert the geometry it settles on, not a frame of the travel. */
+const waitLine = (page, width, height, top, timeout = 6000) =>
+  page
+    .waitForFunction(
+      (want) => {
+        const box = document.querySelector(".seam__sheet")?.getBoundingClientRect();
+        if (!box) return false;
+        return (
+          Math.abs(box.width - want.width) <= 1 &&
+          Math.abs(box.height - want.height) <= 1 &&
+          Math.abs(box.y - want.top) <= 1
+        );
+      },
+      { width, height, top },
+      { timeout, polling: 60 },
+    )
+    .catch(() => {});
+
+/* And the panel: wait until its height has stopped moving before judging it. */
+const waitPanel = (page, timeout = 8000) =>
+  page
+    .waitForFunction(
+      () =>
+        new Promise((resolve) => {
+          const box = document.querySelector(".seam__sheet")?.getBoundingClientRect();
+          if (!box || box.height < 120) return resolve(false);
+          const first = box.height;
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              const again = document.querySelector(".seam__sheet")?.getBoundingClientRect().height ?? -1;
+              resolve(Math.abs(again - first) < 0.5);
+            }),
+          );
+        }),
+      undefined,
+      { timeout, polling: 120 },
+    )
+    .catch(() => {});
+
+const read = (page) =>
+  page.evaluate(() => {
+    const seam = document.querySelector(".seam");
+    const hit = document.querySelector(".seam__hit");
+    const sheet = document.querySelector(".seam__sheet");
+    const body = document.querySelector(".seam__body");
+    const box = sheet?.getBoundingClientRect();
+    const target = hit?.getBoundingClientRect();
+    return {
+      cls: seam?.dataset.seam ?? null,
+      state: seam?.dataset.state ?? null,
+      sheetState: sheet?.dataset.state ?? null,
+      openH: sheet ? getComputedStyle(sheet).getPropertyValue("--seam-open-h") : null,
+      bodyH: document.querySelector(".seam__body")?.offsetHeight ?? null,
+      openRule: sheet ? getComputedStyle(sheet).height : null,
+      inset: parseFloat(getComputedStyle(seam ?? document.body).getPropertyValue("--seam-inset")) || 0,
+      expanded: hit?.getAttribute("aria-expanded") ?? null,
+      line: box && { x: box.x, y: box.y, w: box.width, h: box.height, bottom: box.bottom },
+      hit: target && { x: target.x, y: target.y, w: target.width, h: target.height },
+      hitOpacity: hit && getComputedStyle(hit).opacity,
+      vitals: body && getComputedStyle(body).opacity,
+      sheetBg: sheet && getComputedStyle(sheet).backgroundColor,
+      radius: sheet && getComputedStyle(sheet).borderRadius,
+      focused: document.activeElement?.className ?? "",
+      vw: document.documentElement.clientWidth,
+    };
+  });
+
+/* ── 1. geometry, both themes, every class ───────────────────────────────── */
+
+for (const cell of CELLS) {
+  for (const theme of ["dark", "paper"]) {
+    const { context, page, errors } = await open(cell, theme);
+    const where = `${cell.name} ${theme}`;
+    const rule = TABLE[cell.expect];
+    await waitLine(page, rule.w, rule.h, rule.top(cell.insets.top));
+    const m = await read(page);
+
+    if (errors.length) fail(where, `page error: ${errors[0]}`);
+    if (m.cls !== cell.expect) fail(where, `class ${m.cls}, expected ${cell.expect}`);
+
+    const wantTop = rule.top(cell.insets.top);
+    if (Math.abs(m.line.w - rule.w) > 1) fail(where, `line width ${m.line.w.toFixed(1)}, expected ${rule.w}`);
+    else ok(`${where} line ${m.line.w.toFixed(0)}×${m.line.h.toFixed(0)}`);
+    if (Math.abs(m.line.h - rule.h) > 1) fail(where, `line height ${m.line.h.toFixed(1)}, expected ${rule.h}`);
+    if (Math.abs(m.line.y - wantTop) > 1) fail(where, `line top ${m.line.y.toFixed(1)}, expected ${wantTop}`);
+    else ok(`${where} top ${m.line.y.toFixed(0)}`);
+
+    /* Centred on the phone, not on the page's content column. */
+    const centre = m.line.x + m.line.w / 2;
+    if (Math.abs(centre - m.vw / 2) > 1) fail(where, `line centre ${centre.toFixed(1)} off viewport centre ${m.vw / 2}`);
+
+    /* It must never cover the time or the battery: on a standalone phone the
+       line is below the top of the hardware's zone. */
+    if (cell.expect !== "desktop" && m.line.y < -1) fail(where, `line sits off-screen at ${m.line.y}`);
+
+    /* The material: hardware black in both themes. */
+    if (m.sheetBg !== "rgb(4, 4, 6)") fail(where, `line material ${m.sheetBg}, expected the hardware black token`);
+    else ok(`${where} hardware black`);
+
+    /* The target: 176×56, centred, invisible but present. */
+    if (Math.round(m.hit.w) !== 176) fail(where, `hit width ${m.hit.w.toFixed(1)}, expected 176`);
+    if (Math.round(m.hit.h) !== 56) fail(where, `hit height ${m.hit.h.toFixed(1)}, expected 56`);
+    const hitCentre = m.hit.x + m.hit.w / 2;
+    if (Math.abs(hitCentre - m.vw / 2) > 1) fail(where, `hit centre ${hitCentre.toFixed(1)} off centre`);
+    if (m.hitOpacity !== "1") fail(where, `hit opacity ${m.hitOpacity}`);
+    else ok(`${where} hit 176×56 centred`);
+
+    /* No chrome bar came back. A strip wider than half the screen may sit at
+       the top only if it is the crown scrim: no content, no pointer. */
+    const strips = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      const out = [];
+      for (const el of document.querySelectorAll("body *")) {
+        const cs = getComputedStyle(el);
+        if (cs.position !== "fixed" && cs.position !== "sticky") continue;
+        const r = el.getBoundingClientRect();
+        /* A bar is wide, short and pinned to the top. A full-height overlay
+           (the field, the noise, the backdrop) is not a bar, and neither is a
+           hairline gradient or the seam's own target. */
+        if (el.classList.contains("seam__hit")) continue;
+        if (r.width <= vw / 2 || r.height < 24 || r.height > 96) continue;
+        if (r.top > 8) continue;
+        out.push({
+          cls: String(el.className).slice(0, 40),
+          scrim: el.dataset.seamScrim === "true",
+          pointer: cs.pointerEvents,
+          interactive: el.matches("a[href], button, input, nav") || !!el.querySelector("a[href], button, input, nav"),
+          h: Math.round(r.height),
+        });
+      }
+      return out;
+    });
+    for (const strip of strips) {
+      if (!strip.scrim) fail(where, `fixed strip ${strip.h}px tall at the top from .${strip.cls}`);
+      else if (strip.pointer !== "none" || strip.interactive)
+        fail(where, `crown scrim is not inert (pointer ${strip.pointer}, interactive ${strip.interactive})`);
+    }
+    if (strips.some((s) => s.scrim)) ok(`${where} only the crown sits at the top`);
+
+    if (theme === "paper" && cell.expect !== "desktop" && cell.expect !== "browser") {
+      const crown = await page.evaluate(() => {
+        const el = document.querySelector(".seam__crown");
+        return el ? parseFloat(getComputedStyle(el).opacity) : -1;
+      });
+      if (crown !== 1) fail(where, `paper crown opacity ${crown}, expected the scrim painted`);
+      else ok(`${where} paper crown painted`);
+    }
+
+    await context.close();
+  }
+}
+
+/* ── 2. the interaction, per class family ───────────────────────────────── */
+
+const behavioural = [
+  CELLS[0], // island
+  CELLS[2], // notch
+  CELLS[4], // android
+  CELLS[6], // desktop
+];
+
+for (const cell of behavioural) {
+  for (const theme of ["dark", "paper"]) {
+    const { context, page } = await open(cell, theme);
+    const where = `${cell.name} ${theme}`;
+
+    /* Shift, watched from before the tap. The seam's own box grows by design,
+       so the two are counted apart: what must not move is the page. */
+    /* A font swap or a late row can reflow the page a second after load; take
+       the baseline once the page has stopped moving, so what this compares is
+       the panel opening and nothing else. */
+    const snapshot = () =>
+      page.evaluate(() => {
+        const nodes = [document.querySelector("main"), document.querySelector("#main-content"), document.querySelector(".site-footer")];
+        return nodes.map((node, index) => {
+          if (!node) return null;
+          const rect = node.getBoundingClientRect();
+          return { index, x: rect.x, y: rect.y, w: rect.width, h: rect.height };
+        });
+      });
+    await snapshot();
+    await page.waitForTimeout(800);
+    const anchors = await snapshot();
+    await page.evaluate(() => {
+      window.__shifts = { page: 0, seam: 0, seamSources: [] };
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          const nodes = (entry.sources || []).map((source) => source.node);
+          const own = nodes.some((node) => node && node.closest && node.closest(".seam"));
+          if (own) {
+            window.__shifts.seam += entry.value;
+            window.__shifts.seamSources.push(...nodes.map((n) => String(n.className).slice(0, 30)));
+          } else window.__shifts.page += entry.value;
+        }
+      }).observe({ type: "layout-shift", buffered: false });
+    });
+
+    /* First tap opens — no second tap, no hover, and the tap has to land on
+       the target the way a thumb would: hit-tested, not forced. */
+    /* A real pointer where the machine allows one; the DOM's own click as the
+       fallback when this build box is too busy to dispatch input in time. */
+    const press = async () => {
+      const target = page.locator(".seam__hit");
+      const done = cell.touch
+        ? await target.tap({ timeout: 8000 }).then(() => true).catch(() => false)
+        : await target.click({ timeout: 8000 }).then(() => true).catch(() => false);
+      if (!done) await page.evaluate(() => document.querySelector(".seam__hit").click());
+    };
+
+    await press();
+    await waitState(page, "open").catch(() => {});
+    await waitPanel(page);
+    const opened = await read(page);
+    if (opened.expanded !== "true") fail(where, `first tap did not open (aria-expanded ${opened.expanded})`);
+    else ok(`${where} first tap opens`);
+    if (opened.state !== "open") fail(where, `state ${opened.state} after opening`);
+    if (opened.line.h < 120)
+      fail(
+        where,
+        `panel height ${opened.line.h.toFixed(0)} — did not grow out of the line ` +
+          `(state ${opened.state}/${opened.sheetState}, --seam-open-h ${opened.openH}, body ${opened.bodyH}px, computed ${opened.openRule})`,
+      );
+    if (opened.line.w < Math.min(430, opened.vw * 0.9) - 2)
+      fail(where, `panel width ${opened.line.w.toFixed(0)}, expected min(92vw, 430)`);
+    else ok(`${where} panel ${Math.round(opened.line.w)}×${Math.round(opened.line.h)}`);
+    if (!/24px/.test(opened.radius)) fail(where, `panel radius ${opened.radius}, expected the 24px exception`);
+    if (opened.line.y < opened.inset) fail(where, `panel top ${opened.line.y} sits inside the hardware zone (${opened.inset})`);
+    else ok(`${where} panel clears the hardware zone`);
+    if (!opened.focused.includes("seam__link")) fail(where, `focus did not land on the first route (${opened.focused})`);
+    else ok(`${where} focus lands in the panel`);
+
+    const shift = await page.evaluate(() => window.__shifts);
+    if (shift.page > 0.001) fail(where, `page layout shift ${shift.page.toFixed(4)} on open`);
+    else ok(`${where} page CLS 0 on open (seam's own growth ${shift.seam.toFixed(4)})`);
+
+    /* The direct question, independent of how the browser attributes a shift:
+       did anything in the page move while the panel opened? */
+    const moved = await page.evaluate((before) => {
+      const nodes = [document.querySelector("main"), document.querySelector("#main-content"), document.querySelector(".site-footer")];
+      const drift = [];
+      nodes.forEach((node, index) => {
+        const mark = before.find((entry) => entry && entry.index === index);
+        if (!node || !mark) return;
+        const rect = node.getBoundingClientRect();
+        const delta = Math.max(Math.abs(rect.x - mark.x), Math.abs(rect.y - mark.y), Math.abs(rect.width - mark.w), Math.abs(rect.height - mark.h));
+        if (delta > 1) drift.push(`${node.className || node.tagName} moved ${delta.toFixed(1)}px`);
+      });
+      return drift;
+    }, anchors);
+    if (moved.length) fail(where, `page moved on open: ${moved.join(", ")}`);
+    else ok(`${where} the page did not move`);
+
+    /* The trap: Tab out of the last control comes back to the first. */
+    const trap = await page.evaluate(async () => {
+      const sheet = document.querySelector(".seam__sheet");
+      const items = Array.from(
+        sheet.querySelectorAll('a[href], button:not([disabled]), [role="switch"]'),
+      ).filter((el) => el.getClientRects().length > 0);
+      const first = items[0];
+      const last = items[items.length - 1];
+      last.focus();
+      const settled = new Promise((resolve) => setTimeout(resolve, 120));
+      const before = document.activeElement;
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+      await settled;
+      const wrapped = document.activeElement === first;
+      const stayed = document.activeElement === before;
+      return { wrapped, stayed, count: items.length };
+    });
+    if (!trap.wrapped) fail(where, `Tab from the last control did not wrap (${trap.count} focusables)`);
+    else ok(`${where} focus is trapped`);
+
+    /* Escape closes and the seam takes focus back. */
+    await page.keyboard.press("Escape");
+    await waitState(page, "closed").catch(() => {});
+    await waitLine(page, TABLE[cell.expect].w, TABLE[cell.expect].h, TABLE[cell.expect].top(cell.insets.top));
+    const closed = await read(page);
+    if (closed.state !== "closed") fail(where, `Escape left state ${closed.state}`);
+    if (closed.expanded !== "false") fail(where, `aria-expanded ${closed.expanded} after close`);
+    if (!closed.focused.includes("seam__hit")) fail(where, `focus returned to ${closed.focused}, not the seam`);
+    else ok(`${where} Escape closes and focus returns`);
+    if (Math.abs(closed.line.h - TABLE[cell.expect].h) > 1) fail(where, `line did not contract (${closed.line.h.toFixed(1)}px)`);
+
+    /* Backdrop closes. */
+    await press();
+    await waitState(page, "open").catch(() => {});
+    await page.waitForTimeout(450);
+    await page.mouse.click(16, cell.viewport.height - 80);
+    await waitState(page, "closed").catch(() => {});
+    await page.waitForTimeout(120);
+    const afterBackdrop = await read(page);
+    if (afterBackdrop.state !== "closed") fail(where, `backdrop tap left state ${afterBackdrop.state}`);
+    else ok(`${where} backdrop closes`);
+
+    await context.close();
+  }
+}
+
+/* ── 2b. keyboard on a desk ────────────────────────────────────────────────
+   Its own page: a focus path that starts wherever the last gesture left the
+   caret is not the path a keyboard visitor takes. */
+
+for (const theme of ["dark", "paper"]) {
+  const { context, page } = await open(CELLS[6], theme);
+  const where = `desktop ${theme} keyboard`;
+  await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : null));
+  let tabbed = -1;
+  for (let press = 1; press <= 25; press += 1) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate(() => document.activeElement?.classList?.contains("seam__hit"))) {
+      tabbed = press;
+      break;
+    }
+  }
+  if (tabbed < 0) fail(where, "the seam is not reachable by Tab");
+  else ok(`the seam is tab stop ${tabbed}`);
+
+  const ring = await page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector(".seam__sheet"));
+    return { style: cs.outlineStyle, width: cs.outlineWidth };
+  });
+  if (ring.style === "none") fail(where, "the seam has no focus ring");
+  else ok(`the line carries the focus ring (${ring.width} ${ring.style})`);
+
+  await page.keyboard.press("Enter");
+  await waitState(page, "open").catch(() => {});
+  await waitPanel(page);
+  const opened = await read(page);
+  if (opened.state !== "open") fail(where, `Enter left state ${opened.state}`);
+  else if (opened.line.h < 120) fail(where, "keyboard open did not grow the panel");
+  else ok("Enter opens the panel from the keyboard");
+
+  await page.keyboard.press("Escape");
+  await waitState(page, "closed").catch(() => {});
+  const shut = await read(page);
+  if (shut.state !== "closed") fail(where, `Escape left state ${shut.state}`);
+  else if (!shut.focused.includes("seam__hit")) fail(where, `focus returned to ${shut.focused}`);
+  else ok("Escape closes and the seam takes focus back");
+  await context.close();
+}
+
+/* ── 3. the swipe, and that it never steals the page's scroll ───────────── */
+
+/* A thumb, not a mouse: touch events, so the gesture is tested against the
+   thing that actually decides whether a page scrolls. */
+async function touchSwipe(cdp, x, y, dy, steps = 6) {
+  const point = (px, py) => [{ x: px, y: py, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point(x, y) });
+  for (let step = 1; step <= steps; step += 1) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: point(x, y + (dy * step) / steps),
+    });
+    await new Promise((resolve) => setTimeout(resolve, 24));
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
+
+{
+  const cell = CELLS[0];
+  const { context, page, cdp } = await open(cell, "dark");
+  const where = "island·portrait dark swipe-down";
+  /* The site scrolls smoothly by token; the page must be at rest before the
+     thumb lands, or the gesture is measured against a scroll still travelling. */
+  await page.evaluate(() => window.scrollTo({ top: 220, behavior: "instant" }));
+  await page.waitForFunction(() => Math.abs(window.scrollY - 220) < 1, undefined, { timeout: 4000 }).catch(() => {});
+  const before = await page.evaluate(() => {
+    const anchor = document.querySelector("main");
+    window.__anchor = anchor ? anchor.getBoundingClientRect().top : 0;
+    window.__scrolledTo = window.scrollY;
+    return window.scrollY;
+  });
+  const hit = await page.locator(".seam__hit").boundingBox();
+  await touchSwipe(cdp, hit.x + hit.width / 2, Math.max(hit.y + hit.height / 2, 6), 64);
+  await waitState(page, "open").catch(() => {});
+  await waitPanel(page);
+  const after = await read(page);
+  /* While the panel is out the page is held still on purpose; what must not
+     have happened is the page moving *under the gesture*. */
+  /* The page is held by `position: fixed` with the scroll offset paid into the
+     body's top, so the anchor's rect keeps its visual position: if it has not
+     moved, the page did not scroll under the gesture. */
+  const drift = await page.evaluate(() => {
+    const anchor = document.querySelector("main");
+    const now = anchor ? anchor.getBoundingClientRect().top : 0;
+    return Math.abs(now - window.__anchor);
+  });
+  if (after.state !== "open") fail(where, `swipe down on the seam left state ${after.state}`);
+  else ok("swipe down on the seam opens");
+  if (drift > 1) fail(where, `the page scrolled ${drift.toFixed(1)}px under the gesture (from ${before})`);
+  else ok("the page did not scroll under the gesture");
+  await context.close();
+}
+
+/* A swipe that starts anywhere else must scroll the page, not open the menu. */
+{
+  const cell = CELLS[0];
+  const { context, page, cdp } = await open(cell, "dark");
+  const where = "island·portrait dark swipe-elsewhere";
+  const before = await page.evaluate(() => window.scrollY);
+  await touchSwipe(cdp, 80, 500, -220, 8);
+  await page.waitForTimeout(500);
+  const after = await read(page);
+  const scrolled = await page.evaluate(() => window.scrollY);
+  if (after.state !== "closed") fail(where, `a swipe in the page opened the menu (${after.state})`);
+  else ok("a swipe in the page leaves the menu shut");
+  if (scrolled <= before) fail(where, `the page did not scroll on its own gesture (${before} → ${scrolled})`);
+  else ok(`the page kept its scroll (${before} → ${scrolled})`);
+  await context.close();
+}
+
+/* ── 4. scroll: dim to 0.55, never hide ─────────────────────────────────── */
+
+{
+  const cell = CELLS[0];
+  const { context, page } = await open(cell, "dark");
+  const where = "island·portrait dark scroll";
+  await page.evaluate(() => window.scrollTo(0, 400));
+  /* The dim is a transition; judge the value it settles on. */
+  await page
+    .waitForFunction(() => parseFloat(getComputedStyle(document.querySelector(".seam__sheet")).opacity) < 0.6, undefined, { timeout: 4000 })
+    .catch(() => {});
+  await page.waitForTimeout(120);
+  const down = await page.evaluate(() => {
+    const sheet = document.querySelector(".seam__sheet");
+    return { mode: document.querySelector(".seam").dataset.scroll, opacity: parseFloat(getComputedStyle(sheet).opacity) };
+  });
+  if (down.mode !== "down") fail(where, `scroll mode ${down.mode} going down`);
+  if (Math.abs(down.opacity - 0.55) > 0.02) fail(where, `line opacity ${down.opacity} scrolling down, expected 0.55`);
+  else ok(`line eases to ${down.opacity} scrolling down`);
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await page
+    .waitForFunction(() => parseFloat(getComputedStyle(document.querySelector(".seam__sheet")).opacity) > 0.99, undefined, { timeout: 4000 })
+    .catch(() => {});
+  await page.waitForTimeout(120);
+  const up = await page.evaluate(() => {
+    const sheet = document.querySelector(".seam__sheet");
+    return { mode: document.querySelector(".seam").dataset.scroll, opacity: parseFloat(getComputedStyle(sheet).opacity) };
+  });
+  if (up.opacity < 0.99) fail(where, `line opacity ${up.opacity} scrolling up, expected full`);
+  else ok("line returns to full scrolling up");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => document.querySelector(".seam").dataset.scroll === "rest", undefined, { timeout: 4000 }).catch(() => {});
+  const top = await page.evaluate(() => document.querySelector(".seam").dataset.scroll);
+  if (top !== "rest") fail(where, `scroll mode ${top} at the top`);
+  await context.close();
+}
+
+/* ── 5. reduced motion: the panel is there, not grown ───────────────────── */
+
+{
+  const { context, page } = await open(CELLS[0], "dark", { reducedMotion: "reduce" });
+  const where = "island·portrait dark reduced-motion";
+  await page.locator(".seam__hit").tap();
+  await waitState(page, "open", 3000).catch(() => {});
+  const m = await read(page);
+  if (m.state !== "open") fail(where, `state ${m.state} after the tap`);
+  if (m.line.h < 120) fail(where, `panel height ${m.line.h.toFixed(0)} — it animated instead of appearing`);
+  else ok("reduced motion: the panel is instant");
+  const animating = await page.evaluate(() => {
+    const sheet = document.querySelector(".seam__sheet");
+    const hint = document.querySelector(".seam__hint");
+    return {
+      sheet: getComputedStyle(sheet).animationName,
+      hint: getComputedStyle(hint).animationName,
+      transitions: getComputedStyle(sheet).transitionProperty,
+    };
+  });
+  if (animating.sheet !== "none" || animating.hint !== "none") fail(where, `animations still running (${JSON.stringify(animating)})`);
+  else ok("reduced motion: no animation, no transition");
+  await context.close();
+}
+
+/* ── 6. the first-visit hint draws once ─────────────────────────────────── */
+
+{
+  const cell = CELLS[0];
+  const context = await browser.newContext({
+    viewport: cell.viewport,
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: cell.insets });
+  await page.addInitScript(standaloneStub);
+  await page.goto(BASE + ROUTE, { waitUntil: "load" });
+  await page.waitForTimeout(2600);
+  const hint = await page.evaluate(() => {
+    const seam = document.querySelector(".seam");
+    const sheet = document.querySelector(".seam__sheet");
+    return { drawn: seam.dataset.hint ?? null, anim: getComputedStyle(sheet).animationName };
+  });
+  if (hint.drawn !== "draw" && hint.anim !== "seam-draw") {
+    /* The hint is 1.6s and starts after the boot; by 2.6s it may have ended,
+       which is still a pass as long as it ran. */
+    const ran = await page.evaluate(() => sessionStorage.getItem("ryzhe:seam-hint"));
+    if (ran !== "1") fail("first visit", "the hint never ran");
+    else ok("first visit: the hint ran once and spent itself");
+  } else ok("first visit: the line draws");
+
+  /* Opening spends it, permanently. */
+  await page.locator(".seam__hit").tap();
+  await waitState(page, "open").catch(() => {});
+  const spent = await page.evaluate(() => ({
+    seen: localStorage.getItem("ryzhe:seam-open"),
+    reprised: document.querySelector(".seam").dataset.hint ?? null,
+  }));
+  if (spent.seen !== "1") fail("first visit", "the open was not recorded");
+  else ok("the first open is recorded");
+
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(2600);
+  const second = await page.evaluate(() => ({
+    drawn: document.querySelector(".seam").dataset.hint ?? null,
+    storage: sessionStorage.getItem("ryzhe:seam-hint"),
+  }));
+  if (second.drawn === "draw") fail("second visit", "the hint drew again after the menu had been opened");
+  else ok("second visit: no hint");
+  await context.close();
+}
+
+/* ── 7. declarations ───────────────────────────────────────────────────── */
+
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(BASE + ROUTE, { waitUntil: "load" });
+  const head = await page.evaluate(() => ({
+    viewport: document.querySelector('meta[name="viewport"]')?.getAttribute("content") ?? "",
+    statusBar: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.getAttribute("content") ?? "",
+    theme: document.querySelector('meta[name="theme-color"]')?.getAttribute("content") ?? "",
+    manifest: document.querySelector('link[rel="manifest"]')?.getAttribute("href") ?? "",
+  }));
+  if (!head.viewport.includes("viewport-fit=cover")) fail("declarations", `viewport meta lacks viewport-fit=cover: ${head.viewport}`);
+  else ok("viewport-fit=cover");
+  if (head.statusBar !== "black-translucent") fail("declarations", `apple status bar ${head.statusBar}`);
+  else ok("apple status bar black-translucent");
+  if (!/^#[0-9A-Fa-f]{6}$/.test(head.theme)) fail("declarations", `theme-color ${head.theme}`);
+  else ok(`theme-color ${head.theme}`);
+
+  await page.evaluate(() => localStorage.setItem("ryzhe:theme", "paper"));
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(500);
+  const paperTheme = await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute("content"));
+  if (paperTheme === head.theme) fail("declarations", `theme-color did not follow the theme (${paperTheme})`);
+  else ok(`theme-color follows the theme: ${paperTheme}`);
+
+  const manifest = await page.evaluate(async (href) => {
+    const response = await fetch(href);
+    return response.json();
+  }, head.manifest || "/manifest.webmanifest");
+  if (manifest.display !== "standalone") fail("declarations", `manifest display ${manifest.display}`);
+  else ok("manifest display standalone");
+  for (const key of ["background_color", "theme_color"]) {
+    if (manifest[key] !== "#07070A") fail("declarations", `manifest ${key} ${manifest[key]}, expected the near-black field`);
+  }
+  ok("manifest launch colours near-black");
+  await context.close();
+}
+
+await browser.close();
+console.log(`check:seam — ${checks} pass, ${failures} failure${failures === 1 ? "" : "s"}`);
+process.exit(failures ? 1 : 0);

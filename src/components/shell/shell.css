@@ -222,9 +222,9 @@
    The navigation is not a bar across the top of the page; it is the binding
    down the left of it. On a wide screen it is a fixed rail: the mark at
    its head, the five routes centred down its length as an index, the controls
-   at its foot like the keys of one instrument. Below 1200px the same rail
-   docks out of sight and draws in from the edge on demand — one list, one
-   order, one set of controls, rendered once.
+   at its foot like the keys of one instrument. Below 1200px the spine is not
+   drawn at all: the navigation there is the Top Seam, and this rail returns
+   when the window is wide enough to hold both a page and an index beside it.
 
    The page is offset by the rail's width instead of covered by it, so a
    heading never sits under the spine. */
@@ -362,165 +362,21 @@
   justify-content: center;
 }
 
-/* Below 1200px the rail is the drawer. It is `visibility: hidden` while shut,
-   so its links leave the tab order too; the transform and the visibility swap
-   share a clock, the latter delayed only on the way out.
-
-   The drawer has weight at its edge: it arrives on the heavy drawer curve —
-   fast out of the hand, a hard landing as it seats — and while it is out, its
-   leading edge casts onto the page beneath it, the way a slid-out drawer
-   shadows the cabinet face. Both leave with it; neither exists at rest. */
+/* Below 1200px the spine is not drawn. The navigation there is the Top Seam
+   (src/components/shell/TopSeam): one line at the top of the screen, aligned
+   to the phone's own hardware, which opens the same five routes and the same
+   controls. The slim top bar that used to carry a menu key is gone with it —
+   there is one nav trigger per screen, not two. */
 @media (max-width: 1199px) {
   .rail {
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition:
-      transform var(--dur-hover) var(--ease-drawer),
-      visibility 0s linear var(--dur-hover);
-  }
-  .rail[data-open="true"] {
-    transform: none;
-    visibility: visible;
-    box-shadow:
-      inset -1px 0 0 color-mix(in oklab, var(--hw-spec) 60%, transparent),
-      12px 0 24px -16px var(--hw-shade);
-    transition:
-      transform var(--dur-route) var(--ease-drawer),
-      box-shadow var(--dur-route) var(--ease-out),
-      visibility 0s;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rail {
-    transition: none;
-  }
-}
-
-/* The scrim sits under the drawer and, like it, is phone-and-tablet only. */
-.rail-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 49;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background-color: color-mix(in oklab, var(--bg-canvas) 58%, transparent);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-}
-
-@media (min-width: 1200px) {
-  .rail-scrim {
     display: none;
   }
 }
 
-/* ── the menu key ────────────────────────────────────────────────
-   Below 1200px the spine is folded away and the page carries no bar: no
-   wordmark across the top, no strip, no reserved strip of height. The only
-   navigation on the page is one key in a corner, and the page begins at its
-   own top edge.
-
-   The key is the instrument's key (`.hw-key`), so it has the same face, foot
-   and travel as the rail's foot; all this rule adds is where it sits, its
-   44px square and the hairline frame. It is held off the corner by
-   `env()`, so on a phone with a notch or a rounded screen it sits in the safe
-   area rather than under the cutout. It floats above the drawer's scrim and
-   becomes the drawer's close control: the same key, turned into a cross.
-
-   `button.menu-key` rather than `.menu-key`: `.hw-key` declares
-   `position: relative`, and this element carries both classes, so the element
-   selector is what makes the fixed corner outrank it outright. */
-/* The chrome region itself is a header, so the page keeps its banner landmark
-   on every width. It carries no box of its own: the rail, the key and the
-   drawer are all fixed, and a header in flow would add a band the page does
-   not have any more. */
+/* The chrome region is a header so the page keeps its banner landmark on every
+   width, and `display: contents` keeps it from adding a box: the rail and the
+   seam are both fixed, and a header in flow would draw a band the page does
+   not have. */
 .site-chrome {
   display: contents;
-}
-
-button.menu-key {
-  position: fixed;
-  inset-block-start: calc(16px + env(safe-area-inset-top));
-  inset-inline-end: calc(16px + env(safe-area-inset-right));
-  z-index: 51;
-  display: grid;
-  /* 52px, and the same key material the rest of the site uses — this is the one
-     control a phone visitor always has, so it is the page's key, not a bar. The
-     backing is the page's own ground at partial alpha, so the key sits on the
-     field instead of cutting a hole in it. */
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border: 1px solid var(--border-rule);
-  border-radius: var(--radius-card);
-  corner-shape: squircle;
-  background: color-mix(in oklab, var(--bg-canvas) 78%, transparent);
-  color: var(--text-ink);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .menu-key:hover {
-    border-color: var(--border-strong);
-  }
-}
-
-/* Two rules at the optical weight the type uses, sized in whole pixels so they
-   stay crisp at 1x and 2x. On open the top rule travels down and the bottom
-   up until their centres meet, then each rotates to a diagonal. */
-.menu-key__glyph {
-  position: relative;
-  display: block;
-  width: 18px;
-  height: 10px;
-}
-
-.menu-key__bar {
-  position: absolute;
-  left: 0;
-  width: 18px;
-  height: 2px;
-  border-radius: var(--radius-card);
-  background: currentColor;
-  transform-origin: center;
-  transition: transform var(--dur-hover) var(--ease-out);
-}
-
-.menu-key__bar:first-child {
-  top: 0;
-}
-.menu-key__bar:last-child {
-  top: 8px;
-}
-
-.menu-key[data-open="true"] .menu-key__bar:first-child {
-  transform: translateY(4px) rotate(45deg);
-}
-
-.menu-key[data-open="true"] .menu-key__bar:last-child {
-  transform: translateY(-4px) rotate(-45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-key__bar {
-    transition: none;
-  }
-}
-
-/* At 1200px the rail is the navigation and there is no key to draw. The
-   element selector here matches the rule above it: a bare `.menu-key` would
-   lose `display` to that rule's greater specificity. */
-@media (min-width: 1200px) {
-  /* The chrome region itself is a header, so the page keeps its banner landmark
-   on every width. It carries no box of its own: the rail, the key and the
-   drawer are all fixed, and a header in flow would add a band the page does
-   not have any more. */
-.site-chrome {
-  display: contents;
-}
-
-button.menu-key {
-    display: none;
-  }
 }
