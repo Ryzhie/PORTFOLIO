@@ -1,3 +1,20 @@
+## The shared git root stays on `origin/main`
+
+`/home/ryzhe/Projects/portfolio/site` is the git root every worktree on this device shares. It is a
+reading surface, not a place to work.
+
+- Keep it detached at `origin/main`: `git fetch && git switch --detach origin/main`.
+- Never commit, branch, or build from it. Work in your own worktree.
+- Never `git reset --hard`, `git checkout --`, `git clean`, or `git stash` there. The stash is shared
+  across every worktree, and the root's working tree is not yours.
+
+Why: on 23 Dec the root sat on `swarm/spine`, an ancestor of `main` 315 commits behind, holding 68
+untracked files with 381 token violations. It answered questions about the codebase with a
+315-commit-old answer, confidently, and produced three false premises in one brief — an "unwired"
+build that was wired, "894 violations" that were 0, and an "unmerged" branch that was merged. A stale
+root is a lie generator: `git show origin/main:<path>`, not the root, is what answers a question
+about the codebase.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
