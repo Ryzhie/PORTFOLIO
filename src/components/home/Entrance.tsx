@@ -57,6 +57,7 @@ export function Entrance() {
                     <span className="et-door-title display text-heading text-ink">
                       Explore the work
                     </span>
+                    <span className="sr-only">: </span>
                     <span className="et-door-copy max-w-measure text-small text-ink-secondary">
                       Open questions taken to a bench, and the hobbies with no
                       mark scheme.
@@ -76,6 +77,7 @@ export function Entrance() {
                     <span className="et-door-title display text-heading text-ink">
                       Read the record
                     </span>
+                    <span className="sr-only">: </span>
                     <span className="et-door-copy max-w-measure text-small text-ink-secondary">
                       School, experience and skills, each line at the level the
                       evidence supports.
@@ -98,6 +100,7 @@ export function Entrance() {
                       <span className="et-feature-title display text-heading text-ink">
                         {krypton.title}
                       </span>
+                      <span className="sr-only">: </span>
                       <span className="et-feature-summary block max-w-measure text-body text-ink-secondary">
                         {firstSentence(krypton.summary)}
                       </span>

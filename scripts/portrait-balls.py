@@ -4,8 +4,12 @@
 The live field draws one shaded sphere per cell in the fragment shader. This
 script reproduces that screen at build time so the still poster (no JS, no
 WebGL2, reduced motion) is the same blue-ball image rather than the greyscale
-drawing. Each rung is rendered at its own cell pitch so the balls read at the
-size the browser actually paints them. Run from the repo root:
+drawing. The cell pitch is a share of the image width, matching the shader's
+one ball per 1% of the plate: 16px cells on the 1600px desktop rung (~9.3 CSS
+px at the 928px hero plate) and 12px cells on the 800px phone rung (~5.9 CSS
+px at a 390px plate). Both themes get their own rung so the poster carries the
+same cobalt the live field reads from --page-hue and --portrait-hi. Run from
+the repo root:
 
     python3 scripts/portrait-balls.py
 """
@@ -15,23 +19,34 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public/portrait"
-CELL = 8
 CONTRAST = 1.05
 BRIGHTNESS = 0.0
-PAPER = np.array([0x4C, 0x8D, 0xFF], dtype=np.float32) / 255.0
-RIM = np.array([0xBF, 0xE0, 0xFF], dtype=np.float32) / 255.0
+
+THEMES = {
+    "": (np.array([0x4C, 0x8D, 0xFF], dtype=np.float32) / 255.0,
+         np.array([0xBF, 0xE0, 0xFF], dtype=np.float32) / 255.0),
+    "paper-": (np.array([0x1E, 0x4F, 0xA8], dtype=np.float32) / 255.0,
+               np.array([0x8F, 0xB8, 0xFF], dtype=np.float32) / 255.0),
+}
+
+RUNGS = [
+    ("recolour-1600.webp", "balls-{theme}1600.webp", 16),
+    ("recolour-800.webp", "balls-{theme}800.webp", 12),
+]
+
 
 def smoothstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
 
-def render(src, dst):
+
+def render(src, dst, cell, paper, rim):
     im = Image.open(src).convert("RGBA")
     arr = np.asarray(im, dtype=np.float32) / 255.0
     h, w, _ = arr.shape
-    cols, rows = (w + CELL - 1) // CELL, (h + CELL - 1) // CELL
-    cx = (np.arange(cols) + 0.5) * CELL
-    cy = (np.arange(rows) + 0.5) * CELL
+    cols, rows = (w + cell - 1) // cell, (h + cell - 1) // cell
+    cx = (np.arange(cols) + 0.5) * cell
+    cy = (np.arange(rows) + 0.5) * cell
     ix = np.clip(cx.astype(int), 0, w - 1)
     iy = np.clip(cy.astype(int), 0, h - 1)
     s = arr[iy[:, None], ix[None, :], :]
@@ -40,32 +55,36 @@ def render(src, dst):
     tone = np.clip((lum - 0.5) * CONTRAST + 0.5 + BRIGHTNESS, 0.0, 1.0) ** 1.6
 
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    cell_x = np.floor(xx / CELL).astype(int)
-    cell_y = np.floor(yy / CELL).astype(int)
-    local_x = (xx / CELL) - cell_x - 0.5
-    local_y = (yy / CELL) - cell_y - 0.5
+    cell_x = np.floor(xx / cell).astype(int)
+    cell_y = np.floor(yy / cell).astype(int)
+    local_x = (xx / cell) - cell_x - 0.5
+    local_y = (yy / cell) - cell_y - 0.5
     t = tone[cell_y, cell_x]
     radius = np.sqrt(t) * 0.5
-    aa = 1.0 / CELL
+    aa = 1.0 / cell
     d = np.sqrt(local_x * local_x + local_y * local_y)
     coverage = (1.0 - smoothstep(radius - aa, radius + aa, d)) * smoothstep(0.0, 0.02, t)
 
     n = np.stack([local_x / np.maximum(radius, 0.001), local_y / np.maximum(radius, 0.001)], axis=-1)
     z = np.sqrt(np.maximum(0.0, 1.0 - (n[..., 0] ** 2 + n[..., 1] ** 2)))
     normal = np.stack([n[..., 0], n[..., 1], z], axis=-1)
-    light = np.array([-0.55, -0.65, 0.75], dtype=np.float32); light /= np.linalg.norm(light)
-    spec_dir = np.array([-0.35, -0.45, 0.82], dtype=np.float32); spec_dir /= np.linalg.norm(spec_dir)
+    light = np.array([-0.5, -0.62, 0.7], dtype=np.float32); light /= np.linalg.norm(light)
+    spec_dir = np.array([-0.38, -0.48, 0.8], dtype=np.float32); spec_dir /= np.linalg.norm(spec_dir)
     diffuse = np.maximum(0.0, normal @ light)
-    spec = np.maximum(0.0, normal @ spec_dir) ** 18.0
-    mixv = (0.4 + 0.6 * diffuse)[..., None]
-    ball = (PAPER * 0.55)[None, None, :] * (1.0 - mixv) + PAPER[None, None, :] * mixv
-    ball = ball + RIM[None, None, :] * (spec * 1.15)[..., None]
-    ball = ball * (0.8 + 0.2 * z)[..., None]
+    spec = np.maximum(0.0, normal @ spec_dir) ** 12.0
+    fresnel = (1.0 - z) ** 2.0
+    mid = paper * (1.0 - 0.22) + rim * 0.22
+    mixv = (0.34 + 0.66 * diffuse)[..., None]
+    ball = (paper * 0.58)[None, None, :] * (1.0 - mixv) + mid[None, None, :] * mixv
+    ball = ball + rim[None, None, :] * (spec * 1.5)[..., None]
+    ball = ball + rim[None, None, :] * (fresnel * 0.18)[..., None]
 
     rgba = np.concatenate([np.clip(ball, 0, 1), np.clip(coverage, 0, 1)[..., None]], axis=-1)
     out = Image.fromarray((rgba * 255.0 + 0.5).astype(np.uint8), "RGBA")
-    out.save(dst, "WEBP", quality=78, method=6)
-    print("wrote", dst.name, dst.stat().st_size, "bytes", out.size)
+    out.save(dst, "WEBP", quality=80, method=6)
+    print("wrote", dst.name, dst.stat().st_size, "bytes", out.size, "cell", cell)
 
-render(ROOT / "public/portrait/recolour-1600.webp", OUT / "balls-1600.webp")
-render(ROOT / "public/portrait/recolour-800.webp", OUT / "balls-800.webp")
+
+for src, pattern, cell in RUNGS:
+    for theme, (paper, rim) in THEMES.items():
+        render(ROOT / "public/portrait" / src, OUT / pattern.format(theme=theme), cell, paper, rim)
