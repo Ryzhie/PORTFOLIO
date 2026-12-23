@@ -79,7 +79,7 @@ const POSITION_STEPS = new Set([...SPACING_STEPS, "1/2", "1/3", "2/3", "auto"]);
 const SPACING_PREFIXES =
   /^(?:-)?(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)$/;
 const POSITION_PREFIXES = /^(?:-)?(?:inset|inset-x|inset-y|top|right|bottom|left|start|end)$/;
-const COLOUR_PREFIXES = /^(?:bg|text|border|divide|ring|decoration|outline|fill|stroke)-([a-z-]+)$/;
+const COLOUR_PREFIXES = /^(?:bg|text|border|divide|ring|decoration|outline|fill|stroke)-([a-z0-9-]+)$/;
 
 /* The one radius is `--radius-card` (10px squircle). FolderFloat aliases it
    as `--ff-r`; `inherit` follows a parent; the cursor dot is a true circle and
@@ -195,6 +195,9 @@ function checkClassToken(file, line, raw) {
   const colourMatch = token.match(COLOUR_PREFIXES);
   if (colourMatch) {
     const name = colourMatch[1];
+    /* A purely numeric name is a width — `ring-2`, `stroke-2`, `ring-offset-2`
+       — not a colour. Every Tailwind colour ends in a name or a numeric shade. */
+    if (/^(?:offset-)?\d+$/.test(name)) return;
     if (token.startsWith("border-") && BORDER_NON_COLOUR.test(name)) return;
     if (token.startsWith("divide-") && /^(?:x|y|dashed|dotted|solid|none)$/.test(name)) return;
     if (token.startsWith("bg-") && BG_NON_COLOUR.has(name)) return;
