@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { create, type FocusMusic, type StationName } from "@/lib/focus-music";
 import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
 import { setPrefs, useMedia, usePrefs } from "./prefs";
@@ -411,9 +411,21 @@ export function FocusRadio() {
           }}
           aria-expanded={dock === "open"}
           aria-controls="radio-dock-panel"
-          aria-label={dock === "open" ? "Hide music panel" : "Show music panel"}
+          aria-label={dock === "open" ? "Close music player" : "Open music player"}
         >
-          <ChevronDown size={16} aria-hidden="true" className="radio-dock__chevron" />
+          {/* Three unequal bars: the music glyph, animating only while the radio
+              is actually playing. An upward caret here read as "back to top" on
+              a control that opens a player, so the icon now says what it plays
+              and whether it is playing. */}
+          <span
+            className="radio-dock__bars"
+            data-playing={lampOn ? "true" : undefined}
+            aria-hidden="true"
+          >
+            <span className="radio-dock__bar" />
+            <span className="radio-dock__bar" />
+            <span className="radio-dock__bar" />
+          </span>
           <span
             className="radio-dock__dot"
             aria-hidden="true"

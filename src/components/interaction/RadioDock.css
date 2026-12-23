@@ -143,12 +143,53 @@
    and it can never be mistaken for a page-level "back to top". Opening turns
    it to point into the panel that has just risen above it, which is what the
    panel's own entrance does. */
-.radio-dock__chevron {
-  transition: rotate var(--dur-hover) var(--ease-out);
+/* The pill's glyph is the music mark — three unequal bars — not an arrow. An
+   upward caret on a lone key read as "back to top" and opened a player instead,
+   so the icon is the thing it controls. The bars travel only while the radio is
+   playing (`data-playing`), which is the one state the folded pill has to say on
+   a phone where the transport lives inside the panel. */
+.radio-dock__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
 }
 
-.radio-dock__open[aria-expanded="true"] .radio-dock__chevron {
-  rotate: 180deg;
+.radio-dock__bar {
+  width: 2px;
+  height: 100%;
+  border-radius: var(--radius-card);
+  background: currentColor;
+  transform-origin: bottom center;
+  scale: 1 0.55;
+  transition: scale var(--dur-hover) var(--ease-out);
+}
+
+.radio-dock__bar:nth-child(1) { scale: 1 0.6; }
+.radio-dock__bar:nth-child(2) { scale: 1 1; }
+.radio-dock__bar:nth-child(3) { scale: 1 0.8; }
+
+.radio-dock__bars[data-playing="true"] .radio-dock__bar {
+  animation: radio-bar 1.05s var(--ease-out) infinite alternate;
+}
+
+.radio-dock__bars[data-playing="true"] .radio-dock__bar:nth-child(2) {
+  animation-duration: 0.72s;
+}
+
+.radio-dock__bars[data-playing="true"] .radio-dock__bar:nth-child(3) {
+  animation-duration: 0.88s;
+}
+
+@keyframes radio-bar {
+  from { scale: 1 0.45; }
+  to { scale: 1 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-dock__bars[data-playing="true"] .radio-dock__bar {
+    animation: none;
+  }
 }
 
 /* The playing dot: the one state the folded icon has to say on a phone,
@@ -219,11 +260,8 @@
   .radio-dock__panel {
     animation: dock-panel-fade 120ms var(--ease-out);
   }
-  .radio-dock__chevron {
+  .radio-dock__bar {
     transition: none;
-  }
-  .radio-dock__open[aria-expanded="true"] .radio-dock__chevron {
-    rotate: 0deg;
   }
 }
 

@@ -127,6 +127,8 @@ const menuProbe = () => {
   if (cs.display === "none" || cs.visibility === "hidden") failures.push("menu key is not painted");
   if (r.width < 44 || r.height < 44)
     failures.push(`menu key is ${r.width.toFixed(0)}x${r.height.toFixed(0)}, under the 44x44 thumb floor`);
+  if (Math.abs(r.width - 52) > 1 || Math.abs(r.height - 52) > 1)
+    failures.push(`menu key is ${r.width.toFixed(0)}x${r.height.toFixed(0)}, not the 52px key the spec names`);
   if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight)
     failures.push("menu key is off the viewport");
   if (r.top < 16 || innerWidth - r.right < 16)
