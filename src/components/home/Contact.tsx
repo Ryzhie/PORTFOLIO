@@ -1,4 +1,5 @@
 import { SendButton } from "./SendButton";
+import "./turning-contact.css";
 
 /**
  * The contact section. The socials are not listed here: the footer — one page
@@ -9,10 +10,10 @@ import { SendButton } from "./SendButton";
  */
 export function Contact() {
   return (
-    <section aria-labelledby="contact-heading" className="home-section">
+    <section aria-labelledby="contact-heading" className="home-section tco-section">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
-        <div className="home-contact glass sw-rise">
-          <div className="home-contact-copy">
+        <div className="tco-panel glass sw-rise">
+          <div className="tco-copy">
             <h2
               id="contact-heading"
               className="display sw-arrive max-w-brief text-display text-ink"
@@ -33,9 +34,11 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="home-contact-orb" aria-hidden="true">
-            <span className="home-orb home-orb-contact" />
-            <span className="home-orb home-orb-contact-small" />
+          <div className="tco-orb" aria-hidden="true">
+            <span className="tco-orbit" />
+            <span className="tco-ball tco-ball-main" />
+            <span className="tco-ball tco-ball-small" />
+            <span className="tco-ball tco-ball-tiny" />
           </div>
         </div>
       </div>

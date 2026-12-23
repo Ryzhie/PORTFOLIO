@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { homeModule } from "@/content/home";
-import "./home.css";
+import "./turning-contact.css";
 
 /**
  * The three questions he has open, each one expandable into the four moves it
@@ -17,13 +17,19 @@ import "./home.css";
  * panel simply appears.
  */
 export function TurningOver() {
-  const [open, setOpen] = useState<string | null>(
-    homeModule.turning.questions[0].id
-  );
   const { turning } = homeModule;
+  const questions = turning.questions;
+  const [open, setOpen] = useState<string | null>(questions[0].id);
+
+  const moveFocus = (from: number, to: number) => {
+    const count = questions.length;
+    const next = ((to % count) + count) % count;
+    if (next === from && to !== from) return;
+    document.getElementById(`turning-${questions[next].id}-button`)?.focus();
+  };
 
   return (
-    <section aria-labelledby="turning-heading" className="home-section">
+    <section aria-labelledby="turning-heading" className="home-section to-section">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
         <div className="thread-frame">
           <span className="thread-rail" data-end="open" aria-hidden="true" />
@@ -43,8 +49,8 @@ export function TurningOver() {
             </div>
           </div>
 
-          <ul className="mt-16 flex flex-col gap-4 md:mt-32">
-            {turning.questions.map((item) => {
+          <ul className="to-list mt-16 flex flex-col gap-4 md:mt-32">
+            {questions.map((item, index) => {
               const isOpen = open === item.id;
               const panelId = `turning-${item.id}-panel`;
               const buttonId = `turning-${item.id}-button`;
@@ -57,49 +63,63 @@ export function TurningOver() {
                     data-open={isOpen}
                   />
                   <div className="thread-body">
-                    <div className="home-question glass" data-open={isOpen}>
-                      <button
-                        type="button"
-                        id={buttonId}
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        onClick={() => setOpen(isOpen ? null : item.id)}
-                        className="home-question-trigger group"
-                      >
-                        <span
-                          className="home-question-title display max-w-brief text-heading text-ink"
+                    <div className="to-card glass" data-open={isOpen}>
+                      <h3 className="to-question">
+                        <button
+                          type="button"
+                          id={buttonId}
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => setOpen(isOpen ? null : item.id)}
+                          onKeyDown={(event) => {
+                            if (event.key === "ArrowDown") {
+                              event.preventDefault();
+                              moveFocus(index, index + 1);
+                            } else if (event.key === "ArrowUp") {
+                              event.preventDefault();
+                              moveFocus(index, index - 1);
+                            } else if (event.key === "Home") {
+                              event.preventDefault();
+                              moveFocus(index, 0);
+                            } else if (event.key === "End") {
+                              event.preventDefault();
+                              moveFocus(index, questions.length - 1);
+                            }
+                          }}
+                          className="to-trigger"
                         >
-                          {item.question}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="home-question-dot"
-                          data-open={isOpen}
-                        />
-                      </button>
+                          <span className="to-title display max-w-brief text-heading text-ink">
+                            {item.question}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="to-mark"
+                            data-open={isOpen}
+                          />
+                        </button>
+                      </h3>
 
                       <div
                         id={panelId}
+                        role="region"
                         aria-labelledby={buttonId}
-                        className="qa-panel"
+                        className="to-panel"
                         data-open={isOpen}
                         inert={!isOpen}
                       >
-                        <div className="qa-panel-inner">
-                          <div className="home-moves pt-8 md:pt-16">
-                            <dl className="home-moves-grid">
-                              {item.moves.map((move) => (
-                                <div key={move.label} className="home-move">
-                                  <dt className="text-caption text-ink-muted">
-                                    {move.label}
-                                  </dt>
-                                  <dd className="mt-2 max-w-measure text-small text-ink-secondary">
-                                    {move.text}
-                                  </dd>
-                                </div>
-                              ))}
-                            </dl>
-                          </div>
+                        <div className="to-panel-inner">
+                          <dl className="to-moves">
+                            {item.moves.map((move) => (
+                              <div key={move.label} className="to-move">
+                                <dt className="to-move-label text-caption text-ink-muted">
+                                  {move.label}
+                                </dt>
+                                <dd className="to-move-text mt-2 max-w-measure text-small text-ink-secondary">
+                                  {move.text}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
                         </div>
                       </div>
                     </div>
