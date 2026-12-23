@@ -12,6 +12,7 @@
     "dates": "node scripts/content-dates.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
     "check:cursor": "node scripts/check-cursor.mjs",
+    "check:keyboard": "node scripts/keyboard-walk.mjs",
     "check:meta": "node scripts/check-meta.mjs",
     "check:seam": "node scripts/check-seam.mjs"
   },

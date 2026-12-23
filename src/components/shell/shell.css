@@ -243,6 +243,13 @@
   }
 }
 
+/* The skip link opens above the sticky bar and the rail: both are z-50 and
+   later in the DOM, so at an equal z-index they would paint over it and its
+   own focus state would land somewhere a visitor cannot see. */
+.skip-link:focus {
+  z-index: 60;
+}
+
 .rail {
   position: fixed;
   inset-block: 0;

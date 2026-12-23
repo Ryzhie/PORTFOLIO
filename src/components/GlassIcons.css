@@ -42,7 +42,7 @@
 }
 
 .gi-icon:focus-visible .gi-face {
-  outline: 1px solid var(--color-signal);
+  outline: 2px solid var(--color-signal);
   outline-offset: 4px;
 }
 

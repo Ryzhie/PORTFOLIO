@@ -71,7 +71,17 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (digits.length === LENGTH && status !== 'checking') void complete(digits);
+    if (status === 'unlocked' || status === 'checking') return;
+    /* A short code is a user error, not an unavailable control: the key stays
+       live and the field says what is missing, rather than a disabled button
+       that answers nothing (WCAG 3.3.1, and the native-disabled tooltip trap).
+       The server does the real validating either way. */
+    if (digits.length !== LENGTH) {
+      setMessage(`${LENGTH - digits.length} more ${LENGTH - digits.length === 1 ? 'digit' : 'digits'}.`);
+      inputRef.current?.focus();
+      return;
+    }
+    void complete(digits);
   };
 
   return (
@@ -127,7 +137,6 @@ export function CodeSlots({ alreadyOpen = false }: { alreadyOpen?: boolean }) {
         <button
           type="submit"
           className="gate-submit hw-key text-small text-ink"
-          disabled={digits.length !== LENGTH}
         >
           Check code
         </button>

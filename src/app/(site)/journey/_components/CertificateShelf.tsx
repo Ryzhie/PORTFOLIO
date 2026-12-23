@@ -25,6 +25,12 @@ export function CertificateShelf() {
       return;
     }
     if (!dialog.open) dialog.showModal();
+    /* The dialog takes focus itself, so a screen reader announces the dialog
+       by its name and Tab walks its few controls from the top (the engine's
+       own dialog focusing steps land on the last control here, measured).
+       On close, focus returns to the plate that opened the dialog. */
+    dialog.tabIndex = -1;
+    dialog.focus({ preventScroll: true });
   }, [openIndex]);
 
   const close = () => {

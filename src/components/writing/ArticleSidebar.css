@@ -7,6 +7,16 @@
   transform: translateY(-50%);
 }
 
+/* The spine owns the left edge from 1200px up (and holds it at every width
+   the section nav itself shows), so the nav reads in the gutter the rail
+   leaves open — not under the rail, where its links paint but answer
+   nothing. */
+@media (min-width: 1280px) {
+  .article-nav {
+    left: calc(var(--rail-w) + var(--rail-gutter, 2rem));
+  }
+}
+
 .article-nav-list {
   display: flex;
   flex-direction: column;

@@ -226,7 +226,7 @@ export function Terminal({ onOpen, onExit }: TerminalProps) {
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            className="relative w-full bg-transparent caret-ink outline-none"
+            className="relative w-full bg-transparent caret-ink"
             style={{ color: COMMANDS.some((c) => c.split(" ")[0] === value.trim().split(" ")[0]) ? INK.bone : INK.text }}
           />
           {!value && entries.length < 2 && (
