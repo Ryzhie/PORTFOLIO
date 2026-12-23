@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 
+import './DitherVeil.css';
+
 /* DitherVeil is the ogl field behind the plate. It is nothing a visitor reads
    at first paint — the still portrait is the server's <img> and the LCP
    element — so its chunk is fetched after the first paint instead of with
@@ -26,13 +28,15 @@ const DitherVeil = dynamic(() => import('./DitherVeil'), {
  * forcing the hero dark.
  */
 
-type PortraitSource = { type: string; srcSet: string; sizes?: string };
+type PortraitSource = { type?: string; media?: string; srcSet: string; sizes?: string };
 
 type DitherPortraitProps = {
   src: string;
   poster: string;
   posterSrcSet?: string;
   posterSources?: PortraitSource[];
+  posterPaper?: string;
+  posterPaperSources?: PortraitSource[];
   posterPriority?: boolean;
   alt: string;
   revealSrc?: string;
@@ -87,6 +91,8 @@ export default function DitherPortrait({
   poster,
   posterSrcSet,
   posterSources,
+  posterPaper,
+  posterPaperSources,
   posterPriority = false,
   alt,
   revealSrc,
@@ -110,8 +116,30 @@ export default function DitherPortrait({
   const hostRef = useRef<HTMLDivElement>(null);
   const [inks, setInks] = useState<Inks | null>(null);
   const [backdrop, setBackdrop] = useState(1);
+  const [paper, setPaper] = useState(false);
   const [field, setField] = useState(false);
   const [coarse, setCoarse] = useState(false);
+  const [pitch, setPitch] = useState(pixelSize);
+
+  /* One ball per 1% of the plate's width, held between 6 and 10 CSS pixels:
+     the poster renders its cells at the same share of its own width, so the
+     live screen and the still stay in step on a phone and on a desktop. */
+  useEffect(() => {
+    if (!ball) {
+      setPitch(pixelSize);
+      return undefined;
+    }
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const read = () => {
+      const width = host.clientWidth || 1;
+      setPitch(Math.min(10, Math.max(6, width / 100)));
+    };
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [ball, pixelSize]);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -151,7 +179,9 @@ export default function DitherPortrait({
         paper: value('--page-hue') || value('--color-signal'),
         rim: value('--portrait-hi') || value('--accent-data'),
       });
-      setBackdrop(document.documentElement.getAttribute('data-theme') === 'paper' ? 1 : 0.88);
+      const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+      setPaper(isPaper);
+      setBackdrop(isPaper ? 1 : 0.82);
     };
     read();
     const observer = new MutationObserver(read);
@@ -162,6 +192,9 @@ export default function DitherPortrait({
     return () => observer.disconnect();
   }, []);
 
+  const usePaper = paper && Boolean(posterPaper);
+  const stillSources = usePaper ? posterPaperSources ?? [] : posterSources ?? [];
+
   return (
     <div
       ref={hostRef}
@@ -169,18 +202,19 @@ export default function DitherPortrait({
       data-static={field ? undefined : ''}
     >
       <picture>
-        {(posterSources ?? []).map((source) => (
+        {stillSources.map((source) => (
           <source
-            key={source.type}
+            key={source.media ?? source.type}
             type={source.type}
+            media={source.media}
             srcSet={source.srcSet}
             sizes={source.sizes ?? '100vw'}
           />
         ))}
         <img
           className="dither-poster"
-          src={poster}
-          srcSet={posterSrcSet}
+          src={usePaper ? posterPaper : poster}
+          srcSet={usePaper ? undefined : posterSrcSet}
           sizes="100vw"
           alt={alt}
           decoding="async"
@@ -197,7 +231,7 @@ export default function DitherPortrait({
           revealSrc={revealSrc}
           fit={fit}
           pattern={pattern}
-          pixelSize={pixelSize}
+          pixelSize={pitch}
           levels={levels}
           palette={palette}
           inkColor={inks.ink}

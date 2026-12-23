@@ -35,8 +35,6 @@
 import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget } from 'ogl';
 
-import './DitherVeil.css';
-
 const ORDERED = { bayer: 0, noise: 1, lines: 2 };
 
 const KERNELS = {
@@ -63,7 +61,10 @@ const HOLD = 1.6;
 const INTRO_MS = 1100;
 
 const hexToRgb = (hex, fallback = [0, 0, 0]) => {
-  let h = String(hex || '').replace('#', '');
+  const text = String(hex || '').trim();
+  const rgb = text.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+  if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255];
+  let h = text.replace('#', '');
   if (h.length === 3) h = h.replace(/./g, (c) => c + c);
   const n = parseInt(h.slice(0, 6), 16);
   return Number.isNaN(n)
@@ -517,11 +518,12 @@ void main() {
   vec2 n = local / max(radius, 0.001);
   float z = sqrt(max(0.0, 1.0 - dot(n, n)));
   vec3 normal = vec3(n, z);
-  float diffuse = max(0.0, dot(normal, normalize(vec3(-0.55, -0.65, 0.75))));
-  float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.35, -0.45, 0.82)))), 18.0);
-  vec3 ballColor = mix(uPaper * 0.55, uPaper, 0.4 + 0.6 * diffuse);
-  ballColor += uRimColor * spec * 1.15;
-  ballColor *= 0.8 + 0.2 * z;
+  float diffuse = max(0.0, dot(normal, normalize(vec3(-0.5, -0.62, 0.7))));
+  float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.38, -0.48, 0.8)))), 12.0);
+  float rim = pow(1.0 - z, 2.0);
+  vec3 ballColor = mix(uPaper * 0.58, mix(uPaper, uRimColor, 0.22), 0.34 + 0.66 * diffuse);
+  ballColor += uRimColor * spec * 1.5;
+  ballColor += uRimColor * rim * 0.18;
 
   vec4 baseLayer = vec4(uInk * uBackdrop, uBackdrop);
   vec4 ballLayer = vec4(ballColor * coverage, coverage);

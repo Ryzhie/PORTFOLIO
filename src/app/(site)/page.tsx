@@ -20,8 +20,12 @@ export const metadata = metadataFor("/");
    drawing. */
 const PORTRAIT = {
   src: "/portrait/recolour-1600.webp",
-  poster: "/portrait/balls-800.webp",
-  srcSet: "/portrait/balls-800.webp 800w, /portrait/balls-1600.webp 1600w",
+  poster: "/portrait/balls-1600.webp",
+  posterSources: [{ media: "(max-width: 759px)", srcSet: "/portrait/balls-800.webp" }],
+  posterPaper: "/portrait/balls-paper-1600.webp",
+  posterPaperSources: [
+    { media: "(max-width: 759px)", srcSet: "/portrait/balls-paper-800.webp" },
+  ],
   tone: "luminance" as const,
 };
 
@@ -29,15 +33,15 @@ const PORTRAIT = {
    `softness` is the fraction of it spent dissolving back into the screen, so the
    ramp is radius x softness x 1.6 wide — 10px either side of this aperture.
    64 here, 48 on a coarse pointer — 7% of the plate against 13%, so the same
-   gesture reads the same at both sizes. `pixelSize: 5` is the ball pitch: at
-   the plate's 928px desktop width that is ~185 balls across, enough to resolve
-   the face while each ball still reads as a sphere. */
+   gesture reads the same at both sizes. The ball pitch is set in DitherPortrait
+   as one ball per 1% of the plate's width (6-10 CSS px), so a ball is ~9px on
+   desktop and ~6px on a phone and the shading has room to read as a sphere. */
 const PORTRAIT_FIELD = {
   revealRadius: 64,
   revealRadiusCoarse: 48,
   softness: 0.1,
   linger: 0.2,
-  pixelSize: 5,
+  pixelSize: 9,
   pattern: "floyd" as const,
   contrast: 1.05,
   rim: 0.05,
@@ -70,7 +74,9 @@ export default function HomePage() {
           <DitherPortrait
             src={PORTRAIT.src}
             poster={PORTRAIT.poster}
-            posterSrcSet={PORTRAIT.srcSet}
+            posterSources={PORTRAIT.posterSources}
+            posterPaper={PORTRAIT.posterPaper}
+            posterPaperSources={PORTRAIT.posterPaperSources}
             tone={PORTRAIT.tone}
             posterPriority
             alt="Illustrated portrait of Rishi Patel, drawn as a field of blue spheres with a rim light traced along the silhouette."
