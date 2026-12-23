@@ -49,3 +49,17 @@
     transition: none;
   }
 }
+
+/* ── the switch's touch target ─────────────────────────────────────────────
+   The visible track is the switch; the target has to be a thumb. On a coarse
+   pointer the button takes a 44px box around the track (padding, not scale, so
+   nothing about the drawing changes) and the track stays centred inside it.
+   This is the site's own 44px minimum, applied to the control Rishi could not
+   flip on his phone. */
+@media (pointer: coarse) {
+  .sq-root {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}

@@ -83,6 +83,11 @@ function classify(inset: number): SeamClass {
  */
 export function TopSeam() {
   const pathname = usePathname();
+  /* /socials is the card: the page's substance is a list of destinations, and a
+     navigation control floating over it competes with the one thing it is for.
+     The route keeps the shell's banner landmark (it lives in SiteHeader) and the
+     footer's Pages rows carry every route, so nothing becomes unreachable. */
+  const cardRoute = pathname === "/socials";
   const { theme, setTheme } = useExperienceSettings();
   const prefs = usePrefs();
 
@@ -497,6 +502,8 @@ export function TopSeam() {
   const sheetStyle = {
     "--seam-open-h": `${panelH}px`,
   } as CSSProperties;
+
+  if (cardRoute) return null;
 
   return (
     <div

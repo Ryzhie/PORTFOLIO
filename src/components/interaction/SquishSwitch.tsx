@@ -26,6 +26,7 @@ export interface SquishSwitchProps {
 interface Grip {
   id: number;
   grab: number;
+  flipped?: boolean;
   moved: boolean;
   startX: number;
   onAtPress: boolean;
@@ -179,6 +180,11 @@ export function SquishSwitch({
   const move = (e: PointerEvent<HTMLButtonElement>) => {
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
+    // `moved` starts the drag as soon as the finger slides past the slop, but a
+    // TAP is not that: a thumb rolls a few pixels on every press, and using the
+    // drag slop to cancel the toggle meant a phone could not flip a switch at
+    // all without a telekinetic finger. The tap test is its own, wider, travel
+    // budget, checked at release.
     if (!g.moved && Math.abs(e.clientX - g.startX) > g.slop) g.moved = true;
     if (!g.moved) return;
     const next = clamp(localX(e.clientX) - g.grab, min, max);
@@ -190,6 +196,7 @@ export function SquishSwitch({
     const nextOn = next > mid;
     if (nextOn !== onRef.current) {
       onRef.current = nextOn;
+      g.flipped = true;
       onChange(nextOn);
       /* The detent: a switch clicks as the thumb crosses centre, not when the
          hand first touches it. The press cue already fired on pointerdown. */
@@ -209,7 +216,10 @@ export function SquishSwitch({
     if (cancelled) {
       onRef.current = g.onAtPress;
       onChange(g.onAtPress);
-    } else if (!g.moved) {
+    } else if (!g.flipped) {
+      // A press that ends within the tap budget is a tap, whether or not the
+      // finger slid far enough to start a drag; a drag that already crossed the
+      // detent is its own decision and must not double-toggle.
       onRef.current = !onRef.current;
       onChange(onRef.current);
     }
@@ -238,6 +248,7 @@ export function SquishSwitch({
       disabled={disabled}
       data-held={dragging ? "" : undefined}
       className="sq-root relative inline-flex touch-pan-y items-center p-0 select-none disabled:cursor-not-allowed disabled:opacity-40"
+      data-tap="switch"
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={(e) => up(e, false)}
