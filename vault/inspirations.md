@@ -21,6 +21,11 @@ This note sits at the vault root on purpose: the site's build reads `writing/`,
 `library/`, `explorations/` and `gallery/`, and ignores files at the root, so
 this index rides along in Obsidian without ever becoming a page.
 
+His thread through the entries, in his words (11:45): *every reel is about a
+hidden system underneath the visible thing — ratios under type, context under
+colour, tempo under editing, layers under images, real material under sound.*
+That is the actual design direction of the site now.
+
 ---
 
 ## Entry 1 — M.C. Escher, the transformation system
@@ -131,6 +136,175 @@ nothing else — so the line and the tiles can never diverge.*
 
 ---
 
+## Entry 3 — Type ratios: the poster register
+
+**Source.** Aevy Video School on ratio-built type scales (golden 1.618,
+silver, perfect fourth), via his 11:45 wave (spec #1).
+
+**Principle extracted.** A type scale is a ratio system, not a list of
+numbers. Two registers, not one: a POSTER register derived by 1.618, and the
+interface's tight closed steps — and a surface declares which register it is
+in.
+
+**Where it drives.** The poster register: body 16, subhead 26, display 42,
+mega 68 — each step ×1.618, rounded into the token file, which gives the two
+display clamps a derivation instead of two bare numbers. Layout proportions
+borrow the same ratio: Gallery writing : shelf ≈ 1.618, the Socials card a
+golden rectangle, the seam panel near golden when open (the extraction names
+these proportions; they get measured when a batch claims them). State: rule
+drafted — documentation and the design repo; no build until a batch claims
+it.
+
+**The audit's finding, checked against the token file.** The scale already
+contains golden jumps: 16→26 is 1.625 (body→heading), 12→20 is 1.667
+(caption→title). It just was never named. Naming it is the whole entry.
+
+**Conflict.** Golden vs UI scale — resolved by the two registers: golden
+jumps inside Gallery rows or the seam panel would blow the layout apart, and
+the site is only a poster on home.
+
+**What was rejected.** 1.618 on every UI step — poster logic applied to
+interface logic.
+
+**Motif originality.** A ratio, not a motif — nothing is imported; the
+register documents a derivation the numbers already had.
+
+---
+
+## Entry 4 — Colour relativity: no swatch approvals
+
+**Source.** Aevy Video School on colour in context — the purple face under
+changing light, the grey square that changes across grounds (spec #2).
+
+**Principle extracted.** Colour is perceived in context; the derivation is
+mathematical, the perception is not. A colour is approved where it will
+actually sit, or it is not approved.
+
+**Where it drives.** Everything that sits over the moving complement field:
+ink, paper, tags, book spines. The rules: no colour approved on a swatch —
+in situ over the field, both themes, worst pulse phase, plus a daylight phone
+check; complement saturation and lightness adjusted PER PAGE by perceived
+result, not just hue+180; grey secondary text is the danger zone (it shifts
+hue against coloured grounds) and takes the strictest in-situ check; the
+scrim is the white balance control. The halftone plates inverting with the
+theme already honour this — now it is written down. State: the in-situ and
+daylight gates ride the fold-tune dials already in flight; the rest is rule
+drafting.
+
+**Conflict.** Relativity vs token contrast — resolved as two gates, not one:
+`check:contrast` stays the mathematical floor in both themes; in-situ
+perception is the second gate above it. A colour can pass the ratio and still
+fail the eye, and the daylight check catches what the monitor forgives.
+
+**What was rejected.** Swatch approval; per-page complement values chosen by
+hue arithmetic alone.
+
+**Motif originality.** A method, not a motif — nothing copied.
+
+---
+
+## Entry 5 — Photo→layered SVG: an offline pipeline, not a style
+
+**Source.** Aevy Video School on layered SVG workflow (Unlimited SVG Works —
+a "free local tool", claimed open source from Baidu ERNIE) (spec #3).
+
+**Principle extracted.** A photograph can become editable layered vectors —
+offline — and where layers matter more than pixels, a vector plate recolours
+by page hue and animates dark→paper (the reel's day-to-night move, which is
+this site's theme flip).
+
+**Where it drives.** An OFFLINE asset pipeline only. Candidates: the liminal
+photos when they arrive, Explorations scans, the About portrait as contour
+layers that recolour by page hue. Layered vector plates become a THIRD image
+treatment beside dither and halftone, used where editability matters. Any SVG
+that ships is path-simplified, layer-capped, token-mapped, and weighed like
+the hero image. State: documentation and future pipeline; no build until a
+batch claims it. The tool's licence and code are verified BEFORE anything is
+installed — a reel claim is not provenance.
+
+**Conflict.** SVG weight vs LCP budget — resolved by the pipeline's shape:
+shipping detailed traced SVG would wreck the LCP budget just defended (the
+shader's LCP cost is already recorded), so nothing raw reaches the page and
+the weight gate applies to every candidate.
+
+**What was rejected.** Raw traced SVG in the page; a traced photo pretending
+to be illustration — that breaks the archive's evidence honesty.
+
+**Motif originality.** The tool may generate layers; the plates' contours,
+colour mapping and treatment are ours. Provenance bar: verified licence and
+code, recorded here, before install.
+
+---
+
+## Entry 6 — Colour wheel, one dominant: 70 / 20 / 10
+
+**Source.** Aevy Video School on colour schemes — the apple painted three
+ways (complementary in the shadows on Soft Light; analogous for smooth
+transitions; triadic accents) and the rule that keeps it together: keep one
+dominant (spec #4).
+
+**Principle extracted.** One dominant hue with a supporting analogue and a
+reserved third, held in proportion — a palette is a hierarchy, not a
+selection.
+
+**Where it drives.** Per page: dominant page hue ~70%, analogous neighbours
+in the fold leak gradient ~20%, complement ~10% reserved for the pulse line,
+the seam glow and the active tab. Shadows and plate edges tint with the
+complement at low strength — the web equivalent of the Soft Light shadow
+layer — instead of neutral grey. Page transitions travel through analogous
+hues toward the next page rather than jumping. Triadic is allowed ONLY for
+data states: project status, book status — three distinguishable states
+needing three hues. State: this refines the per-page dials table's colour
+logic (the complement stays ~10%, which is its existing leak-only law); the
+dials batch owns the build.
+
+**Conflict.** Triadic vs one accent — resolved by scope: the accent cannot be
+quiet and there is one accent, so triadic never decorates. Data states are
+the only place three hues may coexist, they ride the data colour's job
+(measurements and status marks), and they answer to `check:contrast` like
+everything else.
+
+**What was rejected.** Triadic decoration — three competing hues dissolve the
+one-dominant rule and the archive calm.
+
+**Motif originality.** A proportion rule, not a motif.
+
+---
+
+## Entry 7 — Real sound material: split by material, not by replacement
+
+**Source.** Aevy Video School on sound design — "AI fakes sound with code
+because it cannot hear"; Openverse, Real SFX and Earshot as sources (spec
+#5).
+
+**Principle extracted.** The material of a sound carries the meaning: a
+tactile action deserves a recorded material; a clock deserves a clock.
+
+**Where it drives.** Split by MATERIAL. Real recorded samples for the tactile
+actions — book pull, paper, shelf wood, stamp, cube turn, seam click. The
+pulse tick and interface ticks stay SYNTHESIZED. When music plays in the
+dock, the pulse clock takes its tempo from the music where measurable instead
+of fighting it — that rule routes to the mài clock (PROT-131 owns the clock).
+Audio analysis verifies hits land on the animation frame they belong to: the
+same measured standard as the visual gates. Guardrails: samples lazy loaded,
+tiny, licensed, provenance recorded in this index, sound off by default,
+ducked under music. State: the sample pipeline stays documentation until a
+batch claims it; the tempo rule rides the mài clock; the three libraries need
+a security evaluation BEFORE any install — the reel's own comments raise
+malware concerns, and that caution is correct.
+
+**Conflict.** Samples vs synthesized engine — resolved by the split: the
+synthesized engine stays for clock and ticks, recorded material enters only
+for tactile actions, under the guardrails above.
+
+**What was rejected.** Replacing the engine wholesale; unverified sources;
+heavyweight sample packs.
+
+**Motif originality.** Provenance recorded per sample — licence and source
+named in this entry before use.
+
+---
+
 ## Canon
 
 The sources under Escher, each with a specific surface or no entry at all.
@@ -226,7 +400,26 @@ bans both; registration is an offset between layers, not a soft edge.
 
 Name the surface first. If no surface claims the principle, it waits in the
 pile — the pile is not this file. New entries follow the five-line shape above
-and state the originality check in one sentence.
+and state the originality check in one sentence. When a source collides with
+something the site already holds (a rule, a gate, an engine), the conflict is
+recorded in the entry with its resolution — a conflict left out is a decision
+nobody made.
+
+---
+
+## The open conflicts
+
+One place to find them, each argued out inside its entry:
+
+- golden vs UI scale — two registers; the poster is not the interface
+- relativity vs token contrast — the ratio is the floor, in-situ is the second gate
+- SVG weight vs LCP budget — offline pipeline, capped, weighed, nothing raw ships
+- triadic vs one accent — triadic exists only inside data states
+- samples vs synthesized engine — split by material: record the touches, synthesize the clock
+
+---
 
 *Index opened 23 Dec 2026, with the Escher extraction layer (PROT-130). Entry 1
-and the canon are maintained there; entry 2 is PROT-131's line.*
+and the canon are maintained there; entry 2 is PROT-131's line; entries 3–7
+came in with the 11:45 five-extraction wave (Aevy Video School) — rule drafts
+now, build work only where a batch already owns the surface.*
