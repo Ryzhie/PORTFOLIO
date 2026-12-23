@@ -2,9 +2,9 @@
    scroll weight
 
    Two gestures, both driven by the scroll position itself rather than by a
-   frame loop: a heading that arrives (a curtain lifts off it while the line
-   rises the last half of an em) and a plate that lags the page by a couple of
-   percent so the hero sits a layer behind the text.
+   frame loop: a heading that arrives (a short fade and rise of the last half
+   of an em) and a plate that lags the page by a couple of percent so the hero
+   sits a layer behind the text.
 
    Why `animation-timeline` and not an observer: a scroll-driven animation is
    scrubbed by the compositor from the scroll offset. There is no handler, no
@@ -23,19 +23,19 @@
    fifth of a screen of travel.
    ──────────────────────────────────────────────────────────────────────── */
 
-/* The last 0.015em of tracking is the difference between a line that is placed
-   on the page and one that has just been set: it settles onto the `-0.035em`
-   the display face is set in, never through it. */
+/* Compositor-only on purpose: opacity and translate are the whole arrival.
+   The earlier clip-path wipe and letter-spacing both ran on the main thread
+   every scroll frame (clip-path repaints the line, letter-spacing relays it
+   out), which measured as 50ms scroll frames on the built homepage. A
+   fade-and-rise holds the same rhythm and stays on the compositor. */
 @keyframes sw-lift {
   from {
-    clip-path: inset(0 0 100% 0);
+    opacity: 0;
     translate: 0 0.45em;
-    letter-spacing: -0.02em;
   }
   to {
-    clip-path: inset(0 0 0 0);
+    opacity: 1;
     translate: 0 0;
-    letter-spacing: -0.035em;
   }
 }
 
@@ -96,10 +96,12 @@
 }
 
 @supports (animation-timeline: scroll()) {
-  .sw-progress {
-    transform-origin: 0 50%;
-    animation: sw-draw linear both;
-    animation-timeline: scroll(root block);
+  @media (prefers-reduced-motion: no-preference) {
+    .sw-progress {
+      transform-origin: 0 50%;
+      animation: sw-draw linear both;
+      animation-timeline: scroll(root block);
+    }
   }
 }
 

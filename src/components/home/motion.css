@@ -1,0 +1,45 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Home motion contract.
+
+   Loaded with the home's fold layer (FoldGradientAmbient), after home.css,
+   so it can hold the guarantees home.css leaves open without touching it.
+
+   1. Reduced motion is exactly 0 rAF + 0 running CSS animations inside the
+      home scope. home.css removes the scroll-driven and disclosure motion,
+      but leaves a few hover transitions (door line, feature rim, question
+      title) and any future effect unguarded; this block closes the scope.
+   2. The scroll-driven marks (rail, orbs, progress ball) animate only
+      compositor properties — transform / translate / scale — and are hinted
+      so the compositor owns them while the page scrolls.
+   3. Every scroll-driven mark fails open: without a scroll timeline it is
+      simply its resting self (home.css hides the progress hairline and keeps
+      rail, orbs and headings visible; nothing here hides or re-times them).
+   ──────────────────────────────────────────────────────────────────────── */
+
+.home-scope .thread-rail::after {
+  will-change: transform;
+}
+
+.home-scope .home-orb {
+  will-change: translate, scale;
+}
+
+.home-scope .home-progress-ball {
+  will-change: translate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-scope *,
+  .home-scope *::before,
+  .home-scope *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .home-scope .home-progress {
+    display: none;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import FoldGradient from "@/FoldGradient";
+import "../home/motion.css";
 import "./FoldGradientAmbient.css";
 
 /**
@@ -15,12 +16,15 @@ import "./FoldGradientAmbient.css";
  *
  * Two access rules live in this wrapper and nowhere in his files:
  *
- * - The fold is a still frame, not a loop: speed 0. Paper's ShaderMount
- *   renders one frame and stops its rAF loop entirely when speed is 0 (its
- *   own contract: "If set to 0, rAF will stop entirely"), and redraws that
- *   frozen frame synchronously on resize. The art is the frame; the page's
- *   scroll-driven motion carries the movement, and idle is genuinely zero
- *   rAF frames.
+ * - The fold is a still frame, not a loop: speed 0. Measured on the built
+ *   homepage at 1440x900, speed 1 held the page at ~24fps at the hero and
+ *   ~38fps below it on an Intel Iris Xe (p95 frame 83ms, three long tasks per
+ *   3.6s idle window), and below 1fps on SwiftShader. Speed 0 is one drawn
+ *   frame at his defaults, zero rAF and a locked 60fps; the scroll-driven
+ *   rail, orbs, portrait and progress ball carry the motion instead. Paper's
+ *   ShaderMount renders that frame and stops its rAF loop entirely when speed
+ *   is 0 (its own contract: "If set to 0, rAF will stop entirely"), and
+ *   redraws it synchronously on resize.
  * - WebGL2 is probed with a trial context before the shader mounts. Paper
  *   throws inside its init promise when the context is unavailable; the probe
  *   and an unhandled-rejection catch keep that off the page and send old
