@@ -72,6 +72,10 @@ const probe = () => {
 
   const tapSel = "a[href], button, [role='button'], [role='switch'], input, select, textarea, summary";
   for (const el of document.querySelectorAll(tapSel)) {
+    /* A closed overlay is not a target: the seam keeps its sheet mounted and
+       inert while shut, so its links are measured only when it can be read. */
+    if (el.closest("[inert], [aria-hidden='true']")) continue;
+    if (typeof el.checkVisibility === "function" && !el.checkVisibility({ opacityProperty: true })) continue;
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") continue;
     const r = el.getBoundingClientRect();

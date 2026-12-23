@@ -151,7 +151,8 @@ export default async function GalleryPage({
             )}
           </div>
 
-          <p className="mt-4 flex flex-wrap items-baseline justify-end gap-4 border-t border-rule pt-2 text-caption text-ink-muted">
+          <p className="mt-4 flex flex-wrap items-baseline justify-between gap-4 border-t border-rule pt-2 text-caption text-ink-muted">
+            <span>{libraryPage.shelf.order}</span>
             <span className="font-mono tabular-nums">
               {shelfBooks.length} {shelfBooks.length === 1 ? "book" : "books"}
             </span>

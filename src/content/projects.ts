@@ -116,7 +116,7 @@ export const projects: ProjectEntry[] = [
     status: "ongoing",
     pendingDisclosure: true,
     summary:
-      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a software system being developed from requirements through design, implementation, testing and evaluation. The project is still in progress, so this page records what can be responsibly shared while the system and its documentation settle.",
+      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation. The project is still in progress, so this page records what can be responsibly shared while the system and its documentation continue to settle.",
     motivation:
       "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.",
     nextSteps: ["The record follows the build."],

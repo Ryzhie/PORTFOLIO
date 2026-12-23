@@ -68,6 +68,7 @@ export const libraryPage = {
     heading: "Nothing on the shelf.",
     body: "An entry is one book, its section and my review of it. The shelf fills as I file entries.",
     waiting: "First entry to come",
+    order: "Non-fiction, then fiction, in the order I listed them",
   },
 } as const;
 
