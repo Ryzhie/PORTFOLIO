@@ -23,7 +23,7 @@ export function TurningOver() {
   const { turning } = homeModule;
 
   return (
-    <section aria-labelledby="turning-heading">
+    <section aria-labelledby="turning-heading" className="home-section">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
         <div className="thread-frame">
           <span className="thread-rail" data-end="open" aria-hidden="true" />
@@ -33,7 +33,7 @@ export function TurningOver() {
             <div className="thread-body">
               <h2
                 id="turning-heading"
-                className="display max-w-brief text-display text-ink"
+                className="display sw-arrive max-w-brief text-display text-ink"
               >
                 {turning.title}
               </h2>
@@ -43,65 +43,63 @@ export function TurningOver() {
             </div>
           </div>
 
-          <ul className="mt-16 md:mt-32">
-            {turning.questions.map((item, index) => {
+          <ul className="mt-16 flex flex-col gap-4 md:mt-32">
+            {turning.questions.map((item) => {
               const isOpen = open === item.id;
               const panelId = `turning-${item.id}-panel`;
               const buttonId = `turning-${item.id}-button`;
 
               return (
-                <li
-                  key={item.id}
-                  className={
-                    index === 0
-                      ? "thread-row pb-8 md:pb-16"
-                      : "thread-row border-t border-rule py-8 md:py-16"
-                  }
-                >
+                <li key={item.id} className="thread-row sw-rise">
                   <span
                     aria-hidden="true"
                     className="thread-node mt-1"
                     data-open={isOpen}
                   />
                   <div className="thread-body">
-                    <button
-                      type="button"
-                      id={buttonId}
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpen(isOpen ? null : item.id)}
-                      className="group block w-full text-left"
-                    >
-                      <span
-                        className={`display max-w-brief text-title transition-colors duration-150 group-hover:text-accent ${
-                          isOpen ? "text-accent" : "text-ink"
-                        }`}
+                    <div className="home-question glass" data-open={isOpen}>
+                      <button
+                        type="button"
+                        id={buttonId}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setOpen(isOpen ? null : item.id)}
+                        className="home-question-trigger group"
                       >
-                        {item.question}
-                      </span>
-                    </button>
+                        <span
+                          className="home-question-title display max-w-brief text-heading text-ink"
+                        >
+                          {item.question}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="home-question-dot"
+                          data-open={isOpen}
+                        />
+                      </button>
 
-                    <div
-                      id={panelId}
-                      aria-labelledby={buttonId}
-                      className="qa-panel"
-                      data-open={isOpen}
-                      inert={!isOpen}
-                    >
-                      <div className="qa-panel-inner">
-                        <div className="qa-body pt-8 md:pt-16">
-                          <dl>
-                            {item.moves.map((move) => (
-                              <div key={move.label} className="qa-move">
-                                <dt className="text-small text-ink-muted">
-                                  {move.label}
-                                </dt>
-                                <dd className="max-w-measure text-body text-ink-secondary">
-                                  {move.text}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
+                      <div
+                        id={panelId}
+                        aria-labelledby={buttonId}
+                        className="qa-panel"
+                        data-open={isOpen}
+                        inert={!isOpen}
+                      >
+                        <div className="qa-panel-inner">
+                          <div className="home-moves pt-8 md:pt-16">
+                            <dl className="home-moves-grid">
+                              {item.moves.map((move) => (
+                                <div key={move.label} className="home-move">
+                                  <dt className="text-caption text-ink-muted">
+                                    {move.label}
+                                  </dt>
+                                  <dd className="mt-2 max-w-measure text-small text-ink-secondary">
+                                    {move.text}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </div>
                         </div>
                       </div>
                     </div>

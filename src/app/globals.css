@@ -247,6 +247,11 @@
   --color-signal-hover: #9C8FE6;
   --accent-data: #4BA3C3;
   --text-on-signal: #0B0A12;
+  --portrait-hi: #BFE0FF;
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-spec: rgba(255, 255, 255, 0.07);
 }
 
 /* ── Archive paper ───────────────────────────────────────── */
@@ -264,6 +269,11 @@
   --color-signal-hover: #3B3173;
   --accent-data: #26657A;
   --text-on-signal: #FBFAF7;
+  --portrait-hi: #8FB8FF;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(17, 17, 16, 0.12);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-spec: rgba(255, 255, 255, 0.9);
 }
 
 /* ── page hues ───────────────────────────────────────────────────────────────
@@ -281,11 +291,11 @@
    the mark, the focus ring and the primary action are `--color-signal`. */
 :root,
 [data-theme="dark"] {
-  /* The home takes the fold's leak family — the #008cff/#75daff cyans the art
-     throws — rather than the identity violet, so the page and the field behind
-     it are one colour. Rishi's ruling, 2026-12-23. The accent and the data
-     colour are separate tokens and stay where they are. */
-  --hue-home: #54A7D0; /* cyan — the fold's leak, held to 4.5:1 on near-black */
+  /* The home takes the fold's blue family — the #008cff/#75daff the art throws
+     and the cobalt of the moodboard — rather than the identity violet, so the
+     page, the ball portrait and the field behind it are one colour. The accent
+     and the data colour are separate tokens and stay where they are. */
+  --hue-home: #4C8DFF; /* cobalt — the fold's blue, held to 5.17:1 on near-black */
   --hue-about: #AB7E4E; /* ochre */
   --hue-projects: #3D92A4; /* cyan */
   --hue-explorations: #689169; /* moss */
@@ -295,7 +305,7 @@
 }
 
 [data-theme="paper"] {
-  --hue-home: #1D6B85; /* the same cyan, deepened to hold 4.5:1 on paper */
+  --hue-home: #1E4FA8; /* the same blue, deepened to hold 5.91:1 on paper */
   --hue-about: #7C5E3E;
   --hue-projects: #376B77;
   --hue-explorations: #506A50;

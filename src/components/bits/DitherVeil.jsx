@@ -364,6 +364,8 @@ uniform float uBurstWidth;
 uniform float uCutout;
 uniform float uToneMap;
 uniform float uReveal;
+uniform float uBall;
+uniform float uBackdrop;
 
 in vec2 vUv;
 out vec4 fragColor;
@@ -445,16 +447,27 @@ void main() {
 
   vec2 sampleUv = imageUv(cellUv);
   float framed = within(sampleUv);
-  vec3 level;
-  float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
-  if (uPattern == 3) {
-    level = texelFetch(tDiffused, ivec2(cell), 0).rgb;
-  } else if (uToneMap > 0.5) {
-    level = quantize(vec3(gradeScalar(texture(tTone, sampleUv).r) * framed), t);
+  float tone = 0.0;
+  if (uToneMap > 0.5) {
+    tone = gradeScalar(texture(tTone, sampleUv).r) * framed;
   } else {
     vec4 s4 = textureLod(tImage, imageSampleUv(cellUv), uLod);
     vec3 base = mix(s4.rgb, s4.rgb * s4.a, uCutout);
-    level = quantize(toned(mix(uMatte, base, framed)), t);
+    tone = gradeScalar(dot(base, vec3(0.2126, 0.7152, 0.0722))) * framed;
+  }
+
+  vec3 level = vec3(0.0);
+  float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
+  if (uBall < 0.5) {
+    if (uPattern == 3) {
+      level = texelFetch(tDiffused, ivec2(cell), 0).rgb;
+    } else if (uToneMap > 0.5) {
+      level = quantize(vec3(tone), t);
+    } else {
+      vec4 s4 = textureLod(tImage, imageSampleUv(cellUv), uLod);
+      vec3 base = mix(s4.rgb, s4.rgb * s4.a, uCutout);
+      level = quantize(toned(mix(uMatte, base, framed)), t);
+    }
   }
 
   vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
@@ -482,13 +495,54 @@ void main() {
   float shown = mix(mask, 1.0 - mask, uReverse);
   float order = bayer(cell.yx);
   float low = order * (1.0 - uRim);
-  color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
-  color = mix(color, photo, step(low + uRim, shown));
 
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  fragColor = vec4(mix(uInk, color, appear), 1.0);
+
+  if (uBall < 0.5) {
+    color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
+    color = mix(color, photo, step(low + uRim, shown));
+    fragColor = vec4(mix(uInk, color, appear), 1.0);
+    return;
+  }
+
+  /* The ball screen: one sphere per cell, its radius set by the tone the
+     portrait carries there. The shading is a top-left key light and a tight
+     specular, so the field reads as blue balls rather than flat dots. */
+  vec2 local = fract(px / uCell) - 0.5;
+  float radius = sqrt(clamp(tone, 0.0, 1.0)) * 0.5;
+  float aa = 1.0 / max(uCell, 1.0);
+  float coverage = 1.0 - smoothstep(radius - aa, radius + aa, length(local));
+  vec2 n = local / max(radius, 0.001);
+  float z = sqrt(max(0.0, 1.0 - dot(n, n)));
+  vec3 normal = vec3(n, z);
+  float diffuse = max(0.0, dot(normal, normalize(vec3(-0.55, -0.65, 0.75))));
+  float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.35, -0.45, 0.82)))), 18.0);
+  vec3 ballColor = mix(uPaper * 0.55, uPaper, 0.4 + 0.6 * diffuse);
+  ballColor += uRimColor * spec * 1.15;
+  ballColor *= 0.8 + 0.2 * z;
+
+  vec4 baseLayer = vec4(uInk * uBackdrop, uBackdrop);
+  vec4 ballLayer = vec4(ballColor * coverage, coverage);
+  vec4 layer = mix(baseLayer, ballLayer, coverage);
+
+  vec4 srcTex = texture(tImage, photoTex);
+  float lum = dot(srcTex.rgb, vec3(0.2126, 0.7152, 0.0722));
+  if (uToneMap > 0.5) lum = gradeScalar(texture(tTone, photoUv).r);
+  vec3 photoColor = mix(uInk, uPaper, clamp(lum, 0.0, 1.0));
+  float photoAlpha = srcTex.a * within(photoUv);
+  if (uReveal > 0.5) {
+    vec4 rev = texture(tReveal, photoTex);
+    photoColor = mix(photoColor, rev.rgb, rev.a);
+    photoAlpha = max(photoAlpha, rev.a * within(photoUv));
+  }
+  vec4 photoLayer = uBackdrop > 0.5
+    ? vec4(mix(uInk, photoColor, photoAlpha), 1.0)
+    : vec4(photoColor * photoAlpha, photoAlpha);
+  layer = mix(layer, photoLayer, step(low + uRim, shown));
+  layer = mix(baseLayer, layer, appear);
+  fragColor = layer;
 }
 `;
 
@@ -517,6 +571,8 @@ void main() {
  * @property {boolean} [clickBurst]
  * @property {'alpha'|'luminance'} [tone]
  * @property {string|null} [revealSrc]
+ * @property {boolean} [ball]
+ * @property {number} [backdrop]
  * @property {string} [className]
  * @property {import('react').CSSProperties} [style]
  */
@@ -543,6 +599,8 @@ const DitherVeil = ({
   clickBurst = true,
   tone = 'luminance',
   revealSrc = null,
+  ball = false,
+  backdrop = 1,
   className = '',
   style
 }) => {
@@ -572,7 +630,9 @@ const DitherVeil = ({
     wander,
     clickBurst,
     tone,
-    revealSrc
+    revealSrc,
+    ball,
+    backdrop
   };
 
   /* Props reach the loop through the ref, so a render only has to wake it when
@@ -592,10 +652,11 @@ const DitherVeil = ({
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const renderer = new Renderer({
       dpr: Math.min(window.devicePixelRatio || 1, 2),
-      alpha: false,
+      alpha: true,
       antialias: false
     });
     const gl = renderer.gl;
+    gl.clearColor(0, 0, 0, 0);
     const canvas = gl.canvas;
     canvas.style.display = 'block';
     canvas.style.width = '100%';
@@ -698,7 +759,9 @@ const DitherVeil = ({
       uBurstWidth: { value: 60 },
       uCutout: { value: 0 },
       uToneMap: { value: 0 },
-      uReveal: { value: 0 }
+      uReveal: { value: 0 },
+      uBall: { value: 0 },
+      uBackdrop: { value: 1 }
     };
     const program = (fragment, uniforms) =>
       new Program(gl, { vertex, fragment, uniforms, depthTest: false, depthWrite: false });
@@ -922,7 +985,9 @@ const DitherVeil = ({
         viewUniforms.uOffset.value = [(fx - 0.5) * (1 - cx), (fy - 0.5) * (1 - cy)];
       }
       let patternIndex = ORDERED[s.pattern] ?? 0;
-      if (KERNELS[s.pattern]) {
+      if (s.ball) {
+        patternIndex = 0;
+      } else if (KERNELS[s.pattern]) {
         patternIndex = 0;
         if (image && !diffusionBlocked) {
           try {
@@ -959,6 +1024,8 @@ const DitherVeil = ({
       viewUniforms.uCutout.value = cutout ? 1 : 0;
       viewUniforms.uToneMap.value = s.tone === 'alpha' && toneMap ? 1 : 0;
       viewUniforms.uReveal.value = s.revealSrc && revealReady ? 1 : 0;
+      viewUniforms.uBall.value = s.ball ? 1 : 0;
+      viewUniforms.uBackdrop.value = s.backdrop;
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
@@ -989,8 +1056,8 @@ const DitherVeil = ({
        viewport needs, so the plate is built from that element: one request, one
        decode, and the plate and the still can never disagree about which file
        they are. `src` is the fallback for a caller that renders no still. */
-    const posterEl = container.parentElement?.querySelector('img.dither-poster') ?? null;
-    const img = posterEl ?? new Image();
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.decoding = 'async';
     img.onload = () => {
       image = img;
@@ -1016,12 +1083,7 @@ const DitherVeil = ({
       introStart = performance.now();
       wake();
     };
-    if (posterEl) {
-      if (posterEl.complete) img.onload();
-    } else {
-      img.crossOrigin = 'anonymous';
-      img.src = src;
-    }
+    img.src = src;
 
     if (revealSrc) {
       const reveal = new Image();

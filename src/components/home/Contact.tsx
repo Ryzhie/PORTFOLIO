@@ -9,17 +9,17 @@ import { SendButton } from "./SendButton";
  */
 export function Contact() {
   return (
-    <section aria-labelledby="contact-heading">
-      <div className="mx-auto max-w-page px-4 py-16 md:px-8">
-        <div className="flex flex-col gap-16 lg:flex-row lg:gap-x-16">
-          <div>
+    <section aria-labelledby="contact-heading" className="home-section">
+      <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
+        <div className="home-contact glass sw-rise">
+          <div className="home-contact-copy">
             <h2
               id="contact-heading"
-              className="display max-w-brief text-display text-ink"
+              className="display sw-arrive max-w-brief text-display text-ink"
             >
               If you build things too, I&rsquo;d like to hear about it.
             </h2>
-            <p className="mt-8 max-w-brief text-small text-ink-secondary">
+            <p className="mt-8 max-w-brief text-body text-ink-secondary">
               I am looking at degree apprenticeships in engineering and software,
               and I would rather talk to people who make things than read another
               brochure. Anything physical that needs code — a motor, a power
@@ -28,10 +28,14 @@ export function Contact() {
             <p className="mt-4 max-w-brief text-small text-ink-muted">
               Questions, corrections and half-formed ideas are all welcome.
             </p>
+            <div className="mt-8 flex flex-col items-start gap-4">
+              <SendButton />
+            </div>
           </div>
 
-          <div className="flex flex-col items-start gap-4 lg:pt-4">
-            <SendButton />
+          <div className="home-contact-orb" aria-hidden="true">
+            <span className="home-orb home-orb-contact" />
+            <span className="home-orb home-orb-contact-small" />
           </div>
         </div>
       </div>

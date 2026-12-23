@@ -60,8 +60,27 @@
   bottom: calc(-1 * var(--thread-pad));
   left: calc(var(--thread-gap) + 4px);
   width: 1px;
-  background: var(--thread-hue);
+  background: color-mix(in oklab, var(--thread-hue) 20%, transparent);
   pointer-events: none;
+}
+
+/* The rail fills with the page's hue as its section enters. The base line is
+   a 20% tint so the fill is visible; the fill is a pseudo-element so the
+   animation is one compositor transform and the rail itself never moves. */
+.thread-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--thread-hue);
+  transform-origin: top;
+}
+
+.thread-rail[data-end="open"]::after {
+  background: linear-gradient(
+    to bottom,
+    var(--thread-hue) calc(100% - 240px),
+    transparent 100%
+  );
 }
 
 .thread-rail[data-start="mark"] {
@@ -70,13 +89,7 @@
 
 /* The last frame of the thread has no bottom: it fades out over its last 240px
    instead of terminating on a full stop. */
-.thread-rail[data-end="open"] {
-  background: linear-gradient(
-    to bottom,
-    var(--thread-hue) calc(100% - 240px),
-    transparent 100%
-  );
-}
+
 
 .thread-row {
   display: flex;
@@ -198,5 +211,575 @@
 @media (prefers-reduced-motion: reduce) {
   .qa-panel {
     transition: none;
+  }
+}
+
+
+/* ── the homepage rebuild ─────────────────────────────────────────────────
+   Clear acrylic, not frosted glass: a 4% fill, a 1px lit rim and a static
+   specular. Nothing blurs what is behind it, so the fold gradient reads
+   through sharply and the page pays no backdrop-filter on scroll. */
+
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  box-shadow: var(--glass-shadow);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(145deg, var(--glass-spec), transparent 50%);
+  pointer-events: none;
+}
+
+.glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── hero ─────────────────────────────────────────────────────────────── */
+
+/* The fold gradient is the hero's art. Below the hero the page returns to a
+   near-black ground with the fold dimmed to a trace, so text on the clear
+   acrylic cards never sits on a bright cyan fold. Paper already has its own
+   opaque ground from FoldGradientAmbient.css. */
+.home-section {
+  background: color-mix(in oklab, var(--bg-canvas) 84%, transparent);
+}
+
+[data-theme="paper"] .home-section {
+  background: var(--bg-canvas);
+}
+
+.home-hero {
+  min-height: 88svh;
+}
+
+@media (min-width: 768px) {
+  .home-hero {
+    min-height: 100svh;
+  }
+}
+
+.home-hero-inner {
+  min-height: 88svh;
+}
+
+@media (min-width: 768px) {
+  .home-hero-inner {
+    min-height: 100svh;
+  }
+}
+
+/* ── scroll ball on the right edge ────────────────────────────────────── */
+
+.home-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 40;
+  width: 2px;
+  height: 100vh;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--page-hue) 16%, transparent);
+}
+
+.home-progress-ball {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--page-hue);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--page-hue) 18%, transparent);
+}
+
+@supports not (animation-timeline: scroll()) {
+  .home-progress {
+    display: none;
+  }
+}
+
+/* ── doors and featured project ───────────────────────────────────────── */
+
+.home-doors {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .home-doors {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.home-door {
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+  padding: 32px;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out);
+}
+
+.home-door:hover {
+  transform: translateY(-2px);
+  border-color: var(--page-hue);
+}
+
+.home-door:active {
+  transform: scale(0.99);
+}
+
+.home-door:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+.home-door-ball {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin-bottom: 32px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--portrait-hi) 0%,
+    var(--page-hue) 42%,
+    color-mix(in oklab, var(--page-hue) 45%, var(--bg-canvas)) 100%
+  );
+}
+
+.home-door-line {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: auto;
+  background: color-mix(in oklab, var(--page-hue) 18%, transparent);
+}
+
+.home-door-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--page-hue);
+  transform-origin: left;
+  transform: scaleX(0.24);
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+.home-door:hover .home-door-line::after {
+  transform: scaleX(1);
+}
+
+.home-door:hover .home-door-title {
+  color: var(--page-hue-hover);
+}
+
+.home-feature {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  padding: 32px;
+  align-items: center;
+  transition: border-color var(--dur-hover) var(--ease-out);
+}
+
+.home-feature:hover {
+  border-color: var(--page-hue);
+}
+
+@media (min-width: 768px) {
+  .home-feature {
+    grid-template-columns: 1fr auto;
+    padding: 32px 64px 32px 32px;
+  }
+}
+
+.home-feature-copy {
+  min-width: 0;
+}
+
+.home-feature-orb {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  justify-self: end;
+}
+
+.home-orb-feature {
+  position: absolute;
+  inset: 0;
+  width: 160px;
+  height: 160px;
+}
+
+/* ── thinking: sticky heading + ball field, movements on the rail ─────── */
+
+.home-thinking-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 64px;
+}
+
+@media (min-width: 900px) {
+  .home-thinking-grid {
+    grid-template-columns: 1fr 1.35fr;
+    gap: 64px;
+    align-items: start;
+  }
+
+  .home-thinking-aside {
+    position: sticky;
+    top: 128px;
+  }
+}
+
+.home-orb-field {
+  position: relative;
+  height: 240px;
+  margin-top: 32px;
+}
+
+@media (min-width: 900px) {
+  .home-orb-field {
+    height: 360px;
+  }
+}
+
+.home-orb {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  corner-shape: round;
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--portrait-hi) 0%,
+    var(--page-hue) 36%,
+    color-mix(in oklab, var(--page-hue) 42%, var(--bg-canvas)) 76%,
+    var(--bg-canvas) 100%
+  );
+  box-shadow:
+    inset -8px -12px 24px color-mix(in oklab, var(--bg-canvas) 55%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--page-hue) 22%, transparent);
+}
+
+.home-orb-a {
+  left: 4%;
+  top: 8%;
+  width: 112px;
+  height: 112px;
+  --dx: 16px;
+  --dy: -32px;
+  --s: 1.06;
+}
+
+.home-orb-b {
+  left: 42%;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  --dx: -12px;
+  --dy: 24px;
+  --s: 0.94;
+}
+
+.home-orb-c {
+  left: 58%;
+  top: 34%;
+  width: 144px;
+  height: 144px;
+  --dx: 8px;
+  --dy: -48px;
+  --s: 1.08;
+}
+
+.home-orb-d {
+  left: 24%;
+  top: 52%;
+  width: 48px;
+  height: 48px;
+  --dx: -16px;
+  --dy: -24px;
+  --s: 1.12;
+}
+
+.home-orb-e {
+  left: 76%;
+  top: 8%;
+  width: 32px;
+  height: 32px;
+  --dx: 12px;
+  --dy: 32px;
+  --s: 0.9;
+}
+
+.home-coda {
+  border-left: 4px solid var(--page-hue);
+  padding-left: 16px;
+}
+
+/* ── turning over: glass question cards, four moves in a grid ─────────── */
+
+.home-question {
+  padding: 24px;
+}
+
+@media (min-width: 768px) {
+  .home-question {
+    padding: 32px;
+  }
+}
+
+.home-question-trigger {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-question-trigger:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 4px;
+}
+
+.home-question[data-open="true"] {
+  border-color: color-mix(in oklab, var(--page-hue) 45%, var(--glass-border));
+}
+
+.home-question-title {
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.home-question-trigger:hover .home-question-title {
+  color: var(--page-hue-hover);
+}
+
+.home-question[data-open="true"] .home-question-title {
+  color: var(--page-hue);
+}
+
+.home-question-dot {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 50%;
+  corner-shape: round;
+  border: 1px solid var(--page-hue);
+  background: transparent;
+  transition:
+    background-color var(--dur-hover) var(--ease-out),
+    transform var(--dur-hover) var(--ease-out);
+}
+
+.home-question-dot[data-open="true"] {
+  background: var(--page-hue);
+  transform: scale(1.15);
+}
+
+.home-moves-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .home-moves-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 32px;
+  }
+}
+
+.home-move {
+  border-top: 1px solid var(--border-rule);
+  padding-top: 16px;
+}
+
+/* ── contact ──────────────────────────────────────────────────────────── */
+
+.home-contact {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  padding: 32px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .home-contact {
+    grid-template-columns: 1fr auto;
+    gap: 64px;
+    padding: 64px;
+  }
+}
+
+.home-contact-copy {
+  min-width: 0;
+}
+
+.home-contact-orb {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .home-contact-orb {
+    width: 220px;
+    height: 220px;
+    justify-self: end;
+  }
+}
+
+.home-orb-contact {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 160px;
+  height: 160px;
+  --dx: 0px;
+  --dy: -32px;
+  --s: 1.04;
+}
+
+@media (min-width: 900px) {
+  .home-orb-contact {
+    width: 220px;
+    height: 220px;
+  }
+}
+
+.home-orb-contact-small {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  --dx: 12px;
+  --dy: -24px;
+  --s: 0.94;
+}
+
+/* ── scroll-driven motion ─────────────────────────────────────────────── */
+
+@keyframes home-orb-drift {
+  from {
+    translate: 0 0;
+    scale: 0.94;
+  }
+  to {
+    translate: var(--dx, 0px) var(--dy, -32px);
+    scale: var(--s, 1.04);
+  }
+}
+
+@keyframes home-progress {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 calc(100vh - 8px);
+  }
+}
+
+@keyframes rail-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes sw-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sw-rise {
+      animation: sw-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    .thread-rail::after {
+      animation: rail-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 80%;
+    }
+
+    .home-orb {
+      animation: home-orb-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 100%;
+    }
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-progress-ball {
+      animation: home-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-orb,
+  .home-progress-ball,
+  .thread-rail::after,
+  .sw-rise {
+    animation: none;
+  }
+
+  .home-door,
+  .home-question-dot {
+    transition: none;
+  }
+}
+
+@media print {
+  .home-progress {
+    display: none;
+  }
+
+  .home-orb,
+  .sw-rise,
+  .thread-rail::after {
+    animation: none;
   }
 }

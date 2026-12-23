@@ -50,6 +50,7 @@ type DitherPortraitProps = {
   linger?: number;
   rim?: number;
   clickBurst?: boolean;
+  ball?: boolean;
   className?: string;
 };
 
@@ -75,6 +76,8 @@ type DitherVeilProps = {
   linger?: number;
   rim?: number;
   clickBurst?: boolean;
+  ball?: boolean;
+  backdrop?: number;
   tone?: 'alpha' | 'luminance';
   className?: string;
 };
@@ -101,10 +104,12 @@ export default function DitherPortrait({
   linger = 0.8,
   rim = 0,
   clickBurst = true,
+  ball = false,
   className = '',
 }: DitherPortraitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [inks, setInks] = useState<Inks | null>(null);
+  const [backdrop, setBackdrop] = useState(1);
   const [field, setField] = useState(false);
   const [coarse, setCoarse] = useState(false);
 
@@ -143,9 +148,10 @@ export default function DitherPortrait({
       const value = (name: string) => tokens.getPropertyValue(name).trim();
       setInks({
         ink: value('--bg-canvas'),
-        paper: value('--color-signal'),
-        rim: value('--accent-data'),
+        paper: value('--page-hue') || value('--color-signal'),
+        rim: value('--portrait-hi') || value('--accent-data'),
       });
+      setBackdrop(document.documentElement.getAttribute('data-theme') === 'paper' ? 1 : 0.88);
     };
     read();
     const observer = new MutationObserver(read);
@@ -204,6 +210,8 @@ export default function DitherPortrait({
           linger={linger}
           rim={rim}
           clickBurst={clickBurst}
+          ball={ball}
+          backdrop={backdrop}
           tone={tone}
           className="dither-field"
         />
