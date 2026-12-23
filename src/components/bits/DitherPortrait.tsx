@@ -1,8 +1,17 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
+import type { ComponentType } from 'react';
 
-import DitherVeil from './DitherVeil';
+/* DitherVeil is the ogl field behind the plate. It is nothing a visitor reads
+   at first paint — the still portrait is the server's <img> and the LCP
+   element — so its chunk is fetched after the first paint instead of with
+   it: the same mount the WebGL2 probe already gated, one chunk later. */
+const DitherVeil = dynamic(() => import('./DitherVeil'), {
+  ssr: false,
+  loading: () => null,
+}) as ComponentType<DitherVeilProps>;
 
 /* DitherPortrait — the hero plate, and the only place the site decides what a
    visitor is allowed to run.
@@ -45,6 +54,30 @@ type DitherPortraitProps = {
 };
 
 type Inks = { ink: string; paper: string; rim: string };
+
+/* The props DitherPortrait passes into the veil. DitherVeil.jsx carries its
+   own JSDoc; this is the same shape, typed for the dynamic wrapper. */
+type DitherVeilProps = {
+  src: string;
+  revealSrc?: string;
+  fit?: 'contain' | 'cover';
+  pattern?: 'floyd' | 'atkinson' | 'bayer' | 'noise' | 'lines';
+  pixelSize?: number;
+  levels?: number;
+  palette?: 'duotone' | 'rgb';
+  inkColor?: string;
+  paperColor?: string;
+  rimColor?: string;
+  contrast?: number;
+  brightness?: number;
+  revealRadius?: number;
+  softness?: number;
+  linger?: number;
+  rim?: number;
+  clickBurst?: boolean;
+  tone?: 'alpha' | 'luminance';
+  className?: string;
+};
 
 export default function DitherPortrait({
   src,

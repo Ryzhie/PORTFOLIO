@@ -10,6 +10,13 @@
    Anybody (pinned to wdth 100) and Bricolage stay variable because headings
    and the hero paragraph move the weight axis; the mono is instanced at 400,
    the only weight it ever sets.
+
+   Each face is split by scripts/subset-fonts.py, cut to what the site
+   renders (scripts/audit-fonts.mjs): the file loaded here is the core —
+   full ASCII, nbsp and the marks the copy uses — preloaded on the critical
+   path; a sibling *-ext.woff2 behind its own unicode-range holds the rest
+   of each face's Latin-1 and symbol coverage and downloads only when text
+   asks for it. font-display and the fallback rules below are untouched.
    ──────────────────────────────────────────────────────────────────────── */
 
 @font-face {
@@ -18,9 +25,8 @@
   font-weight: 300 700;
   font-display: swap;
   src: url("/fonts/anybody-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00D7, U+00E9, U+00F6,
+    U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
 }
 
 @font-face {
@@ -28,10 +34,10 @@
   font-style: normal;
   font-weight: 300 700;
   font-display: swap;
-  src: url("/fonts/anybody-latin.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("/fonts/anybody-latin-ext.woff2") format("woff2");
+  unicode-range: U+00A1-00A8, U+00AA-00D6, U+00D8-00E8, U+00EA-00F5,
+    U+00F7-00FF, U+201A, U+201E, U+2020-2022, U+2030, U+2039-203A, U+2044,
+    U+20AC, U+2122, U+2212;
 }
 
 @font-face {
@@ -41,9 +47,8 @@
   font-stretch: 100%;
   font-display: swap;
   src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00D7, U+00E9, U+00F6,
+    U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
 }
 
 @font-face {
@@ -52,10 +57,10 @@
   font-weight: 200 800;
   font-stretch: 100%;
   font-display: swap;
-  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");
+  unicode-range: U+00A1-00A3, U+00A5-00A8, U+00AA-00AC, U+00AE-00D6,
+    U+00D8-00E8, U+00EA-00F5, U+00F7-00FF, U+201A, U+201E, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;
 }
 
 @font-face {
@@ -64,9 +69,19 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00D7, U+00E9, U+00F6,
+    U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+00A1-00A8, U+00AA-00D6, U+00D8-00E8, U+00EA-00F5,
+    U+00F7-00FF, U+201A, U+2022, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+FEFF;
 }
 
 @font-face {
@@ -113,8 +128,22 @@
   font-weight: 400;
   font-display: optional;
   src: url("/fonts/fraunces-em.woff2") format("woff2");
-  unicode-range: U+0020-007E, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019,
-    U+201C-201D, U+2026;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00D7, U+00E9, U+00F6,
+    U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+/* The extended Fraunces file holds the one mark outside the core set (the
+   middle dot, U+00B7) and only downloads when a marked phrase uses it. It
+   stays un-preloaded like the core: `optional` plus a preload would put the
+   webfont on a cold first visit where the fallback serif italic reads today,
+   which would change how the site looks, not just how it loads. */
+@font-face {
+  font-family: "Fraunces Em";
+  font-style: italic;
+  font-weight: 400;
+  font-display: optional;
+  src: url("/fonts/fraunces-em-ext.woff2") format("woff2");
+  unicode-range: U+00B7;
 }
 
 /* The fallback repeats the webfont's vertical metrics, so a blocked or

@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import HalftoneReveal from "@/components/bits/HalftoneReveal";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState, type ReactNode, type ComponentType } from "react";
+import type { HalftoneRevealProps } from "@/components/bits/HalftoneReveal";
 import { readTokens, watchTheme } from "@/lib/tokens";
 import "./halftone-scan.css";
+
+/* Same reasoning as the plates on the records: the scan is the <img>, the
+   WebGL plate mounts near the viewport only, so its chunk waits for that
+   mount instead of shipping with the route. */
+const HalftoneReveal = dynamic(() => import("@/components/bits/HalftoneReveal"), {
+  ssr: false,
+  loading: () => null,
+}) as ComponentType<HalftoneRevealProps>;
 
 /**
  * A document as a halftone plate: the real scan prints as a dot screen, and the

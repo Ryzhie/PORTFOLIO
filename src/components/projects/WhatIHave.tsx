@@ -1,6 +1,22 @@
+"use client";
+
 import type { ProjectEntry } from "@/content/projects";
-import HalftoneReveal from "@/components/bits/HalftoneReveal";
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+import type { HalftoneRevealProps } from "@/components/bits/HalftoneReveal";
 import { FigureCorners } from "./figureCorners";
+
+/* Client boundary for the lazy plate below: ssr:false needs one, and the
+   record's own copy stays server-rendered HTML (client components SSR too). */
+
+/* The halftone plate is canvas code behind an <img> that already carries the
+   scan. No record on the register has plates yet, so the component below
+   returns null on both of them today — the chunk only fetches the day a
+   plate actually renders. */
+const HalftoneReveal = dynamic(() => import("@/components/bits/HalftoneReveal"), {
+  ssr: false,
+  loading: () => null,
+}) as ComponentType<HalftoneRevealProps>;
 
 /**
  * The artefact, or the plain admission that there isn't one yet. This is the

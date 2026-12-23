@@ -88,9 +88,10 @@ export default function RootLayout({
         {/* The display face (Anybody) carries the wordmark, the h1 and
             every heading; Bricolage carries the body copy. Both are on the
             critical path, so both start with the document and neither swaps
-            late. The mono face is caption chrome: the browser fetches it from
-            the @font-face rule when it is first used, which keeps it off the
-            critical path. */}
+            late. The mono face is caption chrome: its core file (the same
+            size class it fetched on first use anyway) is preloaded so the
+            dock clock and the kbd caps never show a fallback flash, and the
+            extended mono file only loads when text asks for it. */}
         <link
           rel="preload"
           href="/fonts/anybody-latin.woff2"
@@ -101,6 +102,13 @@ export default function RootLayout({
         <link
           rel="preload"
           href="/fonts/bricolage-grotesque-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/jetbrains-mono-latin.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
