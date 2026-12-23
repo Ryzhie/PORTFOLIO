@@ -407,8 +407,14 @@ const SURFACES = [
     name: "/journey certificate scan",
     route: "/journey",
     prepare: () => {
-      const h = document.getElementById("certificates-heading");
-      if (h) h.scrollIntoView({ block: "start" });
+      // the compressed band keeps the scans behind a native expander; open it
+      // and put the plates themselves in the sample window — the heading is
+      // not enough any more, the index sits between it and the scans. On
+      // trees older than the compression this falls back to the heading.
+      const d = document.querySelector("details.cert-expander");
+      if (d && !d.open) d.open = true;
+      const target = d ?? document.getElementById("certificates-heading");
+      if (target) target.scrollIntoView({ block: "start" });
     },
     points: () => {
       const img = document.querySelector(".shelf-button img");

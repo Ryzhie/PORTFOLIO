@@ -1,0 +1,90 @@
+/* The certificates expander: a native <details> holding the plate wall of
+   scans. Opened, the panel overlays what follows instead of pushing it down —
+   an expander that moves the page below it is a layout shift, so this one
+   borrows the record dialog's grammar (paper on a strong edge) and floats. */
+
+.cert-expander {
+  position: relative;
+  margin-top: 16px;
+}
+
+.cert-expander__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  cursor: pointer;
+  list-style: none;
+}
+
+.cert-expander__summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cert-expander__summary:hover {
+    border-color: var(--page-hue);
+  }
+}
+
+.cert-expander[open] > .cert-expander__summary {
+  border-color: var(--border-strong);
+}
+
+/* The disclosure mark is drawn from the site's own rules: a plus that loses
+   its upright when the band is open. It carries the open state, nothing else. */
+.cert-expander__cross {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.cert-expander__cross::before,
+.cert-expander__cross::after {
+  content: "";
+  position: absolute;
+  background: var(--text-muted);
+}
+
+.cert-expander__cross::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+
+.cert-expander__cross::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transition: opacity var(--dur-hover) ease;
+}
+
+.cert-expander[open] .cert-expander__cross::after {
+  opacity: 0;
+}
+
+.cert-expander__count {
+  margin-left: auto;
+}
+
+.cert-expander__panel {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: min(76vh, 760px);
+  max-height: min(76dvh, 760px);
+  overflow: auto;
+  padding: 16px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+}
