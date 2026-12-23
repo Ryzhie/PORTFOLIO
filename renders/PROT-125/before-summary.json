@@ -1,0 +1,529 @@
+{
+ "generated": "2026-12-23T11:11Z",
+ "base": "d2cf15c",
+ "label": "before",
+ "throttling": "Slow4G x0.9 + CPUx4 mobile, cache disabled",
+ "routes": {
+  "_-desktop": {
+   "shiftsTotal": 32,
+   "shiftsNoInput": 29,
+   "shiftsAfterInput": 3,
+   "flowShifts": 27,
+   "clsNoInput": 0.00023441358024691358,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "foldsend-click",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    }
+   ]
+  },
+  "_-mobile": {
+   "shiftsTotal": 39,
+   "shiftsNoInput": 32,
+   "shiftsAfterInput": 7,
+   "flowShifts": 27,
+   "clsNoInput": 0.33983174723725884,
+   "interactiveMoved": 1,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "foldsend-click",
+     "ok": true
+    }
+   ]
+  },
+  "_about-desktop": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0.0027333778077846364,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "about-contactdock-hover",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_about-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "about-contactdock-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_explorations-desktop": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "desk-box-open",
+     "ok": false,
+     "err": "TimeoutError: locator.evaluate: Timeout 30000ms exceeded."
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_explorations-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "desk-box-open",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery-desktop": {
+   "shiftsTotal": 3,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 2,
+   "flowShifts": 2,
+   "clsNoInput": 0.0027357681755829904,
+   "interactiveMoved": 1,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "accordion-hover-or-click",
+     "ok": true
+    },
+    {
+     "name": "gallery-search-type",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery-mobile": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 1,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "accordion-hover-or-click",
+     "ok": true
+    },
+    {
+     "name": "gallery-search-type",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery_writing_what-the-timer-measures-desktop": {
+   "shiftsTotal": 5,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 4,
+   "flowShifts": 4,
+   "clsNoInput": 0.008902949245541839,
+   "interactiveMoved": 1,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery_writing_what-the-timer-measures-mobile": {
+   "shiftsTotal": 4,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 4,
+   "flowShifts": 4,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    }
+   ]
+  },
+  "_gate-desktop": {
+   "shiftsTotal": 2,
+   "shiftsNoInput": 2,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0.008834804741083675,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "gate-wrong-code",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    }
+   ]
+  },
+  "_gate-mobile": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 1,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "gate-wrong-code",
+     "ok": true
+    }
+   ]
+  },
+  "_journey-desktop": {
+   "shiftsTotal": 3,
+   "shiftsNoInput": 3,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0.013270141467603311,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "journey-hover-cards",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_journey-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "journey-hover-cards",
+     "ok": true
+    }
+   ]
+  },
+  "_projects-desktop": {
+   "shiftsTotal": 2,
+   "shiftsNoInput": 2,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0.0061401147494427296,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_projects-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    }
+   ]
+  },
+  "_projects_krypt-on-desktop": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0.00026543209876543205,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_projects_krypt-on-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    }
+   ]
+  },
+  "_socials-desktop": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0.000038683730388374485,
+   "interactiveMoved": 1,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "copy-link-click",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_socials-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "flowShifts": 0,
+   "clsNoInput": 0,
+   "interactiveMoved": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "copy-link-click",
+     "ok": true
+    }
+   ]
+  }
+ }
+}

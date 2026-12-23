@@ -1,0 +1,489 @@
+{
+ "generated": "2026-12-23T11:31Z",
+ "base": "d2cf15c",
+ "label": "after (same build, same harness, stability proof)",
+ "throttling": "Slow4G x0.9 + CPUx4 mobile, cache disabled",
+ "routes": {
+  "_-desktop": {
+   "shiftsTotal": 33,
+   "shiftsNoInput": 30,
+   "shiftsAfterInput": 3,
+   "clsNoInput": 0.001155731544442301,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "foldsend-click",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    }
+   ]
+  },
+  "_-mobile": {
+   "shiftsTotal": 40,
+   "shiftsNoInput": 29,
+   "shiftsAfterInput": 11,
+   "clsNoInput": 0.003684216437186945,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "foldsend-click",
+     "ok": true
+    }
+   ]
+  },
+  "_about-desktop": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0.0013785751028806584,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "about-contactdock-hover",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_about-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "about-contactdock-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_explorations-desktop": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "desk-box-open",
+     "ok": false,
+     "err": "TimeoutError: locator.evaluate: Timeout 30000ms exceeded."
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_explorations-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "desk-box-open",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery-desktop": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0.0027357681755829904,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "accordion-hover-or-click",
+     "ok": true
+    },
+    {
+     "name": "gallery-search-type",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "accordion-hover-or-click",
+     "ok": true
+    },
+    {
+     "name": "gallery-search-type",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery_writing_what-the-timer-measures-desktop": {
+   "shiftsTotal": 4,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 4,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_gallery_writing_what-the-timer-measures-mobile": {
+   "shiftsTotal": 4,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 4,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "expanders-toggle",
+     "ok": true
+    }
+   ]
+  },
+  "_gate-desktop": {
+   "shiftsTotal": 2,
+   "shiftsNoInput": 2,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0.008834804741083675,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "gate-wrong-code",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    }
+   ]
+  },
+  "_gate-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "gate-wrong-code",
+     "ok": true
+    }
+   ]
+  },
+  "_journey-desktop": {
+   "shiftsTotal": 3,
+   "shiftsNoInput": 3,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0.013270141467603311,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "journey-hover-cards",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_journey-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "journey-hover-cards",
+     "ok": true
+    }
+   ]
+  },
+  "_projects-desktop": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_projects-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    }
+   ]
+  },
+  "_projects_krypt-on-desktop": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0.00026543209876543205,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_projects_krypt-on-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    }
+   ]
+  },
+  "_socials-desktop": {
+   "shiftsTotal": 1,
+   "shiftsNoInput": 1,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0.000038683730388374485,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "copy-link-click",
+     "ok": true
+    },
+    {
+     "name": "nav-hover-sweep",
+     "ok": true
+    },
+    {
+     "name": "cards-hover",
+     "ok": true
+    }
+   ]
+  },
+  "_socials-mobile": {
+   "shiftsTotal": 0,
+   "shiftsNoInput": 0,
+   "shiftsAfterInput": 0,
+   "clsNoInput": 0,
+   "steps": [
+    {
+     "name": "header-menu",
+     "ok": true
+    },
+    {
+     "name": "dock-menu",
+     "ok": true
+    },
+    {
+     "name": "copy-link-click",
+     "ok": true
+    }
+   ]
+  }
+ }
+}
