@@ -7,6 +7,7 @@ import { homeModule } from "@/content/home";
 import VariableProximity from "@/components/home/VariableProximity";
 import { LayeredWord } from "@/components/LayeredWord";
 import { ghostMark } from "@/content/mark";
+import { Entrance } from "@/components/home/Entrance";
 import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
@@ -129,6 +130,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <Entrance />
       <Thinking />
       <TurningOver />
       <Contact />
