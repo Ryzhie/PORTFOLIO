@@ -98,7 +98,6 @@ export interface ProjectEntry {
   /** What would fill this record. Rendered under "What the record will need". */
   needed?: string[];
   tags: string[];
-  accentTone: string;
 }
 
 /**
@@ -151,7 +150,6 @@ export const projects: ProjectEntry[] = [
       lastVerified: "2026-12-22",
     },
     tags: [],
-    accentTone: "iris",
   },
 
   {
@@ -183,7 +181,6 @@ export const projects: ProjectEntry[] = [
         "the public source of this site, including the content files these pages are built from.",
     },
     tags: ["Next.js", "TypeScript", "Design"],
-    accentTone: "iris",
   },
 ];
 

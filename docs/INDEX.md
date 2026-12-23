@@ -6,8 +6,9 @@ what it covers, and when to read it** — not just a link. The machine-readable 
 [`documents.json`](documents.json), which is generated from `scripts/index-docs.mjs` so it cannot
 drift from the files it lists.
 
-Eleven documents: three orientation files, four decision records, one design system, one taxonomy,
-a pointer to the design system, and one guide to the vault that feeds the site.
+Eleven documents are in the curated index below: three orientation files, four decision records,
+one design system, one taxonomy, a pointer to the design system, and one guide to the vault that
+feeds the site. The working docs at the bottom of this page sit beside them.
 
 ## If you are looking for…
 
@@ -73,6 +74,30 @@ are touching; each states the problem, the decision, and the consequences (good 
 - **[vault/README.md](../vault/README.md)** — how the Obsidian vault at the repo root is the
   build-time content source. Frontmatter schemas for writing, library and explorations; body syntax;
   wikilinks; and the full list of what fails the build. *Read before adding or editing a note.*
+
+## Working docs
+
+Not in the curated index and not regenerated with it: each is a dated record of a pass over the
+site, with the branch and commit that produced it in its header. Read them as evidence of why the
+site is shaped the way it is, not as a statement of the current state — the current state is the
+code, `docs/design-system.md` and `docs/ROUTE-MAP.md`.
+
+- **[docs/ROUTE-MAP.md](ROUTE-MAP.md)** — the v2 route map: every route, its master, its hue and
+  its card. The one living doc in this group; the redirects table is the truth for old addresses.
+- **[docs/PERFORMANCE-BUDGET.md](PERFORMANCE-BUDGET.md)** — the measured weight of every route and
+  the budgets to hold it to (branch audit, `0d20c13a`).
+- **[docs/INTERACTION-MATRIX.md](INTERACTION-MATRIX.md)** — every control, its inputs, keyboard,
+  reduced-motion and sound behaviour, at the same branch state.
+- **[docs/DEVICE-TEST-MATRIX.md](DEVICE-TEST-MATRIX.md)** — what to check on each device class,
+  and what only hardware can close.
+- **[docs/SOUND-SPEC.md](SOUND-SPEC.md)** — the sound inventory and the policy for it (amended
+  in place as rulings land).
+- **[docs/CONNECTION-MAP.md](CONNECTION-MAP.md)** — how the routes reference each other, and what
+  carries the load when one moves.
+- **[docs/KEEP-REMOVE-TABLE.md](KEEP-REMOVE-TABLE.md)** — the duplicate-object inventory behind
+  the one-object-one-home rule, with its approval status per row.
+- **[docs/SWARM-BOARD.md](SWARM-BOARD.md)** — the crew's working board log for the sweep that
+  built v2. History.
 
 ---
 

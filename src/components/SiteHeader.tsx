@@ -35,9 +35,9 @@ export function SiteHeader() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLElement>(null);
   /* Sibling routes are prefetched, but not from the viewport: a first-time
-     visitor was paying to parse the next route's chunk — and /profile's carries
-     a whole animation library — before reading a word. Armed after `load`, the
-     prefetch costs nothing and a navigation is still instant. */
+     visitor was paying to parse the next route's chunk before reading a word.
+     Armed after `load`, the prefetch costs nothing and a navigation is still
+     instant. */
   const [settled, setSettled] = useState(false);
 
   /* The hue the page is drawn in. It normally belongs on the route's own

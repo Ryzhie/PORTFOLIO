@@ -179,18 +179,3 @@ export function ExplorationsEntries() {
     </>
   );
 }
-
-/**
- * The index. Every entry is open on the page: a question earns its place by
- * having a record behind it, and a record folded away is one nobody reads at
- * the bench. Open questions lead, so the page opens on what is still being
- * turned over rather than on what has been settled.
- */
-export function ExplorationsIndex() {
-  return (
-    <div>
-      <ExplorationsHeader />
-      <ExplorationsEntries />
-    </div>
-  );
-}

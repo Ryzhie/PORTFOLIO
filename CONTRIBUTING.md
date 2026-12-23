@@ -24,6 +24,15 @@ npm run build            # runs check:tokens first, then the production build
 
 `npm run build` also fails on a `check:tokens` violation, so a broken value cannot reach a deploy.
 
+Three more gates run against a live `next start` and are part of the push battery:
+
+```bash
+npm run build && npm start -- -p 3141 &
+BASE=http://127.0.0.1:3141 npm run check:mobile   # overflow, tap targets, input font, viewport
+BASE=http://127.0.0.1:3141 npm run check:cursor   # every control's pointer promise
+BASE=http://127.0.0.1:3141 npm run check:meta     # what a crawler receives, per route
+```
+
 For anything visual, also run the browser pass — screenshots at 1440 and 360 in both themes, with the console watched:
 
 ```bash
@@ -35,10 +44,12 @@ It prints any console error or horizontal overflow. It does not fail the build; 
 
 ## Content
 
-Content lives in `src/content/` as typed objects. There is no CMS and no markdown pipeline, so an entry is a code change.
+Content lives in two places. The records the code renders directly are typed objects in `src/content/`; the writing, the book shelf and the bench notes are markdown in `vault/`, read at build time — [vault/README.md](vault/README.md) is the schema for those, and the loader fails the build on a missing field, a bad date or a broken wikilink.
 
-- **A project** is an object in `projects` in `src/content/projects.ts`. Required: `slug`, `index`, `title`, `status`, `pendingDisclosure`, `summary`, `tags`, `accentTone`. Optional and each rendered only if present: `category`, `year`, `overview`, `motivation`, `decisions`, `challenges`, `lessons`, `nextSteps`, `evidence`. `category` and `year` are left out when they are genuinely unknown, and the page says so rather than filing a guess. `unfiled` holds one honest line per part of the eight-part record that has not been written yet, and `needed` lists what has to arrive for it to be filled; a record with both reads as open rather than broken. The route, the sitemap entry and the register listing are generated from the array; there is nothing else to update.
-- **A piece of writing** is an object in `writingEntries` in `src/content/writing.ts`, with a `body` of typed blocks (`paragraph`, `heading`, `quote`, `aside`, `list`). Newest first.
+- **A project** is an object in `projects` in `src/content/projects.ts`. Required: `slug`, `title`, `status`, `pendingDisclosure`, `summary`, `tags`. Optional, each rendered only when present: `category`, `year`, `overview`, `motivation`, `decisions`, `challenges`, `lessons`, `nextSteps`, `evidence`, `holding`, `progress`, `needed`. `category` and `year` are left out when they are genuinely unknown, and the page says so rather than filing a guess. The route, the sitemap entry and the register listing are generated from the array; there is nothing else to update.
+- **A piece of writing** is a markdown note in `vault/writing/` with frontmatter (`title`, `slug`, `kind`, `topic`, `date`, `excerpt`); the body is paragraphs, headings, quotes, asides, lists and footnotes.
+- **A book** is a note in `vault/library/` (`slug`, `title`, `author`, `section`, and the optional `about`, `read`, `review`, `links`, `cover`, `isbn`, `order`).
+- **A bench entry** is a note in `vault/explorations/` (`question`, `state`, `since`, `on`, `tried`, `found`, `open`, `holding`).
 - **Metadata** is only written in `src/content/site.ts`. A route calls `metadataFor("/projects")` rather than declaring its own title or description, because the canonical URL, Open Graph card and sitemap all come from that one place.
 
 An entry may be as thin as its evidence. A project with a summary and no overview is a valid entry; a project with an invented overview is not.

@@ -48,26 +48,30 @@ export function getWritingBySlug(slug: string): WritingEntry | undefined {
   return writingEntries.find((w) => w.slug === slug);
 }
 
-function bodyText(entry: WritingEntry): string {
+function words(value: string): number {
+  return value.split(/\s+/).filter(Boolean).length;
+}
+
+export function readingMinutes(entry: WritingEntry): number {
+  return Math.max(1, Math.round(words(entryText(entry)) / 220));
+}
+
+/**
+ * The full text of a piece as one run: every body block, quote attributions
+ * included, and the source notes. Footnote markers belong to the reading view,
+ * not to a sentence. One walk serves both readers of it — the reading time and
+ * the search index — so the two cannot drift.
+ */
+export function entryText(entry: WritingEntry): string {
   const parts: string[] = [];
   for (const block of entry.body) {
     if (block.type === "list") parts.push(...block.items);
     else if (block.type === "image") {
       if (block.alt) parts.push(block.alt);
+    } else if (block.type === "quote" && block.attribution) {
+      parts.push(`${block.text} ${block.attribution}`);
     } else parts.push(block.text);
   }
   for (const note of entry.notes ?? []) parts.push(note.text);
-  return parts.join(" ");
-}
-
-export function readingMinutes(entry: WritingEntry): number {
-  const words = bodyText(entry)
-    .replace(/\[\^\d+\]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 220));
-}
-
-export function writingKinds(entries: WritingEntry[]): WritingKind[] {
-  return Array.from(new Set(entries.map((entry) => entry.kind)));
+  return parts.join(" ").replace(/\[\^\d+\]/g, " ").replace(/\s+/g, " ").trim();
 }

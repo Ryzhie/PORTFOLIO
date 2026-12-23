@@ -70,9 +70,3 @@ export function orderedExplorations(
     (a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state)
   );
 }
-
-export function getExplorationBySlug(
-  slug: string
-): ExplorationEntry | undefined {
-  return explorations.find((entry) => entry.slug === slug);
-}

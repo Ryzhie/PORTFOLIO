@@ -4,8 +4,8 @@
       "url": [
         "http://127.0.0.1:3141/",
         "http://127.0.0.1:3141/about",
-        "http://127.0.0.1:3141/writing",
-        "http://127.0.0.1:3141/links"
+        "http://127.0.0.1:3141/gallery/writing/what-the-timer-measures",
+        "http://127.0.0.1:3141/socials"
       ],
       "startServerCommand": "npm start -- -p 3141",
       "startServerReadyPattern": "Ready in",

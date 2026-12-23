@@ -61,8 +61,6 @@ const files = [
     (path) => path.endsWith(".ts") && !path.endsWith("revisions.ts"),
   ),
   ...walk(join(ROOT, "src/app")).filter((path) => path.endsWith("/page.tsx")),
-  // Copy that lives beside its component rather than in the content layer.
-  join(ROOT, "src/components/home/findings.ts"),
   ...["writing", "library", "explorations"].flatMap((folder) =>
     walkVault(join(ROOT, "vault", folder)),
   ),

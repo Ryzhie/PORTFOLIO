@@ -360,10 +360,8 @@ export function FocusRadio() {
   const name = selected ? NAMES[selected] : "Static";
   const lampOn = playing && prefs.music > 0;
 
-  /* /links is the card: what an NFC tap opens in about eight seconds. It
-     mounts no dock and no chrome at all — that is a route-level fact, so the
-     component itself stands down rather than hiding behind a stylesheet. */
-  if (pathname === "/links") return null;
+  /* /links was the card; the address now 301s to /socials, which mounts the
+     same dock from the root layout — there is no route left that stands down. */
 
   const playAria = playing
     ? "Pause radio"

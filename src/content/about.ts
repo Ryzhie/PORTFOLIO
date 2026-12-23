@@ -3,12 +3,12 @@
  * pointed, and why the page ends with a way to write back.
  *
  * Every object named here appears elsewhere on the site with its evidence —
- * the ThinkPad and the Kindle on /projects, the bench and the cube on /projects
- * and /hobbies. KRYPT//ON is named without detail because its documentation is
- * still settling: its entry on /projects owns the record. Nothing is dated, and no
- * teacher, mentor or turning point is invented, because none of that is known.
- * Where a claim could be read as flattering, the true level is written beside
- * it.
+ * the machine and the bench on /explorations (the desk and the notebook), the
+ * cube and the other hobbies at /explorations#hobbies. KRYPT//ON is named
+ * without detail because its documentation is still settling: its entry on
+ * /projects owns the record. Nothing is dated, and no teacher, mentor or
+ * turning point is invented, because none of that is known. Where a claim
+ * could be read as flattering, the true level is written beside it.
  */
 
 export const aboutPage = {
@@ -49,7 +49,7 @@ export const aboutPage = {
       },
       {
         title: "I say how far a thing got.",
-        example: "The reading shelf is empty because I haven’t written the list, which is a different thing from the list being short.",
+        example: "The books are on the gallery shelf; the review beside each one is an open slot, because I haven’t written them yet.",
       },
       {
         title: "I put the idea in front of someone who will disagree.",

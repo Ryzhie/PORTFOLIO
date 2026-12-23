@@ -1,5 +1,5 @@
 import type { Book } from "@/content/library";
-import { foldText, matchRanges, queryTerms } from "@/lib/writing-search";
+import { foldText, queryTerms } from "@/lib/writing-search";
 
 /**
  * The shelf's side of the gallery search. One field covers the writing and
@@ -18,21 +18,3 @@ export function filterBooks(list: Book[], query: string): Book[] {
     return terms.some((term) => fields.some((field) => foldText(field).includes(term)));
   });
 }
-
-/** Which parts of a book a query reached — used by the panel's own summary. */
-export type BookMatch = {
-  title: boolean;
-  author: boolean;
-  line: string | null;
-};
-
-export function bookMatch(book: Book, query: string): BookMatch {
-  const terms = queryTerms(query);
-  const hit = (field: string) => terms.some((term) => foldText(field).includes(term));
-  const line =
-    [book.about ?? "", ...(book.review ?? [])].find((field) => hit(field)) ?? null;
-  return { title: hit(book.title), author: hit(book.author), line };
-}
-
-/** Offsets for marking a match inside text the row prints itself. */
-export { matchRanges };
