@@ -599,6 +599,35 @@ const run = async () => {
         }
       }
 
+      /* The seam's keyboard surface, asserted where it is drawn: the target
+         is the way in and must be entirely on screen with a name, and the
+         backdrop is a decorative layer that must not be a control. */
+      if (w < 1200) {
+        const seamProbe = await safeEval(page, () => {
+          const hit = document.querySelector(".seam__hit");
+          if (!hit) return { missing: true };
+          const r = hit.getBoundingClientRect();
+          const back = document.querySelector(".seam__backdrop");
+          return {
+            missing: false,
+            top: Math.round(r.top),
+            height: Math.round(r.height),
+            name: hit.getAttribute("aria-label"),
+            backHidden: back ? back.getAttribute("aria-hidden") : "absent",
+            backTab: back ? String(back.getAttribute("tabindex")) : "absent",
+          };
+        });
+        if (seamProbe && !seamProbe.missing) {
+          if (seamProbe.top < 0) {
+            finding(route, width, "seam-target-offscreen", `the menu target starts ${-seamProbe.top}px above the viewport`);
+          }
+          if (!seamProbe.name) finding(route, width, "unnamed-control", "the seam target has no accessible name");
+          if (seamProbe.backHidden === "false" || (seamProbe.backTab !== "-1" && seamProbe.backTab !== "absent")) {
+            finding(route, width, "pointer-only-control", "the seam backdrop is not the decorative, unfocusable layer it is documented as");
+          }
+        }
+      }
+
       results.push({ route, width, stops: stops.map(oneLine) });
       writeFileSync(join(OUT, `walk-${slug(route)}-${width}.json`), JSON.stringify({ route, width, stops: stops.map(oneLine) }, null, 2));
     }

@@ -422,6 +422,10 @@ html {
   scroll-behavior: smooth;
   overflow-x: clip;
   scroll-padding-top: calc(5rem + env(safe-area-inset-top));
+  /* The music pill floats over the bottom of the page, so a focused or
+     anchored target stops above it rather than landing under it — the same
+     rule as the sticky header at the top (WCAG 2.4.11). */
+  scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom));
   /* The root paints the page colour too. A rubber band at the top of an iOS
      scroll pulls the document down and shows whatever is behind it: with the
      colour only on `body` that gap is the browser's default white, which is a

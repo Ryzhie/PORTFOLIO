@@ -297,8 +297,12 @@
 .seam__hit {
   position: fixed;
   z-index: 3;
-  inset-block-start: calc(
-    var(--seam-top) + (var(--seam-line-h) / 2) - (var(--seam-hit-h) / 2)
+  /* Centred on the line, but never off the top of the screen: with no inset
+     the arithmetic puts 15px of the target above the viewport, and a thumb
+     finds the line, not the missing half. */
+  inset-block-start: max(
+    0px,
+    calc(var(--seam-top) + (var(--seam-line-h) / 2) - (var(--seam-hit-h) / 2))
   );
   inset-inline-start: 50%;
   translate: -50% 0;
