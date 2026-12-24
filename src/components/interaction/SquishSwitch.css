@@ -3,6 +3,10 @@
 
 .sq-root {
   -webkit-tap-highlight-color: transparent;
+  /* The resting edge: the next step above --border-strong is --text-muted,
+     which clears 3:1 on the rail, the seam panel and the well in both
+     themes even after the 1px rim's antialiasing. */
+  --sq-edge: var(--text-muted);
 }
 
 /* The touch target is larger than the drawn switch: a 34x18 track sits inside a
@@ -18,7 +22,7 @@
 }
 
 .sq-track {
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--sq-edge);
   border-radius: var(--radius-card);
   transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
 }
@@ -34,13 +38,18 @@
 
 .sq-thumb {
   background-color: color-mix(in oklab, var(--hw-face) 45%, var(--hw-face-hi));
-  transition: background-color var(--dur-hover) ease;
+  border: 1px solid var(--sq-edge);
+  transition: background-color var(--dur-hover) ease, border-color var(--dur-hover) ease;
   transform: translateX(var(--sq-x, 0px));
   transform-origin: 50% 50%;
 }
 
+/* The dial's radial face is neutral metal; the ON state paints the knob in
+   the signal colour so the active state reads as more than a moved thumb. */
 .sq-root[aria-checked="true"] .sq-thumb {
   background-color: var(--color-signal);
+  background-image: none;
+  border-color: var(--color-signal);
 }
 
 @media (prefers-reduced-motion: reduce) {
