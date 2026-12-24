@@ -1,50 +1,39 @@
 import { homeModule } from "@/content/home";
-import { ThreadMark } from "./ThreadMark";
+import { SlipHead } from "./SlipHead";
 
 /**
- * The heart of the page: four movements on handling a question, in the order
- * they happen. Each one is anchored to a named object — a converter, a log, a
- * power rail, a guitar string — because a category ("hardware experimentation")
- * says nothing about the person doing it.
- *
- * The violet section rule is the page's own hue, at full strength.
+ * Branch 03 — three settled slips of the method, each on its own rail with a
+ * dead-square leaf. The fourth movement is retired from the homepage's
+ * numbered slips (QM ruling 24 Dec); the binding list is 01–03.
  */
 export function Thinking() {
   const { thinking } = homeModule;
+  const movements = thinking.movements.slice(0, 3);
 
   return (
-    <section aria-labelledby="thinking-heading">
-      <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
-        <div className="thread-frame">
-          <ThreadMark>
-            <h2
-              id="thinking-heading"
-              className="display max-w-brief text-display text-ink"
-            >
-              {thinking.title}
-            </h2>
-          </ThreadMark>
+    <section className="slip-section slip-thinking" aria-labelledby="thinking-heading">
+      <SlipHead address="03" headingId="thinking-heading">
+        {thinking.title}
+      </SlipHead>
 
-          <ol className="mt-8 flex flex-col gap-16 md:mt-16">
-            {thinking.movements.map((movement) => (
-              <li key={movement.title} className="thread-row" data-zoom>
-                <span
-                  aria-hidden="true"
-                  className="thread-node mt-1"
-                />
-                <div className="thread-body">
-                  <h3 className="display max-w-brief text-heading text-ink">
-                    {movement.title}
-                  </h3>
-                  <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">
-                    {movement.body}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+      <div className="slip-field slip-field--grid" aria-hidden="true" />
+
+      <ol className="slip-leaves slip-leaves--notes">
+        {movements.map((movement, index) => (
+          <li key={movement.title} className="slip-leaf slip-leaf--note">
+            <span className="slip-leaf-node" aria-hidden="true" />
+            <h3 className="slip-leaf-title display text-title text-ink">
+              <span className="slip-leaf-addr font-mono text-caption">
+                {`03-${index + 1}`}
+              </span>
+              {movement.title}
+            </h3>
+            <p className="slip-leaf-copy mt-4 max-w-brief text-body text-ink-secondary">
+              {movement.body}
+            </p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

@@ -16,6 +16,7 @@
     "prove:contrast-gate": "node scripts/prove-contrast-gate.mjs",
     "dates": "node scripts/content-dates.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
+    "check:tree": "node scripts/check-tree.mjs",
     "check:cursor": "node scripts/check-cursor.mjs",
     "check:keyboard": "node scripts/keyboard-walk.mjs",
     "check:a11y": "node scripts/check-a11y-focus-space.mjs",

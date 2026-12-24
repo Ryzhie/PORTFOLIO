@@ -1,131 +1,339 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   The homepage thread.
+   The homepage slip-box tree.
 
-   One violet line runs from the entry-point moment through the way he thinks
-   into the questions he has not closed, and it stops there. The line is the
-   page's hue at full strength — never an alpha wash, which loses its chroma
-   over near-black — and it is the only decorative mark on the page, so it has
-   to do a job: it says the doors, the four movements and the three open
-   questions are the same piece of thinking, and that the last of them has no
-   bottom yet.
+   Below the fold the page is one spine: a 1px hairline on the page datum
+   running from the fold line to node 05. Five branches hang off it (01 where
+   to start, 02 KRYPT//ON, 03 how I think, 04 what I'm turning over now, 05
+   contact), each marked by an 8px square in the page hue at the section's
+   opening rule. Leaves sit on a second, shorter hairline scale with 6px
+   squares: filled for a settled slip or a link, outline for an open question.
 
-   The page declares `--page-hue` on its wrapper. Until the contract thread
-   lands the per-route token, the fallback is the identity accent, which is
-   the violet this route is assigned anyway.
+   The tree is static paint — no scroll-drawn lines, no per-node animation.
+   02–04 gather on one Zibaldone plate (one hairline border, corner brackets,
+   one 10px squircle, no shadow); 01 and 05 branch on the page ground.
    ──────────────────────────────────────────────────────────────────────── */
 
 .thread-scope {
-  --thread-gap: 16px;
   --thread-hue: var(--page-hue, var(--color-signal));
 }
 
+/* ── the page spine ─────────────────────────────────────────────────────── */
+/* The tree container width carries the datum: at 1440 it is the 1180px page
+   frame (left edge x = 130), on a phone it is the 358px measure with the
+   spine at x = 16. All geometry below is measured from that left edge. */
+.slip-tree {
+  --slip-gutter: 16px;
+  --slip-x: -16px;
+  --slip-air: 64px;
+  position: relative;
+  width: min(1180px, calc(100% - 32px));
+  margin-inline: auto;
+  padding-bottom: 128px;
+}
+
 @media (min-width: 768px) {
-  .thread-scope {
-    --thread-gap: 32px;
+  .slip-tree {
+    --slip-gutter: 24px;
+    --slip-x: -24px;
+    --slip-air: 128px;
   }
 }
 
-/* A violet rule opens each section, so every section begins at the same
-   corner. This is the page's hue doing the section marking — there is no
-   neutral hairline above a heading anywhere on the route. The heading sits one
-   step under the rule at every width, so the mark reads as the heading's own
-   edge rather than a connector floating above it. */
-.thread-mark {
+.slip-section {
   position: relative;
-  padding-top: 16px;
+  padding-top: var(--slip-air);
 }
 
-/* The mark is the section boundary and it is drawn: no wipe, no one-shot
-   entrance. The heading stays at rest above the rows that zoom. */
-.thread-mark-rule {
+/* Ground sections: the spine is the section's own hairline. The first branch
+   sits 64px below the fold and the spine starts at the fold line. */
+.slip-tree > .slip-section {
+  padding-left: var(--slip-gutter);
+}
+
+.slip-tree > .slip-section::before {
+  content: "";
   position: absolute;
   top: 0;
-  right: 0;
-  left: 0;
-  height: 4px;
-  max-width: var(--container-brief);
-  background: var(--thread-hue);
-  transform-origin: left center;
+  bottom: 0;
+  left: var(--slip-x);
+  width: 1px;
+  background: var(--border-rule);
 }
 
-/* The frame holds the column of rows. Every row starts with an 8px square, so
-   the marks line up by construction rather than by an absolute offset that
-   drifts with the type. */
-.thread-frame {
+.slip-doors {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  --slip-rule: 478px;
+}
+
+/* The spine stops at node 05: the last branch's hairline ends at its rule. */
+.slip-contact {
+  padding-top: 64px;
+  padding-bottom: 0;
+  --slip-rule: 377px;
+}
+
+.slip-contact::before {
+  bottom: auto;
+  height: 64px;
+}
+
+/* ── the Zibaldone plate ────────────────────────────────────────────────── */
+/* 02–04 gather on one ground. Its left border sits on the page spine, so the
+   spine keeps one datum through the plate; everything inside is offset by the
+   plate's own gutter. */
+.zibaldone {
   position: relative;
-  padding-left: var(--thread-gap);
+  padding-block: 64px;
+  padding-inline: var(--slip-gutter);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
 }
 
-/* ── the scroll zoom ────────────────────────────────────────────────────── */
-/* Things arrive small, settle at their own size mid-viewport, and grow as the
-   page moves through them. The reveal is scale only: a row at the top or
-   bottom edge stays at full ink instead of resting at a mid-grey 0.35. The
-   compositor scrubs it from the scroll offset, so there is no handler, no rAF,
-   and nothing runs while the page is still. The browser gates fail open: no
-   scroll timeline or reduced motion leaves every element at its resting size.
-   The curve is the page's one motion set: --ease-out, --dur-enter, and
-   --stagger-step for siblings. */
-@keyframes zoom-through {
-  from {
-    transform: scale(0.93);
-  }
-  50% {
-    transform: scale(1);
-  }
-  72% {
-    transform: scale(1.025);
-  }
-  to {
-    transform: scale(1.09);
-  }
+.zibaldone .slip-section {
+  --slip-x: calc(-1 * (var(--slip-gutter) + 1px));
+  padding-left: 0;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-zoom] {
-      transform-origin: center center;
-      animation: zoom-through var(--dur-enter) var(--ease-out) both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
+.zibaldone .slip-section:first-of-type {
+  padding-top: 0;
+}
+
+.slip-featured { --slip-rule: 566px; }
+.slip-thinking { --slip-rule: 478px; }
+.slip-turning { --slip-rule: 678px; }
+
+@media (max-width: 767px) {
+  .slip-section {
+    --slip-rule: 100%;
   }
 }
 
-.thread-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+/* Four corner brackets: the plate frame's own language, drawn in the page
+   hue, never a shadow. */
+.plate-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--page-hue);
+  pointer-events: none;
 }
 
-.thread-node {
-  flex: 0 0 8px;
+.plate-corner--tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.plate-corner--tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+.plate-corner--bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+.plate-corner--br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+
+/* ── the branch head ────────────────────────────────────────────────────── */
+.slip-head {
+  position: relative;
+  z-index: 1;
+}
+
+/* The branch node is an 8px square centred on the spine hairline. */
+.slip-branch-node {
+  position: absolute;
+  top: -4px;
+  left: calc(var(--slip-x) - 3.5px);
   width: 8px;
   height: 8px;
-  background: var(--thread-hue);
+  background: var(--page-hue);
+  z-index: 1;
 }
 
-/* A question is not a settled thought, so its mark is an outline until it is
-   open. That is the whole difference between the two halves of the thread. */
-.thread-node[data-open="false"] {
+/* The hairline from the node to the tail of the section rule. */
+.slip-branch-link {
+  position: absolute;
+  top: 0;
+  left: var(--slip-x);
+  width: calc(-1 * var(--slip-x));
+  height: 1px;
+  background: var(--border-rule);
+}
+
+/* The 4px page-hue section mark; its width varies per branch so the spine
+   reads as one datum with clusters of different widths hung off it. */
+.slip-rule {
+  width: var(--slip-rule, 100%);
+  max-width: 100%;
+  height: 4px;
+  background: var(--page-hue);
+}
+
+.slip-title {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  max-width: var(--container-brief);
+  margin-top: 16px;
+}
+
+.slip-addr,
+.slip-leaf-addr {
+  flex: none;
+  color: var(--text-muted);
+}
+
+/* ── the dossier row ────────────────────────────────────────────────────── */
+.slip-dossier {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.slip-dossier-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* ── leaves ─────────────────────────────────────────────────────────────── */
+.slip-leaves {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  margin: 64px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slip-leaves--links {
+  gap: 0;
+  margin-top: 16px;
+}
+
+.slip-featured .slip-leaves {
+  margin-top: 32px;
+}
+
+.slip-leaf {
+  position: relative;
+  max-width: var(--slip-w, 100%);
+  padding-left: 24px;
+}
+
+/* Each leaf sits on its own short rail: the branch opens into a second level
+   of the same hairline. */
+.slip-leaf::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--border-rule);
+}
+
+.slip-leaf-node {
+  position: absolute;
+  top: 10px;
+  left: -2.5px;
+  width: 6px;
+  height: 6px;
+  background: var(--page-hue);
+  z-index: 1;
+}
+
+/* An open question is never settled: its mark stays an outline. */
+.slip-leaf--open .slip-leaf-node {
   background: transparent;
-  outline: 1px solid var(--thread-hue);
+  outline: 1px solid var(--page-hue);
 }
 
-/* Heading rows carry no node; the spacer keeps their text on the same column
-   as every movement and every question. */
-.thread-indent {
-  flex: 0 0 8px;
-  width: 8px;
+.slip-leaf--link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  color: var(--text-ink);
+  text-decoration: none;
 }
 
-.thread-body {
+.slip-leaf--link .slip-leaf-node {
+  top: 18px;
+}
+
+.slip-leaf--note {
+  display: block;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.slip-leaf-title {
   min-width: 0;
-  flex: 1 1 auto;
 }
 
-/* ── disclosure ─────────────────────────────────────────────────────────── */
-/* 0fr to 1fr measures the panel honestly, so the opening runs at the height
-   the content actually has. Nothing animates while nobody touches it. */
+.slip-leaf-copy {
+  display: block;
+}
+
+.slip-leaf--note .slip-leaf-addr {
+  margin-right: 8px;
+}
+
+/* The cluster widths vary across the datum (4 / 5 / 3 cols for 03,
+   7 / 4 / 5 for 04); the second slip of each steps in from the spine. */
+@media (min-width: 768px) {
+  .slip-leaves--notes .slip-leaf:nth-child(1) { --slip-w: 377px; }
+  .slip-leaves--notes .slip-leaf:nth-child(2) { --slip-w: 478px; margin-left: 64px; }
+  .slip-leaves--notes .slip-leaf:nth-child(3) { --slip-w: 277px; }
+
+  .slip-leaves--questions .slip-leaf:nth-child(1) { --slip-w: 678px; }
+  .slip-leaves--questions .slip-leaf:nth-child(2) { --slip-w: 377px; margin-left: 64px; }
+  .slip-leaves--questions .slip-leaf:nth-child(3) { --slip-w: 478px; margin-left: 32px; }
+
+  .slip-leaves--links .slip-leaf { --slip-w: 478px; }
+  .slip-featured .slip-leaf { --slip-w: 566px; }
+}
+
+/* ── the open question ──────────────────────────────────────────────────── */
+.slip-question {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.slip-question-text {
+  color: var(--text-ink);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+/* A12-A no-unexplained-state-change: the open state is in the control itself
+   (hue plus a drawn 2px underline), not only in the panel below it. */
+.slip-question[aria-expanded="true"] .slip-question-text {
+  color: var(--page-hue);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slip-question:hover .slip-question-text {
+    color: var(--page-hue-hover);
+  }
+}
+
+/* A12-A focus-parity: wherever a hover state exists, the same visual grammar
+   answers keyboard focus. */
+.slip-question:focus-visible .slip-question-text,
+.slip-leaf--link:focus-visible .slip-leaf-title {
+  color: var(--page-hue-hover);
+}
+
+/* ── disclosure (moves tucked under each question) ──────────────────────── */
 .qa-panel {
   display: grid;
   grid-template-rows: 0fr;
@@ -141,105 +349,107 @@
   min-height: 0;
 }
 
-/* The open panel is a recess, not a pane: clear acrylic — a 4% white fill, a
-   1px lit rim and a static specular — with no filter over the page behind it.
-   The rim is the tell; a tint without one reads as a bug. The negative inline
-   margin lets the rim sit outside the text column, so opening a panel does not
-   shift the words sideways. */
-.qa-panel[data-open="true"] .qa-panel-inner {
-  margin: 0 -16px;
-  padding: 0 16px 16px;
-  background-color: var(--glass-bg);
-  background-image: var(--glass-specular);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-border),
-    var(--glass-shadow);
-  border-radius: var(--radius-card);
-}
-
-/* The question text and its mark share one column with the moves beneath, so
-   the four stages sit directly under the sentence they belong to. */
 .qa-body {
-  margin-left: 0;
+  margin: 0;
+  padding-top: 16px;
 }
 
-@media (min-width: 768px) {
-  .qa-body {
-    margin-left: 24px;
-  }
-}
-
-/* One stage of the method: a stub that continues the thread into the detail,
-   the label, and what happened. The stub is a pseudo-element so the definition
-   list holds nothing but its terms and definitions. */
+/* One stage of the method: the label and what happened, divided by the same
+   1px hairline the tree uses. */
 .qa-move {
   display: grid;
-  grid-template-columns: 2px 1fr;
-  column-gap: 16px;
-  row-gap: 4px;
-  padding-top: 16px;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding-block: 16px;
   border-top: 1px solid var(--border-rule);
   opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--dur-enter) var(--ease-out),
-    transform var(--dur-enter) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * var(--stagger-step));
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+
+.qa-move:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .qa-panel[data-open="false"] .qa-move {
   opacity: 0;
-  transform: translateY(4px);
 }
 
-.qa-move::before {
-  content: "";
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  width: 2px;
-  height: 16px;
-  margin-top: 2px;
-  background: var(--thread-hue);
-}
-
-.qa-move dt,
-.qa-move dd {
-  grid-column: 2;
-}
-
-.qa-move:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-/* The four stages carry the same names on every question, because it is one
-   method applied three times. Lining the labels up in a column is what makes
-   that visible when a second question is opened. */
 @media (min-width: 768px) {
   .qa-move {
-    grid-template-columns: 2px 160px 1fr;
-  }
-
-  .qa-move dt {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .qa-move dd {
-    grid-column: 3;
-    grid-row: 1;
-  }
-
-  .qa-move::before {
-    grid-row: 1;
+    grid-template-columns: 160px 1fr;
+    column-gap: 16px;
+    align-items: baseline;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .qa-panel,
-  .qa-move {
+  .qa-move,
+  .slip-question-text {
     transition: none;
   }
+}
+
+/* ── ground art (behind content, never reading-bearing) ─────────────────── */
+.slip-field {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.slip-field--grid {
+  top: 96px;
+  right: 0;
+  width: 192px;
+  height: 224px;
+  border: 1px solid var(--border-rule);
+  background-image:
+    linear-gradient(var(--border-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-rule) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.6;
+}
+
+.slip-field--scatter {
+  top: 96px;
+  right: 0;
+  width: 320px;
+  height: 240px;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--page-rule) 1px,
+    transparent 1.4px
+  );
+  background-size: 9px 9px;
+  opacity: 0.6;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
+}
+
+@media (max-width: 767px) {
+  .slip-field {
+    display: none;
+  }
+}
+
+/* ── branch 05: the closing leaf ────────────────────────────────────────── */
+.slip-contact-body {
+  position: relative;
+  z-index: 1;
+  margin-top: 32px;
+}
+
+.slip-leaf--send {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.slip-leaf--send .slip-leaf-node {
+  top: 50%;
+  margin-top: -3px;
 }
 
 /* ── the first viewport ─────────────────────────────────────────────────── */
@@ -282,7 +492,7 @@
 }
 
 /* Below 768 the word and the sentence hold 88svh of the hero and the hero holds
-   the full first viewport, so the doors begin below the fold. The copy block
+   the full first viewport, so the tree begins below the fold. The copy block
    stays bottom-aligned, which keeps the lede above the fold even when the
    wordmark wraps to two lines. */
 .hero-copy-block {
@@ -295,9 +505,7 @@
 
 /* The plate is the page's roll: it fades up out of the ground at its head and
    back into it at its foot, so scrolling past it reads as moving through a
-   band rather than meeting a hard rectangle. The fade bands are generous — a
-   fifth of the plate at the top and a third at the bottom — and symmetric
-   enough that the top carries the same dissolve the bottom already had. */
+   band rather than meeting a hard rectangle. */
 .hero-plate {
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -315,9 +523,9 @@
   );
 }
 
-/* The same zoom out of the hero: the plate grows as it scrolls past, matching
-   the content rows below. Root scroll, first viewport only — the hero is one
-   screen tall, so this is the whole life of the plate. */
+/* The same zoom out of the hero: the plate grows as it scrolls past. Root
+   scroll, first viewport only — the hero is one screen tall, so this is the
+   whole life of the plate. */
 @keyframes hero-zoom {
   from {
     transform: scale(1);
@@ -390,38 +598,6 @@
   }
 }
 
-/* The mark's rule sits at the top of its row, so without this the rule lands on
-   the sentence's own box and reads as an underline. The gap is the sentence's
-   descenders plus a step. */
-@media (min-width: 768px) {
-  .hero-doors {
-    margin-top: 32px;
-  }
-}
-
-/* On a phone the doors label themselves and the first one has to reach the
-   fold, so the section heading is kept for the outline and the screen reader
-   and not drawn. From 768 there is room for it. */
-.hero-doors h2 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media (min-width: 768px) {
-  .hero-doors h2 {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-  }
-}
-
 /* ── the page's wash ────────────────────────────────────────────────────── */
 /* Fixed, static, and behind everything: a background image the compositor
    paints once. The hero is transparent, so the wash is the ground in the first
@@ -454,25 +630,6 @@
   --wash-ink: 9%;
 }
 
-/* The question's hover travels toward the ink, not toward the accent: the
-   accent is the page's one action, and a second chromatic family in the same
-   viewport makes the visitor guess which colour means "RYZHE" and which means
-   "this is the home page". */
-.thread-question {
-  color: var(--text-ink);
-  transition: color var(--dur-hover) var(--ease-out);
-}
-
-.thread-question[data-open="true"] {
-  color: var(--thread-hue);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .thread-question:hover {
-    color: var(--page-hue-hover);
-  }
-}
-
 /* The ghost is a signature stamp behind the word, not a second word: at the
    word's full width its strokes read as scratches across the field. Two thirds
    of the width and the medium pen make it read as a mark, and it needs less
@@ -484,8 +641,6 @@
 /* A printed page is not caught mid-wipe, and a capture that never scrolls still
    gets its headings. */
 @media print {
-  .thread-mark-rule,
-  [data-zoom],
   .hero-plate {
     animation: none;
     transform: none;
@@ -493,35 +648,8 @@
   }
 }
 
-/* ── the dock reserve ───────────────────────────────────────────────────── */
-/* The floating dock is chrome and the hero is content, so the content is what
-   moves. At 768 and up the dock is a centred pill 66px tall including its
-   offset, so the hero's column ends 96px above the fold: the featured project
-   and the who-line continue the thread below the hero instead of landing under
-   the pill. Below 768 the dock is a 44px key in the bottom-right corner, so the
-   reserve is on the right of the doors' column rather than under it. */
 @media (min-width: 768px) {
   .hero-copy {
     padding-bottom: 96px;
-  }
-}
-
-@media (max-width: 767px) {
-  .hero-doors {
-    margin-top: 16px;
-    padding-right: 56px;
-  }
-}
-
-/* The featured block continues the same thread frame. */
-.hero-featured {
-  padding-top: 0;
-  padding-bottom: 64px;
-}
-
-@media (min-width: 768px) {
-  .hero-featured {
-    padding-top: 32px;
-    padding-bottom: 128px;
   }
 }

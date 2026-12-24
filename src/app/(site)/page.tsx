@@ -131,16 +131,25 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Entrance />
+      {/* The slip-box made visible: one spine from the fold to node 05.
+          01 branches on the page ground, 02–04 gather on one Zibaldone plate,
+          05 closes the spine outside it. */}
+      <div className="slip-tree">
+        <Entrance />
 
-      {/* The featured project and the who-line continue the thread one step
-          below the doors, so the first viewport can end above the floating
-          dock. */}
-      <Featured />
+        <div className="zibaldone">
+          <span className="plate-corner plate-corner--tl" aria-hidden="true" />
+          <span className="plate-corner plate-corner--tr" aria-hidden="true" />
+          <span className="plate-corner plate-corner--bl" aria-hidden="true" />
+          <span className="plate-corner plate-corner--br" aria-hidden="true" />
 
-      <Thinking />
-      <TurningOver />
-      <Contact />
+          <Featured />
+          <Thinking />
+          <TurningOver />
+        </div>
+
+        <Contact />
+      </div>
     </div>
   );
 }
