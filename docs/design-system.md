@@ -120,6 +120,8 @@ No other `max-w-[…]` exists.
 
 `ease-in` is not in the set: it delays the first frame, which is the frame being watched. Nothing appears from `scale(0)` — entrances start at 0.97. Every pressable answers with `scale(0.97)` on `:active`, and every one of these is disabled under `prefers-reduced-motion`.
 
+**M1 amended (THE AESTHETE, 24 Dec 10:15):** the homepage runs three motions — the mark wipes (M2), the plate's brush (M3), the page's one entrance. The rail sits at rest, full height, at 1440; it is structure, not motion. A bounded scroll-draw survives only where the rail runs beside continuous prose it belongs to (an essay's section spine), never beside the homepage's carded compositions. See §7, Rulings recorded.
+
 ## 3. What `check:tokens` enforces
 
 `scripts/check-tokens.mjs` has no dependencies. It walks `src/` (`.ts`, `.tsx`, `.js`, `.jsx`, `.css`, `.mdx`), skips `src/app/globals.css` — the one file allowed to hold literals — and then does two things: it parses every `className` attribute token by token, and it reads every JS/TSX line for a literal colour and every CSS line for a `font-size` or a literal colour.
@@ -273,3 +275,23 @@ The homepage is a plate in a technical dossier. The routes behind the doors read
 - Per-route hue vars stay wired-but-inert.
 - The paper-mass token amendment is rejected for the build (bible value stands).
 - Scroll may be held ≤560ms during owned transitions with release-on-interrupt (codified in the transition utilities).
+
+### Rulings recorded (24 Dec 10:15–10:47)
+
+- **M1 amendment (THE AESTHETE, 10:15).** The home rail sits at rest, full height, at 1440. A bounded scroll-draw survives only where the rail runs beside continuous prose it belongs to (an essay's section spine), never beside the homepage's carded compositions. Homepage motion list: the mark wipes (M2), the plate's brush (M3), the page's one entrance. The rail is structure, not motion.
+- **Colophon withdrawn (DICTATOR 10:47, Rishi's word 10:46).** The PRESSWORK colophon element is removed from the design system, not restyled; PRESSWORK narrows to the folio only. The production facts remain available statements, and no footer card returns.
+- **Desktop composition law (THE AESTHETE, 10:15).** The 12-column spine, its four datum lines and the mechanical test — §8.
+
+## 8. Desktop composition — the spine law
+
+THE AESTHETE, 24 Dec 10:15. Before this law the desktop grammar was a set of floating offsets: a gutter token, a portrait bleeding `right: -3%` and `-24%` per breakpoint, marginal notes hanging left of arbitrary columns. Each was defensible alone and none shared a datum, which is the signature of a composition thrown together. The cure is one anchor system with every offset derived from it.
+
+**The 1440 column spine.** One anchor grid owns the desktop page: a fixed 12-column grid on the 1180px page container (`max-w-page`), columns equal, gutters the 32px spacing step. Mobile (≤759px) keeps the single column — one column cannot be disoriented.
+
+**Four datum lines, and only four.** The left content edge (spine column 1), the prose column (columns 2–7 = the 62ch measure, `max-w-measure`), the gutter (columns 8–10 = the 272px note column, `--annot-gutter` unchanged in value and now gridded), and the right margin (columns 11–12). The portrait, the register rows and the section marks all take their x-origin from one of these four lines.
+
+**The placement law.** Every block either fills the prose column, spans prose + gutter, or occupies the gutter. No block hangs at an ad-hoc offset. The plate's bleed is expressed as bleeding to the spine's right margin edge and clipping at the viewport with the mask-fade — not as free `right: -3%` floats re-guessed per breakpoint. The portrait spans columns 8–12 at 1440 with its left edge on the gutter's datum, so portrait and prose share a line and the composition reads as one intent.
+
+**Vertical rhythm.** Sections open on the existing 4px page-hue rule, and the spine's rows sit on the 64px step. Between-step offsets (the 48px, the disoriented gap) are eliminated: if a block wants 48px, it is wrong.
+
+**The test, mechanical.** A desktop screenshot passes when every ink edge of every block sits on one of the four datum lines (±0px), the portrait and prose share at least one datum, and no gap between blocks is off the 4/8/16/32/64/128 ladder. If the check fails, the composition is thrown-together whatever it looks like.
