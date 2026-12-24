@@ -12,6 +12,7 @@ import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 import { MeshField } from "@/components/shell/MeshField";
 import { emphasize } from "@/lib/emphasis";
+import { Annotated, MarginalNote } from "@/components/bits/MarginalNote";
 
 export const metadata = metadataFor("/journey");
 
@@ -58,7 +59,7 @@ export default function JourneyPage() {
   const { record } = profileData;
 
   return (
-    <div data-page="journey" className="mx-auto max-w-rail px-4 py-16 md:px-8 ed3-rail">
+    <div data-page="journey" className="mx-auto max-w-page px-4 py-16 md:px-8">
       <MeshField variant="journey" />
       <header>
         <ReflectiveCard
@@ -81,60 +82,61 @@ export default function JourneyPage() {
         className="page-section mt-16 pt-8"
       >
         <SectionHeading id="education-heading" title="Education" />
-        <div className="page-plate mt-8 grid gap-8 px-4 py-8 md:grid-cols-2 md:gap-0 md:px-8">
-          <div className="md:pr-8">
+        <div className="page-plate mt-8 px-4 py-8 md:px-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
             <h3 dir="auto" className="wrap-long text-title text-ink">
               {profileData.education.current.institution}
             </h3>
-            <p className="mt-2 text-small text-ink-muted">
+            <p className="text-small text-ink-muted">
               Harrow, London. A-levels in progress.
             </p>
-            {!isFilled(profileData.education.current.subjects) ? (
-              <p className="mt-8 text-small text-ink-muted">
-                No subjects recorded yet.
-              </p>
-            ) : (
-              <ul className="mt-8 space-y-4">
-                {profileData.education.current.subjects.map((s) => (
-                  <li key={s.subject} className="flex items-baseline gap-4">
-                    <span className="w-16 shrink-0 font-mono text-caption text-ink-muted">
-                      {s.board}
-                    </span>
-                    <span dir="auto" className="wrap-long text-small text-ink-secondary">
-                      {s.subject}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
-          <div className="md:border-l md:border-rule md:pl-8">
-            <h3 className="text-title text-ink">GCSEs</h3>
-            <p className="mt-2 text-small text-ink-muted">
-              {emphasize(profileData.education.gcse.note)}
+          {!isFilled(profileData.education.current.subjects) ? (
+            <p className="mt-8 text-small text-ink-muted">
+              No subjects recorded yet.
             </p>
-            {!isFilled(profileData.education.gcse.results) ? (
-              <p className="mt-8 text-small text-ink-muted">
-                No grades recorded yet.
-              </p>
-            ) : (
-              <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">
-                {profileData.education.gcse.results.map((r) => (
-                  <li
-                    key={r.subject}
-                    className="flex items-baseline justify-between gap-4 border-b border-rule py-2"
-                  >
-                    <span dir="auto" className="min-w-0 wrap-long text-small text-ink-secondary">
-                      {r.subject}
-                    </span>
-                    <span className="shrink-0 font-mono text-small text-ink">
-                      {r.grade}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          ) : (
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {profileData.education.current.subjects.map((s) => (
+                <li key={s.subject} className="flex items-baseline gap-4">
+                  <span className="w-16 shrink-0 font-mono text-caption text-ink-muted">
+                    {s.board}
+                  </span>
+                  <span dir="auto" className="wrap-long text-small text-ink-secondary">
+                    {s.subject}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="mt-8">
+          <MarginalNote note={emphasize(profileData.education.gcse.note)}>
+            <div>
+              <h3 className="text-title text-ink">GCSEs</h3>
+              {!isFilled(profileData.education.gcse.results) ? (
+                <p className="mt-8 text-small text-ink-muted">
+                  No grades recorded yet.
+                </p>
+              ) : (
+                <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+                  {profileData.education.gcse.results.map((r) => (
+                    <li
+                      key={r.subject}
+                      className="flex items-baseline justify-between gap-4 border-b border-rule py-2"
+                    >
+                      <span dir="auto" className="min-w-0 wrap-long text-small text-ink-secondary">
+                        {r.subject}
+                      </span>
+                      <span className="shrink-0 font-mono text-small text-ink">
+                        <Annotated mark="ring">{r.grade}</Annotated>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </MarginalNote>
         </div>
       </section>
 
@@ -190,54 +192,51 @@ export default function JourneyPage() {
         aria-labelledby="skills-heading"
         className="page-section mt-16 pt-8"
       >
-        <SectionHeading
-          id="skills-heading"
-          title="Skills"
-          note={profileData.skills.note}
-        />
+        <SectionHeading id="skills-heading" title="Skills" />
         {!isFilled(SKILLS) ? (
           <p className="mt-8 text-small text-ink-muted">
             No skill has been levelled yet.
           </p>
         ) : (
-        <ul className="mt-8">
-          {SKILLS.map((skill, index) => {
-            const id = `skill-${index}`;
-            return (
-              <li
-                key={skill.name}
-                className="skill-row"
-              >
-                <div className="min-w-0">
-                  <h3 id={id} dir="auto" className="wrap-long text-small text-ink">
-                    {skill.name}
-                  </h3>
-                  <p dir="auto" className="mt-1 wrap-long text-caption text-ink-muted">
-                    {skill.evidence}
-                    {skill.link ? (
-                      <>
-                        {" "}
-                        <Link
-                          href={skill.link.href}
-                          className="link-dotted page-link text-ink"
-                        >
-                          {skill.link.label}
-                        </Link>
-                        .
-                      </>
-                    ) : null}
-                  </p>
-                </div>
-                <SloshGauge
-                  level={skill.level}
-                  labelId={id}
-                  evidence={skill.evidence}
-                  index={index}
-                />
-              </li>
-            );
-          })}
-        </ul>
+          <div className="mt-8">
+            <MarginalNote note={emphasize(profileData.skills.note)}>
+              <ul>
+                {SKILLS.map((skill, index) => {
+                  const id = `skill-${index}`;
+                  return (
+                    <li key={skill.name} className="skill-row">
+                      <div className="min-w-0">
+                        <h3 id={id} dir="auto" className="wrap-long text-small text-ink">
+                          {skill.name}
+                        </h3>
+                        <p dir="auto" className="mt-1 wrap-long text-caption text-ink-muted">
+                          {skill.evidence}
+                          {skill.link ? (
+                            <>
+                              {" "}
+                              <Link
+                                href={skill.link.href}
+                                className="link-dotted page-link text-ink"
+                              >
+                                {skill.link.label}
+                              </Link>
+                              .
+                            </>
+                          ) : null}
+                        </p>
+                      </div>
+                      <SloshGauge
+                        level={skill.level}
+                        labelId={id}
+                        evidence={skill.evidence}
+                        index={index}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </MarginalNote>
+          </div>
         )}
         <div className="page-section mt-16 pt-8">
           <h3 className="text-small text-ink-muted">
@@ -253,18 +252,18 @@ export default function JourneyPage() {
         aria-labelledby="certificates-heading"
         className="page-section mt-16 pt-8"
       >
-        <SectionHeading
-          id="certificates-heading"
-          title="Certificates"
-          note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
-        />
+        <SectionHeading id="certificates-heading" title="Certificates" />
         <div className="mt-8">
           {certificates.length === 0 ? (
             <p className="text-small text-ink-muted">
               No scan has been filed on this page yet.
             </p>
           ) : (
-            <CertificateIndex />
+            <MarginalNote
+              note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
+            >
+              <CertificateIndex />
+            </MarginalNote>
           )}
         </div>
       </section>
@@ -283,17 +282,17 @@ export default function JourneyPage() {
             Nothing under consideration yet.
           </p>
         ) : (
-        <ul className="mt-8 flex flex-wrap gap-2">
-          {profileData.aspirations.map((area) => (
-            <li
-              key={area}
-              dir="auto"
-              className="rule-all max-w-full bg-surface px-4 py-2 text-caption text-ink-secondary wrap-long"
-            >
-              {area}
-            </li>
-          ))}
-        </ul>
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {profileData.aspirations.map((area) => (
+              <li
+                key={area}
+                dir="auto"
+                className="rule-all max-w-full bg-surface px-4 py-2 text-caption text-ink-secondary wrap-long"
+              >
+                {area}
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

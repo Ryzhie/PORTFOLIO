@@ -1,22 +1,21 @@
 import { formatDay } from "@/lib/dates";
 import { projectsRevised } from "@/lib/updated";
+import "./records.css";
 
 /**
- * Shared header for the project register and its filtered status routes.
+ * The register's masthead — the page's one mass: the plate's own tinted
+ * ground, the display title in the route's ink, the 26px lede, and the day
+ * the register itself last changed (a different fact from a record's year).
  */
 export function RegisterHeader() {
   return (
-    /* The register opens on its own stock: the masthead is the page's one
-       substantial surface, so it takes the hue in the paper. */
-    <header className="page-plate space-y-4 px-4 py-8 md:px-8">
-      <h1 className="display text-display page-ink md:text-mega">Projects</h1>
-      <p className="max-w-measure text-small text-ink-secondary md:text-body">
+    <header className="page-plate relative rule-all p-8">
+      <h1 className="display text-display page-ink">Projects</h1>
+      <p className="mt-4 max-w-brief text-heading text-ink-secondary">
         Things I&rsquo;m building.
       </p>
-      {/* A record's own date is its year, printed on its row. This is the day
-          the register itself last changed, which is a different fact. */}
       {projectsRevised && (
-        <p className="text-caption text-ink-secondary">
+        <p className="mt-4 text-caption text-ink-muted">
           Register last revised{" "}
           <time dateTime={projectsRevised}>{formatDay(projectsRevised)}</time>.
         </p>
