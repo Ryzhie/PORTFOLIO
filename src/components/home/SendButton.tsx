@@ -20,6 +20,10 @@ export function SendButton() {
       successLabel="Handed off"
       retryLabel="Try again"
       fallback={email.value}
+      background="var(--color-signal)"
+      color="var(--text-on-signal)"
+      successColor="var(--text-on-signal)"
+      className="fold-send--accent"
       width={168}
       height={48}
       radius={10}

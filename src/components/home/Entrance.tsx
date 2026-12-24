@@ -2,21 +2,23 @@ import Link from "next/link";
 import { getProjectBySlug } from "@/content/projects";
 import { StatusLevel } from "@/components/projects/StatusLevel";
 import { firstSentence } from "@/lib/summary";
+import { homeModule } from "@/content/home";
+import { ThreadMark } from "./ThreadMark";
 
 /**
- * The entry-point moment, the masterplan's P1-1: after the hero, the page
- * says where a visit starts. Two doors — the work on the desk, the record
- * behind it — and the one project being built now, named the way the record
- * names it: the approved description sentence and the status word, and
- * nothing else. No phase, milestone, date, framework or feature is claimed
- * here that the record does not carry, and the row is absent entirely if the
- * register has no entry to point at.
+ * The entry-point moment: after the word and the sentence, the page says where
+ * a visit starts. Two doors — the work on the desk, the record behind it — and
+ * the one project being built now, named the way the record names it: the
+ * approved description sentence and the status word, and nothing else. No
+ * phase, milestone, date, framework or feature is claimed here that the record
+ * does not carry, and the row is absent entirely if the register has no entry
+ * to point at.
  *
- * The rows are the page's own thread grammar — the violet rail, a node per
- * row, the mark opening the section — so the moment reads as the first
- * section of the page rather than a banner bolted under the hero. It becomes
- * the thread's first section: the rail that started at "How I think" now
- * starts here, and that section's rail simply continues it.
+ * It is the thread's first section, and it sits inside the hero's first
+ * viewport rather than below it: the hierarchy is word, then sentence, then
+ * doors, and a door the visitor has to scroll to find is not the tertiary of
+ * anything. The who-line lives here too — it is evidence, not a headline, so it
+ * is findable rather than announced.
  */
 
 /* The featured line is the record's own first sentence, read from the entry
@@ -28,87 +30,77 @@ export function Entrance() {
   const krypton = getProjectBySlug("krypt-on");
 
   return (
-    <section aria-labelledby="start-heading">
-      <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
-        <div className="thread-frame">
-          <span className="thread-rail" data-start="mark" aria-hidden="true" />
+    <div className="thread-frame hero-doors">
+      <span className="thread-rail" data-start="mark" aria-hidden="true" />
 
-          <div className="thread-row thread-mark">
-            <span className="thread-indent" aria-hidden="true" />
-            <h2
-              id="start-heading"
-              className="display sw-arrive max-w-brief text-display text-ink"
-            >
-              Where to start
-            </h2>
-          </div>
+      <ThreadMark>
+        <h2 id="start-heading" className="display max-w-brief text-display text-ink">
+          Where to start
+        </h2>
+      </ThreadMark>
 
-          <ul className="mt-16 md:mt-32">
-            <li>
-              {/* The whole door is the target: the row is the link, so the
-                  pointer lands anywhere on it and the title answers. */}
-              <Link
-                href="/explorations"
-                className="page-row thread-row py-8 md:py-16"
-              >
-                <span aria-hidden="true" className="thread-node mt-1" />
-                <span className="thread-body">
+      <ul className="mt-4 md:mt-8">
+        <li>
+          {/* The whole door is the target: the row is the link, so the
+              pointer lands anywhere on it and the title answers. */}
+          <Link href="/explorations" className="page-row thread-row py-4">
+            <span aria-hidden="true" className="thread-node mt-1" />
+            <span className="thread-body">
+              <span className="page-row-ink block text-title font-medium text-ink">
+                Explore the work
+              </span>
+              <span className="mt-2 block max-w-measure text-small text-ink-secondary">
+                Open questions taken to a bench, and the hobbies with no mark
+                scheme.
+              </span>
+            </span>
+          </Link>
+        </li>
+
+        <li className="border-t border-rule">
+          <Link href="/journey" className="page-row thread-row py-4">
+            <span aria-hidden="true" className="thread-node mt-1" />
+            <span className="thread-body">
+              <span className="page-row-ink block text-title font-medium text-ink">
+                Read the record
+              </span>
+              <span className="mt-2 block max-w-measure text-small text-ink-secondary">
+                School, experience and skills, each line at the level the
+                evidence supports.
+              </span>
+            </span>
+          </Link>
+        </li>
+
+        {krypton && (
+          <li className="border-t border-rule">
+            {/* The status sits outside the link, in the record header's own
+                order — status, title, description — so its help cursor never
+                stands between the pointer and the door. */}
+            <div className="thread-row py-4">
+              <span aria-hidden="true" className="thread-node mt-1" />
+              <div className="thread-body">
+                <StatusLevel status={krypton.status} />
+                <Link href={`/projects/${krypton.slug}`} className="page-row group block pt-2">
                   <span className="page-row-ink block text-title font-medium text-ink">
-                    Explore the work
+                    {krypton.title}
                   </span>
-                  <span className="mt-2 block max-w-measure text-small text-ink-secondary">
-                    Open questions taken to a bench, and the hobbies with no
-                    mark scheme.
+                  <span className="mt-2 block max-w-measure text-body text-ink-secondary">
+                    {firstSentence(krypton.summary)}
                   </span>
-                </span>
-              </Link>
-            </li>
+                </Link>
+              </div>
+            </div>
+          </li>
+        )}
+      </ul>
 
-            <li className="border-t border-rule">
-              <Link
-                href="/journey"
-                className="page-row thread-row py-8 md:py-16"
-              >
-                <span aria-hidden="true" className="thread-node mt-1" />
-                <span className="thread-body">
-                  <span className="page-row-ink block text-title font-medium text-ink">
-                    Read the record
-                  </span>
-                  <span className="mt-2 block max-w-measure text-small text-ink-secondary">
-                    School, experience and skills, each line at the level the
-                    evidence supports.
-                  </span>
-                </span>
-              </Link>
-            </li>
-
-            {krypton && (
-              <li className="border-t border-rule">
-                {/* The status sits outside the link, in the record header's
-                    own order — status, title, description — so its help
-                    cursor never stands between the pointer and the door. */}
-                <div className="thread-row py-8 md:py-16">
-                  <span aria-hidden="true" className="thread-node mt-1" />
-                  <div className="thread-body">
-                    <StatusLevel status={krypton.status} />
-                    <Link
-                      href={`/projects/${krypton.slug}`}
-                      className="page-row group block pt-2"
-                    >
-                      <span className="page-row-ink block text-title font-medium text-ink">
-                        {krypton.title}
-                      </span>
-                      <span className="mt-2 block max-w-measure text-body text-ink-secondary">
-                        {firstSentence(krypton.summary)}
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-              </li>
-            )}
-          </ul>
-        </div>
-      </div>
-    </section>
+      <p className="thread-row mt-8 md:mt-16">
+        <span aria-hidden="true" className="thread-indent" />
+        <span className="thread-body max-w-measure text-caption text-ink-muted">
+          {homeModule.who}
+        </span>
+      </p>
+    </div>
   );
 }

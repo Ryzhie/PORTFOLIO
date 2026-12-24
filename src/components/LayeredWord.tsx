@@ -27,7 +27,7 @@ export function LayeredWord({
     <span className={`relative inline-block ${className ?? ""}`}>
       <RyzheMark
         weight={weight}
-        className="pointer-events-none absolute left-1/2 top-1/2 w-full text-ink"
+        className="ghost-mark page-ink pointer-events-none absolute left-1/2 top-1/2"
         style={ghost}
       />
       <span className="relative">{children}</span>

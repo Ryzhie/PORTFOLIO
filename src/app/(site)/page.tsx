@@ -1,17 +1,16 @@
 import type { CSSProperties } from "react";
 import DitherPortrait from "@/components/bits/DitherPortrait";
-import { DecryptedText } from "@/components/bits/DecryptedText";
 import { metadataFor } from "@/content/site";
 import { homeModule } from "@/content/home";
-import VariableProximity from "@/components/home/VariableProximity";
 import { LayeredWord } from "@/components/LayeredWord";
 import { ghostMark } from "@/content/mark";
 import { Entrance } from "@/components/home/Entrance";
 import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
+import { PageWash } from "@/components/home/PageWash";
+import { ThreadMotion } from "@/components/home/ThreadMotion";
 import "@/components/home/home.css";
-import { FoldGradientAmbient } from "@/components/shell/FoldGradientAmbient";
 
 export const metadata = metadataFor("/");
 
@@ -60,15 +59,17 @@ const pageHue = { "--page-hue": "var(--hue-home)" } as CSSProperties;
 export default function HomePage() {
   return (
     <div className="thread-scope" style={pageHue}>
-      <FoldGradientAmbient />
-      {/* The field is drawn from the live tokens, so the plate inverts with the
-          theme instead of forcing the section dark. The portrait is the plate:
-          the halftone is dithered into the field and the brush resolves it back
-          into the drawing, which the alpha channel carries. Its still copy is
-          server-rendered underneath, so the hero is never an empty box before
-          the canvas, or without it. */}
-      <section className="relative isolate overflow-hidden border-b border-rule">
-        <div className="hero-plate sw-depth -z-10">
+      {/* The wash below the hero is the route's own hue. The hero carries its
+          own field in the accent, because a cyan wash under a violet plate
+          desaturates the plate's edges until the violet reads as grey. One hue
+          per field, never two. */}
+      <PageWash />
+
+      {/* The first viewport is one composition: the word, the sentence, and the
+          doors. Two layers behind the text — the plate and one scrim — and the
+          field's wash is the section's own background, so nothing stacks. */}
+      <section className="hero-fold relative isolate overflow-hidden">
+        <div className="hero-plate -z-10">
           <DitherPortrait
             src={PORTRAIT.src}
             poster={PORTRAIT.poster}
@@ -84,55 +85,32 @@ export default function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 hero-shade"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 hero-foot"
-        />
 
+        <div className="hero-copy mx-auto flex max-w-page flex-col px-4 md:px-8">
+          {/* The brush answers the plate, not the page: this block is the
+              reading copy, and the veil skips it. */}
+          <div className="hero-copy-block" data-brush-block>
+            {/* The ghost is a signature stamp two thirds of the word's width,
+                offset along the Z's diagonal. It reaches 0.51em below the
+                wordmark's ink at every clamp size, so 0.6em keeps the sentence
+                below clear without spending a line of the hero on nothing. */}
+            <h1 className="display text-mega text-ink" style={{ marginBottom: "0.6em" }}>
+              <LayeredWord opacity={ghostMark.opacity.hero} weight="medium">
+                RYZHE
+              </LayeredWord>
+            </h1>
 
-        <div className="mx-auto flex min-h-svh max-w-page flex-col justify-end px-4 pb-32 pt-32 md:justify-center md:px-8">
-          {/* The ghost is twice the wordmark's line height and sits along the Z's
-              diagonal, so the heading carries the space its ink needs instead of
-              the mark being cut short: 1em keeps the copy below clear at every
-              clamp size (measured, not guessed). */}
-          <h1 className="display text-mega text-ink" style={{ marginBottom: "1em" }}>
-            <LayeredWord opacity={ghostMark.opacity.hero} weight="drawn">
-              RYZHE
-            </LayeredWord>
-          </h1>
+            <p className="max-w-brief text-body text-ink">{homeModule.lede}</p>
+          </div>
 
-          <p className="max-w-brief text-body text-ink">
-            <VariableProximity
-              label={homeModule.lede}
-              radius={110}
-              falloff="gaussian"
-              smoothing={0.24}
-              thickness={0.6}
-              fromColor="var(--text-secondary)"
-              toColor="var(--text-ink)"
-            />
-          </p>
-
-          <p
-            data-stage="secondary"
-            className="mt-8 max-w-measure text-small text-ink-secondary md:mt-4"
-          >
-            {homeModule.who}
-          </p>
-
-          <p
-            data-stage="secondary"
-            className="mt-16 text-caption text-ink-muted md:mt-8"
-          >
-            <DecryptedText text={homeModule.hint} />
-          </p>
+          <Entrance />
         </div>
       </section>
 
-      <Entrance />
       <Thinking />
       <TurningOver />
       <Contact />
+      <ThreadMotion />
     </div>
   );
 }

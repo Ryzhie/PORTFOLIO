@@ -32,10 +32,11 @@
   gap: 4px;
   padding: 4px;
   box-sizing: border-box;
-  border: 1px solid var(--border-rule);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  background-color: color-mix(in oklab, var(--bg-elevated) 90%, var(--bg-canvas));
-  box-shadow: 0 4px 16px color-mix(in oklab, var(--bg-canvas) 40%, transparent);
+  background-color: var(--glass-bg);
+  background-image: var(--glass-specular);
+  box-shadow: var(--glass-shadow);
   color: var(--text-ink);
 }
 
