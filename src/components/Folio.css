@@ -1,0 +1,35 @@
+/* PRESSWORK folio — the position readout. Digits are text-caption mono in
+   ink-muted. Foundations owns the stick (reference §6 flag 7): it rides the
+   head of the note gutter and sticks 64px under the top edge while the record
+   scrolls, on a canvas chip so it stays legible over whatever passes beneath.
+   Below 1040px it is static. */
+
+.folio {
+  position: sticky;
+  top: 64px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 4px 8px;
+  background: var(--bg-canvas);
+  color: var(--text-muted);
+}
+
+@media (max-width: 1039.98px) {
+  .folio {
+    position: static;
+  }
+}
+
+.folio__tick {
+  display: inline-block;
+  width: 2px;
+  height: 16px;
+}
+
+.folio__section-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

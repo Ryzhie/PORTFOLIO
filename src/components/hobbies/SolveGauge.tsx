@@ -22,29 +22,29 @@ export function SolveGauge({ best, ceiling }: { best: number; ceiling: number })
         <span
           key={tick}
           aria-hidden="true"
-          className={`absolute bottom-0 block w-px ${
-            tick % 5 === 0 ? "h-2 bg-rule-strong" : "h-1 bg-rule"
-          }`}
+          className={`hw-tick ${tick % 5 === 0 ? "hw-tick--major" : ""}`}
           style={{ left: `${(tick / ceiling) * 100}%` }}
         />
       ))}
 
-      <span aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full bg-rule-strong" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0">
+        <div className="hw-scale" />
+      </div>
 
       <span
         aria-hidden="true"
-        className="page-mark absolute bottom-0 h-8"
-        style={{ left: `${position}%`, width: 2 }}
+        className="hw-needle"
+        style={{ left: `${position}%` }}
       />
       <span
         aria-hidden="true"
-        className="page-ink absolute bottom-8 -translate-x-1/2 whitespace-nowrap font-mono text-caption"
-        style={{ left: `${position}%` }}
+        className="hw-readout absolute bottom-8 -translate-x-1/2 text-caption"
+        style={{ left: `${position}%`, color: "var(--page-hue)" }}
       >
         {best.toFixed(3)} s
       </span>
 
-      <span aria-hidden="true" className="absolute bottom-0 right-0 h-8 w-px bg-rule-strong" />
+      <span aria-hidden="true" className="hw-tick hw-tick--major right-0" />
       <span
         aria-hidden="true"
         className="absolute bottom-8 right-0 whitespace-nowrap font-mono text-caption text-ink-muted"

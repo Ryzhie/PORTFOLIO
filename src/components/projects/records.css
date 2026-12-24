@@ -1,0 +1,450 @@
+/* The record routes — the register (/projects) and the record plate
+   (/projects/[slug]) in the MARGINALIA route language. Every value is the
+   closed token set; the only additions are the route's own notes and the
+   flight layer the register pull draws on. */
+
+/* ── the status mark ─────────────────────────────────────────────────────── */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  overflow: visible;
+}
+
+.status-word {
+  color: var(--page-hue);
+}
+
+/* ── the 4px mark (section wipe on enter; arrival draw on the plate) ────── */
+.thread-mark {
+  grid-column: 1 / -1;
+  height: 4px;
+  background-color: var(--page-hue);
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+.thread-mark[data-state="armed"] {
+  transform: scaleX(0);
+  transition: none;
+}
+
+.thread-mark[data-state="shown"] {
+  transform: scaleX(1);
+  transition: transform 320ms var(--ease-out);
+}
+
+.plate-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background-color: var(--page-hue);
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+.plate-mark[data-state="armed"] {
+  transform: scaleX(0);
+  transition: none;
+}
+
+.plate-mark[data-state="shown"] {
+  transform: scaleX(1);
+  transition: transform 360ms var(--ease-rule) 120ms;
+}
+
+/* ── the register ───────────────────────────────────────────────────────── */
+.register {
+  position: relative;
+  margin-top: 64px;
+}
+
+.register-rail {
+  position: absolute;
+  left: 3.5px;
+  top: 48px;
+  bottom: 0;
+  width: 1px;
+  /* Proportional to the register's own short rail: the last 120px fade out. */
+  background: linear-gradient(to bottom, var(--page-hue) calc(100% - 120px), transparent 100%);
+  pointer-events: none;
+}
+
+.register-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--page-rule);
+}
+
+.register-row:last-child {
+  border-bottom: none;
+}
+
+.row-node {
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  background-color: var(--page-hue);
+}
+
+.row-body {
+  min-width: 0;
+}
+
+.row-link {
+  display: block;
+}
+
+.row-head {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row-title {
+  display: block;
+  color: var(--text-ink);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.row-desc {
+  display: block;
+  margin-top: 8px;
+  max-width: var(--container-measure);
+  color: var(--text-muted);
+}
+
+.row-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+
+.row-meta-inline {
+  display: block;
+  margin-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .row-meta-inline {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .row-meta {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row-link:hover .row-title {
+    color: var(--page-hue-hover);
+  }
+}
+
+.row-link:active {
+  transform: scale(0.995);
+}
+
+/* the emptied slot: the register pull's outbound beat, and the refill on return */
+.register-row[data-slot="open"] .row-body {
+  opacity: 0.06;
+  transition: opacity 90ms linear;
+}
+
+.slot-frame {
+  position: absolute;
+  inset: 16px 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.register-row[data-slot="open"] .slot-frame {
+  opacity: 1;
+  transition: opacity 90ms linear;
+}
+
+.register-row[data-slot="refill"] .slot-frame {
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out) 80ms;
+}
+
+.register-row[data-slot="refill"] .row-body {
+  opacity: 1;
+  transition: opacity 320ms var(--ease-out) 80ms;
+}
+
+/* ── the record thread ──────────────────────────────────────────────────── */
+.thread {
+  position: relative;
+  margin-top: 64px;
+}
+
+.thread-rail-wrap {
+  position: absolute;
+  left: 3.5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.thread-rail {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--page-hue) calc(100% - 240px), transparent 100%);
+  transform-origin: top;
+  transform: scaleY(1);
+}
+
+.thread-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+.thread-row + .thread-row {
+  margin-top: 64px;
+}
+
+.thread-node {
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  background-color: transparent;
+  outline: 1px solid var(--page-hue);
+  outline-offset: 1px;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+
+.thread-node[data-passed="true"] {
+  background-color: var(--page-hue);
+}
+
+.thread-main {
+  min-width: 0;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-head h2 {
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.section-head h2[data-state="armed"] {
+  opacity: 0;
+}
+
+.section-head h2[data-state="shown"] {
+  opacity: 1;
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+
+.section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-body > p {
+  max-width: var(--container-measure);
+}
+
+.plain-list {
+  border-top: 1px solid var(--border-rule);
+}
+
+.plain-list li {
+  padding: 8px 0;
+  color: var(--text-secondary);
+}
+
+.plain-list li + li {
+  border-top: 1px solid var(--border-rule);
+}
+
+/* the folio rides the head of the note gutter; foundations' Folio.css owns
+   the stick. It sits above the first note at the gutter's own line. */
+.record-folio {
+  margin-bottom: 32px;
+}
+
+@media (min-width: 1040px) {
+  .record-folio {
+    position: absolute;
+    top: 24px;
+    right: 0;
+    width: var(--annot-gutter);
+    height: 100%;
+    margin-bottom: 0;
+    pointer-events: none;
+  }
+
+  .thread-row:first-of-type .annotated-block > .marginal-note {
+    margin-top: 32px;
+  }
+}
+
+/* ── the progress band's acrylic recess ─────────────────────────────────── */
+.band-phase {
+  max-width: var(--container-measure);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-rule);
+  color: var(--text-secondary);
+}
+
+.band-phase-word {
+  color: var(--text-ink);
+}
+
+.band-slots {
+  margin-top: 16px;
+  background-color: var(--glass-bg);
+  background-image: var(--glass-specular);
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--glass-shadow);
+  border-radius: var(--radius-card);
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .band-slots--four {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.band-slot {
+  padding: 32px;
+  box-shadow: inset 0 1px 0 0 var(--border-rule);
+}
+
+.band-slot .band-name {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.band-slot .band-fills {
+  margin-top: 16px;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .band-slots--four .band-slot:nth-child(n + 3) {
+    box-shadow: inset 0 1px 0 0 var(--border-rule);
+  }
+
+  .band-slots--four .band-slot:nth-child(even) {
+    box-shadow: inset 1px 0 0 0 var(--border-rule), inset 0 1px 0 0 var(--border-rule);
+  }
+}
+
+.band-slot--wide {
+  grid-column: 1 / -1;
+  box-shadow: inset 0 1px 0 0 var(--border-rule);
+}
+
+.band-verified {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-rule);
+  padding-bottom: 16px;
+}
+
+.band-verified .band-name {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.band-verified .band-value {
+  color: var(--text-ink);
+}
+
+/* ── the flight layer (the register pull) ───────────────────────────────── */
+.flight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.flight-plate {
+  position: absolute;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-rule);
+  will-change: transform;
+}
+
+.flight-title {
+  position: absolute;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-ink);
+  will-change: transform, opacity;
+}
+
+.flight-string {
+  position: absolute;
+  height: 1px;
+  background-color: var(--page-hue);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+/* ── reduced motion: travel removed, information kept ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .thread-mark,
+  .plate-mark {
+    transform: scaleX(1);
+    transition: none;
+  }
+
+  .thread-rail {
+    transform: scaleY(1);
+  }
+
+  .thread-node {
+    background-color: var(--page-hue);
+  }
+
+  .row-title {
+    transition: none;
+  }
+}

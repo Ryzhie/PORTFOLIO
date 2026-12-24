@@ -1,0 +1,135 @@
+/* MARGINALIA — the marginal-note system. Tokens: --annot, --annot-gutter.
+   No font-size, no hex, no radius: the note's size is the text-small utility. */
+
+.annotated {
+  position: relative;
+  display: inline;
+}
+
+.annot-mark {
+  position: absolute;
+  pointer-events: none;
+  color: var(--annot);
+  overflow: visible;
+}
+
+.annot-mark--underline {
+  left: -3px;
+  bottom: -0.28em;
+  width: calc(100% + 6px);
+  height: 0.34em;
+}
+
+.annot-mark--ring {
+  left: -0.18em;
+  top: -0.2em;
+  width: calc(100% + 0.36em);
+  height: calc(100% + 0.4em);
+  z-index: -1;
+}
+
+.annot-mark path,
+.annot-bracket path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.annotated-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8px;
+}
+
+.marginal-note {
+  position: relative;
+  margin: 0;
+  padding-left: 32px;
+  max-width: var(--annot-gutter);
+  color: var(--annot);
+}
+
+.annot-bracket {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 10px;
+  height: calc(100% + 4px);
+  color: var(--annot);
+  pointer-events: none;
+  overflow: visible;
+}
+
+@media (min-width: 1040px) {
+  /* The content column is fluid (minmax(0, 1fr)), not a fixed measure: the
+     block fills the page frame (content + 32px gap + 272px gutter = the 1116px
+     content box at the shipped px-8 padding), so the reference's 1124px
+     geometry and the shipped padding agree without changing the padding. */
+  .annotated-block {
+    grid-template-columns: minmax(0, 1fr) var(--annot-gutter);
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .annotated-block > .marginal-note {
+    grid-column: 2;
+  }
+}
+
+/* MN-1 — the note arrives with the page: the bracket stem draws top-to-bottom
+   and the note text fades as one block. Pure CSS, no JS, no rAF. The resting
+   drawn state is the base style; the keyframes run FROM the undrawn state with
+   fill-mode none (the default), so after 420ms the element sits in its base
+   state and document.getAnimations() is empty — a finished forwards/both
+   animation would stay registered there and leak the idle count. */
+.marginal-note .annot-bracket path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: annot-draw var(--dur-enter) var(--ease-rule) 1;
+}
+
+.marginal-note .annot-text {
+  animation: annot-fade var(--dur-enter) var(--ease-rule) 1;
+}
+
+@keyframes annot-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes annot-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* MN-2 — the ring completes on intent: at rest it is already drawn with a
+   ~10% overshoot gap; hover or focus-within on the host phrase closes it over
+   --dur-hover on --ease-rule. A transition, not an animation: it ends by
+   construction, so the idle gate holds in every state. The underline and the
+   bracket get no hover state. */
+.annotated--ring .annot-mark--ring path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.1;
+  transition: stroke-dashoffset var(--dur-hover) var(--ease-rule);
+}
+
+.annotated--ring:hover .annot-mark--ring path,
+.annotated--ring:focus-within .annot-mark--ring path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marginal-note .annot-bracket path,
+  .marginal-note .annot-text {
+    animation: none;
+  }
+
+  .annotated--ring .annot-mark--ring path {
+    transition-property: none;
+  }
+}

@@ -32,14 +32,7 @@ export function WhatIHave({ entry }: { entry: ProjectEntry }) {
   if (!holding && plates.length === 0) return null;
 
   return (
-    <section aria-labelledby="what-i-have" className="page-section mt-8 space-y-4 pt-8">
-      <h2
-        id="what-i-have"
-        className="font-mono text-caption uppercase tracking-wide text-ink-muted"
-      >
-        What I have of it
-      </h2>
-
+    <div className="space-y-4">
       {holding &&
         ("href" in holding ? (
           <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
@@ -80,6 +73,6 @@ export function WhatIHave({ entry }: { entry: ProjectEntry }) {
           ))}
         </div>
       )}
-    </section>
+    </div>
   );
 }

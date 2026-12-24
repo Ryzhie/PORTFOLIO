@@ -9,8 +9,11 @@
  * until they can be captioned honestly, so the shelf is 19 of the 21 publishable
  * scans.
  *
- * The set spans three schools and eight years, 2014 to 2026. Each record keeps
- * its own date and school; the shelf is never presented as one school's record.
+ * The set spans eight years, 2014 to 2026, and the scopes name several
+ * schools. Each record keeps its own date and school; the shelf is never
+ * presented as one school's record, and no school count is printed — the
+ * scope field carries four distinct names plus empty ones, so a count would
+ * not be defensible from the data.
  */
 
 export type Certificate = {
@@ -258,7 +261,7 @@ export const certificates: Certificate[] = [
 ];
 
 export const certificateNote =
-  "Nineteen of the originals, photographed and cleaned, running from 2014 to 2026 across three schools.";
+  "Nineteen of the originals, photographed and cleaned, running from 2014 to 2026.";
 
 export function certificateAlt(entry: Certificate) {
   const parts = [entry.title, entry.result, entry.body, entry.date];

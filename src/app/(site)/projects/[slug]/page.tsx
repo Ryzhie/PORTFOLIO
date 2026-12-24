@@ -2,10 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProjectBySlug, projects } from "@/content/projects";
 import { projectMetadata } from "@/content/site";
-import { WarmTooltipGroup } from "@/components/projects/reactbits/WarmTooltip";
-import { StatusLevel } from "@/components/projects/StatusLevel";
-import { WhatIHave } from "@/components/projects/WhatIHave";
-import { ProgressBand } from "@/components/projects/ProgressBand";
+import { RecordPlate } from "@/components/projects/RecordPlate";
 import { RecordSections } from "@/components/projects/RecordSections";
 
 export async function generateMetadata({
@@ -38,75 +35,23 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  // Fields that were never filed say so in one line, rather than the header
-  // carrying three empty slots.
-  const unfiledMeta = [
-    project.category ? null : "Category",
-    project.year ? null : "year",
-  ].filter(Boolean);
-
   return (
-    <article data-page="projects" className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
-      <Link
-        href="/projects"
-        className="tap text-caption text-ink-muted transition-colors hover:text-ink"
-      >
-        All projects
-      </Link>
+    <article data-page="projects" className="mx-auto max-w-page px-4 py-16 md:px-8">
+      <p className="flex min-h-11 items-center">
+        <Link
+          href="/projects"
+          data-back-to-index
+          className="tap text-caption text-ink-muted transition-colors hover:text-ink"
+        >
+          All projects
+        </Link>
+      </p>
 
-      <div className="mt-8 md:mt-8">
-        <header className="rule-all bg-surface p-8 space-y-4 md:p-8">
-          <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-            <StatusLevel status={project.status} />
-            {project.category && (
-              <span className="text-caption text-ink-muted">
-                {project.category}
-              </span>
-            )}
-            {project.year && (
-              <time
-                dateTime={project.year}
-                className="font-mono text-caption tracking-wide text-ink-muted"
-              >
-                {project.year}
-              </time>
-            )}
-            {unfiledMeta.length > 0 && (
-              <span className="text-caption text-ink-muted">
-                {`${unfiledMeta.join(" and ")} not on file`}
-              </span>
-            )}
-          </div>
+      <RecordPlate entry={project} />
 
-          <h1 dir="auto" className="display wrap-long text-display page-ink md:text-display">
-            {project.title}
-          </h1>
-          <p dir="auto" className="max-w-measure wrap-long text-body text-ink-secondary">
-            {project.summary}
-          </p>
-
-          {project.tags.length > 0 && (
-            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1 font-mono text-caption tracking-wide text-ink-muted">
-              <span className="uppercase tracking-wide">Tools</span>
-              <span dir="auto" className="wrap-long text-ink-secondary">
-                {project.tags.join(", ")}
-              </span>
-            </p>
-          )}
-        </header>
+      <div data-record-body>
+        <RecordSections entry={project} />
       </div>
-
-      {project.progress ? (
-        <ProgressBand entry={project} />
-      ) : (
-        <WhatIHave entry={project} />
-      )}
-
-      <WarmTooltipGroup>
-        <div className="mt-8 md:mt-16">
-          <RecordSections entry={project} />
-        </div>
-      </WarmTooltipGroup>
 
       <footer className="mt-16 border-t border-rule pt-8">
         <Link

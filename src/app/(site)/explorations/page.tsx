@@ -14,6 +14,8 @@ import { HalftoneScan } from "@/components/certificate/HalftoneScan";
 import { ReadingShelf } from "@/components/hobbies/ReadingShelf";
 import { VideoSlot } from "@/components/hobbies/VideoSlot";
 import { emphasize } from "@/lib/emphasis";
+import { Annotated, MarginalNote } from "@/components/bits/MarginalNote";
+import { books } from "@/content/library";
 import {
   certificates,
   cube,
@@ -104,13 +106,20 @@ export default function ExplorationsPage() {
             title={cube.title}
             level={cube.level}
           />
-          <div className="mt-8 max-w-measure space-y-4">
-            {cube.body.map((paragraph) => (
-              <p key={paragraph} className="text-small text-ink-secondary">
-                {emphasize(paragraph)}
+          <div className="mt-8">
+            <MarginalNote note="Timed at home on a stopwatch — a good single, not a competition result.">
+              <p className="max-w-measure text-small text-ink-secondary">
+                I solve a 3×3 in{" "}
+                <Annotated mark="underline">under thirty seconds</Annotated>.
+                My best single solve is{" "}
+                <Annotated mark="ring">15.876</Annotated> seconds, and those
+                are the only two numbers I have kept.
               </p>
-            ))}
+            </MarginalNote>
           </div>
+          <p className="mt-4 max-w-measure text-small text-ink-secondary">
+            {emphasize(cube.body[1])}
+          </p>
           <div className="mt-16 max-w-measure">
             <SolveGauge best={15.876} ceiling={30} />
             <p className="mt-8 max-w-brief text-small text-ink-secondary">
@@ -134,12 +143,24 @@ export default function ExplorationsPage() {
             title={guitar.title}
             level={guitar.level}
           />
-          <div className="mt-8 max-w-measure space-y-4">
-            {guitar.body.map((paragraph) => (
-              <p key={paragraph} className="text-small text-ink-secondary">
-                {emphasize(paragraph)}
+          <p className="mt-8 max-w-measure text-small text-ink-secondary">
+            {emphasize(guitar.body[0])}
+          </p>
+          <div className="mt-4">
+            <MarginalNote note="Self-taught and intermediate. Practice arrives in bursts and then disappears for a month.">
+              <p className="max-w-measure text-small text-ink-secondary">
+                The part worth showing is the mechanics. A guitar string is a
+                standing wave, and where you pluck it decides{" "}
+                <em className="em-mark">which harmonics you actually excite</em>
+                .{" "}
+                <Annotated mark="underline">
+                  Pluck the middle and the even ones vanish, because the middle
+                  is a node for all of them.
+                </Annotated>{" "}
+                It is the same superposition I do in physics, with worse
+                tuning.
               </p>
-            ))}
+            </MarginalNote>
           </div>
           <p className="mt-8 max-w-brief text-small text-ink-secondary">
             The guitar itself is on the{" "}
@@ -160,6 +181,11 @@ export default function ExplorationsPage() {
             title={sketching.title}
             level={sketching.level}
           />
+          <p className="mt-8 max-w-measure text-small text-ink-secondary">
+            <Annotated mark="underline">I can draw.</Annotated> The evidence is
+            two certificates from two schools eight years apart: I drew in
+            bursts and never kept a sketchbook running.
+          </p>
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             {certificates.map((scan) => (
               <figure key={scan.image} className="border border-rule bg-surface">
@@ -206,13 +232,23 @@ export default function ExplorationsPage() {
             title={music.title}
             level={music.level}
           />
-          <div className="mt-8 max-w-measure space-y-4">
-            {music.body.map((paragraph) => (
-              <p key={paragraph} className="text-small text-ink-secondary">
-                {emphasize(paragraph)}
+          <div className="mt-8">
+            <MarginalNote note="No Spotify playlists filed yet; the embed slot stays open until the picks are made.">
+              <p className="max-w-measure text-small text-ink-secondary">
+                <Annotated mark="underline">
+                  Listening is the one thing I can do for three hours straight
+                  and still call work.
+                </Annotated>{" "}
+                This radio plays five stations of music generated in the
+                browser, with a hiss between them and{" "}
+                <em className="em-mark">nothing that loops back around</em>, so
+                it can sit under a maths paper without going stale.
               </p>
-            ))}
+            </MarginalNote>
           </div>
+          <p className="mt-4 max-w-measure text-small text-ink-secondary">
+            {emphasize(music.body[1])}
+          </p>
 
           {/* Spotify — his profile on the record, and the official player
               waiting for the picks. The embed form is the one Spotify
@@ -274,12 +310,19 @@ export default function ExplorationsPage() {
             title={reading.title}
             level={reading.level}
           />
-          <div className="mt-8 max-w-measure space-y-4">
-            {reading.body.map((paragraph) => (
-              <p key={paragraph} className="text-small text-ink-secondary">
-                {emphasize(paragraph)}
+          <div className="mt-8">
+            <MarginalNote
+              note={`${books.length} books stand on the shelf in the gallery, each with a write-up slot still open.`}
+            >
+              <p className="max-w-measure text-small text-ink-secondary">
+                <Annotated mark="underline">
+                  I read, and I want to write about what I read.
+                </Annotated>{" "}
+                That is the ambition. The list is shelved in the gallery now:
+                the books stand on the shelf there, and each one carries an open
+                slot for the write-up.
               </p>
-            ))}
+            </MarginalNote>
           </div>
           <div className="mt-8">
             <ReadingShelf entries={reading.entries} />
@@ -296,12 +339,18 @@ export default function ExplorationsPage() {
             title={video.title}
             level={video.level}
           />
-          <div className="mt-8 max-w-measure space-y-4">
-            {video.body.map((paragraph) => (
-              <p key={paragraph} className="text-small text-ink-secondary">
-                {emphasize(paragraph)}
+          <p className="mt-8 max-w-measure text-small text-ink-secondary">
+            {emphasize(video.body[0])}
+          </p>
+          <div className="mt-4">
+            <MarginalNote note="A CapCut edit and the GCSE Business presentation. Both exist; neither has arrived.">
+              <p className="max-w-measure text-small text-ink-secondary">
+                <Annotated mark="underline">
+                  Neither file has been sent to me, so the slot stays empty
+                  rather than filled with a stand-in.
+                </Annotated>
               </p>
-            ))}
+            </MarginalNote>
           </div>
           <div className="mt-8">
             <VideoSlot heading={video.slot.heading} body={video.slot.body} />

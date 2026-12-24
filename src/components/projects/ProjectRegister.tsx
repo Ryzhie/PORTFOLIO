@@ -1,51 +1,131 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import type { ProjectEntry } from "@/content/projects";
 import { firstSentence } from "@/lib/summary";
-import { WarmTooltipGroup } from "./reactbits/WarmTooltip";
-import { StatusLevel } from "./StatusLevel";
+import { formatDay } from "@/lib/dates";
+import { Annotated, MarginalNote } from "@/components/bits/MarginalNote";
+import { StatusArc } from "./StatusArc";
 import { FigureCorners } from "./figureCorners";
+import { readTransit, writeTransit } from "./transit";
+import "./records.css";
+
+/**
+ * The marginal fact a row carries: the status behind the sentence, never
+ * decoration. Both notes are read from the record's own data.
+ */
+function registerNote(entry: ProjectEntry): ReactNode {
+  if (entry.progress) {
+    return (
+      <>
+        A coursework record, shared while it runs —{" "}
+        <Annotated mark="ring">{entry.progress.slots.length}</Annotated> named slots
+        wait for evidence, and no stage is claimed before it exists. Last verified{" "}
+        <time dateTime={entry.progress.lastVerified}>
+          {formatDay(entry.progress.lastVerified)}
+        </time>
+        .
+      </>
+    );
+  }
+  if (entry.holding && "href" in entry.holding && entry.tags.length > 0) {
+    return (
+      <>
+        Filed with <Annotated mark="ring">{entry.tags.length}</Annotated> tools and one
+        public holding — {entry.holding.detail}
+      </>
+    );
+  }
+  return null;
+}
+
+function onRowClick(event: MouseEvent<HTMLAnchorElement>, entry: ProjectEntry) {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0 ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+  const link = event.currentTarget;
+  const title = link.querySelector<HTMLElement>(".row-title");
+  const row = link.closest<HTMLElement>(".register-row");
+  if (!title || !row) return;
+  event.preventDefault();
+  const rect = link.getBoundingClientRect();
+  const titleRect = title.getBoundingClientRect();
+  writeTransit({
+    text: title.textContent ?? entry.title,
+    rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+    titleRect: {
+      left: titleRect.left,
+      top: titleRect.top,
+      width: titleRect.width,
+      height: titleRect.height,
+    },
+    rowId: entry.slug,
+    scrollY: window.scrollY,
+    target: link.getAttribute("href") ?? `/projects/${entry.slug}`,
+  });
+  /* the slot empties as the plate is pulled, then the document leaves */
+  row.dataset.slot = "open";
+  window.setTimeout(() => {
+    window.location.href = link.getAttribute("href") ?? `/projects/${entry.slug}`;
+  }, 90);
+}
 
 function RegisterRow({ entry }: { entry: ProjectEntry }) {
+  const note = registerNote(entry);
+  const link = (
+    <Link
+      href={`/projects/${entry.slug}`}
+      data-record-row={entry.slug}
+      className="row-link"
+      onClick={(event) => onRowClick(event, entry)}
+    >
+      <span className="row-head">
+        <span className="row-main">
+          <span dir="auto" className="row-title wrap-long text-title font-medium">
+            {entry.title}
+          </span>
+          {/* The row carries the record's first sentence only: the rest of
+              the summary speaks for the record page the row points into. */}
+          <span dir="auto" className="row-desc wrap-long text-small">
+            {firstSentence(entry.summary)}
+          </span>
+          <span className="row-meta-inline font-mono text-caption text-ink-muted">
+            {entry.status}
+            {entry.category ? `, ${entry.category}` : ""}
+            {entry.year ? `, ${entry.year}` : ""}
+          </span>
+        </span>
+        <span className="row-meta">
+          <StatusArc status={entry.status} />
+          {entry.category && (
+            <span className="font-mono text-caption text-ink-muted">{entry.category}</span>
+          )}
+          {entry.year && (
+            <time dateTime={entry.year} className="font-mono text-caption text-ink-muted">
+              {entry.year}
+            </time>
+          )}
+        </span>
+      </span>
+    </Link>
+  );
+
   return (
-    <li>
-      <Link href={`/projects/${entry.slug}`} className="page-row group block py-8 md:py-8">
-        <div className="flex flex-col gap-2 md:flex-row md:gap-x-8">
-          <span className="md:flex-1">
-            <span
-              dir="auto"
-              className="page-row-ink wrap-long block text-title font-medium text-ink transition-colors md:text-title"
-            >
-              {entry.title}
-            </span>
-            {/* The row carries the record's first sentence only: the rest of
-                the summary speaks for the record page the row points into. */}
-            <span dir="auto" className="wrap-long mt-2 block max-w-measure text-small text-ink-muted">
-              {firstSentence(entry.summary)}
-            </span>
-            <span className="mt-4 block text-caption text-ink-muted md:hidden">
-              {entry.status}
-              {entry.category ? `, ${entry.category}` : ""}
-              {entry.year ? ", " : ""}
-              {entry.year && <time dateTime={entry.year}>{entry.year}</time>}
-            </span>
-          </span>
-          <span className="hidden shrink-0 text-right md:block">
-            <span className="flex justify-end">
-              <StatusLevel status={entry.status} align="end" />
-            </span>
-            {entry.category && (
-              <span className="mt-2 block font-mono text-caption tracking-wide text-ink-muted">
-                {entry.category}
-              </span>
-            )}
-            {entry.year && (
-              <time dateTime={entry.year} className="mt-1 block font-mono text-caption text-ink-muted">
-                {entry.year}
-              </time>
-            )}
-          </span>
-        </div>
-      </Link>
+    <li className="register-row">
+      <span className="slot-frame" aria-hidden="true" />
+      <span className="row-node" aria-hidden="true" />
+      <div className="row-body">
+        {note ? <MarginalNote note={note}>{link}</MarginalNote> : link}
+      </div>
     </li>
   );
 }
@@ -76,23 +156,55 @@ function EmptyRegister() {
 }
 
 /**
- * The register itself: a title, one sentence and how far the work got. There
- * are no filters, no numbering and no column headings, because they were the
- * apparatus of a filing system with one record in it.
+ * The register: a rail through the rows, a node per record, the title, one
+ * sentence, the status and the marginal fact behind it. The register pull
+ * hands a row's rect to the record plate; on return the slot refills, the
+ * scroll position and the focus come back exactly.
  */
 export function ProjectRegister({ entries }: { entries: ProjectEntry[] }) {
+  useEffect(() => {
+    const transit = readTransit();
+    if (!transit || !transit.returning) {
+      writeTransit(null);
+      return;
+    }
+    const row = document.querySelector<HTMLElement>(
+      `[data-record-row="${transit.rowId}"]`,
+    );
+    const wrap = row?.closest<HTMLElement>(".register-row");
+    if (!row || !wrap) {
+      writeTransit(null);
+      return;
+    }
+    window.scrollTo({ top: transit.scrollY, behavior: "instant" });
+    wrap.dataset.slot = "open";
+    row.focus({ preventScroll: true });
+    const refill = window.setTimeout(() => {
+      wrap.dataset.slot = "refill";
+    }, 240);
+    const clear = window.setTimeout(() => {
+      delete wrap.dataset.slot;
+      writeTransit(null);
+    }, 720);
+    return () => {
+      window.clearTimeout(refill);
+      window.clearTimeout(clear);
+    };
+  }, []);
+
   return (
-    <section>
+    <section aria-label="Project register">
       {entries.length === 0 ? (
         <EmptyRegister />
       ) : (
-        <WarmTooltipGroup delay={450}>
-          <ol className="page-section page-divide border-b page-rule divide-y">
+        <div className="register">
+          <div className="register-rail" aria-hidden="true" />
+          <ol>
             {entries.map((entry) => (
               <RegisterRow key={entry.slug} entry={entry} />
             ))}
           </ol>
-        </WarmTooltipGroup>
+        </div>
       )}
     </section>
   );
