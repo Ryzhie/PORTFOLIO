@@ -198,7 +198,18 @@ export class GuitarModel {
   readonly group = new Group();
   readonly strings: GuitarString[] = [];
 
-  constructor() {
+  constructor({ bare = false }: { bare?: boolean } = {}) {
+    if (!bare) for (const _ of this.build()) { /* straight through */ }
+  }
+
+  /**
+   * The guitar a part at a time, yielding between parts.
+   *
+   * A driver that ignores the yields gets the whole instrument in one go,
+   * which is what every caller but the desk wants. The desk awaits between
+   * parts, so the guitar never lands as one long task.
+   */
+  *build() {
     const bodyMap = maple(0xf2e3a4, 0xb89a54, 11, 1024, 1320);
     const body = new ExtrudeGeometry(bodyShape(), {
       depth: 0.11,
@@ -217,11 +228,16 @@ export class GuitarModel {
       ]),
     );
 
+    yield;
     this.addNeck();
+    yield;
     this.addHardware();
+    yield;
     this.addWavyLine();
     shadows(this.group);
+    yield;
     this.addStrings();
+    yield;
   }
 
   private addNeck() {

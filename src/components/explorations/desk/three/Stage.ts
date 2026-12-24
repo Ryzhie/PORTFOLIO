@@ -1,6 +1,7 @@
 import {
   Box3,
   BoxGeometry,
+  type CanvasTexture,
   CatmullRomCurve3,
   Color,
   Group,
@@ -28,6 +29,7 @@ import { SortingLoop } from "./SortingLoop";
 import {
   type BoardColors,
   contactShadow,
+  discGrain,
   lights,
   paperSweep,
   plywood,
@@ -151,14 +153,20 @@ const boardColors = (theme: ThemeColors): BoardColors => ({
 
 export class Stage {
   private studio: Studio;
-  private lit: ReturnType<typeof lights>;
+  private lit!: ReturnType<typeof lights>;
   private spill = new PointLight(0xf3ede1, 0, 5, 1.6);
-  private sweep: Mesh;
+  private sweep!: Mesh;
+  /** The grain on every turntable disc: one texture, shared by all of them. */
+  private discMap?: CanvasTexture;
+  /** False until the set is standing; theme changes before that are no-ops. */
+  private ready = false;
 
-  private cube = new CubeModel({ size: 1.3, colors: WHITE_FRONT });
-  private sorting: SortingLoop;
-  private guitar = new GuitarModel();
-  private laptop = new LaptopModel();
+  /* Built in slices by `build()`, not in the constructor: the whole set used
+     to stand up inside one task, and that task was the page's long task. */
+  private cube!: CubeModel;
+  private sorting!: SortingLoop;
+  private guitar!: GuitarModel;
+  private laptop!: LaptopModel;
   private targets = {} as Record<ArtefactId, Target>;
   private board?: Mesh;
   private colors: BoardColors;
@@ -203,22 +211,12 @@ export class Stage {
   ) {
     this.theme = readTheme(host);
     this.colors = boardColors(this.theme);
-    this.sorting = new SortingLoop(this.theme.pageHue);
     const studio = (this.studio = new Studio(host));
-    const { scene, renderer } = studio;
-    scene.environment = softboxes(renderer);
-    scene.background = new Color(this.theme.canvas);
-    this.sweep = paperSweep(this.theme.canvas, { floor: -0.3 });
-    scene.add(this.sweep, this.spill);
-    this.lit = lights(scene, 8.6);
-
-    // Start scrambled by running the solution backwards.
-    for (const turn of [...SOLUTION].reverse()) this.cube.apply(invertTurn(turn));
-    this.cube.settle();
-    this.sorting.update(this.phase);
-
-    this.addArtefacts();
-    this.arrange();
+    /* The set is built in slices, so the canvas would otherwise show a
+       half-furnished desk between them. It stays hidden until the first
+       complete frame is drawn, and then appears all at once — the same
+       picture the visitor got before, a few frames later. */
+    studio.canvas.style.visibility = "hidden";
 
     this.orbitCamera.position.set(0, 0, 1);
     this.orbit = new OrbitControls(this.orbitCamera, studio.canvas);
@@ -249,16 +247,125 @@ export class Stage {
       this.applyTheme();
     });
     studio.canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
+  }
 
+  /** Stand the set up, then hand it back ready to draw. */
+  static async create(host: HTMLElement, options: StageOptions) {
+    const stage = new Stage(host, options);
+    await stage.build();
+    return stage;
+  }
+
+  /**
+   * The set, one slice at a time.
+   *
+   * Every piece here used to run inside the constructor, which meant the whole
+   * desk — environment map, board, cube, arm, guitar, laptop, shaders — stood
+   * up inside a single task, and that task was the longest on the site. The
+   * work is the same; it is only cut into slices with a frame between them, so
+   * the page keeps answering input and painting while the desk is furnished.
+   */
+  private async build() {
+    const { scene, renderer } = this.studio;
+    let since = performance.now();
+    const breathe = async () => {
+      await yieldToBrowser();
+      since = performance.now();
+    };
+    /* Break the task only once it has run long enough to be felt. A step that
+       is already cheap does not cost a frame just for being a step. */
+    const slice = async () => {
+      if (performance.now() - since < 24) return;
+      await breathe();
+    };
+
+    await breathe();
+    scene.environment = softboxes(renderer);
+
+    await breathe();
+    scene.background = new Color(this.theme.canvas);
+    this.sweep = paperSweep(this.theme.canvas, { floor: -0.3 });
+    scene.add(this.sweep, this.spill);
+    this.lit = lights(scene, 8.6);
+    /* Draw once with nothing on the desk yet: this is where the shadow map's
+       blur programs come up, on their own. */
+    this.studio.warm();
+
+    await breathe();
+    this.cube = new CubeModel({ size: 1.3, colors: WHITE_FRONT, bare: true });
+    for (const _ of this.cube.build()) await slice();
+    // Start scrambled by running the solution backwards.
+    for (const turn of [...SOLUTION].reverse()) this.cube.apply(invertTurn(turn));
+    this.cube.settle();
+
+    await breathe();
+    this.sorting = new SortingLoop(this.theme.pageHue, { bare: true });
+    for (const _ of this.sorting.build()) await slice();
+    this.sorting.update(this.phase);
+
+    await breathe();
+    /* The guitar goes into the scene while it is built, so each part's
+       materials are compiled as that part lands instead of all at once. */
+    this.guitar = new GuitarModel({ bare: true });
+    scene.add(this.guitar.group);
+    for (const _ of this.guitar.build()) {
+      await slice();
+      await this.studio.compile();
+    }
+
+    await breathe();
+    this.laptop = new LaptopModel();
+
+    /* Each piece brings its own materials, so each is compiled as it lands,
+       and the shadow map is drawn as each lands too. The map's own programs
+       are not covered by compile() — they are only asked for when the map is
+       first drawn — so drawing it once per piece is what keeps them from all
+       arriving in one task. */
+    await breathe();
+    this.addCube();
+    await this.studio.compile();
+    this.studio.warm();
+    await breathe();
+    this.addHand();
+    await this.studio.compile();
+    this.studio.warm();
+    await breathe();
+    this.addGuitar();
+    await this.studio.compile();
+    this.studio.warm();
+    await breathe();
+    this.addLaptop();
+    await this.studio.compile();
+    this.studio.warm();
+
+    await breathe();
+    this.arrange();
+    await this.studio.compile();
+    this.studio.warm();
+
+    await breathe();
+    await this.studio.settle();
+
+    await breathe();
+    this.ready = true;
+    // Draw the finished set before it is shown: the canvas is revealed with a
+    // complete picture on it, never a blank one.
+    this.studio.renderOnce();
+    this.studio.canvas.style.visibility = "";
     this.renderNow();
     this.options.onReady?.();
   }
 
   private applyTheme() {
+    // Before the set is standing there is nothing to repaint, and `build()`
+    // reads the theme itself when it lays each piece down.
+    if (!this.ready) return;
     this.studio.scene.background = new Color(this.theme.canvas);
     (this.sweep.material as MeshStandardMaterial).color.setHex(this.theme.canvas);
     this.rebuildBoard();
     this.sorting.setTrayColor(this.theme.pageHue);
+    // The discs go with the turntables they are mapped onto.
+    this.discMap = undefined;
     for (const id of IDS) {
       const target = this.targets[id];
       if (!target.disc) continue;
@@ -266,58 +373,73 @@ export class Stage {
         target.pivot.remove(target.turntable);
         disposeTree(target.turntable);
       }
-      const disc = turntable(target.disc, this.colors);
+      const disc = turntable(target.disc, this.colors, this.discTexture());
       target.turntable = disc;
       target.pivot.add(disc);
     }
     this.renderNow();
   }
 
-  private addArtefacts() {
-    const add = (id: ArtefactId, disc: number, content: Object3D, size: [number, number, number], y: number) => {
-      const pivot = new Group();
-      let table: Group | undefined;
-      if (disc) {
-        table = turntable(disc, this.colors);
-        pivot.add(table);
-      }
-      pivot.add(content);
-      this.studio.scene.add(pivot);
-      const bounds = new Box3(
-        new Vector3(-size[0] / 2, y - size[1] / 2, -size[2] / 2),
-        new Vector3(size[0] / 2, y + size[1] / 2, size[2] / 2),
-      );
-      const proxy = new Mesh(new BoxGeometry(...size), new MeshBasicMaterial({ visible: false }));
-      proxy.position.y = y;
-      pivot.add(proxy);
-      this.targets[id] = { id, pivot, hits: [proxy], bounds, lift: 0, disc, turntable: table };
-      return pivot;
-    };
+  /** Put one artefact on the desk, on its turntable, with its hit box. */
+  private place(id: ArtefactId, disc: number, content: Object3D, size: [number, number, number], y: number) {
+    const pivot = new Group();
+    let table: Group | undefined;
+    if (disc) {
+      table = turntable(disc, this.colors, this.discTexture());
+      pivot.add(table);
+    }
+    pivot.add(content);
+    this.studio.scene.add(pivot);
+    const bounds = new Box3(
+      new Vector3(-size[0] / 2, y - size[1] / 2, -size[2] / 2),
+      new Vector3(size[0] / 2, y + size[1] / 2, size[2] / 2),
+    );
+    const proxy = new Mesh(new BoxGeometry(...size), new MeshBasicMaterial({ visible: false }));
+    proxy.position.y = y;
+    pivot.add(proxy);
+    this.targets[id] = { id, pivot, hits: [proxy], bounds, lift: 0, disc, turntable: table };
+    return pivot;
+  }
 
-    const cube = add("cube", 0.86, this.cube.group, [1.5, 1.6, 1.5], 1.12);
+  /** Every disc on the desk is the same disc, so its grain is drawn once. */
+  private discTexture() {
+    this.discMap ??= discGrain(this.colors);
+    return this.discMap;
+  }
+
+  private addCube() {
+    const cube = this.place("cube", 0.86, this.cube.group, [1.5, 1.6, 1.5], 1.12);
     cube.add(contactShadow(2, 2, 0.32));
+  }
 
-    const hand = add("hand", 0, this.sorting.group, [4.2, 2.6, 2.4], 1.1);
+  private addHand() {
+    const hand = this.place("hand", 0, this.sorting.group, [4.2, 2.6, 2.4], 1.1);
     hand.add(contactShadow(1.9, 1.9, 0.4));
     // The arm covers a lot of ground, so only its solid parts respond.
     this.targets.hand.hits = [this.sorting.group];
+  }
 
+  private addGuitar() {
     const stand = new Group();
     const size = 0.9;
     this.guitar.group.scale.setScalar(size);
     this.guitar.group.position.set(0, 0.93, 0.05);
     this.guitar.group.rotation.x = -0.13;
     stand.add(this.guitar.group, guitarStand());
-    const guitar = add("guitar", 1.02, stand, [1.5, 4.0, 0.9], 2.05);
+    const guitar = this.place("guitar", 1.02, stand, [1.5, 4.0, 0.9], 2.05);
     guitar.add(contactShadow(1.7, 1.5, 0.34));
+  }
 
+  private addLaptop() {
     this.laptop.group.position.y = 0.02;
-    const laptop = add("laptop", 1.78, this.laptop.group, [2.8, 1.9, 2.3], 0.9);
+    const laptop = this.place("laptop", 1.78, this.laptop.group, [2.8, 1.9, 2.3], 0.9);
     laptop.add(contactShadow(3.5, 2.6, 0.5));
   }
 
   /** Pick the arrangement that suits the shape of the viewport. */
   private arrange() {
+    // A resize can arrive while the set is still being placed.
+    if (!this.targets.cube) return;
     this.mobile = this.studio.width < 768;
     const layout = this.mobile || this.studio.width / this.studio.height < 0.9 ? TALL : WIDE;
     if (this.board && layout === this.layout) return;
@@ -476,7 +598,9 @@ export class Stage {
   }
 
   private frame(dt: number, time: number) {
-    if (this.paused || !this.visible) return;
+    /* The set is furnished across several frames now, so a resize can land
+       before there is anything to move. Nothing here is safe until it is. */
+    if (!this.ready || this.paused || !this.visible) return;
     if (!Number.isFinite(this.scroll) || !Number.isFinite(this.scrollTarget)) {
       this.scroll = 0;
       this.scrollTarget = 0;
@@ -648,6 +772,26 @@ export class Stage {
 
 /** Pixels of pointer movement that would take the cube from scrambled to solved. */
 const TRAVEL = 5200;
+
+/**
+ * Hand the frame back to the browser. A slice of the build ends here, so the
+ * page can paint and answer input before the next one starts.
+ *
+ * The rAF is what makes it a real break — a bare `setTimeout` still runs before
+ * the next paint. The timer is the fallback for a hidden tab, where rAF never
+ * fires and the desk would otherwise never finish standing up.
+ */
+const yieldToBrowser = () =>
+  new Promise<void>((resolve) => {
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    requestAnimationFrame(() => setTimeout(go, 0));
+    setTimeout(go, 120);
+  });
 
 function guitarStand() {
   const metal = new MeshStandardMaterial({ color: 0x232725, metalness: 0.5, roughness: 0.45 });

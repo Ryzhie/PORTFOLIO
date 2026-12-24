@@ -113,7 +113,18 @@ export class HandModel {
   private fingers: Group[][] = [];
   private thumb: Group[] = [];
 
-  constructor() {
+  constructor({ bare = false }: { bare?: boolean } = {}) {
+    if (!bare) for (const _ of this.build()) { /* straight through */ }
+  }
+
+  /**
+   * Build the arm a part at a time, yielding between parts.
+   *
+   * A driver that ignores the yields gets the whole arm in one go, which is
+   * what every caller but the desk wants. The desk awaits between parts, so
+   * the arm never lands as one long task.
+   */
+  *build() {
     const material = new MeshPhysicalMaterial({
       vertexColors: true,
       roughness: 0.46,
@@ -128,6 +139,7 @@ export class HandModel {
       tint(new CylinderGeometry(0.55, 0.6, 0.13, 56).translate(0, 0.065, 0), JOINT),
       tint(new CylinderGeometry(0.5, 0.5, 0.03, 56).translate(0, 0.145, 0), ACCENT),
     );
+    yield;
 
     this.group.add(this.turret);
     part(
@@ -137,6 +149,7 @@ export class HandModel {
       tint(rbox(0.1, 0.72, 0.4, 0.05).translate(-0.23, 0.78, 0), SHELL),
       tint(rbox(0.1, 0.72, 0.4, 0.05).translate(0.23, 0.78, 0), SHELL),
     );
+    yield;
 
     this.shoulder.position.y = SHOULDER;
     this.turret.add(this.shoulder);
@@ -155,6 +168,7 @@ export class HandModel {
       tint(rbox(0.32, UPPER - 0.62, 0.1, 0.04).translate(0, UPPER / 2, 0.02), JOINT),
       tint(new TubeGeometry(cable, 24, 0.022, 8), JOINT),
     );
+    yield;
 
     this.elbow.position.y = UPPER;
     this.shoulder.add(this.elbow);
@@ -167,6 +181,7 @@ export class HandModel {
       tint(forearm.translate(0, FORE / 2 + 0.02, 0), SHELL),
       tint(rbox(0.235, 0.3, 0.12, 0.04).translate(0, FORE * 0.42, -0.1), JOINT),
     );
+    yield;
 
     this.wrist.position.y = FORE;
     this.elbow.add(this.wrist);
@@ -185,11 +200,14 @@ export class HandModel {
       tint(rbox(0.38, 0.24, 0.04, 0.02).translate(0, 0.28, 0.076), RUBBER),
       tint(axle(0.052, 0.47).translate(0, KNUCKLES, 0), JOINT),
     );
+    yield;
 
     for (const { x, lengths } of FINGERS) {
       this.fingers.push(this.buildDigit(material, [x, KNUCKLES, 0], lengths, 0.108, "ZXY"));
+      yield;
     }
     this.thumb = this.buildDigit(material, [THUMB.x, THUMB.y, THUMB.z], THUMB.lengths, 0.128, "YXZ");
+    yield;
 
     this.tool.position.set(0, GRIP.y, GRIP.z);
     // Line the tool up with the closing fingers, so held things hang straight down.
