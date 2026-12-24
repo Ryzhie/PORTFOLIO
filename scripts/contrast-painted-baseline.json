@@ -1,14 +1,14 @@
 {
-  "note": "The ratchet's paper baseline. RECORD FROM CI RUNS ONLY — a local count and a CI count are not the same quantity on this page. The gates job counts 171 text runs at 768 where a local GPU machine counts 77, and it composites the portrait differently: the who-line reads 1.01:1 on the runner and 5.97:1 on a real Chromium (PROT-203, 812a58c), so the runner's absolute numbers are not portable. These counts come from the gates job on PR #15 against main at a0e5c6c. Paper's residual is body copy over the portrait; the one genuine page defect found so far is 'What I noticed' at 1920 paper, 4.43:1, muted #5F5E56 on the first Turning Over card's glass panel — 0.07 below the floor, routed separately. When the hero is fixed, re-record with UPDATE=1 and the baseline drops. The PAPER_TOLERANCE of 2 in check-contrast-ratchet.mjs exists because the runner's count drifts (3 then 5 at 1440 on the same commit); the follow-up is to make the portrait composite deterministically and then drop the tolerance to 0.",
+  "note": "The ratchet's paper baseline, recorded from the harness that measures the painted glyph against the painted ground at the scroll position where the run is on screen. It is a count of runs below 4.5:1, not a tolerance: PAPER_TOLERANCE is 0, so any width that grows past its number fails. 768 carries one because the hero intro's italic phrase ('working out where') crosses the portrait's dense blue field at that width and reads 2.82-3.15:1 there; it is a real page defect, reported to the Captain, not a harness artefact. The same run reads 13.79:1 under the old harness because that harness hid the text with `color: transparent`, which changes `currentColor` and repaints the portrait between the two captures — it was scoring the text against a different picture. Every other width is 0. When the hero overlap is fixed, re-record with UPDATE=1 and 768 drops to 0.",
   "recorded": "2026-12-24",
-  "head": "a0e5c6c",
-  "source": "ci",
+  "head": "aa6a8bf",
+  "source": "local, three consecutive runs on pzyche",
   "floor": 4.5,
   "routes": "/",
   "paper": {
     "390": 0,
-    "768": 24,
-    "1440": 3,
-    "1920": 20
+    "768": 1,
+    "1440": 0,
+    "1920": 0
   }
 }

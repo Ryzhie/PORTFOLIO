@@ -120,13 +120,19 @@ export function ArtefactsDesk() {
       try {
         const mod = await import("./three/Stage");
         if (disposed) return;
-        const instance = new mod.Stage(mount, {
+        /* The set is furnished in slices, so this resolves a few frames after
+           the module lands rather than inside the same task. */
+        const instance = await mod.Stage.create(mount, {
           still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onOpen: (id, from) => open(id, from),
           onHover: (id) => {
             if (id) warmBoxes();
           },
         });
+        if (disposed) {
+          instance.dispose();
+          return;
+        }
         scene = instance;
         stage.current = instance;
         instance.setRunning(visible);

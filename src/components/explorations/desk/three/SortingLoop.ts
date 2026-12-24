@@ -97,15 +97,29 @@ function things(): Item[] {
  */
 export class SortingLoop {
   readonly group = new Group();
-  readonly hand = new HandModel();
+  readonly hand: HandModel;
 
   private items = things();
   private carrier = new Vector3();
   private trayMaterial: MeshStandardMaterial;
 
-  constructor(trayColor = 0x689169) {
+  constructor(trayColor = 0x689169, { bare = false }: { bare?: boolean } = {}) {
     this.trayMaterial = new MeshStandardMaterial({ color: trayColor, roughness: 0.75, side: 2 });
+    this.hand = new HandModel({ bare: true });
+    if (!bare) for (const _ of this.build()) { /* straight through */ }
+  }
+
+  /**
+   * The arm, the trays and the things, a part at a time.
+   *
+   * A driver that ignores the yields gets the whole thing in one go, which is
+   * what every caller but the desk wants. The desk awaits between parts, so
+   * the arm never lands as one long task.
+   */
+  *build() {
+    yield* this.hand.build();
     this.group.add(this.hand.group, tray(1, this.trayMaterial), tray(-1, this.trayMaterial));
+    yield;
     for (const { object } of this.items) this.group.add(object);
     shadows(this.group);
     this.update(0);

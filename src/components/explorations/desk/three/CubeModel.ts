@@ -86,6 +86,8 @@ export interface CubeOptions {
   /** Edge length of the whole cube. */
   size?: number;
   colors?: CubeColors;
+  /** Leave the cube unbuilt; the caller drives `build()` itself. */
+  bare?: boolean;
 }
 
 export class CubeModel {
@@ -96,7 +98,24 @@ export class CubeModel {
   private tmpM = new Matrix4();
   private cursor = 0;
 
-  constructor({ size = 1.2, colors = CLASSIC }: CubeOptions = {}) {
+  private size: number;
+  private colors: CubeColors;
+
+  constructor({ size = 1.2, colors = CLASSIC, bare = false }: CubeOptions = {}) {
+    this.size = size;
+    this.colors = colors;
+    if (!bare) for (const _ of this.build()) { /* straight through */ }
+  }
+
+  /**
+   * Build the twenty-seven cubies a batch at a time, yielding between batches.
+   *
+   * A driver that ignores the yields gets the whole cube in one go, which is
+   * what every caller but the desk wants. The desk awaits between batches, so
+   * the cube never lands as one long task.
+   */
+  *build() {
+    const { colors } = this;
     const tile = new ExtrudeGeometry(tileShape(0.79, 0.15), {
       depth: 0.01,
       bevelEnabled: true,
@@ -112,6 +131,7 @@ export class CubeModel {
       clearcoatRoughness: 0.3,
     });
 
+    let made = 0;
     for (let x = -1; x <= 1; x++) {
       for (let y = -1; y <= 1; y++) {
         for (let z = -1; z <= 1; z++) {
@@ -124,13 +144,14 @@ export class CubeModel {
           const mesh = new Mesh(fuse(parts), plastic);
           this.cubies.push({ mesh, home, position: home.clone(), rotation: new Quaternion() });
           this.group.add(mesh);
+          if (++made % 4 === 0) yield;
         }
       }
     }
     tile.dispose();
 
     shadows(this.group);
-    this.group.scale.setScalar(size / 3);
+    this.group.scale.setScalar(this.size / 3);
     this.settle();
   }
 
