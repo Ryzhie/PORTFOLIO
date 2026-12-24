@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { ArtefactId } from "../types";
 import { emblemSvg, INK, percentColor, RICE, svgUrl, SWATCHES } from "./ryoku";
 import { current, MEMORY_TOTAL, uptimeNow } from "./vitals";
@@ -68,22 +68,22 @@ function RowValue({ label, value }: { label: string; value: string }) {
 
 function Fastfetch() {
   const lines: ReactNode[] = [
-    <>
+    <Fragment key="who">
       <b style={{ color: INK.bone }}>{RICE.user}</b>
       <span style={{ color: INK.muted }}> @ </span>
       <b style={{ color: INK.bone }}>{RICE.host}</b>
-    </>,
-    <span style={{ color: INK.muted }}>
+    </Fragment>,
+    <span key="tagline" style={{ color: INK.muted }}>
       <i className="inline-block" style={{ background: INK.red, width: "1ch", height: "1ch", marginRight: "1ch", verticalAlign: "0.02em" }} />
       <i className="inline-block" style={{ background: INK.red, width: "1ch", height: "1ch", marginRight: "1ch", verticalAlign: "0.02em" }} />
       {RICE.tagline}
     </span>,
   ];
   for (const { title, rows } of RICE.sections) {
-    lines.push(<>&nbsp;</>, <Rule title={title} />);
+    lines.push(<Fragment key={`gap-${title}`}>&nbsp;</Fragment>, <Rule key={`rule-${title}`} title={title} />);
     for (const [key, value] of rows) {
       lines.push(
-        <div className="flex">
+        <div className="flex" key={`${title}-${key}`}>
           <span className="shrink-0" style={{ color: INK.red, width: "8ch" }}>
             {key}
           </span>
@@ -95,8 +95,8 @@ function Fastfetch() {
     }
   }
   lines.push(
-    <>&nbsp;</>,
-    <div className="flex" style={{ gap: "1ch" }}>
+    <Fragment key="gap-end">&nbsp;</Fragment>,
+    <div key="swatches" className="flex" style={{ gap: "1ch" }}>
       {SWATCHES.map((color) => (
         <i key={color} className="inline-block rounded-card" style={{ background: color, width: "1.15ch", height: "1.15ch" }} />
       ))}

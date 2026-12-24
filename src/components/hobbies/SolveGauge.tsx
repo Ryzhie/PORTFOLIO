@@ -23,7 +23,7 @@ export function SolveGauge({ best, ceiling }: { best: number; ceiling: number })
           key={tick}
           aria-hidden="true"
           className={`absolute bottom-0 block w-px ${
-            tick % 5 === 0 ? "h-2 bg-rule-strong" : "h-1 bg-rule"
+            tick % 5 === 0 ? "h-2 bg-ink-muted" : "h-1 bg-ink-muted"
           }`}
           style={{ left: `${(tick / ceiling) * 100}%` }}
         />
@@ -44,7 +44,7 @@ export function SolveGauge({ best, ceiling }: { best: number; ceiling: number })
         {best.toFixed(3)} s
       </span>
 
-      <span aria-hidden="true" className="absolute bottom-0 right-0 h-8 w-px bg-rule-strong" />
+      <span aria-hidden="true" className="absolute bottom-0 right-0 h-8 w-px bg-ink-muted" />
       <span
         aria-hidden="true"
         className="absolute bottom-8 right-0 whitespace-nowrap font-mono text-caption text-ink-muted"
