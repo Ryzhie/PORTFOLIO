@@ -1,48 +1,51 @@
 /**
- * The homepage says who is writing this, not what has been collected. Four
- * movements on the way a question gets handled, three live ones, and the
- * contact block. No figure appears on this page: the measurements live on the
- * routes that carry their evidence.
+ * The homepage opens on the person and shows the work.
  *
  * Every line here is drawn from something he actually wrote or did — the
  * project entries and their next steps, the essay on the timer, the lessons he
- * recorded after each thing stopped. The rule for the copy: state what a thing
- * is, once, and let it stand. If a sentence could have been written about
- * anyone, it does not belong here.
+ * recorded after each thing stopped. The rule for the copy: show the object,
+ * the run, the number; never explain what the page is showing. If a sentence
+ * could have been written about anyone, it does not belong here.
  */
 
 export const homeModule = {
-  /** The one line under the wordmark. */
-  lede: "I take things apart until I can say what they are doing, then write down where I was wrong.",
-  who: "Rishi Patel. Year 12 in Harrow, London, working out where physics, hardware and code meet.",
-  hint: "Point at the portrait.",
+  /** Rishi's intro, in his exact words. The parts carry only the emphasis
+   * spans; joined with single spaces they reproduce the sentence character for
+   * character: "Rishi Patel. Year 12 Harrow London working out where physics
+   * hardware and code meet". */
+  intro: {
+    name: "Rishi Patel.",
+    stage: "Year 12",
+    place: "Harrow London",
+    lead: "working out where",
+    focus: "physics hardware and code",
+    tail: "meet",
+  },
 
   thinking: {
     title: "How I think",
     movements: [
       {
         title: "It starts with something that won\u2019t behave",
-        body: "A converter that hums, a model that answers well until the context gets long, a Kindle that works right up until the day it updates. I keep pulling at it until I can describe what it is doing in my own words. The first description is usually wrong.",
+        body: "A converter that hums, a model that answers well until the context gets long.",
       },
       {
         title: "So I change one thing and run it again",
-        body: "One variable at a time, and the same one run twice. A difference I only saw once could have been the afternoon; the second run is the one I believe.",
+        body: "One variable at a time, and the same run twice.",
       },
       {
         title: "The reason it stopped is the part that stays",
-        body: "Most of what I start does not finish, and every entry on this site says how far it got. What carries over is the reason: a power rail that had to be right before the code was, a laptop where memory ran out long before compute did.",
+        body: "A power rail that had to be right before the code was, a laptop where memory ran out long before compute did.",
       },
       {
         title: "Then it has to survive being measured",
-        body: "An improvement I can feel is a hypothesis. Fifty solves, the same handful of prompts at three model sizes, a token rate written down: the number is what decides whether the change was real, and it is usually less generous than the feeling was.",
+        body: "Fifty solves, the same handful of prompts at three model sizes, a token rate written down.",
       },
     ],
-    coda: "The fastest way I have found to be wrong is to show the thing to somebody who does it better. A competition says where I stand; what the person who won explains afterwards is the part I can carry.",
   },
 
   turning: {
     title: "What I\u2019m turning over now",
-    lede: "Each is at a different stage, and none of them is finished.",
     questions: [
       {
         id: "models",
@@ -51,11 +54,11 @@ export const homeModule = {
         moves: [
           {
             label: "What I noticed",
-            text: "A laptop with 48 GB will hold a good model if you shrink it, and shrinking it is a decision you make with a number.",
+            text: "A laptop with 48 GB will hold a good model if you shrink it.",
           },
           {
             label: "What I am changing",
-            text: "Logging tokens per second on the machine I already have, instead of estimating it from a watch.",
+            text: "Logging tokens per second on the machine I already have instead of estimating from a watch.",
           },
           {
             label: "What it cost",
@@ -73,11 +76,11 @@ export const homeModule = {
         moves: [
           {
             label: "What I noticed",
-            text: "An e-reader that is cheap, quiet and closed is also the cheapest way to own a device completely: buy one that was not meant to be opened.",
+            text: "Buy a cheap, quiet e-reader that was not meant to be opened and you own it completely.",
           },
           {
             label: "What I am changing",
-            text: "Writing the procedure down while it still reproduces, so a reset is a set of steps and not a research project.",
+            text: "Writing the procedure down while it still reproduces, so a reset is a set of steps.",
           },
           {
             label: "What it cost",
@@ -99,7 +102,7 @@ export const homeModule = {
           },
           {
             label: "What I am changing",
-            text: "Fifty solves and a distribution, any time I want to know whether a new way of turning the last layer is actually better.",
+            text: "Fifty solves and a distribution whenever I want to know whether a new way of turning the last layer is better.",
           },
           {
             label: "What it cost",
@@ -107,11 +110,10 @@ export const homeModule = {
           },
           {
             label: "What would settle it",
-            text: "Somebody better, explaining what they do differently. The benchmark says where I am; the explanation is the part I can carry.",
+            text: "Somebody better, explaining what they do differently.",
           },
         ],
       },
     ],
   },
-
 } as const;

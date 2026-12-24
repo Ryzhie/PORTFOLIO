@@ -313,6 +313,15 @@
   padding-bottom: 64px;
 }
 
+/* The intro's serif italic: Fraunces is the set's only drawn italic, borrowed
+   for the verb phrase, while the name takes the identity accent and the three
+   domains take the page's cobalt. No new colour enters the set. */
+.hero-intro-em {
+  font-family: var(--font-em);
+  font-style: italic;
+  font-synthesis: none;
+}
+
 /* Below 768 the word and the sentence hold the hero's own height and the doors
    begin where it ends, so the first door sits at the fold edge instead of the
    whole page reading as a splash screen. */

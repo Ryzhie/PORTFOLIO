@@ -20,13 +20,9 @@ export function Contact() {
               If you build things too, I&rsquo;d like to hear about it.
             </h2>
             <p className="mt-8 max-w-brief text-small text-ink-secondary">
-              I am looking at degree apprenticeships in engineering and software,
-              and I would rather talk to people who make things than read another
-              brochure. Anything physical that needs code — a motor, a power
-              rail, a device that is fighting back — is the conversation I want.
-            </p>
-            <p className="mt-4 max-w-brief text-small text-ink-muted">
-              Questions, corrections and half-formed ideas are all welcome.
+              I am looking at degree apprenticeships in engineering and software.
+              Anything physical that needs code — a motor, a power rail, a
+              device that is fighting back — is the conversation I want.
             </p>
           </div>
 
