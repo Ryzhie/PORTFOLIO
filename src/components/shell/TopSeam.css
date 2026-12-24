@@ -325,7 +325,7 @@
   outline: none;
 }
 
-.seam:has(.seam__hit:focus-visible) .seam__sheet {
+.seam:has(:focus-visible) .seam__sheet {
   outline: 2px solid var(--seam-ring);
   outline-offset: 4px;
 }
@@ -363,7 +363,9 @@
   pointer-events: auto;
 }
 
-.seam[data-scroll="down"][data-state="closed"]:has(.seam__hit:focus-visible) .seam__sheet {
+/* Keyed on any focus inside the seam, not just the hit: if focus ever lands
+   on a link in the closed sheet, the sheet must be on screen for it. */
+.seam[data-scroll="down"][data-state="closed"]:has(:focus-visible) .seam__sheet {
   opacity: 1;
   translate: -50% 0;
 }
