@@ -4,12 +4,12 @@
 The live field draws one shaded sphere per cell in the fragment shader. This
 script reproduces that screen at build time so the still poster (no JS, no
 WebGL2, reduced motion) is the same blue-ball image rather than the greyscale
-drawing. The cell pitch is a share of the image width, matching the shader's
-one ball per 1% of the plate: 16px cells on the 1600px desktop rung (~9.3 CSS
-px at the 928px hero plate) and 12px cells on the 800px phone rung (~5.9 CSS
-px at a 390px plate). Both themes get their own rung so the poster carries the
-same cobalt the live field reads from --page-hue and --portrait-hi. Run from
-the repo root:
+drawing. The cell pitch matches the shader's 3 CSS px on a desktop plate and
+2 CSS px on a phone plate: 5px cells on the 1600px desktop rung (~2.9 CSS px at
+the 928px hero plate) and 4px cells on the 800px phone rung (~1.95 CSS px at a
+390px plate). Both themes get their own rung so the poster carries the same
+cobalt the live field reads from --hue-home and --portrait-hi. Run from the
+repo root:
 
     python3 scripts/portrait-balls.py
 """
@@ -30,8 +30,8 @@ THEMES = {
 }
 
 RUNGS = [
-    ("recolour-1600.webp", "balls-{theme}1600.webp", 16),
-    ("recolour-800.webp", "balls-{theme}800.webp", 12),
+    ("recolour-1600.webp", "balls-{theme}1600.webp", 5),
+    ("recolour-800.webp", "balls-{theme}800.webp", 4),
 ]
 
 
@@ -73,9 +73,9 @@ def render(src, dst, cell, paper, rim):
     diffuse = np.maximum(0.0, normal @ light)
     spec = np.maximum(0.0, normal @ spec_dir) ** 12.0
     fresnel = (1.0 - z) ** 2.0
-    mid = paper * (1.0 - 0.22) + rim * 0.22
-    mixv = (0.34 + 0.66 * diffuse)[..., None]
-    ball = (paper * 0.58)[None, None, :] * (1.0 - mixv) + mid[None, None, :] * mixv
+    mid = paper * (1.0 - 0.18) + rim * 0.18
+    mixv = (0.5 + 0.5 * diffuse)[..., None]
+    ball = (paper * 0.78)[None, None, :] * (1.0 - mixv) + mid[None, None, :] * mixv
     ball = ball + rim[None, None, :] * (spec * 1.5)[..., None]
     ball = ball + rim[None, None, :] * (fresnel * 0.18)[..., None]
 

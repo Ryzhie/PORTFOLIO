@@ -517,15 +517,14 @@ void main() {
   float radius = sqrt(clamp(tone, 0.0, 1.0)) * 0.5;
   float aa = 1.0 / max(uCell, 1.0);
   float coverage = (1.0 - smoothstep(radius - aa, radius + aa, length(local))) * smoothstep(0.0, 0.02, tone);
-  vec2 n = local / max(radius, 0.001);
+  vec2 n = radius > 0.0001 ? clamp(local / radius, -1.0, 1.0) : vec2(0.0);
   float z = sqrt(max(0.0, 1.0 - dot(n, n)));
   vec3 normal = vec3(n, z);
   float diffuse = max(0.0, dot(normal, normalize(vec3(-0.5, -0.62, 0.7))));
   float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.38, -0.48, 0.8)))), 12.0);
   float rim = pow(1.0 - z, 2.0);
-  vec3 ballColor = mix(uPaper * 0.58, mix(uPaper, uRimColor, 0.22), 0.34 + 0.66 * diffuse);
-  ballColor += uRimColor * spec * 1.5;
-  ballColor += uRimColor * rim * 0.18;
+  vec3 ballColor = mix(uPaper * 0.78, mix(uPaper, uRimColor, 0.18), 0.5 + 0.5 * diffuse);
+  ballColor = clamp(ballColor + uRimColor * spec * 1.5 + uRimColor * rim * 0.18, 0.0, 1.0);
 
   vec4 baseLayer = vec4(uInk * uBackdrop, uBackdrop);
   vec4 ballLayer = vec4(ballColor * coverage, coverage);
