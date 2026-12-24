@@ -2,8 +2,8 @@ import "./Colophon.css";
 
 /**
  * PRESSWORK's colophon — the production-facts unit in the footer.
- * Record paper in both themes: in the paper theme the ground equals the canvas,
- * so the panel reads as a hairline frame; in dark it carries its own paper.
+ * Takes the page's own surface in both themes: a quiet panel with a hairline
+ * frame, reading as the footer's marginal note.
  */
 export function Colophon() {
   return (
