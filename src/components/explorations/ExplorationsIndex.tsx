@@ -5,6 +5,7 @@ import {
   type ExplorationState,
 } from "@/content/explorations";
 import { emphasize } from "@/lib/emphasis";
+import { Annotated } from "@/components/bits/MarginalNote";
 
 /**
  * The state a question is in, in one word. It is the only running text on the
@@ -117,9 +118,13 @@ function NotebookPage({ entry }: { entry: ExplorationEntry }) {
             </dt>
             <dd className="min-w-0 max-w-measure">
               <ul className="flex flex-col gap-2 text-body text-ink-secondary">
-                {entry[row.key].map((line) => (
+                {entry[row.key].map((line, index) => (
                   <li key={line} className="wrap-long">
-                    {emphasize(line)}
+                    {row.key === "found" && index === 0 ? (
+                      <Annotated mark="underline">{emphasize(line)}</Annotated>
+                    ) : (
+                      emphasize(line)
+                    )}
                   </li>
                 ))}
               </ul>
