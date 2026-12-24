@@ -225,8 +225,8 @@
 
 
 /* ── the homepage rebuild ─────────────────────────────────────────────────
-   Clear acrylic, not frosted glass: a 4% fill, a 1px lit rim and a static
-   specular. Nothing blurs what is behind it, so the fold gradient reads
+   Clear acrylic, not frosted glass: a tinted fill, a 1px lit rim and a static
+   specular. Nothing blurs what is behind it, so the ground and the orbs read
    through sharply and the page pays no backdrop-filter on scroll. */
 
 .glass {
@@ -244,7 +244,9 @@
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background: linear-gradient(145deg, var(--glass-spec), transparent 50%);
+  background:
+    linear-gradient(145deg, var(--glass-spec) 0%, transparent 46%),
+    linear-gradient(325deg, color-mix(in oklab, var(--page-hue) 8%, transparent) 0%, transparent 38%);
   pointer-events: none;
 }
 
@@ -256,10 +258,16 @@
 /* ── hero ─────────────────────────────────────────────────────────────── */
 
 /* The fold gradient is the hero's art and lives inside the hero. Below it the
-   page returns to its own opaque ground in both themes, so text on the clear
-   acrylic cards and in the footer never sits on a bright fold. */
-.home-section {
-  background: var(--bg-canvas);
+   page sits on its own ground: the canvas with a restrained wash of the home
+   hue, so blue reads as the field the sections and orbs stand on. The wash is
+   two static radial gradients — no blur, no filter, no animation — and its
+   peak is held low enough that every ink on glass clears AA. */
+[data-theme] .thread-scope > .home-section.home-section {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(120% 90% at 76% 0%, var(--home-wash) 0%, transparent 64%),
+    radial-gradient(100% 80% at 10% 88%, var(--home-wash-soft) 0%, transparent 68%);
+  background-repeat: no-repeat;
 }
 
 .home-hero {
