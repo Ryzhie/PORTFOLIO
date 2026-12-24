@@ -1323,6 +1323,8 @@ p, li, figcaption { text-wrap: pretty; }
        transition events.) */
     transition-property: none !important;
   }
+  /* The needle's settle is travel, not information — show it at rest. */
+  .hw-needle { animation: none !important; }
 }
 
 /* ── motion tokens ──────────────────────────────────────────────────────── */

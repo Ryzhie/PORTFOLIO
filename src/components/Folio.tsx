@@ -35,14 +35,12 @@ export function Folio({ sections }: { sections: FolioSection[] }) {
   if (current === null) return null;
   const section = sections[current];
   return (
-    <p
-      className="folio text-caption font-mono"
-      aria-label={`Section ${current + 1} of ${sections.length}: ${section.label}`}
-    >
+    <p className="folio text-caption font-mono">
       <span className="folio__tick page-mark" aria-hidden="true" />
-      <span aria-hidden="true">
-        {String(current + 1).padStart(2, "0")} / {String(sections.length).padStart(2, "0")}
+      <span className="folio__count">
+        {current + 1} of {sections.length}
       </span>
+      <span className="folio__section-name">{section.label}</span>
     </p>
   );
 }
