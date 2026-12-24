@@ -262,7 +262,9 @@ export default function JourneyPage() {
             <MarginalNote
               note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
             >
-              <CertificateIndex />
+              <div>
+                <CertificateIndex />
+              </div>
             </MarginalNote>
           )}
         </div>
