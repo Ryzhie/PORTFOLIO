@@ -177,7 +177,11 @@ export const projects: ProjectEntry[] = [
           fields: [
             { name: "Functional" },
             { name: "Non-functional" },
-            { name: "Constraints" },
+            {
+              name: "Constraints",
+              value:
+                "School rules don't allow AI for the actual coding. Research, architecture planning and project planning are allowed.",
+            },
           ],
         },
         {

@@ -12,7 +12,7 @@ export const siteConfig = {
   name: "RYZHE",
   pronunciation: "rise",
   owner: "Rishi Patel",
-  title: "RYZHE — Rishi Patel",
+  title: "Rishi Patel — RYZHE",
   tagline: "A Kindle with the bootloader unlocked, and the write-up.",
   description:
     "Rishi Patel's living archive: a running record of what he is building, reading and measuring across engineering, computing, physics and mathematics.",
@@ -185,7 +185,7 @@ export const routeMeta: Record<
   "/about": {
     title: "About",
     description:
-      "What RYZHE is, the interests around it, and what is happening now.",
+      "Who Rishi Patel is, what RYZHE is online, and what is happening now.",
     priority: 0.6,
   },
 };

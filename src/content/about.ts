@@ -4,18 +4,20 @@
  *
  * Every object named here appears elsewhere on the site with its evidence —
  * the machine and the bench on /explorations (the desk and the notebook), the
- * cube and the other hobbies at /explorations#hobbies. KRYPT//ON is named
- * without detail because its documentation is still settling: its entry on
- * /projects owns the record. Nothing is dated, and no teacher, mentor or
- * turning point is invented, because none of that is known. Where a claim
- * could be read as flattering, the true level is written beside it.
+ * cube and the other hobbies at /explorations#hobbies. Strata and KRYPT//ON
+ * are named without detail: Strata is the main current software project and
+ * KRYPT//ON is the OCR Computer Science NEA, and /projects owns the record.
+ * Nothing is dated, and no teacher, mentor or turning point is invented,
+ * because none of that is known. Where a claim could be read as flattering,
+ * the true level is written beside it.
  */
 
 export const aboutPage = {
-  pronunciation: "pronounced “rise”",
+  name: "Rishi Patel",
+  pronunciation: "RYZHE — pronounced “rise”",
   identity: {
-    lede: "RYZHE is the name I publish under. It grew out of my own name: Rishi, then Ryzhie, then this.",
-    note: "I’m Rishi Patel, in Year 12 in Harrow.",
+    lede: "I’m Rishi Patel. RYZHE is the name I use online — the identity connecting what I make and write.",
+    note: "Year 12 in Harrow.",
     links: [
       { label: "The formal record", href: "/journey" },
       { label: "Field notes", href: "/projects" },
@@ -29,7 +31,7 @@ export const aboutPage = {
       "Most of what I know arrived by *taking something apart*. The Kindle had a launcher I couldn’t change, so I unlocked the bootloader to see what else the device would run. The laptop runs an Arch-based install I configured from a terminal, because a settings menu hides the one part I wanted to understand. The Arduino on the bench drives steppers, and the power behind them comes through a buck converter that has taught me more than my code has — a converter is far less forgiving than a compiler.",
       "None of it is tidy. A system stops booting, the update went in unread, and the recovery is *where the learning lands*: the log points at a link, a guess points at whatever I hoped was wrong. What I have kept is a sense of where things are kept — which file holds the setting, which layer a fault came out of, which line of a datasheet is the one that matters.",
       "The habit doesn’t stay on the bench. I run language models *on my own machine* instead of renting them, mostly to watch quality fall away as a model is squeezed into less memory. I taught myself guitar in bursts, and the part that held was the mechanics: a string is a standing wave, and where you pluck it decides which harmonics you actually excite. I solve a 3×3 cube in under thirty seconds. 15.876 is my best single, timed at home on a stopwatch, so it is a personal best rather than a competition result.",
-      "School has given the habit its notation: maths for the relationships, physics for whether an explanation *survives contact with an object*, computer science for what can actually be made to happen. My parents came from Gujarat and three languages get used at home, so moving between systems of naming things has always been the ordinary state of affairs.",
+      "School has given the habit its notation: maths for the relationships, physics for whether an explanation *survives contact with an object*, computer science for what can actually be made to happen.",
     ],
   },
 
@@ -62,7 +64,7 @@ export const aboutPage = {
     title: "What I’m trying to become",
     paragraphs: [
       "I keep pointing at mechatronics and embedded systems: the seam where *maths, physics and code meet* a physical object. I have driven steppers and servos, wired a power rail without killing it, and got an Arduino to do what I told it. I have not built a closed-loop system end to end, and the bench entry on this site says so.",
-      "KRYPT//ON is the project I’m working on now.",
+      "Strata is my main software project right now, and it is in development. KRYPT//ON is a separate OCR A-Level Computer Science NEA.",
       "The next step is small and specific — one machine that *senses, decides, moves, and reports* a measurement I can write down. After sixth form, degree apprenticeships sit alongside a degree in the same list and I haven’t chosen between them. Either way, what I want is more of this work with harder problems attached.",
     ],
     links: [
