@@ -25,6 +25,8 @@ jobs:
         run: npm run check:tokens
       - name: Contrast
         run: npm run check:contrast
+      - name: Law gate
+        run: npm run check:law
       - name: Build
         run: npm run build
       - name: Install Playwright Chromium
