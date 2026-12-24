@@ -540,15 +540,18 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   const cell = CELLS[0];
   const { context, page, cdp } = await open(cell, "dark");
   const where = "island·portrait dark swipe-down";
-  /* The site scrolls smoothly by token; the page must be at rest before the
-     thumb lands, or the gesture is measured against a scroll still travelling. */
+  /* A swipe that starts on the seam is a scroll, not a tap: the target
+     abandons its press past a thumb's tolerance so a drag that happens to
+     begin on the line cannot wake the menu. The page must keep that gesture. */
   await page.evaluate(() => window.scrollTo({ top: 220, behavior: "instant" }));
   await page.waitForFunction(() => Math.abs(window.scrollY - 220) < 1, undefined, { timeout: 4000 }).catch(() => {});
   /* The browser delivers scroll events at most once a frame, so a second
      instant jump in the same frame as the first is coalesced: the listener
      only ever sees the final offset and reads it as a single downward move.
-     Wait for the seam to register the downward leg before reversing, which is
-     also what a real thumb does. */
+     Traced on main aa6a8bf: {y:220, ds:"rest"} → {y:160, ds:"down"} → poll
+     {poll:160, ds:"up"} only once a frame separates the two jumps. Wait for
+     the seam to register the downward leg before reversing, which is also
+     what a real thumb does. */
   await page.waitForFunction(() => document.querySelector(".seam")?.dataset.scroll === "down", undefined, { timeout: 4000 });
   /* Coming back up is what peeks the line out; the target is live only once
      the visitor has reversed direction (the cue that they want to navigate). */
@@ -563,23 +566,13 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   });
   const hit = await page.locator(".seam__hit").boundingBox();
   await touchSwipe(cdp, hit.x + hit.width / 2, Math.max(hit.y + hit.height / 2, 6), 64);
-  await waitState(page, "open").catch(() => {});
-  await waitPanel(page);
+  await page.waitForTimeout(500);
   const after = await read(page);
-  /* While the panel is out the page is held still on purpose; what must not
-     have happened is the page moving *under the gesture*. */
-  /* The page is held by `position: fixed` with the scroll offset paid into the
-     body's top, so the anchor's rect keeps its visual position: if it has not
-     moved, the page did not scroll under the gesture. */
-  const drift = await page.evaluate(() => {
-    const anchor = document.querySelector("main");
-    const now = anchor ? anchor.getBoundingClientRect().top : 0;
-    return Math.abs(now - window.__anchor);
-  });
-  if (after.state !== "open") fail(where, `swipe down on the seam left state ${after.state}`);
-  else ok("swipe down on the seam opens");
-  if (drift > 1) fail(where, `the page scrolled ${drift.toFixed(1)}px under the gesture (from ${before})`);
-  else ok("the page did not scroll under the gesture");
+  const scrolled = await page.evaluate(() => window.scrollY);
+  if (after.state !== "closed") fail(where, `a swipe on the seam opened the menu (${after.state})`);
+  else ok("a swipe on the seam leaves the menu shut");
+  if (scrolled <= before) fail(where, `the page did not keep the swipe's scroll (${before} → ${scrolled})`);
+  else ok(`the page kept the swipe's scroll (${before} → ${scrolled})`);
   await context.close();
 }
 
@@ -621,14 +614,20 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
       opacity: parseFloat(getComputedStyle(sheet).opacity),
       bottom: box.bottom,
       hitVisibility: getComputedStyle(hit).visibility,
+      hitOpacity: parseFloat(getComputedStyle(hit).opacity),
       hitPointer: getComputedStyle(hit).pointerEvents,
     };
   });
   if (down.mode !== "down") fail(where, `scroll mode ${down.mode} going down`);
   if (down.opacity > 0.02 || down.bottom > 0) fail(where, `line still visible scrolling down (opacity ${down.opacity}, bottom ${down.bottom.toFixed(1)})`);
   else ok("line dissolves into the top edge scrolling down");
-  if (down.hitVisibility !== "hidden" || down.hitPointer !== "none") fail(where, `dissolved seam target is still live (${down.hitVisibility}/${down.hitPointer})`);
-  else ok("dissolved seam target is not interactive");
+  /* Dissolved for the pointer, not for the keyboard: the target keeps its
+     place in the tab order (opacity 0, visibility visible) so a keyboard
+     visitor can still reach the menu, and pointer-events none keeps a tap
+     from landing on a line nobody can see. */
+  if (down.hitOpacity > 0.02 || down.hitPointer !== "none" || down.hitVisibility !== "visible") {
+    fail(where, `dissolved seam target is still live (opacity ${down.hitOpacity}, ${down.hitVisibility}/${down.hitPointer})`);
+  } else ok("dissolved seam target is pointer-dead and still focusable");
   await page.evaluate(() => window.scrollTo(0, 120));
   await page
     .waitForFunction(() => parseFloat(getComputedStyle(document.querySelector(".seam__sheet")).opacity) > 0.99, undefined, { timeout: 4000 })
@@ -907,7 +906,10 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   await page.locator(".seam__hit").tap();
   await waitState(page, "open").catch(() => {});
   await page.waitForTimeout(450);
-  await page.mouse.click(24, 420);
+  /* The panel is 92vw wide at 390, so the dimmed strip is only ~16px on each
+     side; click inside the strip, not at a fixed x that lands on the sheet. */
+  const sheetBox = await page.locator(".seam__sheet").boundingBox();
+  await page.mouse.click(Math.max(4, (sheetBox?.x ?? 16) / 2), 420);
   await waitState(page, "closed", 8000).catch(() => {});
   await page.waitForTimeout(120);
   const after = await page.evaluate(() => ({
