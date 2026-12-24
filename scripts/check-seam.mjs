@@ -1177,7 +1177,12 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
            the gutter datum to the viewport — its left ink edge sits on the
            gutter datum with the 8-16px pitch-proportional mask-fade dissolving
            up to 16px of it, and its right ink edge bleeds to the viewport's
-           right edge (not the right-margin datum). */
+           right edge (not the right-margin datum). The DitherVeil mask fades
+           both clip edges symmetrically (DitherPortrait fadeBand, applied to
+           clip x1 in DitherVeil.css), so the right edge takes the same 16px
+           allowance the left edge has (ruling 24 Dec 15:09). The allowance is
+           for the viewport bleed edge only and is bounded at 16px: a plate
+           stopping further short still fails. */
         const FADE_BAND = 16;
         const leftDelta = plateInk.left - datums.gutterLeft;
         if (leftDelta < -INK_TOL || leftDelta > FADE_BAND) {
@@ -1190,13 +1195,16 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
             `${where}: hero-plate ink left ${plateInk.left} on the gutter datum ${datums.gutterLeft.toFixed(1)} (Δ${leftDelta.toFixed(1)}px${Math.abs(leftDelta) > INK_TOL ? ", inside the 16px mask-fade band" : ""})`,
           );
         }
-        if (plateInk.right < width - INK_TOL) {
+        const rightShort = width - plateInk.right;
+        if (plateInk.right < width - FADE_BAND) {
           fail(
             where,
-            `hero-plate right ink edge ${plateInk.right}px does not reach the viewport edge ${width}px (A10 full-bleed right, short by ${(width - plateInk.right).toFixed(1)}px)`,
+            `hero-plate right ink edge ${plateInk.right}px does not reach the viewport edge ${width}px (A10 full-bleed right, short by ${rightShort.toFixed(1)}px; allowed up to the ${FADE_BAND}px mask-fade band)`,
           );
         } else {
-          ok(`${where}: hero-plate ink right ${plateInk.right} bleeds to the viewport edge ${width}`);
+          ok(
+            `${where}: hero-plate ink right ${plateInk.right} bleeds to the viewport edge ${width}${rightShort > INK_TOL ? ` (${rightShort.toFixed(1)}px inside the ${FADE_BAND}px mask-fade band)` : ""}`,
+          );
         }
       }
 
