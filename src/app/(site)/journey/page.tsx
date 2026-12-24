@@ -79,7 +79,7 @@ export default function JourneyPage() {
 
       <section
         aria-labelledby="education-heading"
-        className="page-section mt-16 pt-8"
+        className="page-section mt-8 pt-4"
       >
         <SectionHeading id="education-heading" title="Education" />
         <div className="page-plate mt-8 px-4 py-8 md:px-8">
@@ -142,7 +142,7 @@ export default function JourneyPage() {
 
       <section
         aria-labelledby="experience-heading"
-        className="page-section mt-16 pt-8"
+        className="page-section mt-8 pt-4"
       >
         <SectionHeading id="experience-heading" title="Along the way" />
         <div className="mt-8">
@@ -190,7 +190,7 @@ export default function JourneyPage() {
 
       <section
         aria-labelledby="skills-heading"
-        className="page-section mt-16 pt-8"
+        className="page-section mt-8 pt-4"
       >
         <SectionHeading id="skills-heading" title="Skills" />
         {!isFilled(SKILLS) ? (
@@ -238,7 +238,7 @@ export default function JourneyPage() {
             </MarginalNote>
           </div>
         )}
-        <div className="page-section mt-16 pt-8">
+        <div className="mt-8">
           <h3 className="text-small text-ink-muted">
             The bench, as glyphs
           </h3>
@@ -250,7 +250,7 @@ export default function JourneyPage() {
 
       <section
         aria-labelledby="certificates-heading"
-        className="page-section mt-16 pt-8"
+        className="page-section mt-8 pt-4"
       >
         <SectionHeading id="certificates-heading" title="Certificates" />
         <div className="mt-8">
@@ -272,7 +272,7 @@ export default function JourneyPage() {
 
       <section
         aria-labelledby="direction-heading"
-        className="page-section mt-16 pt-8"
+        className="page-section mt-8 pt-4"
       >
         <SectionHeading
           id="direction-heading"

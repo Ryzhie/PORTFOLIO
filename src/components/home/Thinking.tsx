@@ -28,7 +28,7 @@ export function Thinking() {
             </h2>
           </ThreadMark>
 
-          <ol className="mt-16 flex flex-col gap-16 md:mt-32">
+          <ol className="mt-8 flex flex-col gap-16 md:mt-16">
             {thinking.movements.map((movement) => (
               <li key={movement.title} className="thread-row" data-zoom>
                 <span

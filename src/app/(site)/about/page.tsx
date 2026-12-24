@@ -24,7 +24,7 @@ function Section({
   return (
     <section
       aria-labelledby={id}
-      className="page-section mt-16 grid gap-8 pt-16 md:grid-cols-12"
+      className="page-section mt-8 grid gap-8 pt-4 md:grid-cols-12"
     >
       <div className="md:col-span-4">
         <h2 id={id} className="display sw-arrive text-title text-ink sm:text-heading">
@@ -126,7 +126,7 @@ export default function AboutPage() {
       {/* ── exchange ───────────────────────────────────────── */}
       <section
         aria-labelledby="exchange-heading"
-        className="page-section mt-16 pt-16"
+        className="page-section mt-8 pt-4"
       >
         <h2
           id="exchange-heading"

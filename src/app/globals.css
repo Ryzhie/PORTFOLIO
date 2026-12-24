@@ -1342,6 +1342,8 @@ p, li, figcaption { text-wrap: pretty; }
   --dur-state: 180ms;
   --dur-enter: 420ms;
   --dur-route: 300ms;
+  /* One step between siblings in a staggered reveal. */
+  --stagger-step: 40ms;
   /* The boot: the mark draws from 40ms for 140ms a stroke, the hairline opens
      at 260ms, and the field parts from 320ms for 260ms. The node is hidden at
      600ms — its own duration is bounded because a slow stylesheet starts it

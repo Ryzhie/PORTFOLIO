@@ -16,30 +16,24 @@
 
 .thread-scope {
   --thread-gap: 16px;
-  --thread-pad: 64px;
   --thread-hue: var(--page-hue, var(--color-signal));
 }
 
 @media (min-width: 768px) {
   .thread-scope {
     --thread-gap: 32px;
-    --thread-pad: 128px;
   }
 }
 
 /* A violet rule opens each section, and the rail drops from its left end, so
    every section begins at the same corner: down, then across. This is the
    page's hue doing the section marking — there is no neutral hairline above a
-   heading anywhere on the route. */
+   heading anywhere on the route. The heading sits one step under the rule at
+   every width, so the mark reads as the heading's own edge rather than a
+   connector floating above it. */
 .thread-mark {
   position: relative;
   padding-top: 16px;
-}
-
-@media (min-width: 768px) {
-  .thread-mark {
-    padding-top: 32px;
-  }
 }
 
 /* The mark is the section boundary and it is drawn: no wipe, no one-shot
@@ -63,22 +57,18 @@
   padding-left: var(--thread-gap);
 }
 
-/* The rail runs past its own section in both directions, so the two sections
-   that share it are joined across the padding between them instead of the line
-   stopping at a box edge twice. Only the section that opens the thread starts
-   flush with its own mark. */
+/* Each rail belongs to its own section: it starts at the section's mark or
+   first row and ends at its last row. It no longer reaches into the padding
+   above and below, so there are no long dead stretches between sections and
+   no scroll-drawn stubs left dangling before a heading. */
 .thread-rail {
   position: absolute;
-  top: calc(-1 * var(--thread-pad));
-  bottom: calc(-1 * var(--thread-pad));
+  top: 0;
+  bottom: 0;
   left: calc(var(--thread-gap) + 4px);
   width: 1px;
   background: var(--thread-hue);
   pointer-events: none;
-}
-
-.thread-rail[data-start="mark"] {
-  top: 0;
 }
 
 /* The last frame of the thread has no bottom: it fades out over its last 240px
@@ -91,54 +81,27 @@
   );
 }
 
-/* The rail draws with the scroll: a compositor `scaleY`, linear, no handler
-   and no frame loop. The opening rail is already in the first viewport, so it
-   is drawn from the start rather than growing under the visitor's eye. */
-@keyframes thread-rail-draw {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .thread-rail:not([data-start="mark"]) {
-      transform-origin: top center;
-      animation: thread-rail-draw linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
-  }
-}
-
 /* ── the scroll zoom ────────────────────────────────────────────────────── */
 /* Things arrive small, settle at their own size mid-viewport, and grow as the
-   page moves through them. Every step is `transform: scale()` plus opacity on
-   a view() timeline — the compositor scrubs it from the scroll offset, so
-   there is no handler, no rAF, and nothing runs while the page is still. The
-   browser gates fail open: no scroll timeline or reduced motion leaves every
-   element at its resting size. */
+   page moves through them. The reveal is scale only: a row at the top or
+   bottom edge stays at full ink instead of resting at a mid-grey 0.35. The
+   compositor scrubs it from the scroll offset, so there is no handler, no rAF,
+   and nothing runs while the page is still. The browser gates fail open: no
+   scroll timeline or reduced motion leaves every element at its resting size.
+   The curve is the page's one motion set: --ease-out, --dur-enter, and
+   --stagger-step for siblings. */
 @keyframes zoom-through {
   from {
     transform: scale(0.93);
-    opacity: 0.35;
-  }
-  35% {
-    opacity: 1;
   }
   50% {
     transform: scale(1);
   }
   72% {
     transform: scale(1.025);
-    opacity: 1;
   }
   to {
     transform: scale(1.09);
-    opacity: 0.35;
   }
 }
 
@@ -146,7 +109,7 @@
   @media (prefers-reduced-motion: no-preference) {
     [data-zoom] {
       transform-origin: center center;
-      animation: zoom-through linear both;
+      animation: zoom-through var(--dur-enter) var(--ease-out) both;
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
     }
@@ -191,7 +154,7 @@
 .qa-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: grid-template-rows var(--dur-enter) var(--ease-out);
 }
 
 .qa-panel[data-open="true"] {
@@ -241,6 +204,17 @@
   row-gap: 4px;
   padding-top: 16px;
   border-top: 1px solid var(--border-rule);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger-step));
+}
+
+.qa-panel[data-open="false"] .qa-move {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 .qa-move::before {
@@ -287,7 +261,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .qa-panel {
+  .qa-panel,
+  .qa-move {
     transition: none;
   }
 }
@@ -438,13 +413,6 @@
   }
 }
 
-/* The doors' rail ends where the block ends; the next section's rail reaches
-   back over the gap, so the line is continuous without this one overhanging
-   into the hero's clipped edge. */
-.hero-doors .thread-rail[data-start="mark"] {
-  bottom: 0;
-}
-
 /* The mark's rule sits at the top of its row, so without this the rule lands on
    the sentence's own box and reads as an underline. The gap is the sentence's
    descenders plus a step. */
@@ -515,7 +483,7 @@
    "this is the home page". */
 .thread-question {
   color: var(--text-ink);
-  transition: color 150ms var(--ease-out);
+  transition: color var(--dur-hover) var(--ease-out);
 }
 
 .thread-question[data-open="true"] {
