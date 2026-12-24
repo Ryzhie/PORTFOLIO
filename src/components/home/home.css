@@ -293,7 +293,8 @@
 }
 
 .hero-copy {
-  padding-bottom: 64px;
+  min-height: 100svh;
+  padding-bottom: 0;
 }
 
 /* The intro's serif italic: Fraunces is the set's only drawn italic, borrowed
@@ -305,9 +306,10 @@
   font-synthesis: none;
 }
 
-/* Below 768 the word and the sentence hold the hero's own height and the doors
-   begin where it ends, so the first door sits at the fold edge instead of the
-   whole page reading as a splash screen. */
+/* Below 768 the word and the sentence hold 88svh of the hero and the hero holds
+   the full first viewport, so the doors begin below the fold. The copy block
+   stays bottom-aligned, which keeps the lede above the fold even when the
+   wordmark wraps to two lines. */
 .hero-copy-block {
   display: flex;
   flex-direction: column;
@@ -367,7 +369,7 @@
    lands behind the word and the sentence. */
 @media (max-width: 767px) {
   .hero-plate {
-    height: 88svh;
+    height: 100svh;
     width: 100%;
     aspect-ratio: auto;
     -webkit-mask-image: linear-gradient(
@@ -387,14 +389,14 @@
   }
 
   .hero-shade {
-    height: 88svh;
+    height: 100svh;
     background: linear-gradient(
       to top,
       var(--bg-canvas) 0%,
-      var(--bg-canvas) 22%,
-      color-mix(in oklab, var(--bg-canvas) 84%, transparent) 32%,
-      color-mix(in oklab, var(--bg-canvas) 44%, transparent) 46%,
-      color-mix(in oklab, var(--bg-canvas) 12%, transparent) 64%,
+      var(--bg-canvas) 31%,
+      color-mix(in oklab, var(--bg-canvas) 84%, transparent) 40%,
+      color-mix(in oklab, var(--bg-canvas) 44%, transparent) 53%,
+      color-mix(in oklab, var(--bg-canvas) 12%, transparent) 69%,
       color-mix(in oklab, var(--bg-canvas) 2%, transparent) 100%
     );
   }
@@ -531,6 +533,7 @@
 
 @media (max-width: 767px) {
   .hero-doors {
+    margin-top: 16px;
     padding-right: 56px;
   }
 }
