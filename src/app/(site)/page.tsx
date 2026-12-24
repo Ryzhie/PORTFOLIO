@@ -15,12 +15,13 @@ import "@/components/home/home.css";
 export const metadata = metadataFor("/");
 
 /* The plate is the drawing, not the halftone. The live field reads the
-   drawing's tone and draws one shaded blue sphere per cell; the poster is the
-   same screen rendered at build time, so the still, the no-JS view and the
+   cut-out head's tone and draws one shaded blue sphere per cell; the poster is
+   the same screen rendered at build time, so the still, the no-JS view and the
    reduced-motion view all show the blue balls rather than the greyscale
-   drawing. */
+   drawing. The cutout carries transparency, so the head floats on the page
+   wash instead of on a plate ground. */
 const PORTRAIT = {
-  src: "/portrait/recolour-1600.webp",
+  src: "/portrait/head-1600.webp",
   poster: "/portrait/balls-1600.webp",
   posterSources: [{ media: "(max-width: 759px)", srcSet: "/portrait/balls-800.webp" }],
   posterPaper: "/portrait/balls-paper-1600.webp",
@@ -31,18 +32,18 @@ const PORTRAIT = {
 };
 
 /* The brush. `revealRadius` is the aperture's radius in CSS pixels and
-   `softness` is the fraction of it spent dissolving back into the screen, so the
-   ramp is radius x softness x 1.6 wide — 10px either side of this aperture.
-   190/0.6 was the first pass (a 182px ramp on a 228px opening) and 128/0.10 the
-   second: both displace more of the drawing than a brush should, and 128 is a
-   third of a phone's width. 64 here, 48 on a coarse pointer — 7% of the plate
-   against 13%, so the same gesture reads the same at both sizes. */
+   `softness` is the fraction of it spent dissolving back into the screen, so
+   the ramp is radius x softness x 1.6 wide. 0.5 gives a ~50px ramp around a
+   64px aperture: the revealed tone grows out of the screen and decays back
+   into it instead of stopping on a circle. `linger` lets the trail fade rather
+   than cut. `pixelSize` is the desktop cell in CSS px (5px balls); the plate
+   steps down to 3px on a phone so the face keeps its features. */
 const PORTRAIT_FIELD = {
   revealRadius: 64,
   revealRadiusCoarse: 48,
-  softness: 0.1,
-  linger: 0.2,
-  pixelSize: 2,
+  softness: 0.5,
+  linger: 0.4,
+  pixelSize: 5,
   pattern: "floyd" as const,
   contrast: 1.05,
   rim: 0.05,
