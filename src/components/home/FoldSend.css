@@ -33,8 +33,8 @@
   transition: transform 120ms var(--ease-out);
 }
 
-.fold-send[data-state="ready"]:active,
-.fold-send[data-state="error"]:active {
+.fold-send[data-state="ready"][data-pressed],
+.fold-send[data-state="error"][data-pressed] {
   transform: scale(0.965);
 }
 
@@ -271,8 +271,8 @@
   .fold-send[data-state] .fold-send__check {
     stroke-dashoffset: 0;
   }
-  .fold-send[data-state="ready"]:active,
-  .fold-send[data-state="error"]:active {
+  .fold-send[data-state="ready"][data-pressed],
+  .fold-send[data-state="error"][data-pressed] {
     transform: none;
   }
   .fold-send[data-state="fold"] .fold-send__label,
