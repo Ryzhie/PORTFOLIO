@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:contrast": "node scripts/contrast.mjs",
+    "check:contrast-pixels": "node scripts/check-contrast-pixels.mjs",
     "dates": "node scripts/content-dates.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
     "check:cursor": "node scripts/check-cursor.mjs",
