@@ -198,9 +198,10 @@ export function SquishSwitch({
       onRef.current = nextOn;
       g.flipped = true;
       onChange(nextOn);
-      /* The detent: a switch clicks as the thumb crosses centre, not when the
-         hand first touches it. The press cue already fired on pointerdown. */
-      cue("select");
+      /* The detent: a switch sounds as its state crosses, not when the hand
+         first touches it — the switch is data-silent, so the generic press
+         cue stands down and this cue is the whole answer. */
+      cue(nextOn ? "toggle-on" : "toggle-off");
     }
   };
 
@@ -214,14 +215,19 @@ export function SquishSwitch({
       // already released
     }
     if (cancelled) {
+      const flipped = g.flipped === true;
       onRef.current = g.onAtPress;
       onChange(g.onAtPress);
+      /* A drag that crossed the detent and was then taken back says so: the
+         state it sprang back to is the state that sounds. */
+      if (flipped) cue(g.onAtPress ? "toggle-on" : "toggle-off");
     } else if (!g.flipped) {
       // A press that ends within the tap budget is a tap, whether or not the
       // finger slid far enough to start a drag; a drag that already crossed the
       // detent is its own decision and must not double-toggle.
       onRef.current = !onRef.current;
       onChange(onRef.current);
+      cue(onRef.current ? "toggle-on" : "toggle-off");
     }
     skipClick.current = true;
     setTimeout(() => {
@@ -249,6 +255,7 @@ export function SquishSwitch({
       data-held={dragging ? "" : undefined}
       className="sq-root relative inline-flex touch-pan-y items-center p-0 select-none disabled:cursor-not-allowed disabled:opacity-40"
       data-tap="switch"
+      data-silent=""
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={(e) => up(e, false)}
@@ -273,7 +280,11 @@ export function SquishSwitch({
           return;
         }
         if (disabled) return;
-        onChange(!onRef.current);
+        /* Keyboard activation arrives here with no pointer behind it: the
+           switch answers its own new state, as it does at the detent. */
+        const next = !onRef.current;
+        onChange(next);
+        cue(next ? "toggle-on" : "toggle-off");
       }}
     >
       <span ref={trackRef} aria-hidden="true" className="sq-track hw-well relative block" style={{ width, height }}>

@@ -34,14 +34,14 @@ const PORTRAIT = {
    ramp is radius x softness x 1.6 wide — 10px either side of this aperture.
    64 here, 48 on a coarse pointer — 7% of the plate against 13%, so the same
    gesture reads the same at both sizes. The ball pitch is set in DitherPortrait
-   as one ball per 1% of the plate's width (6-10 CSS px), so a ball is ~9px on
-   desktop and ~6px on a phone and the shading has room to read as a sphere. */
+   at 3 CSS px on a desktop plate and 2 px on a narrow one, fine enough that the
+   eyes, mouth and hairline stay drawn at a phone's width. */
 const PORTRAIT_FIELD = {
   revealRadius: 64,
   revealRadiusCoarse: 48,
   softness: 0.1,
   linger: 0.2,
-  pixelSize: 9,
+  pixelSize: 3,
   pattern: "floyd" as const,
   contrast: 1.05,
   rim: 0.05,

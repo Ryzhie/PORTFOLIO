@@ -121,9 +121,10 @@ export default function DitherPortrait({
   const [coarse, setCoarse] = useState(false);
   const [pitch, setPitch] = useState(pixelSize);
 
-  /* One ball per 1% of the plate's width, held between 6 and 10 CSS pixels:
-     the poster renders its cells at the same share of its own width, so the
-     live screen and the still stay in step on a phone and on a desktop. */
+  /* A 3px pitch on a desktop plate and 2px on a narrow one: at 3px the phone's
+     ~200px face is only ~70 cells wide and the eyes and mouth dissolve, and the
+     poster renders its cells at the same pitch so the live screen and the still
+     stay in step in both. */
   useEffect(() => {
     if (!ball) {
       setPitch(pixelSize);
@@ -133,7 +134,7 @@ export default function DitherPortrait({
     if (!host) return undefined;
     const read = () => {
       const width = host.clientWidth || 1;
-      setPitch(Math.min(10, Math.max(6, width / 100)));
+      setPitch(width > 800 ? 3 : 2);
     };
     read();
     const observer = new ResizeObserver(read);
@@ -184,7 +185,11 @@ export default function DitherPortrait({
       const value = (name: string) => tokens.getPropertyValue(name).trim();
       setInks({
         ink: value('--bg-canvas'),
-        paper: value('--page-hue') || value('--color-signal'),
+        /* The dots are the page's own hue, not the identity accent: `--hue-home`
+           is the fold's leak family — the azure and cyan the art throws —
+           tokenised, so the plate and the field behind it are one colour.
+           Rishi's ruling, 2026-12-23, and the reason the token exists. */
+        paper: value('--hue-home') || value('--page-hue') || value('--color-signal'),
         rim: value('--portrait-hi') || value('--accent-data'),
       });
       const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
