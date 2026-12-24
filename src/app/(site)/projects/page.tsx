@@ -8,7 +8,7 @@ export const metadata = metadataFor("/projects");
 
 export default function ProjectsPage() {
   return (
-    <div data-page="projects" className="mx-auto max-w-rail ed3-rail px-4 py-16 md:px-8">
+    <div data-page="projects" className="mx-auto max-w-page px-4 py-16 md:px-8">
       <MeshField variant="projects" />
       <RegisterHeader />
       <ProjectRegister entries={projects} />

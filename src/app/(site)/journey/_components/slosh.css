@@ -58,8 +58,10 @@
   background: var(--page-hue);
   box-shadow: inset 0 1px 0 var(--hw-spec);
   transform-origin: left center;
-  animation: slosh 620ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
-  animation-delay: calc(var(--i) * 45ms);
+  /* Resting width lives in the base style; the keyframes run once with the
+     default fill, so a finished animation is not held in document.getAnimations(). */
+  transform: scaleX(1);
+  animation: slosh 620ms cubic-bezier(0.22, 0.9, 0.24, 1) 1;
 }
 
 .slosh-tick {
