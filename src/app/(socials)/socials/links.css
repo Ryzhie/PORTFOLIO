@@ -150,7 +150,7 @@
   outline-offset: -2px;
 }
 
-.links-copy:active {
+.links-copy[data-pressed] {
   transform: translateY(1px);
 }
 
@@ -197,7 +197,7 @@
   .links-copy__check {
     animation: none;
   }
-  .links-copy:active {
+  .links-copy[data-pressed] {
     transform: none;
   }
 }
@@ -261,7 +261,7 @@
   outline-offset: -2px;
 }
 
-.links-card .links-row:active {
+.links-card .links-row[data-pressed] {
   transform: translateY(1px);
 }
 
@@ -410,7 +410,7 @@
 /* The press a reduced-motion reader still needs: nothing moves, the card
    still answers, and the colour change carries the feedback on its own. */
 @media (prefers-reduced-motion: reduce) {
-  .links-card .links-row:active {
+  .links-card .links-row[data-pressed] {
     transform: none;
     background-color: var(--bg-elevated);
   }

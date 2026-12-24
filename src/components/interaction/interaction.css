@@ -105,15 +105,15 @@
    utility's own value instead, so the centring survives and the nudge stays
    1px. They are written out rather than folded into one expression because
    `calc()` cannot add a length to the utilities' unitless-zero default. */
-[data-interaction="on"] :is(a, button, summary, [role="button"]):active {
+[data-interaction="on"] :is(a, button, summary, [role="button"])[data-pressed] {
   translate: 0 1px;
 }
 
-[data-interaction="on"] :is(a, button, summary, [role="button"])[class*="translate-x-"]:active {
+[data-interaction="on"] :is(a, button, summary, [role="button"])[class*="translate-x-"][data-pressed] {
   translate: calc(var(--tw-translate-x, 0px) + 0px) 1px;
 }
 
-[data-interaction="on"] :is(a, button, summary, [role="button"])[class*="translate-y-"]:active {
+[data-interaction="on"] :is(a, button, summary, [role="button"])[class*="translate-y-"][data-pressed] {
   translate: var(--tw-translate-x, 0px) calc(var(--tw-translate-y, 0px) + 1px);
 }
 
