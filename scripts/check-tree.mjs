@@ -136,12 +136,24 @@ for (const width of [1440, 390]) {
     const lastBottom = Math.max(...prev.map((l) => l.bottom));
     branchGaps.push(g.rules[i + 1].y - lastBottom);
   }
-  const minBranchGap = 62;
+  const minBranchGap = width === 1440 ? 126 : 62;
   log(
-    `${tag} branch separation ≥ 64px`,
+    `${tag} branch air — separation ≥ ${width === 1440 ? 128 : 64}px`,
     branchGaps.every((d) => d >= minBranchGap),
     branchGaps.map((d) => d.toFixed(0)).join(", ")
   );
+  if (width === 1440) {
+    /* A14-5: the air is ladder-clean — every branch gap sits on the 128 step
+       (±2px rounding). A page that meets the density floor by eating the air
+       fails here and on the separation row above. */
+    const ladderSteps = [64, 128];
+    const onLadder = branchGaps.every((d) => ladderSteps.some((s) => Math.abs(d - s) <= 2));
+    log(
+      `${tag} branch air — ladder-clean (64/128 step)`,
+      onLadder,
+      branchGaps.map((d) => Math.round(d)).join(", ")
+    );
+  }
 
   const clusterGaps = [];
   for (let i = 0; i < g.sections.length; i++) {
