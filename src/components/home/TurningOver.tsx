@@ -128,7 +128,7 @@ export function TurningOver() {
                           <dl>
                             {item.moves.map((move) => (
                               <div key={move.label} className="qa-move">
-                                <dt className="text-small text-ink-muted">
+                                <dt className="text-small text-ink-secondary">
                                   {move.label}
                                 </dt>
                                 <dd className="max-w-measure text-body text-ink-secondary">
