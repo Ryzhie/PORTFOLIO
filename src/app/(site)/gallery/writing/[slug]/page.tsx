@@ -65,7 +65,7 @@ export default async function WritingDetailPage({
         <p className="flex min-h-11 items-center">
           <Link
             href="/gallery"
-            className="gal-note-link text-caption"
+            className="tap gal-note-link text-caption"
           >
             All writing
           </Link>
@@ -112,7 +112,7 @@ export default async function WritingDetailPage({
         )}
 
         <footer className="mt-16 flex flex-wrap items-baseline justify-between gap-8 border-t border-rule pt-8">
-          <Link href="/gallery" className="gal-note-link text-caption">
+          <Link href="/gallery" className="tap gal-note-link text-caption">
             All writing
           </Link>
 

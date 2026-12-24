@@ -73,7 +73,7 @@ export function SourceStack({
               {item.source &&
                 (item.source.href ? (
                   <a
-                    className="gal-note-link text-caption"
+                    className="tap gal-note-link text-caption"
                     href={item.source.href}
                     rel="noreferrer"
                     target="_blank"
@@ -84,7 +84,7 @@ export function SourceStack({
                   <p className="gal-note-link text-caption">{item.source.label}</p>
                 ))}
 
-              <a className="gal-note-link text-caption" href={`#ref-${item.id}`}>
+              <a className="tap gal-note-link text-caption" href={`#ref-${item.id}`}>
                 Return to the text
               </a>
             </div>

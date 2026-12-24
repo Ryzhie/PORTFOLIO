@@ -221,7 +221,11 @@ export function GallerySearchPanel({
 
       <section aria-label="Writing" className="mt-16">
         <h2 className="sr-only">Writing</h2>
-        <GalleryCards hits={hits} />
+        <GalleryCards
+          hits={hits}
+          total={records.length}
+          filtered={searching || tag.trim().length > 0}
+        />
       </section>
 
       {/* The Library, as the second register of this page — its rows keep the

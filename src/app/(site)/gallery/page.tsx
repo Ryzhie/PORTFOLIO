@@ -6,6 +6,7 @@ import { buildSearchRecords } from "@/lib/writing-search";
 import { loadGalleryPhotographs } from "@/content/vault";
 import { GallerySearchPanel } from "@/components/gallery/GallerySearchPanel";
 import { LiminalCanvas } from "@/components/gallery/LiminalCanvas";
+import { MarginalNote } from "@/components/bits/MarginalNote";
 import { EmptyShelf } from "@/components/library/EmptyShelf";
 import { MeshField } from "@/components/shell/MeshField";
 import "@/components/gallery/gallery.css";
@@ -128,14 +129,26 @@ export default async function GalleryPage({
           <div className="gal-register">
             <ol className="gal-list gal-list--rail">
               <li className="gal-row gal-row--open">
-                <h2 className="display text-title text-ink">Photographs</h2>
-                <p className="mt-2 max-w-measure text-small text-ink-muted">
-                  Two more shelves — photographs and curations — appear when
-                  there is something real to file.
-                </p>
-                <p className="mt-2 font-mono text-caption text-ink-muted">
-                  not on file
-                </p>
+                <MarginalNote
+                  note={
+                    <>
+                      The photograph canvas is built and waits on{" "}
+                      <span className="font-mono">vault/gallery/</span> — the
+                      cabinet renders neither shelf as an empty album.
+                    </>
+                  }
+                >
+                  <div>
+                    <h2 className="display text-title text-ink">Photographs</h2>
+                    <p className="mt-2 max-w-measure text-small text-ink-muted">
+                      Two more shelves — photographs and curations — appear when
+                      there is something real to file.
+                    </p>
+                    <p className="mt-2 font-mono text-caption text-ink-muted">
+                      not on file
+                    </p>
+                  </div>
+                </MarginalNote>
               </li>
             </ol>
           </div>

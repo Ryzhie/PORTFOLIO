@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { formatDay } from "@/lib/dates";
 import type { SearchHit } from "@/lib/writing-search";
+import { Annotated, MarginalNote } from "@/components/bits/MarginalNote";
 
 const KIND_LABEL = { article: "Essay", note: "Note" } as const;
 
@@ -28,11 +30,10 @@ function Highlighted({
   return <>{parts}</>;
 }
 
-function ResultRow({ hit }: { hit: SearchHit }) {
+function ResultRow({ hit, note }: { hit: SearchHit; note?: ReactNode }) {
   const { record, titleRanges, snippet } = hit;
 
-  return (
-    <li className="gal-row">
+  const row = (
       <a
         href={`/gallery/writing/${record.slug}`}
         className="gal-row-link block transition-colors"
@@ -67,11 +68,24 @@ function ResultRow({ hit }: { hit: SearchHit }) {
           </div>
         </div>
       </a>
+  );
+
+  return (
+    <li className="gal-row">
+      {note ? <MarginalNote note={note}>{row}</MarginalNote> : row}
     </li>
   );
 }
 
-export function GalleryCards({ hits }: { hits: SearchHit[] }) {
+export function GalleryCards({
+  hits,
+  total,
+  filtered,
+}: {
+  hits: SearchHit[];
+  total: number;
+  filtered: boolean;
+}) {
   if (hits.length === 0) {
     return (
       <p className="mt-8 max-w-measure text-small text-ink-secondary">
@@ -82,11 +96,26 @@ export function GalleryCards({ hits }: { hits: SearchHit[] }) {
     );
   }
 
+  const first = hits[0]?.record;
+  const note =
+    !filtered && first ? (
+      <>
+        The cabinet holds{" "}
+        <Annotated mark="ring">{total}</Annotated> finished{" "}
+        {total === 1 ? "piece" : "pieces"} — the first entry, filed{" "}
+        <time className="font-mono" dateTime={first.date}>
+          {formatDay(first.date)}
+        </time>
+        , <Annotated mark="ring">{first.minutes}</Annotated> minutes at the
+        site&rsquo;s count.
+      </>
+    ) : undefined;
+
   return (
     <div className="gal-register">
       <ol className="gal-list gal-list--rail" aria-label="Writing">
-        {hits.map((hit) => (
-          <ResultRow key={hit.record.slug} hit={hit} />
+        {hits.map((hit, index) => (
+          <ResultRow key={hit.record.slug} hit={hit} note={index === 0 ? note : undefined} />
         ))}
       </ol>
     </div>
