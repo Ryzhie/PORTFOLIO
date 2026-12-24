@@ -1,14 +1,58 @@
 {
-  "note": "The ratchet's paper baseline, recorded from the harness that measures the painted glyph against the painted ground at the scroll position where the run is on screen. It is a count of runs below 4.5:1, not a tolerance: PAPER_TOLERANCE is 0, so any width that grows past its number fails. Every width is 0 on 505a88f \u2014 the 768 hero overlap that used to read 2.82:1 was fixed by the hero scrim in #25, and the old harness's 13.79:1 for the same run was an artefact of hiding the text with `color: transparent`, which changes `currentColor` and repaints the portrait between the two captures.",
+  "note": "Per-route paper baseline: for each route, the count of painted runs below 4.5:1 at each width, measured by scripts/check-contrast-pixels.mjs. PAPER_TOLERANCE is 0, so any route × width that grows past its number fails. The zeros are the seven-route run on 24 Dec on pzyche (5c678a4), one route per pass: every route read 0 below 4.5:1 at 390/768/1440/1920 on paper and dark. The /explorations zero is the post-#32 state, confirmed at ae6b859 (0 below 4.5:1, 0 non-text below 3:1); its first pass on 5c678a4 failed on the single-pixel ground sample defect. Re-record one route with UPDATE=1 ROUTES=<route>.",
   "recorded": "2026-12-24",
-  "head": "505a88f",
-  "source": "local, three consecutive runs on pzyche",
   "floor": 4.5,
-  "routes": "/",
+  "routes": [
+    "/explorations",
+    "/",
+    "/about",
+    "/gallery",
+    "/journey",
+    "/socials",
+    "/projects"
+  ],
   "paper": {
-    "390": 0,
-    "768": 0,
-    "1440": 0,
-    "1920": 0
+    "/explorations": {
+      "390": 0,
+      "768": 0,
+      "1440": 0,
+      "1920": 0
+    },
+    "/": {
+      "390": 0,
+      "768": 0,
+      "1440": 0,
+      "1920": 0
+    },
+    "/about": {
+      "390": 0,
+      "768": 0,
+      "1440": 0,
+      "1920": 0
+    },
+    "/gallery": {
+      "390": 0,
+      "768": 0,
+      "1440": 0,
+      "1920": 0
+    },
+    "/journey": {
+      "390": 0,
+      "768": 0,
+      "1440": 0,
+      "1920": 0
+    },
+    "/socials": {
+      "390": 0,
+      "768": 0,
+      "1440": 0,
+      "1920": 0
+    },
+    "/projects": {
+      "390": 0,
+      "768": 0,
+      "1440": 0,
+      "1920": 0
+    }
   }
 }
