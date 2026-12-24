@@ -9,12 +9,11 @@ export function Colophon() {
   return (
     <aside className="colophon" aria-label="Colophon">
       <p className="colophon__text text-small">
-        Set in Bricolage Grotesque and JetBrains Mono. Both faces self-hosted.
-        The token set is closed: five type sizes, six spacing steps, one radius.
-        Built with Next.js. The source is public.
+        SKELETON: colophon text — the production facts, stated once: the faces,
+        the closed token set, the framework, the source.
       </p>
       <p className="colophon__line text-caption font-mono">
-        RYZHE. Harrow, London. 2026.
+        SKELETON: colophon line — place and year, in the mono face.
       </p>
     </aside>
   );

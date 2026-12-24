@@ -17,12 +17,10 @@ export function Contact() {
               id="contact-heading"
               className="display max-w-brief text-display text-ink"
             >
-              If you build things too, I&rsquo;d like to hear about it.
+              SKELETON: contact heading — the line that asks for the exchange
             </h2>
             <p className="mt-8 max-w-brief text-small text-ink-secondary">
-              I am looking at degree apprenticeships in engineering and software.
-              Anything physical that needs code — a motor, a power rail, a
-              device that is fighting back — is the conversation I want.
+              SKELETON: contact body — the paragraph that sits under it.
             </p>
           </div>
 

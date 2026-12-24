@@ -1,13 +1,8 @@
 ---
 slug: the-da-vinci-code
-title: The Da Vinci Code
-author: Dan Brown
+title: "SKELETON: shelf spine 08"
+author: "SKELETON: author slot"
 section: fiction
 order: 8
-about: Dan Brown's 2003 thriller in which the symbologist Robert Langdon follows a trail of codes from a murder in the Louvre.
-isbn: 9780552159715
-cover:
-  src: /library/the-da-vinci-code.webp
-  source: https://covers.openlibrary.org/b/isbn/9780552159715-L.jpg?default=false
-  colour: "#CB1102"
+about: "SKELETON: book about-line — what the work itself is, not what he thought."
 ---

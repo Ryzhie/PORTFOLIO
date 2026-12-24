@@ -1,13 +1,8 @@
 ---
 slug: frankenstein
-title: Frankenstein
-author: Mary Shelley
+title: "SKELETON: shelf spine 05"
+author: "SKELETON: author slot"
 section: fiction
 order: 3
-about: Mary Shelley's 1818 novel about Victor Frankenstein, who assembles a living creature and then abandons what he made.
-isbn: 9780141439471
-cover:
-  src: /library/frankenstein.webp
-  source: https://covers.openlibrary.org/b/isbn/9780141439471-L.jpg?default=false
-  colour: "#EF8656"
+about: "SKELETON: book about-line — what the work itself is, not what he thought."
 ---

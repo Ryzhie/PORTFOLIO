@@ -74,7 +74,7 @@ export default async function GalleryPage({
       <header>
         <h1 className="display text-display page-ink">Gallery</h1>
         <p className="mt-4 max-w-measure text-heading text-ink-secondary">
-          The writing and the shelf it sits beside, in one cabinet.
+          SKELETON: page lede — the line under the masthead.
         </p>
         <div className="mt-4">
           <Revised iso={routeRevised("/gallery")} />
@@ -132,16 +132,15 @@ export default async function GalleryPage({
                 <MarginalNote
                   note={
                     <>
-                      The photograph canvas is built and waits on{" "}
-                      <span className="font-mono">vault/gallery/</span> — the
-                      cabinet renders neither shelf as an empty album.
+                      SKELETON: marginal note slot — the shelf the cabinet waits
+                      on.
                     </>
                   }
                 >
                   <div>
                     <h2 className="display text-title text-ink">Photographs</h2>
                     <p className="mt-2 max-w-measure text-small text-ink-muted">
-                      Two more shelves — photographs and curations — appear when
+                      SKELETON: reserve note — the shelves that appear when
                       there is something real to file.
                     </p>
                     <p className="mt-2 font-mono text-caption text-ink-muted">
@@ -156,7 +155,7 @@ export default async function GalleryPage({
       )}
 
       <p className="mt-16 max-w-measure text-small text-ink-secondary">
-        Reading as a habit sits with the cube, the guitar and the radio on the{" "}
+        SKELETON: page footline — where the rest of the record lives, on the{" "}
         <Link href="/explorations" className="link-dotted page-link page-ink-hover text-ink">
           explorations
         </Link>{" "}

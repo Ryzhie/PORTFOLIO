@@ -1,20 +1,13 @@
 /**
- * The certificate shelf, driven by the scan audit in
- * handoffs/certificates/manifest.md (PROT-16). Every field below is read from
- * the printed document; nothing is inferred, and a document that prints no date
- * or no school says so rather than being filled in.
+ * The certificate shelf, as a skeleton.
  *
- * Two documents in the set carry no subject at all ("you have received a
- * special mention", Whitefriars, 18/12/24 and 17/09/24). They are held back
- * until they can be captioned honestly, so the shelf is 19 of the 21 publishable
- * scans.
- *
- * The set spans eight years, 2014 to 2026, and the scopes name several
- * schools. Each record keeps its own date and school; the shelf is never
- * presented as one school's record, and no school count is printed — the
- * scope field carries four distinct names plus empty ones, so a count would
- * not be defensible from the data.
+ * The scans stay — they are real documents, and the shelf and the halftone
+ * plate are pieces the design has to be judged on — but every caption field
+ * is a labelled slot. The shelf keeps nineteen plates so its length, its
+ * expander and its count row are all visible.
  */
+
+import { slotN } from "./skeleton";
 
 export type Certificate = {
   slug: string;
@@ -32,11 +25,11 @@ export type Certificate = {
 export const certificates: Certificate[] = [
   {
     slug: "ukmt-senior-2026-bronze",
-    body: "UK Mathematics Trust",
-    title: "Senior Mathematical Challenge",
-    result: "Bronze certificate",
-    date: "2026",
-    scope: "Avanti House School",
+    body: "SKELETON: certificate issuer 01",
+    title: "SKELETON: certificate title 01",
+    result: "SKELETON: certificate result 01",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1113,
     thumbWidth: 720,
@@ -44,11 +37,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "whitefriars-appreciation-award-2025-07",
-    body: "Whitefriars School",
-    title: "Appreciation Award",
-    result: "Appreciation",
-    date: "July 2025",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 02",
+    title: "SKELETON: certificate title 02",
+    result: "SKELETON: certificate result 02",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1168,
     thumbWidth: 720,
@@ -56,11 +49,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "whitefriars-gold-award-2025-06-02",
-    body: "Whitefriars School",
-    title: "Certificate of Achievement",
-    result: "Gold",
-    date: "2 June 2025",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 03",
+    title: "SKELETON: certificate title 03",
+    result: "SKELETON: certificate result 03",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1094,
     thumbWidth: 720,
@@ -68,11 +61,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "whitefriars-silver-award-2025-03-06",
-    body: "Whitefriars School",
-    title: "Certificate of Achievement",
-    result: "Silver",
-    date: "6 March 2025",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 04",
+    title: "SKELETON: certificate title 04",
+    result: "SKELETON: certificate result 04",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1157,
     thumbWidth: 720,
@@ -80,11 +73,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "whitefriars-debating-best-speaker-2025-02-14",
-    body: "Whitefriars School Debating Society",
-    title: "Certificate of Appreciation",
-    result: "Best Speaker",
-    date: "14 February 2025",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 05",
+    title: "SKELETON: certificate title 05",
+    result: "SKELETON: certificate result 05",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 908,
     height: 1600,
     thumbWidth: 409,
@@ -92,11 +85,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "jack-petchey-speak-out-2025-02-13",
-    body: "Jack Petchey's Speak Out Challenge, delivered by Speakers Trust",
-    title: "Certificate of Achievement",
-    result: "Completed the Speak Out Challenge",
-    date: "13 February 2025",
-    scope: "",
+    body: "SKELETON: certificate issuer 06",
+    title: "SKELETON: certificate title 06",
+    result: "SKELETON: certificate result 06",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1093,
     height: 1600,
     thumbWidth: 492,
@@ -104,11 +97,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "whitefriars-debating-best-speaker-2025-02-07",
-    body: "Whitefriars School Debating Society",
-    title: "Certificate of Appreciation",
-    result: "Best Speaker",
-    date: "7 February 2025",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 07",
+    title: "SKELETON: certificate title 07",
+    result: "SKELETON: certificate result 07",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 879,
     height: 1600,
     thumbWidth: 396,
@@ -116,11 +109,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "ukmt-senior-2025-bronze",
-    body: "UK Mathematics Trust",
-    title: "Senior Mathematical Challenge",
-    result: "Bronze certificate",
-    date: "2025",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 08",
+    title: "SKELETON: certificate title 08",
+    result: "SKELETON: certificate result 08",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1136,
     thumbWidth: 720,
@@ -128,11 +121,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "ukmt-intermediate-2025-bronze",
-    body: "UK Mathematics Trust",
-    title: "Intermediate Mathematical Challenge",
-    result: "Bronze certificate",
-    date: "2025",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 09",
+    title: "SKELETON: certificate title 09",
+    result: "SKELETON: certificate result 09",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1177,
     thumbWidth: 720,
@@ -140,11 +133,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "uk-bebras-2024-distinction",
-    body: "UK Bebras Challenge, Raspberry Pi Foundation",
-    title: "Certificate of Distinction",
-    result: "Distinction, Seniors, 125 points",
-    date: "2024",
-    scope: "Whitefriars School",
+    body: "SKELETON: certificate issuer 10",
+    title: "SKELETON: certificate title 10",
+    result: "SKELETON: certificate result 10",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1113,
     thumbWidth: 720,
@@ -152,11 +145,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "logiqids-2023-24-zonal-rank-27",
-    body: "LogIQids Mental Aptitude Olympiad",
-    title: "Certificate of Appreciation",
-    result: "Zonal Rank 27, Class 8",
-    date: "2023-24",
-    scope: "St. Kabir School, Drive-In Old, Ahmedabad",
+    body: "SKELETON: certificate issuer 11",
+    title: "SKELETON: certificate title 11",
+    result: "SKELETON: certificate result 11",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1033,
     thumbWidth: 720,
@@ -164,11 +157,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "kenken-math-puzzle-2023-school-round",
-    body: "KenKen International Championship, India",
-    title: "Certificate of Recognition",
-    result: "School Round winner",
-    date: "2023",
-    scope: "St. Kabir School, Drive-In Old, Ahmedabad",
+    body: "SKELETON: certificate issuer 12",
+    title: "SKELETON: certificate title 12",
+    result: "SKELETON: certificate result 12",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1154,
     height: 1600,
     thumbWidth: 519,
@@ -176,11 +169,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "logiqids-2022-23-international-rank-7-final-stage",
-    body: "LogIQids, Techfest IIT Bombay",
-    title: "Certificate of Appreciation",
-    result: "International Rank 7, Final Stage",
-    date: "2022-23",
-    scope: "St. Kabir School, Drive-In Old, Ahmedabad",
+    body: "SKELETON: certificate issuer 13",
+    title: "SKELETON: certificate title 13",
+    result: "SKELETON: certificate result 13",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1517,
     height: 1600,
     thumbWidth: 683,
@@ -188,11 +181,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "logiqids-2022-23-state-rank-45",
-    body: "LogIQids, Techfest IIT Bombay",
-    title: "Certificate of Appreciation",
-    result: "State Rank 45, First Stage",
-    date: "2022-2023",
-    scope: "St. Kabir School, Drive-In Old, Ahmedabad",
+    body: "SKELETON: certificate issuer 14",
+    title: "SKELETON: certificate title 14",
+    result: "SKELETON: certificate result 14",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1440,
     height: 1600,
     thumbWidth: 648,
@@ -200,11 +193,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "camel-art-contest-2022-primary-award-1st-group-e",
-    body: "Camel Art Contest, Camlin",
-    title: "Certificate of Achievement",
-    result: "1st prize, Primary, Group E",
-    date: "2022",
-    scope: "St. Kabir School",
+    body: "SKELETON: certificate issuer 15",
+    title: "SKELETON: certificate title 15",
+    result: "SKELETON: certificate result 15",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1058,
     thumbWidth: 720,
@@ -212,11 +205,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "asset-participation-2019-20",
-    body: "ASSET, Educational Initiatives",
-    title: "Certificate of Participation",
-    result: "Participation, Class 4",
-    date: "2019-20",
-    scope: "St. Kabir School, Drive-In Old, Ahmedabad",
+    body: "SKELETON: certificate issuer 16",
+    title: "SKELETON: certificate title 16",
+    result: "SKELETON: certificate result 16",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1082,
     thumbWidth: 720,
@@ -224,11 +217,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "sgvp-summer-camp-2018-guitar-drama",
-    body: "SGVP Premanand Music Academy",
-    title: "Summer Camp certificate",
-    result: "Guitar and drama",
-    date: "2018",
-    scope: "Shree Swaminarayan Gurukul, Memnagar, Ahmedabad",
+    body: "SKELETON: certificate issuer 17",
+    title: "SKELETON: certificate title 17",
+    result: "SKELETON: certificate result 17",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1100,
     height: 1600,
     thumbWidth: 495,
@@ -236,11 +229,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "aakar-certificate-of-art-2014",
-    body: "AAKAR Art & Craft, Ahmedabad",
-    title: "Certificate of Art",
-    result: "Art and craft, the mastery",
-    date: "29 May 2014",
-    scope: "",
+    body: "SKELETON: certificate issuer 18",
+    title: "SKELETON: certificate title 18",
+    result: "SKELETON: certificate result 18",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 961,
     thumbWidth: 720,
@@ -248,11 +241,11 @@ export const certificates: Certificate[] = [
   },
   {
     slug: "edukreme-micromarathon-participation",
-    body: ".eduKREme, for Curious Minds",
-    title: "Certificate of Participation",
-    result: "Micromarathon",
-    date: "No date printed",
-    scope: "",
+    body: "SKELETON: certificate issuer 19",
+    title: "SKELETON: certificate title 19",
+    result: "SKELETON: certificate result 19",
+    date: "SKELETON: date slot",
+    scope: "SKELETON: scope slot",
     width: 1600,
     height: 1115,
     thumbWidth: 720,
@@ -260,11 +253,10 @@ export const certificates: Certificate[] = [
   },
 ];
 
-export const certificateNote =
-  "Nineteen of the originals, photographed and cleaned, running from 2014 to 2026.";
+export const certificateNote = "SKELETON: shelf note — how many scans the shelf holds, and what it holds back.";
 
 export function certificateAlt(entry: Certificate) {
   const parts = [entry.title, entry.result, entry.body, entry.date];
   if (entry.scope) parts.push(entry.scope);
-  return `${parts.filter(Boolean).join(", ")}. Scan of the printed certificate.`;
+  return `${parts.filter(Boolean).join(", ")}. Skeleton slot for the scan description.`;
 }

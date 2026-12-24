@@ -1,19 +1,17 @@
 ---
 slug: bench
-question: What does a motor need before it can be told what to do?
+question: "SKELETON: notebook entry 03 — the question it asks"
 state: open
-since: 2026
-on: Arduino, Raspberry Pi, stepper, servo, buck converter
+since: "SKELETON: date slot"
+on: "SKELETON: what the question is being asked of"
 order: 3
 tried:
-  - "Worked through the parts one at a time: driver, rail, controller."
-  - Put the power rail ahead of the code.
+  - "SKELETON: tried line 01 — what was done, in order"
+  - "SKELETON: tried line 02"
 found:
-  - A buck converter is *less forgiving* than a compiler.
-  - I have handled the parts. Nothing has run closed loop yet.
+  - "SKELETON: found line 01 — what came back, including nothing"
 open:
-  - One loop that senses, decides, moves, and leaves a number behind to say whether it worked.
-  - Photographs and measurements of the bench, so the build can be read instead of taken on trust.
+  - "SKELETON: still-loose line 01 — what is still loose"
 holding:
-  have: "The parts on the bench: Arduino, Raspberry Pi, stepper, servo, buck converter."
+  have: "SKELETON: holding slot — what exists for this entry"
 ---

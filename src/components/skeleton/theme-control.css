@@ -1,0 +1,25 @@
+/* The skeleton's theme control: one labelled control fixed to the floor, so
+   the theme piece is operable on every route at every width. The plate is the
+   metal vocabulary's panel; the label is mono chrome, which is what the
+   skeleton's own furniture is. */
+.skeleton-theme-control {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-rule-strong);
+}
+
+@media (max-width: 639px) {
+  .skeleton-theme-control {
+    right: calc(8px + env(safe-area-inset-right));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}

@@ -16,8 +16,7 @@ export function SiteFooter() {
           <div className="max-w-brief">
             <RyzheMark className="h-10 w-auto text-ink" />
             <p className="mt-2 text-small text-ink-muted">
-              A running record kept by Rishi Patel in Harrow, London. Built to
-              stay useful after the applications are over.
+              SKELETON: footer mast line — what the site is, in one sentence.
             </p>
           </div>
 
@@ -60,7 +59,7 @@ export function SiteFooter() {
         {/* The record. Preferences live in the dock's panel, so this row is
             the site's own facts and nothing else. */}
         <div className="mt-8 flex flex-col gap-2 border-t border-rule pt-4 text-caption text-ink-muted">
-          <p>© 2026 Rishi Patel, RYZHE</p>
+          <p>SKELETON: record line — the copyright line the site prints.</p>
           {/* The newest day any page's copy changed, read from git rather
               than typed here — see src/lib/updated.ts. */}
           {siteUpdated && (
@@ -79,6 +78,19 @@ export function SiteFooter() {
         {/* PRESSWORK's colophon: the production facts, stated once, after the
             page index and the record row. Record paper in both themes. */}
         <Colophon />
+        {/* The skeleton's one added affordance: the boards this build exists
+            for. It is labelled chrome, not a route in the index. */}
+        <p className="mt-4 text-caption text-ink-muted">
+          SKELETON: this build is a design testing skeleton — the boards live
+          at{" "}
+          <Link
+            href="/moodboard"
+            className="tap link-dotted page-link text-small text-ink-secondary"
+          >
+            /moodboard
+          </Link>
+          .
+        </p>
         {/* The line only ever arrives after the first heartbeat, at the foot
             of the footer, so with it or without it nothing above moves. */}
         <Presence />

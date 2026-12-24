@@ -1,12 +1,14 @@
 /**
- * The non-professional half of RYZHE: what Rishi does when nobody is grading
- * it. `/journey` owns qualifications, experience and skills; this file owns the
- * hobbies, and every entry carries the same three-word level the record uses.
+ * The hobbies' content, as a skeleton.
  *
- * Nothing here is invented. Where the evidence does not exist (a reading list,
- * a drawing, a showreel) the entry says so and the component renders an empty
- * slot rather than filling it.
+ * The three level words stay — they are the taxonomy the marks and gauges
+ * draw. The two drawing scans stay — they are real documents exercising the
+ * halftone plate — but every caption is a labelled slot. Every paragraph is a
+ * slot. The reading shelf keeps its honest empty state; the Spotify plate
+ * keeps its empty embed slot; nothing here is a claim.
  */
+
+import { slot, slotN, slotNN } from "./skeleton";
 
 export type HobbyLevel = "Practised" | "Familiar" | "Exploring";
 
@@ -28,36 +30,34 @@ export type ShelfEntry = {
 };
 
 export const hobbiesPage = {
-  lede: "What I do when there is nothing to hand in. Each entry carries one of the three levels the record uses, and it is *the honest one*.",
+  lede: slot("hobbies lede — the paragraph under the Hobbies mast"),
 } as const;
 
 export const cube = {
   level: "Practised" as HobbyLevel,
-  title: "Rubik's cube",
+  title: slot("hobby heading — cube"),
   body: [
-    "I solve a 3×3 in *under thirty seconds*. My best single solve is 15.876 seconds, and those are the only two numbers I have kept.",
-    "No average, no split times, no history. The 15.876 came off a stopwatch at home, so it is *a good single* rather than a competition result, and it is the only figure on this page with three decimals in it.",
+    slotNN("hobby paragraph", 1, "the cube's paragraph slot"),
+    slotNN("hobby paragraph", 2, "the cube's second paragraph slot"),
   ],
 } as const;
 
 export const guitar = {
   level: "Familiar" as HobbyLevel,
-  title: "Guitar",
+  title: slot("hobby heading — guitar"),
   body: [
-    "Self-taught and intermediate, with practice that arrives in bursts and then disappears for a month. I am not listing songs, grades or a repertoire, because that is exactly the part that would be invented.",
-    "The part worth showing is the mechanics. A guitar string is a standing wave, and where you pluck it decides *which harmonics you actually excite*. Pluck the middle and the even ones vanish, because the middle is a node for all of them. It is the same superposition I do in physics, with worse tuning.",
+    slotNN("hobby paragraph", 1, "the guitar's paragraph slot"),
+    slotNN("hobby paragraph", 2, "the guitar's second paragraph slot"),
   ],
 } as const;
 
 export const sketching = {
   level: "Familiar" as HobbyLevel,
-  title: "Sketching",
-  body: [
-    "I can draw. The evidence is two certificates from two schools eight years apart: I drew in bursts and never kept a sketchbook running.",
-  ],
+  title: slot("hobby heading — sketching"),
+  body: [slotNN("hobby paragraph", 1, "the sketching's paragraph slot")],
   slots: {
-    heading: "A drawing of my own",
-    body: "No scan yet. One may come.",
+    heading: slot("open slot heading — what will fill this slot"),
+    body: slot("open slot body — what the slot waits for"),
   },
 } as const;
 
@@ -65,63 +65,58 @@ export const certificates: CertificateScan[] = [
   {
     image: "/certificates/hobbies/aakar-certificate-of-art-2014.webp",
     aspect: "1600 / 961",
-    alt: "Aakar Art and Craft certificate of art, awarded to Rishi Patel in 2014, with the level and achievement filled in by hand.",
-    award: "Certificate of Art",
-    body: "Aakar Art & Craft, Ahmedabad",
-    date: "29 May 2014",
-    note: "The level field is handwritten: “art & craft”, achievement “the mastery”. No ranked place is printed, so none is claimed.",
+    alt: slot("scan description 01 — what the scan shows"),
+    award: slotN("plate caption", 1),
+    body: slot("plate issuer slot"),
+    date: slot("date slot"),
+    note: slot("plate note — what the caption records"),
   },
   {
     image:
       "/certificates/hobbies/camel-art-contest-2022-primary-award-1st-group-e.webp",
     aspect: "1600 / 1058",
-    alt: "Camel Art Contest 2022 primary award certificate, first prize, primary level, group E, awarded to Rishi Patel.",
-    award: "Primary Award, 1st prize, group E",
-    body: "Camel Art Contest, St Kabir School",
-    date: "2022",
-    note: "Signed by the contest chairman. The group is printed on the certificate; nothing about the entry that won is recorded anywhere.",
+    alt: slot("scan description 02 — what the scan shows"),
+    award: slotN("plate caption", 2),
+    body: slot("plate issuer slot"),
+    date: slot("date slot"),
+    note: slot("plate note — what the caption records"),
   },
 ];
 
 export const reading = {
   level: "Familiar" as HobbyLevel,
-  title: "Reading",
-  body: [
-    "I read, and I want to write about what I read. That is the ambition. The list is shelved in the gallery now: the books stand on the shelf there, and each one carries an open slot for the write-up.",
-  ],
+  title: slot("hobby heading — reading"),
+  body: [slotNN("hobby paragraph", 1, "the reading's paragraph slot")],
   shelf: {
-    heading: "The notes are still owed.",
-    body: "This shelf prints what I finished and when, with what it left behind.",
-    waiting: "First entry to come",
+    heading: slot("shelf empty-state heading"),
+    body: slot("shelf empty-state body"),
+    waiting: slot("shelf waiting line"),
   },
-  // The list stands on the shelf in the gallery. This shelf takes a finished
-  // date and a note per book, and neither has been given yet, so it stays an
-  // empty state.
+  // The reading shelf stays an open slot: the books stand in the gallery, and
+  // this shelf's finished dates and notes have not been given.
   entries: [] as ShelfEntry[],
 } as const;
 
 export const music = {
   level: "Familiar" as HobbyLevel,
-  title: "Music",
+  title: slot("hobby heading — music"),
   body: [
-    "Listening is the one thing I can do for three hours straight and still call work. This radio plays five stations of music generated in the browser, with a hiss between them and *nothing that loops back around*, so it can sit under a maths paper without going stale.",
-    "The dial lives in the dock at the bottom of every page, beside the site's one sound switch.",
+    slotNN("hobby paragraph", 1, "the music's paragraph slot"),
+    slotNN("hobby paragraph", 2, "the music's second paragraph slot"),
   ],
-  /** Playlist URLs he has picked, each `https://open.spotify.com/playlist/<id>`.
-   *  The page renders each as the official Spotify embed; absent until he
-   *  picks, and the plate says so instead of inventing one. */
+  /** Playlist embeds stay an open slot: nothing has been picked. */
   spotifyPlaylists: [] as string[],
 } as const;
 
 export const video = {
   level: "Exploring" as HobbyLevel,
-  title: "Video and presentations",
+  title: slot("hobby heading — video"),
   body: [
-    "I edit in CapCut, and I built the presentations for GCSE Business. One of them took a class vote, which is my word against a room of fifteen-year-olds and not something this page can prove.",
-    "Neither file has been sent to me, so the slot stays empty rather than filled with a stand-in.",
+    slotNN("hobby paragraph", 1, "the video's paragraph slot"),
+    slotNN("hobby paragraph", 2, "the video's second paragraph slot"),
   ],
   slot: {
-    heading: "Reserved for a clip and a deck",
-    body: "A CapCut edit and the Business presentation. Both exist; neither has arrived.",
+    heading: slot("open slot heading — what will fill this slot"),
+    body: slot("open slot body — what the slot waits for"),
   },
 } as const;

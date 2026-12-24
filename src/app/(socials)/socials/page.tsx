@@ -34,17 +34,21 @@ import "./links.css";
 export const metadata = metadataFor("/socials");
 
 const CARD_LINE =
-  "Year 12 student in Harrow. I build software, take things apart, and write down what I find.";
+  "SKELETON: card line — the one sentence the card carries.";
 
 /* The site's own pages, in the order they are worth opening. The address a
    row prints is the route itself: on a card it is the thing someone types if
    the tap fails. Writing and the shelf live in the Gallery; the formal
-   record is the Journey. */
+   record is the Journey. The route names stay — they are the card's chrome;
+   the record copy around them is skeleton. */
 const SITE_ROWS = [
   { href: "/gallery", label: "Gallery" },
   { href: "/explorations", label: "Explorations" },
   { href: "/journey", label: "Journey" },
 ] as const;
+
+/** The value a row prints, as a skeleton slot; the href stays the real route. */
+const ROW_VALUE = "SKELETON: card value slot";
 
 /* The accounts, grouped by what a person does with them: how to write to
    RYZHE, where the work and the record live, where things get published, and
@@ -59,7 +63,6 @@ const GROUPS = [
 ] as const satisfies readonly { title: string; labels: readonly (typeof siteConfig.links)[number]["label"][] }[];
 
 export default function SocialsPage() {
-  const address = new URL(siteConfig.url).host;
   const cardUrl = `${siteConfig.url}/socials`;
   const grouped = GROUPS.map((group) => ({
     ...group,
@@ -91,7 +94,7 @@ export default function SocialsPage() {
 
         <div className="links-letter">
           <h1 id="card-name" className="text-heading text-ink">
-            Rishi Patel
+            SKELETON: card name
           </h1>
           <p className="mt-2 text-body text-ink-secondary">{CARD_LINE}</p>
         </div>
@@ -131,7 +134,7 @@ export default function SocialsPage() {
             <ul className="links-list">
               {group.links.map((link) => (
                 <li key={link.label}>
-                  <SocialRow label={link.label} href={link.href} value={link.value} />
+                  <SocialRow label={link.label} href={link.href} value={ROW_VALUE} />
                 </li>
               ))}
             </ul>
@@ -164,7 +167,9 @@ export default function SocialsPage() {
         </nav>
 
         <div className="links-stub">
-          <p className="font-mono text-caption text-ink-muted">{address}</p>
+          <p className="font-mono text-caption text-ink-muted">
+            SKELETON: address stub — the address printed on the perforated stub.
+          </p>
         </div>
       </section>
     </div>

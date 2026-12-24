@@ -20,13 +20,14 @@ export default function Error({
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-page flex-col justify-center px-4 py-16 md:px-8">
-      <p className="text-caption text-ink-muted">Something broke on this page.</p>
+      <p className="text-caption text-ink-muted">
+        SKELETON: error kicker — the line above the heading.
+      </p>
       <h1 className="display mt-4 max-w-brief text-mega text-ink">
-        The page could not be drawn.
+        SKELETON: error heading — the page could not be drawn.
       </h1>
       <p className="mt-8 max-w-brief text-small text-ink-secondary">
-        This is a fault on my side, not a wrong link. Try again, or go back to
-        the index — everything the archive holds is reachable from there.
+        SKELETON: error body — what happened and what to do instead.
       </p>
 
       <div className="mt-8 flex flex-wrap gap-4">
@@ -46,7 +47,7 @@ export default function Error({
       </div>
 
       <p className="mt-16 max-w-brief text-small text-ink-muted">
-        If it keeps happening, write to{" "}
+        SKELETON: error footline — the address to write to,{" "}
         <a href={email.href} className="link-dotted break-words text-ink">
           {email.value}
         </a>

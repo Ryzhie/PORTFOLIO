@@ -1,3 +1,5 @@
+import { slot, slotN, slotNN, skeletonBuilt } from "./skeleton";
+
 /**
  * The work-status vocabulary, one of the site's two badge taxonomies (see
  * docs/TAXONOMY.md). It says how far a piece of *work* has got — never how
@@ -101,84 +103,59 @@ export interface ProjectEntry {
 }
 
 /**
- * Field notes, not a portfolio of trophies.
- * Each entry is labelled by how far the work actually got, in the work-status
- * vocabulary: planned · ongoing · resolved · archived.
- * Nothing here claims a result that hasn't been observed. A direction still
- * under test is not a project: it is an investigation, and it lives in
- * `/explorations` (src/content/explorations.ts) where a missing conclusion is
- * allowed to be the result.
+ * The register, as a skeleton.
+ *
+ * Both slugs stay (the routes, the redirects and the OG cards address them),
+ * the status words stay (they are the taxonomy the badges draw), and every
+ * line of record is a labelled slot. The second record drops its year on
+ * purpose so the plate's "year not on file" state stays visible — that state
+ * is one of the pieces the design has to carry.
  */
+
 export const projects: ProjectEntry[] = [
   {
     slug: "krypt-on",
-    title: "KRYPT//ON",
+    title: slotNN("record title", 1, "the register row and the plate's h1"),
     status: "ongoing",
     pendingDisclosure: true,
-    summary:
-      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation.",
-    motivation:
-      "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.",
-    nextSteps: ["The record follows the build."],
+    summary: slotNN(
+      "record lede", 1,
+      "the one sentence the row and the plate print",
+    ),
+    motivation: slotNN("record objective", 1, "the objective's slot"),
+    nextSteps: [slotN("next step", 1)],
     progress: {
-      phase: "The stage the work has reached is not on file yet.",
-      slots: [
-        {
-          name: "The problem it investigates",
-          fills:
-            "The real problem the NEA is built around — described here when it can be shared.",
-        },
-        {
-          name: "What it is built with",
-          fills:
-            "The languages and libraries it actually runs on — filed when the documentation settles.",
-        },
-        {
-          name: "Where the process stands",
-          fills:
-            "What investigating, analysing, designing, implementing, testing and evaluating have each produced, with the evidence for each stage.",
-        },
-        {
-          name: "Evidence",
-          fills:
-            "A repository link, a screenshot, a measurement or a log — each attached when there is something real to file.",
-        },
-      ],
-      milestone: "Named here when the project reaches one that can be shared.",
-      lastVerified: "2026-12-22",
+      phase: slot("progress phase — why no stage is claimed"),
+      slots: [1, 2, 3, 4].map((n) => ({
+        name: slotNN("progress slot", n, "the slot's name"),
+        fills: slotNN("progress slot", n, "the line on what waits here"),
+      })),
+      milestone: slot("milestone slot — named when the record reaches one"),
+      lastVerified: skeletonBuilt,
     },
     tags: [],
   },
 
   {
     slug: "this-archive",
-    title: "This archive",
+    title: slotNN("record title", 2, "the register row and the plate's h1"),
     category: "Software",
     status: "ongoing",
-    year: "2026",
     pendingDisclosure: false,
-    summary:
-      "The site you're reading — a running record of learning, kept in public as the work happens.",
-    overview:
-      "Next.js on the App Router with TypeScript, and the writing kept in local content modules rather than a database or a CMS. Every route is *rendered on the server*, so the text of a page is in its HTML before any JavaScript runs.",
-    motivation:
-      "I wanted something that stays useful after the first application cycle.",
-    decisions: [
-      "Content lives in src/content as TypeScript modules: an entry is *a file I edit*.",
-      "One closed set of design tokens — five type sizes, six spacing steps, one accent — enforced by a script that fails the build when a value is off the scale.",
-      "The pages read with JavaScript switched off: the text is rendered on the server and *nothing has to hydrate it*.",
-    ],
-    nextSteps: [
-      "Publish one entry per finished experiment, with the evidence attached.",
-      "A year for KRYPT//ON, the entry still filed without one.",
-    ],
+    summary: slotNN(
+      "record lede", 2,
+      "the one sentence the row and the plate print",
+    ),
+    overview: slotNN("record background", 2, "the background's slot"),
+    motivation: slotNN("record objective", 2, "the objective's slot"),
+    decisions: [1, 2, 3].map((n) => slotNN("decision line", n, "a rule the build follows")),
+    nextSteps: [slotN("next step", 1), slotN("next step", 2)],
     holding: {
       href: "https://github.com/Ryzhie/PORTFOLIO",
-      label: "Ryzhie/PORTFOLIO",
-      detail:
-        "the public source of this site, including the content files these pages are built from.",
+      label: slot("holding label"),
+      detail: slot("holding detail — what the reader opens"),
     },
-    tags: ["Next.js", "TypeScript", "Design"],
+    tags: [slotN("tag", 1), slotN("tag", 2), slotN("tag", 3)],
   },
 ];
 

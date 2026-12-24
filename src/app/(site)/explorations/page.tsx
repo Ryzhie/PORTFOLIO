@@ -15,7 +15,6 @@ import { ReadingShelf } from "@/components/hobbies/ReadingShelf";
 import { VideoSlot } from "@/components/hobbies/VideoSlot";
 import { emphasize } from "@/lib/emphasis";
 import { Annotated, MarginalNote } from "@/components/bits/MarginalNote";
-import { books } from "@/content/library";
 import {
   certificates,
   cube,
@@ -92,6 +91,8 @@ export default function ExplorationsPage() {
           <p className="mt-4 max-w-measure text-body text-ink-secondary">
             {emphasize(hobbiesPage.lede)}
           </p>
+          {/* The level words are the record's own taxonomy; the hobby
+              headings and paragraphs are skeleton slots. */}
         </div>
 
         {/* Rubik's cube — the one entry with a measurement to stand on. The
@@ -107,13 +108,15 @@ export default function ExplorationsPage() {
             level={cube.level}
           />
           <div className="mt-8">
-            <MarginalNote note="Timed at home on a stopwatch — a good single, not a competition result.">
+            <MarginalNote note="SKELETON: marginal note slot — the fact this note holds.">
               <p className="max-w-measure text-small text-ink-secondary">
-                I solve a 3×3 in{" "}
-                <Annotated mark="underline">under thirty seconds</Annotated>.
-                My best single solve is{" "}
-                <Annotated mark="ring">15.876</Annotated> seconds, and those
-                are the only two numbers I have kept.
+                <Annotated mark="underline">
+                  SKELETON: underlined phrase — the sentence the author stands
+                  behind.
+                </Annotated>{" "}
+                <Annotated mark="ring">00</Annotated>{" "}
+                SKELETON: measured-number slot — the ring closes on a real count
+                when the record fills.
               </p>
             </MarginalNote>
           </div>
@@ -121,9 +124,16 @@ export default function ExplorationsPage() {
             {emphasize(cube.body[1])}
           </p>
           <div className="mt-16 max-w-measure">
-            <SolveGauge best={15.876} ceiling={30} />
+            <SolveGauge
+              best={15.876}
+              ceiling={30}
+              readout="SKELETON: readout"
+              ceilingLabel="SKELETON: ceiling"
+              ariaLabel="Skeleton instrument face: the solve gauge at its real scale"
+            />
             <p className="mt-8 max-w-brief text-small text-ink-secondary">
-              The cube itself is on the{" "}
+              SKELETON: gauge caption — the line under the instrument face,
+              pointing at the{" "}
               <a href="#desk" className="link-dotted page-link text-ink">
                 desk
               </a>
@@ -147,23 +157,21 @@ export default function ExplorationsPage() {
             {emphasize(guitar.body[0])}
           </p>
           <div className="mt-4">
-            <MarginalNote note="Self-taught and intermediate. Practice arrives in bursts and then disappears for a month.">
+            <MarginalNote note="SKELETON: marginal note slot — the fact this note holds.">
               <p className="max-w-measure text-small text-ink-secondary">
-                The part worth showing is the mechanics. A guitar string is a
-                standing wave, and where you pluck it decides{" "}
-                <em className="em-mark">which harmonics you actually excite</em>
-                .{" "}
+                <em className="em-mark">
+                  SKELETON: em-mark phrase — the emphasis face at body size.
+                </em>{" "}
                 <Annotated mark="underline">
-                  Pluck the middle and the even ones vanish, because the middle
-                  is a node for all of them.
+                  SKELETON: underlined phrase — the sentence the author stands
+                  behind.
                 </Annotated>{" "}
-                It is the same superposition I do in physics, with worse
-                tuning.
+                SKELETON: body run — the sentence continues after the marks.
               </p>
             </MarginalNote>
           </div>
           <p className="mt-8 max-w-brief text-small text-ink-secondary">
-            The guitar itself is on the{" "}
+            SKELETON: caption line — the guitar itself is on the{" "}
             <a href="#desk" className="link-dotted page-link text-ink">
               desk
             </a>
@@ -182,9 +190,11 @@ export default function ExplorationsPage() {
             level={sketching.level}
           />
           <p className="mt-8 max-w-measure text-small text-ink-secondary">
-            <Annotated mark="underline">I can draw.</Annotated> The evidence is
-            two certificates from two schools eight years apart: I drew in
-            bursts and never kept a sketchbook running.
+            <Annotated mark="underline">
+              SKELETON: underlined phrase — the sentence the author stands
+              behind.
+            </Annotated>{" "}
+            {emphasize(sketching.body[0])}
           </p>
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             {certificates.map((scan) => (
@@ -233,16 +243,16 @@ export default function ExplorationsPage() {
             level={music.level}
           />
           <div className="mt-8">
-            <MarginalNote note="No Spotify playlists filed yet; the embed slot stays open until the picks are made.">
+            <MarginalNote note="SKELETON: marginal note slot — the embed slot's state.">
               <p className="max-w-measure text-small text-ink-secondary">
                 <Annotated mark="underline">
-                  Listening is the one thing I can do for three hours straight
-                  and still call work.
+                  SKELETON: underlined phrase — the sentence the author stands
+                  behind.
                 </Annotated>{" "}
-                This radio plays five stations of music generated in the
-                browser, with a hiss between them and{" "}
-                <em className="em-mark">nothing that loops back around</em>, so
-                it can sit under a maths paper without going stale.
+                <em className="em-mark">
+                  SKELETON: em-mark phrase — the emphasis face at body size.
+                </em>{" "}
+                SKELETON: body run — the sentence continues after the marks.
               </p>
             </MarginalNote>
           </div>
@@ -259,7 +269,7 @@ export default function ExplorationsPage() {
           {spotify && (
             <div className="figure-frame mt-8 p-4 md:p-8">
               <p className="text-small text-ink-secondary">
-                Listening lives on Spotify as well:
+                SKELETON: plate lede — the line above the address.
               </p>
               <a
                 href={spotify.href}
@@ -267,7 +277,7 @@ export default function ExplorationsPage() {
                 rel="noreferrer"
                 className="link-dotted page-link tap mt-2 inline-block break-all text-small text-ink underline decoration-rule-strong underline-offset-4 transition-colors"
               >
-                <bdi>{spotify.value}</bdi>
+                <bdi>SKELETON: profile address slot</bdi>
               </a>
               {music.spotifyPlaylists && music.spotifyPlaylists.length > 0 ? (
                 <div className="mt-4 grid gap-4">
@@ -292,7 +302,7 @@ export default function ExplorationsPage() {
               ) : (
                 <div className="mt-4 border border-dashed border-rule-strong p-8">
                   <p className="max-w-brief text-small text-ink-secondary">
-                    Playlist embeds land here once the picks are made.
+                    SKELETON: embed slot — what lands here once the picks are made.
                   </p>
                 </div>
               )}
@@ -311,16 +321,13 @@ export default function ExplorationsPage() {
             level={reading.level}
           />
           <div className="mt-8">
-            <MarginalNote
-              note={`${books.length} books stand on the shelf in the gallery, each with a write-up slot still open.`}
-            >
+            <MarginalNote note="SKELETON: marginal note slot — the shelf count and its state.">
               <p className="max-w-measure text-small text-ink-secondary">
                 <Annotated mark="underline">
-                  I read, and I want to write about what I read.
+                  SKELETON: underlined phrase — the sentence the author stands
+                  behind.
                 </Annotated>{" "}
-                That is the ambition. The list is shelved in the gallery now:
-                the books stand on the shelf there, and each one carries an open
-                slot for the write-up.
+                SKELETON: body run — the sentence continues after the marks.
               </p>
             </MarginalNote>
           </div>
@@ -343,11 +350,11 @@ export default function ExplorationsPage() {
             {emphasize(video.body[0])}
           </p>
           <div className="mt-4">
-            <MarginalNote note="A CapCut edit and the GCSE Business presentation. Both exist; neither has arrived.">
+            <MarginalNote note="SKELETON: marginal note slot — the video slot's state.">
               <p className="max-w-measure text-small text-ink-secondary">
                 <Annotated mark="underline">
-                  Neither file has been sent to me, so the slot stays empty
-                  rather than filled with a stand-in.
+                  SKELETON: underlined phrase — the sentence the author stands
+                  behind.
                 </Annotated>
               </p>
             </MarginalNote>
@@ -360,14 +367,12 @@ export default function ExplorationsPage() {
         {/* Astronomy — filed as an interest; its own record is still owed. */}
         <div className="mt-16 border border-dashed border-rule-strong p-8">
           <p className="max-w-brief text-small text-ink-secondary">
-            Astronomy is an interest of mine. Its record — what observing
-            actually looks like for me — is still to come.
+            SKELETON: open slot — the interest whose record is still owed.
           </p>
         </div>
 
         <p className="page-rule mt-16 border-t pt-8 text-small text-ink-secondary">
-          The rest of the record, including the results and the work
-          experience, is on the{" "}
+          SKELETON: page footline — where the rest of the record lives, in the{" "}
           <Link href="/journey" className="link-dotted page-link text-ink">
             journey
           </Link>

@@ -24,7 +24,7 @@ export function Entrance() {
 
       <ThreadMark>
         <h2 id="start-heading" className="display max-w-brief text-display text-ink">
-          Where to start
+          SKELETON: entry heading — where a visit starts
         </h2>
       </ThreadMark>
 
@@ -36,7 +36,7 @@ export function Entrance() {
             <span aria-hidden="true" className="thread-node mt-1" />
             <span className="thread-body">
               <span className="page-row-ink block text-title font-medium text-ink">
-                Explore the work
+                SKELETON: door 01 — /explorations
               </span>
             </span>
           </Link>
@@ -47,7 +47,7 @@ export function Entrance() {
             <span aria-hidden="true" className="thread-node mt-1" />
             <span className="thread-body">
               <span className="page-row-ink block text-title font-medium text-ink">
-                Read the record
+                SKELETON: door 02 — /journey
               </span>
             </span>
           </Link>

@@ -1,6 +1,8 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { TopSeam } from "@/components/shell/TopSeam";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ThemeControl } from "@/components/skeleton/ThemeControl";
+import "@/components/skeleton/theme-control.css";
 
 /**
  * The chrome every reading route shares. It lives in a route group rather than
@@ -28,6 +30,9 @@ export default function SiteLayout({
         {children}
       </main>
       <SiteFooter />
+      {/* The skeleton's own chrome: the theme control, mounted because the
+          dock that usually holds it is unmounted in this build. */}
+      <ThemeControl />
     </>
   );
 }

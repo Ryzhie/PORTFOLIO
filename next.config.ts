@@ -54,7 +54,11 @@ const nextConfig: NextConfig = {
       "media-src 'self' blob:",
       "connect-src 'self'",
       "worker-src 'self' blob:",
-      "frame-ancestors 'none'",
+      /* The skeleton's component board frames the site's own routes as live
+         viewports, so the frame-ancestors allowance is same-origin only. The
+         production repo keeps 'none' here and DENY below; the skeleton needs
+         to frame itself and nothing else may. */
+      "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
       "object-src 'none'",
@@ -62,7 +66,10 @@ const nextConfig: NextConfig = {
 
     const security = [
       { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "X-Frame-Options", value: "DENY" },
+      /* Same-origin only, for the same reason as frame-ancestors above: the
+         moodboard's component board is built from live iframes of this very
+         site. A foreign frame stays blocked. */
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {
         key: "Permissions-Policy",

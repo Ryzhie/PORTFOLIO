@@ -142,7 +142,7 @@ export function ExplorationsHeader() {
     <header className="pb-8 md:pb-16">
       <h1 className="display text-display page-ink">Explorations</h1>
       <p className="mt-4 max-w-measure text-body text-ink-secondary">
-        Things I have taken to a bench to find out.
+        SKELETON: page lede — the line under the masthead.
       </p>
     </header>
   );
@@ -156,8 +156,7 @@ export function ExplorationsEntries() {
     <>
       {entries.length === 0 ? (
         <p className="border-t border-rule pt-8 text-small text-ink-secondary">
-          Nothing on the bench right now. An entry appears here once there is
-          something to report, so a short list is the honest one.
+          SKELETON: empty-register line.
         </p>
       ) : (
         <ul
@@ -176,8 +175,7 @@ export function ExplorationsEntries() {
       )}
 
       <p className="pt-4 text-caption text-ink-muted">
-        Entries get amended when a result changes. The questions that are still
-        loose are the ones worth asking me about.
+        SKELETON: register footline — how entries get amended.
       </p>
     </>
   );

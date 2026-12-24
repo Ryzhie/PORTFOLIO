@@ -1,119 +1,45 @@
 /**
- * The homepage opens on the person and shows the work.
+ * The homepage content, as a skeleton.
  *
- * Every line here is drawn from something he actually wrote or did — the
- * project entries and their next steps, the essay on the timer, the lessons he
- * recorded after each thing stopped. The rule for the copy: show the object,
- * the run, the number; never explain what the page is showing. If a sentence
- * could have been written about anyone, it does not belong here.
+ * Every slot is labelled, not written. The intro keeps its six emphasis spans
+ * (the accent name, the stage, the place, the Fraunces lead, the semibold
+ * focus and the tail) so the hero typography can be judged span by span; the
+ * thinking movements and the turning-over questions keep their counts so the
+ * thread's rhythm can be judged block by block. Nothing here is a claim.
  */
 
+import { slot, slotNN } from "./skeleton";
+
 export const homeModule = {
-  /** Rishi's intro, in his exact words. The parts carry only the emphasis
-   * spans; joined with single spaces they reproduce the sentence character for
-   * character: "Rishi Patel. Year 12 Harrow London working out where physics
-   * hardware and code meet". */
+  /** The hero lede, one labelled slot per emphasis span, in render order. */
   intro: {
-    name: "Rishi Patel.",
-    stage: "Year 12",
-    place: "Harrow London",
-    lead: "working out where",
-    focus: "physics hardware and code",
-    tail: "meet",
+    name: slotNN("lede span", 1, "the name, in the accent"),
+    stage: slotNN("lede span", 2, "the stage"),
+    place: slotNN("lede span", 3, "the place"),
+    lead: slotNN("lede span", 4, "the lead, in the em face"),
+    focus: slotNN("lede span", 5, "the focus, in the semibold ink"),
+    tail: slotNN("lede span", 6, "the tail"),
   },
 
   thinking: {
-    title: "How I think",
-    movements: [
-      {
-        title: "It starts with something that won\u2019t behave",
-        body: "A converter that hums, a model that answers well until the context gets long.",
-      },
-      {
-        title: "So I change one thing and run it again",
-        body: "One variable at a time, and the same run twice.",
-      },
-      {
-        title: "The reason it stopped is the part that stays",
-        body: "A power rail that had to be right before the code was, a laptop where memory ran out long before compute did.",
-      },
-      {
-        title: "Then it has to survive being measured",
-        body: "Fifty solves, the same handful of prompts at three model sizes, a token rate written down.",
-      },
-    ],
+    title: slot("section heading — how I think"),
+    movements: [1, 2, 3, 4].map((n) => ({
+      title: slotNN("thinking movement", n, "the movement's heading"),
+      body: slotNN("thinking movement", n, "the movement's paragraph slot"),
+    })),
   },
 
   turning: {
-    title: "What I\u2019m turning over now",
-    questions: [
-      {
-        id: "models",
-        question:
-          "How small can a model get before the answers stop being worth having?",
-        moves: [
-          {
-            label: "What I noticed",
-            text: "A laptop with 48 GB will hold a good model if you shrink it.",
-          },
-          {
-            label: "What I am changing",
-            text: "Logging tokens per second on the machine I already have instead of estimating from a watch.",
-          },
-          {
-            label: "What it cost",
-            text: "Quality, mostly. It goes before fit does, and I have not found a way around that yet.",
-          },
-          {
-            label: "What would settle it",
-            text: "A table of speeds and failures at each size, still repeatable after the API prices change.",
-          },
-        ],
-      },
-      {
-        id: "kindle",
-        question: "What do I owe a device that is now mine to keep working?",
-        moves: [
-          {
-            label: "What I noticed",
-            text: "Buy a cheap, quiet e-reader that was not meant to be opened and you own it completely.",
-          },
-          {
-            label: "What I am changing",
-            text: "Writing the procedure down while it still reproduces, so a reset is a set of steps.",
-          },
-          {
-            label: "What it cost",
-            text: "Responsibility. Once the firmware is mine, every update it offers is a decision I have to make.",
-          },
-          {
-            label: "What would settle it",
-            text: "A procedure that survives a factory reset without me re-deriving it from memory.",
-          },
-        ],
-      },
-      {
-        id: "bench",
-        question: "Does a leaderboard measure the skill, or just the day?",
-        moves: [
-          {
-            label: "What I noticed",
-            text: "A best single solve is a real measurement of something very narrow: one scramble, one pair of hands, one afternoon.",
-          },
-          {
-            label: "What I am changing",
-            text: "Fifty solves and a distribution whenever I want to know whether a new way of turning the last layer is better.",
-          },
-          {
-            label: "What it cost",
-            text: "Precision I cannot use. The number is accurate to three decimals and says almost nothing about whether I am getting better.",
-          },
-          {
-            label: "What would settle it",
-            text: "Somebody better, explaining what they do differently.",
-          },
-        ],
-      },
-    ],
+    title: slot("section heading — turning over now"),
+    questions: [1, 2, 3].map((n) => ({
+      id: `question-${n}`,
+      question: slotNN("turning question", n, "the open question"),
+      moves: [
+        { label: "What I noticed", text: slotNN("turning move", n * 4 - 3, "what was noticed") },
+        { label: "What I am changing", text: slotNN("turning move", n * 4 - 2, "what is being changed") },
+        { label: "What it cost", text: slotNN("turning move", n * 4 - 1, "what it cost") },
+        { label: "What would settle it", text: slotNN("turning move", n * 4, "what would settle it") },
+      ],
+    })),
   },
 } as const;

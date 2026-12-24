@@ -1,13 +1,8 @@
 ---
 slug: metamorphosis
-title: Metamorphosis
-author: Franz Kafka
+title: "SKELETON: shelf spine 07"
+author: "SKELETON: author slot"
 section: fiction
 order: 6
-about: Franz Kafka's 1915 novella in which Gregor Samsa wakes to find himself changed into an enormous insect.
-isbn: 9780553213690
-cover:
-  src: /library/metamorphosis.webp
-  source: https://covers.openlibrary.org/b/isbn/9780553213690-L.jpg?default=false
-  colour: "#B89B79"
+about: "SKELETON: book about-line — what the work itself is, not what he thought."
 ---

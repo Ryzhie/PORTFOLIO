@@ -1,17 +1,17 @@
 ---
 slug: kindle
-question: Can a locked e-reader be opened?
+question: "SKELETON: notebook entry 04 — the question it asks"
 state: resolved
-since: 2025
-on: Kindle, bootloader unlocked, launcher replaced
+since: "SKELETON: date slot"
+on: "SKELETON: what the question is being asked of"
 order: 4
 tried:
-  - Found the path into the bootloader, unlocked it, and changed what the launcher shows.
+  - "SKELETON: tried line 01 — what was done, in order"
+  - "SKELETON: tried line 02"
 found:
-  - It opens, and the launcher is mine.
-  - "The maintenance arrived with it: an update is now *something I decide to accept*."
+  - "SKELETON: found line 01 — what came back, including nothing"
 open:
-  - What survives the next firmware push, and what the recovery path looks like when something does not.
+  - "SKELETON: still-loose line 01 — what is still loose"
 holding:
-  have: The unlocked Kindle and the launcher I replaced.
+  have: "SKELETON: holding slot — what exists for this entry"
 ---

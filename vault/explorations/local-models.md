@@ -1,20 +1,17 @@
 ---
 slug: local-models
-question: How much model does 48 GB of laptop hold?
+question: "SKELETON: notebook entry 01 — the question it asks"
 state: open
-since: 2026
-on: ThinkPad P14s, 48 GB, Ollama, Qwen
+since: "SKELETON: date slot"
+on: "SKELETON: what the question is being asked of"
 order: 1
 tried:
-  - Ran Qwen at descending quantisation on the same machine, one step at a time, and read the output as the bits came off.
-  - Watched memory and fan before watching scores.
+  - "SKELETON: tried line 01 — what was done, in order"
+  - "SKELETON: tried line 02"
 found:
-  - "Memory gives out before compute does: past a point the model still fits, runs, and *stops being worth talking to*."
-  - The model that stays in memory earns its place over the larger one that pages.
-  - I have no tokens-per-second figure to show for it.
+  - "SKELETON: found line 01 — what came back, including nothing"
 open:
-  - One fixed set of prompts, run against each size and each quantisation, with tokens per second recorded rather than estimated.
-  - The point where quality breaks, written down at each step, so the trade between accuracy and memory becomes a table I can read.
+  - "SKELETON: still-loose line 01 — what is still loose"
 holding:
-  have: The ThinkPad P14s, Ollama and Qwen, and the notes from running the sizes one at a time.
+  have: "SKELETON: holding slot — what exists for this entry"
 ---

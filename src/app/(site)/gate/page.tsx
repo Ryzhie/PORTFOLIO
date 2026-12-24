@@ -22,18 +22,15 @@ export default function GatePage() {
   return (
     <div className="gate-page mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
       <h1 className="display max-w-brief text-display text-ink">
-        The access component, running on its own page.
+        SKELETON: gate heading — the access component, running on its own page.
       </h1>
       <p className="mt-8 max-w-brief text-small text-ink-secondary">
-        Six digits, checked on the server: the code never reaches the browser, a
-        wrong guess waits a moment, and eight tries in a minute closes the
-        window. An accepted code is remembered on this device for thirty days.
+        SKELETON: gate paragraph — what the component does: six digits, checked
+        on the server, a wrong guess waits, eight tries in a minute closes.
       </p>
       <p className="mt-4 max-w-brief text-small text-ink-secondary">
-        Nothing on this site is behind it. Every page is public and linked from
-        the index; this one is reachable by address and keeps nothing out. It is
-        here because the component exists, and a working example beats a
-        description of one.
+        SKELETON: gate paragraph — the component gates nothing; this page is a
+        working example.
       </p>
 
       <div className="gate-door mt-16">
@@ -43,7 +40,7 @@ export default function GatePage() {
       </div>
 
       <p className="mt-16 max-w-brief text-small text-ink-muted">
-        Everything the archive holds is a page in the{" "}
+        SKELETON: gate footline — the index is a page in the{" "}
         <Link href="/" className="link-dotted text-ink">
           index
         </Link>

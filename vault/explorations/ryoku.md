@@ -1,18 +1,17 @@
 ---
 slug: ryoku
-question: How much of this machine can I hold in my head?
-state: open
-since: 2026
-on: Ryoku on an Arch base, configured from the terminal
+question: "SKELETON: notebook entry 02 — the question it asks"
+state: parked
+since: "SKELETON: date slot"
+on: "SKELETON: what the question is being asked of"
 order: 2
 tried:
-  - "Installed it, configured it by hand, and broke it often enough to have read the logs: a boot that failed after an update, a package conflict, config files that had to be understood before they could be corrected."
+  - "SKELETON: tried line 01 — what was done, in order"
+  - "SKELETON: tried line 02"
 found:
-  - The log names the fault. Guessing names the thing I *hoped had broken*.
-  - The repairs taught me the system in a way the install did not.
-  - The config gets backed up before the config gets edited.
+  - "SKELETON: found line 01 — what came back, including nothing"
 open:
-  - A written install and recovery procedure, followed once end to end, so a rebuild is a checklist.
+  - "SKELETON: still-loose line 01 — what is still loose"
 holding:
-  have: The running Arch system, its config files, and the logs from the breaks.
+  have: "SKELETON: holding slot — what exists for this entry"
 ---

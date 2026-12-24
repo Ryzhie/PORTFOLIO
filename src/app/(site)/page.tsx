@@ -105,7 +105,7 @@ export default function HomePage() {
                 below clear without spending a line of the hero on nothing. */}
             <h1 className="display text-mega text-ink" style={{ marginBottom: "0.6em" }}>
               <LayeredWord opacity={ghostMark.opacity.hero} weight="medium">
-                RISHI
+                SKELETON
               </LayeredWord>
             </h1>
 

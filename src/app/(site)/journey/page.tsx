@@ -71,9 +71,8 @@ export default function JourneyPage() {
           monogram={record.monogram}
         />
         <p className="mt-8 max-w-measure text-small text-ink-secondary">
-          How Rishi got here — school, experience and skills, each line at the
-          level the evidence supports — and where it is pointed next.{" "}
-          {certificates.length} of the original certificates, scanned.
+          SKELETON: page lede — what the formal record holds.{" "}
+          SKELETON: shelf count — the scans behind the expander.
         </p>
       </header>
 
@@ -88,7 +87,7 @@ export default function JourneyPage() {
               {profileData.education.current.institution}
             </h3>
             <p className="text-small text-ink-muted">
-              Harrow, London. A-levels in progress.
+              SKELETON: education side-line — the place and the stage.
             </p>
           </div>
           {!isFilled(profileData.education.current.subjects) ? (
@@ -260,7 +259,7 @@ export default function JourneyPage() {
             </p>
           ) : (
             <MarginalNote
-              note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
+              note={`${certificateNote} ${"SKELETON: marginal note slot — what the shelf holds back."}`}
             >
               <div>
                 <CertificateIndex />
@@ -306,7 +305,7 @@ export default function JourneyPage() {
           >
             {profileData.widerLayer.label}
           </Link>
-          .
+          . SKELETON: footer line — the wider layer the record points at.
         </p>
         <div className="flex flex-col gap-2 sm:items-baseline sm:text-right">
           <a

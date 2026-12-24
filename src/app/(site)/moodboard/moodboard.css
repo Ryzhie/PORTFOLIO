@@ -1,0 +1,275 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   RYZHE moodboard — board furniture, loop demos, fade bands.
+
+   The boards are a specimen surface: this stylesheet holds the furniture the
+   boards draw (tile chrome, mono captions, stage frames) and the loop demos
+   for the motion board. Every value resolves to the closed token set — the
+   loop timings are the site's own durations, the easings are the site's own
+   four, and no colour or size enters here.
+
+   The one licence: a loop. The site itself keeps idle at zero (motion
+   character), but the motion board's job is to show each primitive moving,
+   so its demos loop while they are on screen and stop under reduced motion.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* ── board furniture ─────────────────────────────────────────────────── */
+
+/* A tile: the board's unit. Same hairline and squircle as a record plate,
+   no elevation — the board is paper, like everything else. */
+.bd-tile {
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+/* A stage inside a tile: the box a demo moves in. */
+.bd-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+/* The board's own specimen frame, where a piece is drawn at its real size. */
+.bd-frame {
+  position: relative;
+  border: 1px solid var(--border-rule);
+  border-top: 2px solid var(--page-hue);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background: var(--bg-surface);
+}
+
+/* Two inks the @theme block does not name as utilities: the annotation ink
+   and the ink that sits on the accent. Both are token values — the board
+   reaches them through these two classes and nothing else. */
+.annot-ink {
+  color: var(--annot);
+}
+
+.on-signal {
+  color: var(--text-on-signal);
+}
+
+/* The scaled viewport columns of the component board: the iframe is the
+   viewport, the wrapper clips it, and the scale is set inline per column. */
+.bd-viewport {
+  overflow: hidden;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background: var(--bg-canvas);
+}
+
+.bd-viewport iframe {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+}
+
+/* ── motion board — loop demos ─────────────────────────────────────────── */
+
+/* MP-01 · rail draw — the thread rail fills once, holds, resets. */
+@keyframes bd-rail {
+  0% { transform: scaleY(0); opacity: 1; }
+  42% { transform: scaleY(1); opacity: 1; }
+  82% { transform: scaleY(1); opacity: 1; }
+  96% { transform: scaleY(1); opacity: 0; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+.bd-rail-track {
+  position: relative;
+  width: 2px;
+  background: var(--border-rule);
+}
+.bd-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--page-hue);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.bd-run .bd-rail-fill {
+  animation: bd-rail 2.8s var(--ease-in-out) infinite;
+}
+
+/* MP-02 · reveal — the word rise: 620ms --ease-out, one entrance. */
+@keyframes bd-word {
+  0% { opacity: 0; transform: translateY(0.4em); }
+  18% { opacity: 1; transform: none; }
+  82% { opacity: 1; transform: none; }
+  94% { opacity: 0; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+.bd-word {
+  display: inline-block;
+  opacity: 0;
+}
+.bd-run .bd-word {
+  animation: bd-word 3.2s var(--ease-out) infinite;
+  animation-delay: calc(var(--word-index, 0) * 55ms);
+}
+
+/* MP-03 · stagger — the seam's 40ms step across a row of blocks. */
+@keyframes bd-step {
+  0% { opacity: 0; transform: translateY(8px); }
+  14% { opacity: 1; transform: none; }
+  82% { opacity: 1; transform: none; }
+  94% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.bd-step {
+  opacity: 0;
+}
+.bd-run .bd-step {
+  animation: bd-step 3.2s var(--ease-out) infinite;
+  animation-delay: calc(var(--step-index, 0) * 40ms);
+}
+
+/* MP-06 · settle — the needle overshoots its mark and comes to rest. */
+@keyframes bd-settle {
+  0% { transform: translateX(0); }
+  21% { transform: translateX(calc(var(--needle-travel, 0px) * 1.048)); }
+  30% { transform: translateX(calc(var(--needle-travel, 0px) * 0.984)); }
+  36% { transform: translateX(var(--needle-travel, 0px)); }
+  86% { transform: translateX(var(--needle-travel, 0px)); opacity: 1; }
+  96% { opacity: 0; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+.bd-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-data);
+  transform: translateX(0);
+}
+.bd-run .bd-needle {
+  animation: bd-settle 2.8s var(--ease-settle) infinite;
+}
+
+/* MN-1 · the marginalia draw — the bracket stem draws, the note fades. */
+@keyframes bd-annot-draw {
+  0% { stroke-dashoffset: 1; }
+  16% { stroke-dashoffset: 0; }
+  86% { stroke-dashoffset: 0; }
+  96% { stroke-dashoffset: 1; opacity: 0; }
+  100% { stroke-dashoffset: 1; opacity: 1; }
+}
+@keyframes bd-annot-fade {
+  0% { opacity: 0; }
+  16% { opacity: 1; }
+  86% { opacity: 1; }
+  96% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.bd-annot-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.bd-run .bd-annot-path {
+  animation: bd-annot-draw 2.8s var(--ease-rule) infinite;
+}
+.bd-run .bd-annot-text {
+  animation: bd-annot-fade 2.8s var(--ease-out) infinite;
+}
+
+/* The boot's line: one hairline draws outward from the centre. */
+@keyframes bd-boot-line {
+  0% { transform: scaleX(0); opacity: 1; }
+  26% { transform: scaleX(1); opacity: 1; }
+  78% { transform: scaleX(1); opacity: 1; }
+  92% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+.bd-boot-line {
+  transform: scaleX(0);
+  background: var(--color-signal);
+}
+.bd-run .bd-boot-line {
+  animation: bd-boot-line 2.8s var(--ease-rule) infinite;
+}
+
+/* The theme's 240ms cross-fade stand-in: one surface fades ground to ground. */
+@keyframes bd-theme {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  46% { opacity: 1; }
+  54% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.bd-theme-swap {
+  opacity: 0;
+}
+.bd-run .bd-theme-swap {
+  animation: bd-theme 2.8s var(--ease-out) infinite;
+}
+
+/* Reduced motion: the board shows every primitive drawn and still. */
+@media (prefers-reduced-motion: reduce) {
+  .bd-run .bd-rail-fill,
+  .bd-run .bd-word,
+  .bd-run .bd-step,
+  .bd-run .bd-needle,
+  .bd-run .bd-annot-path,
+  .bd-run .bd-annot-text,
+  .bd-run .bd-boot-line,
+  .bd-run .bd-theme-swap {
+    animation: none !important;
+  }
+  .bd-run .bd-word,
+  .bd-run .bd-step,
+  .bd-run .bd-annot-text {
+    opacity: 1 !important;
+  }
+  .bd-run .bd-rail-fill {
+    transform: scaleY(1);
+  }
+  .bd-run .bd-needle {
+    transform: translateX(var(--needle-travel, 0px));
+  }
+  .bd-run .bd-annot-path {
+    stroke-dashoffset: 0;
+  }
+  .bd-run .bd-boot-line {
+    transform: scaleX(1);
+  }
+}
+
+/* ── dither board — edge-fade bands ────────────────────────────────────── */
+
+/* The plate's own fade, drawn as bare bands: the sides feather at 12%, the
+   foot at 15%, exactly the mask the dither field wears. The band's fill is
+   the page's hue so the feather reads against the ground it will sit on. */
+.bd-band {
+  background-color: var(--page-hue);
+}
+.bd-band--sides {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%);
+}
+.bd-band--foot {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, currentColor 15%);
+  mask-image: linear-gradient(to top, transparent 0, currentColor 15%);
+}
+.bd-band--both {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%),
+    linear-gradient(to top, transparent 0, currentColor 15%);
+  mask-image:
+    linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%),
+    linear-gradient(to top, transparent 0, currentColor 15%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.bd-band--wide {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, currentColor 30%, currentColor 70%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, currentColor 30%, currentColor 70%, transparent 100%);
+}
+.bd-band--tight {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, currentColor 4%, currentColor 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, currentColor 4%, currentColor 96%, transparent 100%);
+}

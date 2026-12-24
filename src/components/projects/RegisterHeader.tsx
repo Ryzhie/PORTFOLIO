@@ -12,7 +12,7 @@ export function RegisterHeader() {
     <header className="page-plate relative rule-all p-8">
       <h1 className="display text-display page-ink">Projects</h1>
       <p className="mt-4 max-w-brief text-heading text-ink-secondary">
-        Things I&rsquo;m building.
+        SKELETON: register lede — the line the plate opens on.
       </p>
       {projectsRevised && (
         <p className="mt-4 text-caption text-ink-muted">

@@ -5,31 +5,11 @@ import { RyzheMark } from "@/components/RyzheMark";
 import { siteConfig } from "@/content/site";
 
 const SECTIONS = [
-  {
-    href: "/projects",
-    label: "Projects",
-    note: "Field notes on practical work, each labelled with how far it got.",
-  },
-  {
-    href: "/gallery",
-    label: "Gallery",
-    note: "The writing and the shelf it sits beside, in one cabinet.",
-  },
-  {
-    href: "/explorations",
-    label: "Explorations",
-    note: "The desk and the notebook, and the hobbies with no mark scheme.",
-  },
-  {
-    href: "/journey",
-    label: "Journey",
-    note: "How Rishi got here: subjects, results, experience and skills.",
-  },
-  {
-    href: "/about",
-    label: "About",
-    note: "What RYZHE is, the interests around it, and what is happening now.",
-  },
+  { href: "/projects", label: "Projects", note: "SKELETON: index row 01 — the note beside the route." },
+  { href: "/gallery", label: "Gallery", note: "SKELETON: index row 02 — the note beside the route." },
+  { href: "/explorations", label: "Explorations", note: "SKELETON: index row 03 — the note beside the route." },
+  { href: "/journey", label: "Journey", note: "SKELETON: index row 04 — the note beside the route." },
+  { href: "/about", label: "About", note: "SKELETON: index row 05 — the note beside the route." },
 ];
 
 export const metadata: Metadata = {
@@ -48,12 +28,12 @@ export default function NotFound() {
         title="RYZHE"
       />
       <h1 className="display mt-8 max-w-brief text-mega text-ink">
-        Nothing is filed at this address.
+        SKELETON: not-found heading — nothing is filed at this address.
       </h1>
 
       <p className="mt-8 max-w-brief text-small text-ink-secondary">
-        The link may be out of date, or the address may have a typo. Everything
-        the archive holds is one of the pages below.
+        SKELETON: not-found body — the sentence that says why the reader is
+        here.
       </p>
 
       <DodgeField
@@ -70,6 +50,10 @@ export default function NotFound() {
           Back to the index
         </Link>
       </DodgeField>
+
+      <p className="mt-4 text-caption text-ink-muted">
+        SKELETON: dodge-field note — the field the back control sits in.
+      </p>
 
       <ul className="mt-8">
         {SECTIONS.map((section) => (
@@ -90,7 +74,7 @@ export default function NotFound() {
       </ul>
 
       <p className="mt-16 max-w-brief text-small text-ink-muted">
-        If a link on this site sent you here, write to{" "}
+        SKELETON: not-found footline — the address to write to,{" "}
         <a href={email.href} className="link-dotted break-words text-ink">
           {email.value}
         </a>
