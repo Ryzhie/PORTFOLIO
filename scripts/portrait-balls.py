@@ -23,9 +23,9 @@ CONTRAST = 1.05
 BRIGHTNESS = 0.0
 
 THEMES = {
-    "": (np.array([0x4C, 0x8D, 0xFF], dtype=np.float32) / 255.0,
+    "": (np.array([0x54, 0xA7, 0xD0], dtype=np.float32) / 255.0,
          np.array([0xBF, 0xE0, 0xFF], dtype=np.float32) / 255.0),
-    "paper-": (np.array([0x1E, 0x4F, 0xA8], dtype=np.float32) / 255.0,
+    "paper-": (np.array([0x1D, 0x6B, 0x85], dtype=np.float32) / 255.0,
                np.array([0x8F, 0xB8, 0xFF], dtype=np.float32) / 255.0),
 }
 
@@ -52,7 +52,7 @@ def render(src, dst, cell, paper, rim):
     s = arr[iy[:, None], ix[None, :], :]
     base = s[..., :3] * s[..., 3:4]
     lum = base @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-    tone = np.clip((lum - 0.5) * CONTRAST + 0.5 + BRIGHTNESS, 0.0, 1.0) ** 1.6
+    tone = np.clip((lum - 0.5) * CONTRAST + 0.5 + BRIGHTNESS, 0.0, 1.0) ** 1.15
 
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     cell_x = np.floor(xx / cell).astype(int)
@@ -79,9 +79,9 @@ def render(src, dst, cell, paper, rim):
     diffuse = np.maximum(0.0, normal @ light)
     spec = np.maximum(0.0, normal @ spec_dir) ** 12.0
     fresnel = (1.0 - z) ** 2.0
-    mid = paper * (1.0 - 0.18) + rim * 0.18
-    mixv = (0.45 + 0.55 * diffuse)[..., None]
-    ball = (paper * 0.72)[None, None, :] * (1.0 - mixv) + mid[None, None, :] * mixv
+    mid = paper * (1.0 - 0.15) + rim * 0.15
+    mixv = (0.55 + 0.45 * diffuse)[..., None]
+    ball = (paper * 0.88)[None, None, :] * (1.0 - mixv) + mid[None, None, :] * mixv
     ball = ball + rim[None, None, :] * (spec * 1.5)[..., None]
     ball = ball + rim[None, None, :] * (fresnel * 0.18)[..., None]
     ball = np.clip(ball, 0.0, 1.0)

@@ -421,7 +421,7 @@ vec3 grade(vec3 c) {
 }
 
 float gradeScalar(float v) {
-  return pow(clamp((v - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0), 1.6);
+  return pow(clamp((v - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0), 1.15);
 }
 
 float shockwave(vec2 p) {
@@ -489,7 +489,7 @@ float dotBall(vec2 px, float t, out vec3 tint) {
   float diffuse = max(0.0, dot(normal, normalize(vec3(-0.5, -0.62, 0.7))));
   float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.38, -0.48, 0.8)))), 12.0);
   float rim = pow(1.0 - z, 2.0);
-  tint = mix(uPaper * 0.72, mix(uPaper, uRimColor, 0.18), 0.45 + 0.55 * diffuse);
+  tint = mix(uPaper * 0.88, mix(uPaper, uRimColor, 0.15), 0.55 + 0.45 * diffuse);
   tint = clamp(tint + uRimColor * spec * 1.5 + uRimColor * rim * 0.18, 0.0, 1.0);
   return cover;
 }
