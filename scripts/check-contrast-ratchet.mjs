@@ -45,13 +45,15 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
 const BASELINE_FILE = join(HERE, "contrast-painted-baseline.json");
 const FLOOR = 4.5;
-/* Paper's residual is body copy over the portrait, and a photograph does not
-   render identically twice: the same commit measured 3 and then 5 runs at
-   1440/paper on the CI runner, 20 minutes apart, with 768 and 1920 stable. A
-   ratchet on a noisy count needs a tolerance or it flakes, and a gate that
-   flakes gets switched off. Two runs is wider than the drift observed and far
-   narrower than a real regression, which arrives in tens. */
-const PAPER_TOLERANCE = Number(process.env.PAPER_TOLERANCE || 2);
+/* Zero. The tolerance existed because the old harness scored a run against a
+   plate captured at a different scroll position, so the count drifted between
+   runs on the same commit (3, then 5, at 1440/paper). The harness now collects
+   each run's rect at the stop where it is measured, scores the painted glyph
+   against the painted ground, and reports a run it could not find as unpainted
+   rather than guessing — three consecutive runs on the same head read the same
+   count. There is nothing left for a tolerance to absorb, and a tolerance on a
+   stable count only hides the next regression. */
+const PAPER_TOLERANCE = Number(process.env.PAPER_TOLERANCE || 0);
 const UPDATE = process.env.UPDATE === "1";
 const WIDTHS = (process.env.WIDTHS || "390,768,1440,1920").split(",").map((n) => Number(n.trim()));
 const THEMES = (process.env.THEMES || "dark,paper").split(",").map((t) => t.trim());
@@ -124,11 +126,13 @@ const combos = JSON.parse(readFileSync(summaryPath, "utf8"));
 const byPair = new Map();
 for (const c of combos) {
   const key = `${c.width}/${c.theme}`;
-  const acc = byPair.get(key) || { width: c.width, theme: c.theme, runs: 0, below45: 0, below3: 0, chrome: 0, worst: null, nonTextProbes: 0, nonTextBelow3: 0 };
+  const acc = byPair.get(key) || { width: c.width, theme: c.theme, runs: 0, below45: 0, below3: 0, chrome: 0, unpainted: 0, drift: 0, worst: null, nonTextProbes: 0, nonTextBelow3: 0 };
   acc.runs += c.runs ?? 0;
   acc.below45 += c.below45 ?? 0;
   acc.below3 += c.below3 ?? 0;
   acc.chrome += c.chrome ?? 0;
+  acc.unpainted += c.unpainted ?? 0;
+  acc.drift = Math.max(acc.drift, c.drift ?? 0);
   acc.nonTextProbes += c.nonTextProbes ?? 0;
   acc.nonTextBelow3 += c.nonTextBelow3 ?? 0;
   if (typeof c.worst === "number") acc.worst = acc.worst === null ? c.worst : Math.min(acc.worst, c.worst);
@@ -175,10 +179,10 @@ for (const p of pairs) {
 
 const pad = (s, n) => String(s).padStart(n);
 console.log(`\ncheck:contrast-ratchet — composited pixels, ${ROUTES} × ${WIDTHS.length} widths × ${THEMES.length} themes\n`);
-console.log("  width  theme   runs  <4.5:1  <3:1  chrome   worst   baseline  verdict");
+console.log("  width  theme   runs  <4.5:1  <3:1  chrome  unpainted   worst   baseline  verdict");
 for (const r of rows) {
   console.log(
-    `  ${pad(r.width, 5)}  ${r.theme.padEnd(5)}  ${pad(r.runs, 4)}  ${pad(r.below45, 6)}  ${pad(r.below3, 4)}  ${pad(r.chrome, 6)}  ${pad(r.worst === null ? "—" : r.worst + ":1", 7)}  ${pad(r.allowed ?? "—", 8)}  ${r.verdict}`
+    `  ${pad(r.width, 5)}  ${r.theme.padEnd(5)}  ${pad(r.runs, 4)}  ${pad(r.below45, 6)}  ${pad(r.below3, 4)}  ${pad(r.chrome, 6)}  ${pad(r.unpainted, 9)}  ${pad(r.worst === null ? "—" : r.worst + ":1", 7)}  ${pad(r.allowed ?? "—", 8)}  ${r.verdict}`
   );
 }
 const chromeTotal = rows.reduce((n, r) => n + r.chrome, 0);
