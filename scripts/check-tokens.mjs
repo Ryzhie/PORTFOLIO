@@ -28,6 +28,12 @@ const TOKEN_FILE = "src/app/globals.css";
    The gate wraps around these two files; it never rewrites them. */
 const VERBATIM_FILES = new Set(["src/FoldGradient.tsx", "src/foldGradientShader.ts"]);
 
+/* The ThreeUI shared style (engraved-certificate bundle, sha256 efe44471…) is
+   vendored byte-verbatim by order of the same port brief — the certificate's
+   host document carries none of its selectors, and the gate wraps around the
+   vendored artifact instead of rewriting it, same class as FoldGradient. */
+VERBATIM_FILES.add("src/shaders/threeui.css");
+
 const ALLOWED_TEXT_SIZES = new Set([
   "caption",
   "small",
