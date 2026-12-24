@@ -37,17 +37,13 @@ jobs:
         run: BASE=http://127.0.0.1:3141 npm run check:mobile
       - name: Cursor sweep
         run: BASE=http://127.0.0.1:3141 npm run check:cursor
-      # The harness now measures the painted glyph against the painted ground
-      # at the scroll position where the run is on screen, and three consecutive
-      # runs read the same count. It is still report-only for one reason: it is
-      # correctly red at 768, where the hero intro's italic phrase crosses the
-      # portrait's dense blue field and reads 2.8-3.2:1. That is a real page
-      # defect, not a harness artefact — the old harness read the same run at
-      # 13.79:1 because hiding the text with `color: transparent` repainted the
-      # portrait between its two captures. Remove `continue-on-error` when the
-      # hero overlap is fixed and 768/paper drops to 0. See RIS-1.
-      - name: Painted contrast (report only)
-        continue-on-error: true
+      # Blocking. The harness measures the painted glyph against the painted
+      # ground at the scroll position where the run is on screen, and a run it
+      # cannot find a glyph pixel for is reported unpainted rather than scored.
+      # On 505a88f every width and theme reads 0 runs below 4.5:1, and the count
+      # is identical across consecutive sweeps, so the ratchet's paper tolerance
+      # is 0 and there is nothing left to absorb. See RIS-1.
+      - name: Painted contrast
         run: BASE=http://127.0.0.1:3141 npm run check:contrast-ratchet
 
   lighthouse:

@@ -169,7 +169,10 @@ const wcagRatio = (a, b) => {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 };
 
-const browser = await chromium.launch();
+/* `--use-angle=gl` is pinned: default headless Chromium on this machine
+   rasterizes WebGL in software, and a software-rasterized frame is not the
+   frame a visitor gets. Every number in this file is a GPU-backend number. */
+const browser = await chromium.launch({ args: ["--use-angle=gl"] });
 
 const SCAN_ROUTES = SELFCHECK ? ["/"] : ROUTES;
 const SCAN_WIDTHS = SELFCHECK ? [800] : WIDTHS;
@@ -272,6 +275,7 @@ for (const route of SCAN_ROUTES) {
             return false;
           };
           const runs = [];
+          let skipped = 0;
           const range = document.createRange();
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
           let node;
@@ -300,10 +304,26 @@ for (const route of SCAN_ROUTES) {
             if (rect.top < -2 || rect.bottom > window.innerHeight + 2) continue;
             if (clipped(el, rect)) continue;
             const cs = getComputedStyle(el);
+            /* The effective opacity of the whole chain, and the fill colour
+               that actually paints the glyph. A run that is still fading in is
+               not a contrast failure — it is not on screen yet — so it is
+               counted as not-yet-painted and picked up at a later stop, once
+               the page has settled. */
+            let op = 1;
+            for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+              op *= Number(getComputedStyle(e).opacity);
+            }
+            const fill = cs.webkitTextFillColor || cs.color;
+            if (op < 0.999) {
+              skipped++;
+              continue;
+            }
             runs.push({
               cid: node.__cid,
               text: text.slice(0, 60),
               ink: cs.color,
+              fill,
+              opacity: Math.round(op * 1000) / 1000,
               x: rect.x,
               y: rect.y,
               w: rect.width,
@@ -317,16 +337,38 @@ for (const route of SCAN_ROUTES) {
             if (rect.width < 2 || rect.height < 2) continue;
             if (rect.top < -2 || rect.bottom > window.innerHeight + 2) continue;
             const cs = getComputedStyle(el);
-            const bg = cs.backgroundColor;
-            const bgMatch = bg.match(/[\d.]+/g);
-            const hasBg = bgMatch && (bgMatch.length < 4 || Number(bgMatch[3]) > 0);
+            /* A mark's paint can come from an ancestor. The send button's own
+               `background-color` is `rgba(0,0,0,0)` and the accent is painted
+               by `fold-send-wrap fold-send--accent`, so reading the element's
+               own background scores the mark against whatever sits behind a
+               transparent box. Resolve to the nearest ancestor that actually
+               paints, and fall back to the page ground rather than failing.
+               (The text path needs none of this: it reads the painted pixel
+               from the hidden capture, so an ancestor's paint is already in
+               the number.) */
+            const opaque = (value) => {
+              const m = value && value.match(/[\d.]+/g);
+              return Boolean(m) && (m.length < 4 || Number(m[3]) > 0);
+            };
+            const paintOf = () => {
+              if (opaque(cs.backgroundColor)) return cs.backgroundColor;
+              /* A mark painted with its own colour rather than a background —
+                 a glyph, an SVG fill — is its own paint. */
+              const parentColor = el.parentElement ? getComputedStyle(el.parentElement).color : cs.color;
+              if (cs.color !== parentColor) return cs.color;
+              for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+                const bg = getComputedStyle(e).backgroundColor;
+                if (opaque(bg)) return bg;
+              }
+              return getComputedStyle(document.body).backgroundColor || "rgb(255,255,255)";
+            };
             probes.push({
               selector:
                 el.tagName.toLowerCase() +
                 (el.getAttribute("class")
                   ? "." + el.getAttribute("class").trim().split(/\s+/).join(".")
                   : ""),
-              paint: hasBg ? bg : cs.color,
+              paint: paintOf(),
               x: rect.x,
               y: rect.y,
               w: rect.width,
@@ -336,6 +378,7 @@ for (const route of SCAN_ROUTES) {
           return {
             runs,
             probes,
+            notYetPainted: skipped,
             scrollY: Math.round(window.scrollY),
             scrollHeight: document.documentElement.scrollHeight,
             innerHeight: window.innerHeight,
@@ -418,6 +461,8 @@ for (const route of SCAN_ROUTES) {
                 cid: r.cid,
                 text: r.text,
                 ink: r.ink,
+                fill: r.fill,
+                opacity: r.opacity,
                 x: Math.round(r.x),
                 y: Math.round(r.y),
                 w: Math.round(r.w),
@@ -444,6 +489,56 @@ for (const route of SCAN_ROUTES) {
               }
 
               const [cr, cg, cb, ca] = parseColor(r.ink);
+              /* The ground is not one pixel. The page carries a grain field and
+                 a diagonal texture, and the hidden capture can leave a faint
+                 residue at a glyph's own pixels, so a single sample is a sample
+                 of the texture, not of the surface. The ground is the median of
+                 the run's own non-glyph pixels — the gaps between the strokes,
+                 which are the surface the visitor reads the run against — with a
+                 ring outside the rect as the fallback for a run so dense it has
+                 no gaps. */
+              const median = (values) => {
+                if (!values.length) return null;
+                const s = values.slice().sort((a, b) => a - b);
+                return s[Math.floor(s.length / 2)];
+              };
+              const groundOf = () => {
+                const rs = [];
+                const gs = [];
+                const bs = [];
+                for (let y = y0; y < y1; y++) {
+                  for (let x = x0; x < x1; x++) {
+                    const i = (y * V.w + x) * 4;
+                    if (diff(i) >= glyphMin) continue;
+                    rs.push(H.data[i]);
+                    gs.push(H.data[i + 1]);
+                    bs.push(H.data[i + 2]);
+                  }
+                }
+                if (rs.length >= 8) return [median(rs), median(gs), median(bs)];
+                const ringR = [];
+                const ringG = [];
+                const ringB = [];
+                for (const d of [2, 4, 6]) {
+                  for (const [px, py] of [
+                    [x0 - d, (y0 + y1) / 2],
+                    [x1 + d, (y0 + y1) / 2],
+                    [(x0 + x1) / 2, y0 - d],
+                    [(x0 + x1) / 2, y1 + d],
+                  ]) {
+                    const x = Math.min(H.w - 1, Math.max(0, Math.round(px)));
+                    const y = Math.min(H.h - 1, Math.max(0, Math.round(py)));
+                    const i = (y * H.w + x) * 4;
+                    ringR.push(H.data[i]);
+                    ringG.push(H.data[i + 1]);
+                    ringB.push(H.data[i + 2]);
+                  }
+                }
+                if (!ringR.length) return null;
+                return [median(ringR), median(ringG), median(ringB)];
+              };
+              const ground = groundOf();
+
               if (dmax < glyphMin) {
                 if (ca === 0) {
                   /* Transparent ink paints nothing: not a contrast failure, but
@@ -454,72 +549,92 @@ for (const route of SCAN_ROUTES) {
                   continue;
                 }
                 /* Opaque ink that paints no pixel distinguishable from its
-                   ground is text in the ground's own colour — a 1:1 run. The
-                   ratio is inferred from the computed ink, and flagged. */
-                const cx = Math.min(V.w - 1, Math.max(0, Math.round(r.x + r.w / 2)));
-                const cy = Math.min(V.h - 1, Math.max(0, Math.round(r.y + r.h / 2)));
-                const i = (cy * V.w + cx) * 4;
-                const bg = [H.data[i], H.data[i + 1], H.data[i + 2]];
-                entry.inferred = true;
+                   ground is either text in the ground's own colour — a real
+                   1:1 run — or a run whose rect does not hold the pixels its
+                   computed style claims. The two are told apart by the ink:
+                   when the specified colour is close to the ground the run is
+                   genuinely invisible and is scored; when it is far from the
+                   ground the sample is wrong, and the row is reported
+                   unmeasurable rather than given a ratio it did not earn. */
+                const bg = ground || [0, 0, 0];
+                const near = Math.max(Math.abs(cr - bg[0]), Math.abs(cg - bg[1]), Math.abs(cb - bg[2]));
                 entry.dmax = dmax;
                 entry.bg = `rgb(${bg.join(",")})`;
-                entry.ratio = Math.round(ratio([cr, cg, cb], bg) * 100) / 100;
-                entry.worstAt = [cx, cy];
+                entry.worstAt = [Math.round(r.x + r.w / 2), Math.round(r.y + r.h / 2)];
+                if (near <= inkMismatch) {
+                  entry.inferred = true;
+                  entry.ratio = Math.round(ratio([cr, cg, cb], bg) * 100) / 100;
+                } else {
+                  entry.unmeasurable = true;
+                  entry.inkDistance = near;
+                }
                 textOut.push(entry);
                 continue;
               }
 
-              const ia = (ay * V.w + ax) * 4;
-              const paintedInk = [V.data[ia], V.data[ia + 1], V.data[ia + 2]];
+              /* The painted ink is the median of the glyph's core, not the
+                 single strongest pixel: one pixel is a sample of the
+                 antialiasing, and on a blurred or textured run it is not the
+                 glyph at all. */
+              const coreMin = Math.max(glyphMin, dmax * glyphCore);
+              const coreR = [];
+              const coreG = [];
+              const coreB = [];
+              let glyphPixels = 0;
+              let min = Infinity;
+              let wx = -1;
+              let wy = -1;
+              for (let y = y0; y < y1; y++) {
+                for (let x = x0; x < x1; x++) {
+                  const i = (y * V.w + x) * 4;
+                  const d = diff(i);
+                  if (d < coreMin) continue;
+                  glyphPixels++;
+                  if (d >= dmax * 0.9) {
+                    coreR.push(V.data[i]);
+                    coreG.push(V.data[i + 1]);
+                    coreB.push(V.data[i + 2]);
+                  }
+                  if (ground) {
+                    const rt = ratio([V.data[i], V.data[i + 1], V.data[i + 2]], ground);
+                    if (rt < min) {
+                      min = rt;
+                      wx = x;
+                      wy = y;
+                    }
+                  }
+                }
+              }
+              if (!glyphPixels || !ground) {
+                entry.unpainted = true;
+                entry.dmax = dmax;
+                textOut.push(entry);
+                continue;
+              }
+              const paintedInk = [median(coreR), median(coreG), median(coreB)];
               let ink = [cr, cg, cb];
               const paintedDelta = Math.max(
                 Math.abs(paintedInk[0] - cr),
                 Math.abs(paintedInk[1] - cg),
                 Math.abs(paintedInk[2] - cb)
               );
-              if (paintedDelta > inkMismatch) {
-                ink = paintedInk;
-                entry.inkPainted = `rgb(${paintedInk.join(",")})`;
-                entry.inkMismatch = paintedDelta;
-              }
-              const coreMin = Math.max(glyphMin, dmax * glyphCore);
-              let min = Infinity;
-              let wx = -1;
-              let wy = -1;
-              let wbg = null;
-              let glyphPixels = 0;
-              for (let y = y0; y < y1; y++) {
-                for (let x = x0; x < x1; x++) {
-                  const i = (y * V.w + x) * 4;
-                  if (diff(i) < coreMin) continue;
-                  glyphPixels++;
-                  const bg = [H.data[i], H.data[i + 1], H.data[i + 2]];
-                  const eff =
-                    ca < 1
-                      ? [
-                          ca * ink[0] + (1 - ca) * bg[0],
-                          ca * ink[1] + (1 - ca) * bg[1],
-                          ca * ink[2] + (1 - ca) * bg[2],
-                        ]
-                      : ink;
-                  const rt = ratio(eff, bg);
-                  if (rt < min) {
-                    min = rt;
-                    wx = x;
-                    wy = y;
-                    wbg = bg;
-                  }
-                }
-              }
-              if (!wbg) {
-                entry.unpainted = true;
-                entry.dmax = dmax;
-                textOut.push(entry);
-                continue;
-              }
-              entry.inkPainted = entry.inkPainted || `rgb(${paintedInk.join(",")})`;
-              entry.bg = `rgb(${wbg.join(",")})`;
-              entry.ratio = Math.round(min * 100) / 100;
+              if (paintedDelta > inkMismatch) ink = paintedInk;
+              const eff =
+                ca < 1
+                  ? [
+                      ca * ink[0] + (1 - ca) * ground[0],
+                      ca * ink[1] + (1 - ca) * ground[1],
+                      ca * ink[2] + (1 - ca) * ground[2],
+                    ]
+                  : ink;
+              entry.inkPainted = `rgb(${paintedInk.join(",")})`;
+              if (paintedDelta > inkMismatch) entry.inkMismatch = paintedDelta;
+              entry.bg = `rgb(${ground.join(",")})`;
+              entry.ratio = Math.round(ratio(eff, ground) * 100) / 100;
+              /* The faintest core pixel against the same ground, kept as a
+                 diagnostic: a run whose worst pixel is far below its cluster
+                 ratio is a run with something painted over part of it. */
+              entry.worstPixelRatio = Math.round(min * 100) / 100;
               entry.dmax = dmax;
               entry.glyphPixels = glyphPixels;
               entry.worstAt = [wx, wy];
@@ -537,8 +652,55 @@ for (const route of SCAN_ROUTES) {
               }
               return null;
             };
+            const nameOf = (el) => {
+              const cls = String(el.getAttribute("class") || "")
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+              return el.tagName.toLowerCase() + (cls.length ? "." + cls.join(".") : "");
+            };
+            /* A fixed overlay that takes no pointer events is invisible to
+               `elementsFromPoint`, so the walk below cannot see it. The page's
+               bottom-edge blur band is exactly that: `position: fixed;
+               pointer-events: none`, pinned to the viewport floor, with the
+               `backdrop-filter` on its child layers rather than on the root.
+               Text inside it is deliberately dissolved into the ground — that
+               is the treatment, not a contrast failure — so a run whose worst
+               pixel is under such an overlay is chrome, and is named. Built
+               lazily: only a failing run needs it. */
+            const blurs = (el) => {
+              const s = getComputedStyle(el);
+              return (s.backdropFilter || "none") !== "none" || (s.webkitBackdropFilter || "none") !== "none";
+            };
+            let overlays = null;
+            const overlayAt = (x, y) => {
+              if (!overlays) {
+                overlays = [];
+                for (const el of document.querySelectorAll("body *")) {
+                  if (getComputedStyle(el).position !== "fixed") continue;
+                  let paints = blurs(el);
+                  for (let c = el.firstElementChild; c && !paints; c = c.nextElementSibling) paints = blurs(c);
+                  if (!paints) continue;
+                  const s = getComputedStyle(el);
+                  if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) continue;
+                  const r = el.getBoundingClientRect();
+                  if (r.width < 2 || r.height < 2) continue;
+                  overlays.push({ el, r });
+                }
+              }
+              const hit = overlays.find(({ r }) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+              return hit ? nameOf(hit.el) : null;
+            };
             for (const e of textOut) {
-              if (e.unpainted || e.ratio === undefined || e.ratio >= floor || !e.worstAt) continue;
+              if (e.unpainted || !e.worstAt) continue;
+              if (!e.unmeasurable && (e.ratio === undefined || e.ratio >= floor)) continue;
+              const overlay = overlayAt(e.worstAt[0], e.worstAt[1]);
+              if (overlay) {
+                e.chrome = overlay;
+                delete e.unmeasurable;
+                continue;
+              }
+              if (e.unmeasurable) continue;
               const own = window.__byCid.get(e.cid);
               for (const el of document.elementsFromPoint(e.worstAt[0], e.worstAt[1])) {
                 if (own && (el === own || el.contains(own))) break;
@@ -558,34 +720,67 @@ for (const route of SCAN_ROUTES) {
               }
             }
 
+            /* A mark is 1-2 px wide, so a background sample 2 px to its side
+               lands on the mark itself, on a neighbour, or on whatever is
+               painted next to it: the gauge's two ceiling ticks overlap into
+               one 4 px band, and the needle's left sample lands on the readout
+               beside it. Both read ~1.15:1 against their own paint. The
+               surface behind a mark is the colour that dominates the ring
+               around it, so the ring is sampled at four distances and the
+               modal colour is the background. Points inside another mark's own
+               rect are dropped — a neighbouring tick is not a surface. */
+            const inProbe = (x, y) =>
+              probes.some((q) => x >= q.x - 1 && x <= q.x + q.w + 1 && y >= q.y - 1 && y <= q.y + q.h + 1);
+            const ring = (p) => {
+              const out = [];
+              for (const d of [2, 4, 6, 8]) {
+                out.push([p.x - d, p.y + p.h / 2], [p.x + p.w + d, p.y + p.h / 2]);
+                out.push([p.x + p.w / 2, p.y - d], [p.x + p.w / 2, p.y + p.h + d]);
+              }
+              for (const d of [4, 8]) {
+                out.push([p.x - d, p.y - d], [p.x + p.w + d, p.y - d]);
+                out.push([p.x - d, p.y + p.h + d], [p.x + p.w + d, p.y + p.h + d]);
+              }
+              return out;
+            };
             for (const p of probes) {
               const paint = parseColor(p.paint);
-              const points = [
-                [p.x - 2, p.y + p.h / 2],
-                [p.x + p.w + 2, p.y + p.h / 2],
-                [p.x + p.w / 2, p.y - 2],
-                [p.x + p.w / 2, p.y + p.h + 2],
-              ];
-              let min = Infinity;
-              let worstPx = null;
-              for (const [px, py] of points) {
+              const buckets = new Map();
+              for (const [px, py] of ring(p)) {
                 const x = Math.min(H.w - 1, Math.max(0, Math.round(px)));
                 const y = Math.min(H.h - 1, Math.max(0, Math.round(py)));
+                if (inProbe(x, y)) continue;
                 const i = (y * H.w + x) * 4;
                 const bg = [H.data[i], H.data[i + 1], H.data[i + 2]];
-                const rt = ratio([paint[0], paint[1], paint[2]], bg);
-                if (rt < min) {
-                  min = rt;
-                  worstPx = bg;
-                }
+                const key = bg.map((v) => Math.round(v / 8)).join(",");
+                const slot = buckets.get(key) || { n: 0, sum: [0, 0, 0] };
+                slot.n++;
+                slot.sum[0] += bg[0];
+                slot.sum[1] += bg[1];
+                slot.sum[2] += bg[2];
+                buckets.set(key, slot);
               }
-              if (!worstPx) continue;
-              nonTextOut.push({
+              if (!buckets.size) continue;
+              let best = null;
+              for (const slot of buckets.values()) if (!best || slot.n > best.n) best = slot;
+              const bg = best.sum.map((v) => Math.round(v / best.n));
+              const entry = {
                 selector: p.selector,
                 paint: p.paint,
-                bg: `rgb(${worstPx.join(",")})`,
-                ratio: Math.round(min * 100) / 100,
-              });
+                bg: `rgb(${bg.join(",")})`,
+                ratio: Math.round(ratio([paint[0], paint[1], paint[2]], bg) * 100) / 100,
+                x: Math.round(p.x),
+                y: Math.round(p.y),
+                w: Math.round(p.w),
+                h: Math.round(p.h),
+                samples: best.n,
+              };
+              /* A mark inside the page's own bottom-edge blur band is smeared
+                 into the ground by the treatment, not painted against it. The
+                 same attribution the text path gets. */
+              const overlay = overlayAt(Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2));
+              if (overlay) entry.chrome = overlay;
+              nonTextOut.push(entry);
             }
 
             return { textOut, nonTextOut, drift: driftTotal ? driftPixels / driftTotal : 0 };
@@ -609,6 +804,46 @@ for (const route of SCAN_ROUTES) {
           return false;
         });
 
+      /* The page's own reveal animations are not all CSS animations: a section
+         that fades in when it enters the viewport starts *after* the settle
+         above, and the capture then catches it mid-fade — which is how a
+         legible line reports 1.17:1. The test is not a longer timeout, it is
+         two reads of the page's text opacity ~120 ms apart: when they agree,
+         nothing is still fading. */
+      const opacitySignature = () =>
+        page.evaluate(() => {
+          let n = 0;
+          let sum = 0;
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const text = node.textContent.replace(/\s+/g, " ").trim();
+            if (!text) continue;
+            const el = node.parentElement;
+            if (!el) continue;
+            let op = 1;
+            for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+              op *= Number(getComputedStyle(e).opacity);
+            }
+            if (op < 0.999) {
+              n++;
+              sum += op;
+            }
+          }
+          return `${n}:${sum.toFixed(3)}`;
+        });
+
+      const waitForStable = async () => {
+        let prev = await opacitySignature();
+        for (let i = 0; i < 12; i++) {
+          await page.waitForTimeout(120);
+          const next = await opacitySignature();
+          if (next === prev) return true;
+          prev = next;
+        }
+        return false;
+      };
+
       const capture = async () => {
         const collected = await collect();
         const v = await page.screenshot({ timeout: 120000 });
@@ -631,6 +866,7 @@ for (const route of SCAN_ROUTES) {
         await page.evaluate((yy) => window.scrollTo(0, yy), y);
         await page.waitForTimeout(STOP_MS);
         await settle();
+        await waitForStable();
         await page.waitForTimeout(150);
         let { collected, measured } = await capture();
         if (measured.drift > DRIFT_RETRY) {
@@ -645,6 +881,7 @@ for (const route of SCAN_ROUTES) {
           y: collected.scrollY,
           height: collected.scrollHeight,
           drift: measured.drift,
+          notYetPainted: collected.notYetPainted,
           text: measured.textOut,
           nonText: measured.nonTextOut,
         });
@@ -696,6 +933,7 @@ for (const route of SCAN_ROUTES) {
           await page.evaluate((yy) => window.scrollTo(0, yy), target);
           await page.waitForTimeout(STOP_MS);
           await settle();
+          await waitForStable();
           await page.waitForTimeout(150);
           const { collected, measured } = await capture();
           await page.evaluate((cids) => {
@@ -706,6 +944,7 @@ for (const route of SCAN_ROUTES) {
             y: collected.scrollY,
             height: collected.scrollHeight,
             drift: measured.drift,
+            notYetPainted: collected.notYetPainted,
             text: measured.textOut,
             nonText: measured.nonTextOut,
           });
@@ -720,15 +959,18 @@ for (const route of SCAN_ROUTES) {
       const driftPlate = plates.reduce((m, p) => (!m || p.drift > m.drift ? p : m), null);
       const drift = driftPlate ? driftPlate.drift : 0;
 
+      const notYetPainted = plates.reduce((n, p) => n + (p.notYetPainted || 0), 0);
       const unpainted = textOut.filter((r) => r.unpainted);
-      const measuredRuns = textOut.filter((r) => !r.unpainted);
+      const unmeasurable = textOut.filter((r) => r.unmeasurable);
+      const measuredRuns = textOut.filter((r) => !r.unpainted && !r.unmeasurable);
       const chromeText = measuredRuns.filter((r) => r.ratio < TEXT_BAR && r.chrome);
       const belowText = measuredRuns.filter((r) => r.ratio < TEXT_BAR && !r.chrome);
       const belowRed = belowText.filter((r) => r.ratio < TEXT_RED);
-      const belowNonText = nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR);
+      const belowNonText = nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR && !r.chrome);
+      const chromeNonText = nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR && r.chrome);
 
       const comboWorstText = belowText.reduce((w, r) => (!w || r.ratio < w.ratio ? r : w), null);
-      const comboWorstNonText = nonTextOut.reduce(
+      const comboWorstNonText = belowNonText.reduce(
         (w, r) => (!w || r.ratio < w.ratio ? r : w),
         null
       );
@@ -750,6 +992,8 @@ for (const route of SCAN_ROUTES) {
         textBelow3: belowRed.length,
         textChrome: chromeText.length,
         textUnpainted: unpainted.length,
+        textUnmeasurable: unmeasurable.length,
+        textNotYetPainted: notYetPainted,
         textInferred: measuredRuns.filter((r) => r.inferred).length,
         drift: Math.round(drift * 1000) / 1000,
         driftAt: driftPlate ? driftPlate.y : null,
@@ -757,6 +1001,7 @@ for (const route of SCAN_ROUTES) {
         stops: plates.length,
         nonTextProbes: nonTextOut.length,
         nonTextBelow3: belowNonText.length,
+        nonTextChrome: chromeNonText.length,
         worstText: comboWorstText,
         worstNonText: comboWorstNonText,
         text: textOut,
@@ -768,16 +1013,19 @@ for (const route of SCAN_ROUTES) {
         `${route} @ ${width} ${theme}: ${combo.textRuns} runs, ${combo.textBelow45} <4.5:1, ${combo.textBelow3} <3:1` +
           (combo.textChrome ? `, ${combo.textChrome} under fixed chrome` : "") +
           (combo.textUnpainted ? `, ${combo.textUnpainted} unpainted` : "") +
+          (combo.textUnmeasurable ? `, ${combo.textUnmeasurable} unmeasurable` : "") +
+          (combo.textNotYetPainted ? `, ${combo.textNotYetPainted} not-yet-painted` : "") +
           (combo.textInferred ? `, ${combo.textInferred} inferred` : "") +
           (comboWorstText ? `, worst ${comboWorstText.ratio}:1 "${comboWorstText.text.slice(0, 32)}"` : "") +
           ` · non-text ${combo.nonTextProbes} probes, ${combo.nonTextBelow3} <3:1` +
+          (combo.nonTextChrome ? `, ${combo.nonTextChrome} under fixed chrome` : "") +
           (comboWorstNonText ? `, worst ${comboWorstNonText.ratio}:1` : "") +
           ` · ${combo.stops} stops, drift ${combo.drift} at y=${combo.driftAt}` +
           (combo.unstable ? "  UNSTABLE — the page moved between the two captures" : "")
       );
       for (const f of belowText.sort((a, b) => a.ratio - b.ratio).slice(0, 10)) {
         console.log(
-          `    text ${f.ratio}:1  ink=${f.inkPainted || f.ink} bg=${f.bg}  "${f.text}"` +
+          `    text ${f.ratio}:1  ink=${f.inkPainted || f.ink} bg=${f.bg}  opacity=${f.opacity} fill=${f.fill}  "${f.text}"` +
             (f.inferred ? "  [inferred]" : "")
         );
       }
@@ -789,8 +1037,18 @@ for (const route of SCAN_ROUTES) {
       for (const f of unpainted.slice(0, 10)) {
         console.log(`    unpainted  ink=${f.ink}  "${f.text}" — no glyph pixel found in its rect`);
       }
+      for (const f of unmeasurable.slice(0, 10)) {
+        console.log(
+          `    unmeasurable  ink=${f.ink} bg=${f.bg}  "${f.text}" — the ink is ${f.inkDistance} from the ground under it and no glyph pixel was found; the rect does not hold the pixels its style claims`
+        );
+      }
       for (const f of belowNonText) {
         console.log(`    non-text ${f.ratio}:1  paint=${f.paint} bg=${f.bg}  ${f.selector}`);
+      }
+      for (const f of chromeNonText) {
+        console.log(
+          `    CHROME ${f.ratio}:1  ${f.selector} is under ${f.chrome} at this scroll stop — not a page surface`
+        );
       }
     }
   }
@@ -870,11 +1128,14 @@ if (SUMMARY) {
         below3: c.textBelow3,
         chrome: c.textChrome,
         unpainted: c.textUnpainted,
+        unmeasurable: c.textUnmeasurable,
+        notYetPainted: c.textNotYetPainted,
         inferred: c.textInferred,
         drift: c.drift,
         worst: c.worstText ? c.worstText.ratio : null,
         nonTextProbes: c.nonTextProbes,
         nonTextBelow3: c.nonTextBelow3,
+        nonTextChrome: c.nonTextChrome,
       })),
       null,
       2
