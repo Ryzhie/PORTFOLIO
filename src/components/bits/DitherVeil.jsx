@@ -29,11 +29,15 @@
  *   6. the canvas is aria-hidden, and the still image underneath is the one the
  *      server renders — the plate is built from that element, not from a second
  *      request for the same file.
- *   7. colours arrive as props read from the live tokens by the shell, so the
- *      plate inverts with the theme instead of forcing the section dark.
+ *   7. colours arrive as props from the shell and are the plate's own in both
+ *      themes: one blue on the page ground, no inversion in light mode.
  *   8. the edge fade: wherever the plate meets a viewport edge or a section
  *      boundary the screen dissolves over a band proportional to the cell
  *      pitch (8-16 CSS px), the same grammar the poster's CSS mask uses.
+ *   9. the ASCII screen: the bead screen is layered over a monospace glyph
+ *      grid chosen by the same tone — dense marks in the dark, sparse in the
+ *      light — printed in the page hue. The glyph mask is a canvas-2D texture
+ *      in image space, built once per image, so the field stays idle at 0 rAF.
  */
 
 import { useEffect, useRef } from 'react';
@@ -121,6 +125,83 @@ const buildTone = (image) => {
   return canvas;
 };
 
+/* ADAPTATION 9: the ASCII screen.
+ *
+ * Rishi's ruling, 2026-12-24: the face reads as the blue bead screen layered
+ * with an ASCII dither. One monospace glyph per cell, picked from the same
+ * tone the beads read — dense marks in the dark, sparse in the light — and
+ * printed in the page hue under the beads, so it shows where the bead screen
+ * leaves room (hair, shirt, the deep shadows) instead of turning the plate
+ * into a text block. The grid is in image space so the poster and the live
+ * field print the same characters; scripts/portrait-balls.py mirrors this
+ * build. */
+const ASCII_GLYPHS = '@%#&8BQkdbpqwm:.';
+const ASCII_COLS = 100;
+const ASCII_WIDTH = 1600;
+
+const smoothstep = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+const buildAscii = (image, contrast, brightness) => {
+  const iw = image.naturalWidth || 1;
+  const ih = image.naturalHeight || 1;
+  const tw = ASCII_WIDTH;
+  const th = Math.max(2, Math.round(tw * (ih / iw)));
+  const cellW = tw / ASCII_COLS;
+  const cellH = Math.round(cellW / 0.6);
+  const fontPx = cellW / 0.6;
+  const rows = Math.ceil(th / cellH);
+  const probe = document.createElement('canvas');
+  probe.width = ASCII_COLS;
+  probe.height = rows;
+  const pctx = probe.getContext('2d', { willReadFrequently: true });
+  if (!pctx) return null;
+  pctx.imageSmoothingEnabled = true;
+  pctx.imageSmoothingQuality = 'high';
+  pctx.drawImage(image, 0, 0, ASCII_COLS, rows);
+  const data = pctx.getImageData(0, 0, ASCII_COLS, rows).data;
+  const sprites = ASCII_GLYPHS.split('').map((ch) => {
+    const sprite = document.createElement('canvas');
+    sprite.width = Math.ceil(cellW);
+    sprite.height = cellH;
+    const c = sprite.getContext('2d');
+    if (c) {
+      c.font = `500 ${fontPx}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+      c.fillStyle = 'white';
+      c.fillText(ch, sprite.width / 2, Math.round(cellH * 0.78));
+    }
+    return sprite;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const grade = (v) =>
+    Math.pow(Math.min(1, Math.max(0, (v - 0.5) * contrast + 0.5 + brightness)), 1.15);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < ASCII_COLS; c++) {
+      const i = (r * ASCII_COLS + c) * 4;
+      const a = data[i + 3] / 255;
+      if (a < 0.35) continue;
+      const lum = ((0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255) * a;
+      const t = grade(lum);
+      const index = Math.min(
+        ASCII_GLYPHS.length - 1,
+        Math.max(0, Math.round(t * (ASCII_GLYPHS.length - 1)))
+      );
+      ctx.globalAlpha = (0.55 + 0.45 * (1 - t)) * smoothstep(0.35, 0.65, a);
+      ctx.drawImage(sprites[index], Math.round(c * cellW), Math.round(r * cellH));
+    }
+  }
+  ctx.globalAlpha = 1;
+  return canvas;
+};
+
 const vertex = `#version 300 es
 in vec2 position;
 in vec2 uv;
@@ -171,6 +252,7 @@ uniform sampler2D tImage;
 uniform sampler2D tMask;
 uniform sampler2D tTone;
 uniform sampler2D tReveal;
+uniform sampler2D tAscii;
 uniform vec2 uResolution;
 uniform vec2 uCover;
 uniform vec2 uOffset;
@@ -347,9 +429,16 @@ void main() {
   vec3 ballColor;
   float coverage = dotBall(px, tone, ballColor);
 
-  vec4 baseLayer = vec4(0.0);
+  /* The ASCII screen sits under the beads: a glyph printed in the page hue
+     wherever the bead screen leaves room, so the dark regions — hair, shirt,
+     the deepest shadows — read as dense characters and the brightest cells as
+     beads. The mask is image-space and sampled at the image's own uv, so the
+     field and the poster print the same characters. */
+  float glyph = texture(tAscii, photoTex).a;
+  vec4 asciiLayer = vec4(uPaper * glyph, glyph);
   vec4 ballLayer = vec4(ballColor * coverage, coverage);
-  vec4 layer = mix(baseLayer, ballLayer, coverage);
+  vec4 layer = ballLayer + asciiLayer * (1.0 - coverage);
+  vec4 baseLayer = vec4(0.0);
 
   vec4 srcTex = texture(tImage, photoTex);
   float lum = dot(srcTex.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -513,6 +602,14 @@ const DitherVeil = ({
       minFilter: gl.LINEAR,
       magFilter: gl.LINEAR
     });
+    const asciiTexture = new Texture(gl, {
+      image: new Uint8Array([0, 0, 0, 0]),
+      width: 1,
+      height: 1,
+      generateMipmaps: false,
+      minFilter: gl.LINEAR,
+      magFilter: gl.LINEAR
+    });
 
     const createMask = (w, h) =>
       new RenderTarget(gl, {
@@ -546,6 +643,7 @@ const DitherVeil = ({
       tMask: { value: masks[0].texture },
       tTone: { value: toneTexture },
       tReveal: { value: revealTexture },
+      tAscii: { value: asciiTexture },
       uResolution: { value: [1, 1] },
       uCover: { value: [1, 1] },
       uOffset: { value: [0, 0] },
@@ -791,6 +889,14 @@ const DitherVeil = ({
           toneTexture.height = toneMap.height;
           toneTexture.needsUpdate = true;
         }
+      }
+      const s = settingsRef.current;
+      const ascii = buildAscii(img, s?.contrast ?? 1, s?.brightness ?? 0);
+      if (ascii) {
+        asciiTexture.image = ascii;
+        asciiTexture.width = ascii.width;
+        asciiTexture.height = ascii.height;
+        asciiTexture.needsUpdate = true;
       }
       introStart = performance.now();
       wake();

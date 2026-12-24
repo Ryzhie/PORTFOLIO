@@ -23,9 +23,11 @@ const DitherVeil = dynamic(() => import('./DitherVeil'), {
  * all see. The field is mounted on top of it only when it can be, and it is
  * opaque, so the still is never visible behind a running canvas.
  *
- * The colours are read from the live tokens rather than passed as literals, and
- * re-read when the theme changes, so the plate inverts with the page instead of
- * forcing the hero dark.
+ * The plate is ONE portrait in both themes: the same bright blue on whatever
+ * ground the page is (Rishi's ruling, 2026-12-24). The colours are the plate's
+ * own, not the theme's: the paper theme used to hand the field its deepened
+ * hue and dark rim, which inverted the portrait and read as a different, muddy
+ * face in light mode. The still and the field share this one palette.
  */
 
 type PortraitSource = { type?: string; media?: string; srcSet: string; sizes?: string };
@@ -59,6 +61,30 @@ type DitherPortraitProps = {
 };
 
 type Inks = { ink: string; paper: string; rim: string };
+
+/* The plate is ONE portrait in both themes: `paper` is the page-hue cobalt the
+   balls and the ASCII glyphs are printed in, `rim` the light glint on each
+   bead, and `ink` the dark end of the revealed drawing's duotone (Rishi's
+   ruling, 2026-12-24). Read through a hidden probe wearing data-theme="dark" so
+   the palette still lives in globals.css and the paper theme's deepened tokens
+   cannot invert the plate. scripts/portrait-balls.py carries the same three
+   values for the stills. */
+const readPlateInks = (): Inks => {
+  const probe = document.createElement('span');
+  probe.setAttribute('data-theme', 'dark');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const tokens = getComputedStyle(probe);
+  const value = (name: string) => tokens.getPropertyValue(name).trim();
+  const inks = {
+    ink: value('--bg-canvas'),
+    paper: value('--hue-home'),
+    rim: value('--text-ink'),
+  };
+  probe.remove();
+  return inks;
+};
 
 /* The props DitherPortrait passes into the veil. DitherVeil.jsx carries its
    own JSDoc; this is the same shape, typed for the dynamic wrapper. */
@@ -241,24 +267,9 @@ export default function DitherPortrait({
   }, []);
 
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return undefined;
     const read = () => {
-      const tokens = getComputedStyle(host);
-      const value = (name: string) => tokens.getPropertyValue(name).trim();
-      setInks({
-        ink: value('--bg-canvas'),
-        /* The dots are the page's own hue, not the identity accent: `--hue-home`
-           is the fold's leak family — the azure and cyan the art throws —
-           tokenised, so the plate and the field behind it are one colour.
-           Rishi's ruling, 2026-12-23, and the reason the token exists. The
-           highlight is mixed toward the ink, not a second colour, so the plate
-           stays one hue. */
-        paper: value('--hue-home') || value('--page-hue') || value('--color-signal'),
-        rim: value('--text-ink') || value('--color-signal'),
-      });
-      const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
-      setPaper(isPaper);
+      setInks(readPlateInks());
+      setPaper(document.documentElement.getAttribute('data-theme') === 'paper');
     };
     read();
     const observer = new MutationObserver(read);
