@@ -12,6 +12,7 @@
     "check:contrast-pixels": "node scripts/check-contrast-pixels.mjs",
     "check:contrast-pixels:selfcheck": "SELFCHECK=1 node scripts/check-contrast-pixels.mjs",
     "check:contrast-ratchet": "node scripts/check-contrast-ratchet.mjs",
+    "check:contrast-ratchet:all": "node scripts/check-contrast-ratchet-all.mjs",
     "prove:contrast-gate": "node scripts/prove-contrast-gate.mjs",
     "dates": "node scripts/content-dates.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
