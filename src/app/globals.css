@@ -291,11 +291,11 @@
    the mark, the focus ring and the primary action are `--color-signal`. */
 :root,
 [data-theme="dark"] {
-  /* The home takes the fold's blue family — the #008cff/#75daff the art throws
-     and the cobalt of the moodboard — rather than the identity violet, so the
-     page, the ball portrait and the field behind it are one colour. The accent
-     and the data colour are separate tokens and stay where they are. */
-  --hue-home: #4C8DFF; /* cobalt — the fold's blue, held to 5.17:1 on near-black */
+  /* The home takes the fold's leak family — the azure and cyan the art throws —
+     rather than the identity violet, so the page, the ball portrait and the
+     field behind it are one colour. Rishi's ruling, 2026-12-23. The accent and
+     the data colour are separate tokens and stay where they are. */
+  --hue-home: #54A7D0; /* azure — the fold's leak, held to 9.41:1 on near-black */
   --hue-about: #AB7E4E; /* ochre */
   --hue-projects: #3D92A4; /* cyan */
   --hue-explorations: #689169; /* moss */
@@ -305,7 +305,7 @@
 }
 
 [data-theme="paper"] {
-  --hue-home: #1E4FA8; /* the same blue, deepened to hold 5.91:1 on paper */
+  --hue-home: #1D6B85; /* the same azure, deepened to hold 7.64:1 on paper */
   --hue-about: #7C5E3E;
   --hue-projects: #376B77;
   --hue-explorations: #506A50;
