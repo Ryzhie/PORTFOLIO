@@ -116,13 +116,12 @@ export const projects: ProjectEntry[] = [
     status: "ongoing",
     pendingDisclosure: true,
     summary:
-      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation. The project is still in progress, so this page records what can be responsibly shared while the system and its documentation continue to settle.",
+      "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation.",
     motivation:
       "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.",
     nextSteps: ["The record follows the build."],
     progress: {
-      phase:
-        "The stage the work has reached is not on file yet, and no stage is claimed here before its evidence exists.",
+      phase: "The stage the work has reached is not on file yet.",
       slots: [
         {
           name: "The problem it investigates",
@@ -145,8 +144,7 @@ export const projects: ProjectEntry[] = [
             "A repository link, a screenshot, a measurement or a log — each attached when there is something real to file.",
         },
       ],
-      milestone:
-        "Named here when the project reaches one that can be shared. Nothing is claimed before that.",
+      milestone: "Named here when the project reaches one that can be shared.",
       lastVerified: "2026-12-22",
     },
     tags: [],
@@ -172,7 +170,7 @@ export const projects: ProjectEntry[] = [
     ],
     nextSteps: [
       "Publish one entry per finished experiment, with the evidence attached.",
-      "Dates on every entry and a feed, neither of which the site has yet.",
+      "A year for KRYPT//ON, the entry still filed without one.",
     ],
     holding: {
       href: "https://github.com/Ryzhie/PORTFOLIO",
