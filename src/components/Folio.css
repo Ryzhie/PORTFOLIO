@@ -27,3 +27,9 @@
   width: 2px;
   height: 16px;
 }
+
+.folio__section-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
