@@ -45,6 +45,11 @@
  *   - The fold gradient is the authorised ambient (CREW.md, Motion). While it
  *     is mounted, rAF frames are expected; the strict 0-frame assertion is
  *     made under reduced motion, where the shader mounts at speed 0.
+ *
+ * Companion gate: check:contrast-pixels (scripts/check-contrast-pixels.mjs)
+ * is the rig's composited-pixel contrast scan — it screenshots the built page,
+ * hides the text, and measures each text run's ink against the pixels actually
+ * painted behind it. The technique is PR #9's author method (PROT-166).
  */
 
 import { chromium } from "playwright";
