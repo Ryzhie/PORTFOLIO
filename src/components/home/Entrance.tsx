@@ -7,28 +7,18 @@ import { ThreadMark } from "./ThreadMark";
 
 /**
  * The entry-point moment: after the word and the sentence, the page says where
- * a visit starts. Two doors — the work on the desk, the record behind it — and
- * the one project being built now, named the way the record names it: the
- * approved description sentence and the status word, and nothing else. No
- * phase, milestone, date, framework or feature is claimed here that the record
- * does not carry, and the row is absent entirely if the register has no entry
- * to point at.
+ * a visit starts. Two doors — the work on the desk, the record behind it.
  *
  * It is the thread's first section, and it sits inside the hero's first
  * viewport rather than below it: the hierarchy is word, then sentence, then
  * doors, and a door the visitor has to scroll to find is not the tertiary of
- * anything. The who-line lives here too — it is evidence, not a headline, so it
- * is findable rather than announced.
+ * anything. The featured project and the who-line continue the same thread
+ * immediately below the hero (`Featured`), because the first viewport has to
+ * end above the floating dock — the dock is chrome and the hero is content, so
+ * the content is the thing that moves.
  */
 
-/* The featured line is the record's own first sentence, read from the entry
-   so the record stays the one home of the wording. The shared helper in
-   `src/lib/summary.ts` cuts it, so the register rows and this door can never
-   drift apart. */
-
 export function Entrance() {
-  const krypton = getProjectBySlug("krypt-on");
-
   return (
     <div className="thread-frame hero-doors">
       <span className="thread-rail" data-start="mark" aria-hidden="true" />
@@ -71,12 +61,31 @@ export function Entrance() {
             </span>
           </Link>
         </li>
+      </ul>
+    </div>
+  );
+}
 
-        {krypton && (
-          <li className="border-t border-rule">
-            {/* The status sits outside the link, in the record header's own
-                order — status, title, description — so its help cursor never
-                stands between the pointer and the door. */}
+/**
+ * The rest of *Where to start*: the one project being built now, named the way
+ * the record names it — the approved description sentence and the status word,
+ * and nothing else — and the who-line, which is evidence rather than a
+ * headline, so it is findable rather than announced.
+ *
+ * It continues the same thread frame and the same rail, one step below the
+ * hero, so it reads as the same section rather than a second one. The row is
+ * absent entirely if the register has no entry to point at.
+ */
+export function Featured() {
+  const krypton = getProjectBySlug("krypt-on");
+
+  return (
+    <section aria-label="Where to start, continued">
+      <div className="mx-auto max-w-page px-4 md:px-8">
+        <div className="thread-frame hero-featured">
+          <span className="thread-rail" aria-hidden="true" />
+
+          {krypton && (
             <div className="thread-row py-4">
               <span aria-hidden="true" className="thread-node mt-1" />
               <div className="thread-body">
@@ -91,16 +100,16 @@ export function Entrance() {
                 </Link>
               </div>
             </div>
-          </li>
-        )}
-      </ul>
+          )}
 
-      <p className="thread-row mt-8 md:mt-16">
-        <span aria-hidden="true" className="thread-indent" />
-        <span className="thread-body max-w-measure text-caption text-ink-muted">
-          {homeModule.who}
-        </span>
-      </p>
-    </div>
+          <p className="thread-row mt-8 md:mt-16">
+            <span aria-hidden="true" className="thread-indent" />
+            <span className="thread-body max-w-measure text-caption text-ink-muted">
+              {homeModule.who}
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

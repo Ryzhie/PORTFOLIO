@@ -4,7 +4,7 @@ import { metadataFor } from "@/content/site";
 import { homeModule } from "@/content/home";
 import { LayeredWord } from "@/components/LayeredWord";
 import { ghostMark } from "@/content/mark";
-import { Entrance } from "@/components/home/Entrance";
+import { Entrance, Featured } from "@/components/home/Entrance";
 import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
@@ -110,6 +110,11 @@ export default function HomePage() {
           <Entrance />
         </div>
       </section>
+
+      {/* The featured project and the who-line continue the thread one step
+          below the hero, so the first viewport can end above the floating
+          dock. */}
+      <Featured />
 
       <Thinking />
       <TurningOver />

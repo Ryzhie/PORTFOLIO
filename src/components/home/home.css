@@ -470,3 +470,36 @@
     opacity: 1;
   }
 }
+
+/* ── the dock reserve ───────────────────────────────────────────────────── */
+/* The floating dock is chrome and the hero is content, so the content is what
+   moves. At 768 and up the dock is a centred pill 66px tall including its
+   offset, so the hero's column ends 96px above the fold: the featured project
+   and the who-line continue the thread below the hero instead of landing under
+   the pill. Below 768 the dock is a 44px key in the bottom-right corner, so the
+   reserve is on the right of the doors' column rather than under it. */
+@media (min-width: 768px) {
+  .hero-copy {
+    padding-bottom: 96px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-doors {
+    padding-right: 56px;
+  }
+}
+
+/* The featured block continues the same thread frame, so its rail reaches back
+   over the gap to the hero's edge and no further. */
+.hero-featured {
+  padding-top: 0;
+  padding-bottom: 64px;
+}
+
+@media (min-width: 768px) {
+  .hero-featured {
+    padding-top: 32px;
+    padding-bottom: 128px;
+  }
+}
