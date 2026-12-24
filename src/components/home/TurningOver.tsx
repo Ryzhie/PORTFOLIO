@@ -3,23 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { homeModule } from "@/content/home";
-import { ThreadMark } from "./ThreadMark";
+import { SlipHead } from "./SlipHead";
 import "./home.css";
 
 /**
- * The three questions he has open, each one expandable into the four moves it
- * is currently at. The interaction is the argument: reading a question is easy,
- * and the useful part is what happened when it was pushed — so the panel is
- * the thing you open, and it holds the stage, the change, the cost and what
- * would end it.
+ * Branch 04 — the open questions, each an outline-node slip whose four moves
+ * tuck under it. Reading a question is easy; the useful part is what happened
+ * when it was pushed, so the panel is the thing you open.
  *
  * A panel opens as the page scrolls through its question: the row crossing the
  * reading band opens it once and leaves it open, so the section demonstrates
  * its own disclosure instead of waiting for a click nobody makes. The button is
  * the keyboard path and the override — Enter or Space toggles it as before, and
- * a manual choice sticks while scrolling continues. No frame loop: the
- * observer only fires when a row enters the band, and reduced motion simply
- * drops the panel's transition (the CSS handles that).
+ * a manual choice sticks while scrolling continues. No frame loop.
  */
 export function TurningOver() {
   const { turning } = homeModule;
@@ -62,94 +58,69 @@ export function TurningOver() {
   }, []);
 
   return (
-    <section aria-labelledby="turning-heading">
-      <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
-        <div className="thread-frame">
-          <ThreadMark>
-            <h2
-              id="turning-heading"
-              className="display max-w-brief text-display text-ink"
-            >
-              {turning.title}
-            </h2>
-          </ThreadMark>
+    <section className="slip-section slip-turning" aria-labelledby="turning-heading">
+      <SlipHead address="04" headingId="turning-heading">
+        {turning.title}
+      </SlipHead>
 
-          <ul className="mt-8 md:mt-16" ref={listRef}>
-            {turning.questions.map((item, index) => {
-              const isOpen = manual[item.id] ?? opened[item.id] ?? false;
-              const panelId = `turning-${item.id}-panel`;
-              const buttonId = `turning-${item.id}-button`;
+      <div className="slip-field slip-field--scatter" aria-hidden="true" />
 
-              return (
-                <li
-                  key={item.id}
-                  data-question={item.id}
-                  data-zoom
-                  className={
-                    index === 0
-                      ? "thread-row pb-8 md:pb-16"
-                      : "thread-row border-t border-rule py-8 md:py-16"
-                  }
-                >
-                  <span
-                    aria-hidden="true"
-                    className="thread-node mt-1"
-                    data-open={isOpen}
-                  />
-                  <div className="thread-body">
-                    <button
-                      type="button"
-                      id={buttonId}
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() =>
-                        setManual((prev) => ({ ...prev, [item.id]: !isOpen }))
-                      }
-                      className="group -my-2 block w-full py-2 text-left"
-                    >
-                      <span
-                        className="thread-question display max-w-brief text-title"
-                        data-open={isOpen}
+      <ul className="slip-leaves slip-leaves--questions" ref={listRef}>
+        {turning.questions.map((item, index) => {
+          const isOpen = manual[item.id] ?? opened[item.id] ?? false;
+          const panelId = `turning-${item.id}-panel`;
+          const buttonId = `turning-${item.id}-button`;
+
+          return (
+            <li key={item.id} data-question={item.id} className="slip-leaf slip-leaf--open">
+              <span className="slip-leaf-node" aria-hidden="true" />
+
+              <button
+                type="button"
+                id={buttonId}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() =>
+                  setManual((prev) => ({ ...prev, [item.id]: !isOpen }))
+                }
+                className="slip-question group"
+              >
+                <span className="slip-leaf-addr font-mono text-caption">
+                  {`04-${index + 1}`}
+                </span>
+                <span className="slip-question-text display text-title">
+                  {item.question}
+                </span>
+              </button>
+
+              <div
+                id={panelId}
+                aria-labelledby={buttonId}
+                className="qa-panel"
+                data-open={isOpen}
+                inert={!isOpen}
+              >
+                <div className="qa-panel-inner">
+                  <dl className="qa-body">
+                    {item.moves.map((move, moveIndex) => (
+                      <div
+                        key={move.label}
+                        className="qa-move"
+                        style={{ "--i": moveIndex } as CSSProperties}
                       >
-                        {item.question}
-                      </span>
-                    </button>
-
-                    <div
-                      id={panelId}
-                      aria-labelledby={buttonId}
-                      className="qa-panel"
-                      data-open={isOpen}
-                      inert={!isOpen}
-                    >
-                      <div className="qa-panel-inner">
-                        <div className="qa-body pt-8 md:pt-16">
-                          <dl>
-                            {item.moves.map((move, moveIndex) => (
-                              <div
-                                key={move.label}
-                                className="qa-move"
-                                style={{ "--i": moveIndex } as CSSProperties}
-                              >
-                                <dt className="text-small text-ink-secondary">
-                                  {move.label}
-                                </dt>
-                                <dd className="max-w-measure text-body text-ink-secondary">
-                                  {move.text}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-                        </div>
+                        <dt className="text-caption text-ink-muted">{move.label}</dt>
+                        <dd className="max-w-measure text-small text-ink-secondary">
+                          {move.text}
+                        </dd>
                       </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
