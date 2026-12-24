@@ -2,7 +2,6 @@ import Link from "next/link";
 import { siteConfig } from "@/content/site";
 import { formatDay } from "@/lib/dates";
 import { siteUpdated } from "@/lib/updated";
-import { Colophon } from "./Colophon";
 import { Presence } from "./Presence";
 import { RyzheMark } from "./RyzheMark";
 
@@ -75,10 +74,8 @@ export function SiteFooter() {
               </Link>
             </p>
           )}
+          <p className="font-mono">RYZHE. Harrow, London. 2026.</p>
         </div>
-        {/* PRESSWORK's colophon: the production facts, stated once, after the
-            page index and the record row. */}
-        <Colophon />
         {/* The line only ever arrives after the first heartbeat, at the foot
             of the footer, so with it or without it nothing above moves. */}
         <Presence />

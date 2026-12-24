@@ -257,9 +257,7 @@ The homepage is a plate in a technical dossier. The routes behind the doors read
 - Classes: `.hw-scale` (track, `--border-rule`), `.hw-tick` (1px minor / 2px major, `--text-muted`), `.hw-needle` (2px, `--accent-data`), `.hw-readout` (`.hw-well` + mono value + unit, 10px squircle, rim `--border-rule`). Every value resolves to an existing slot.
 - **Ticks correction (mandatory):** reading-bearing ticks move from rule colours (measured 1.16–1.95:1, below the 3:1 non-text floor) to `--text-muted` (5.02–8.16:1 everywhere); major/minor by geometry (2px vs 1px). Rule colours stay structural only.
 
-### PRESSWORK — colophon and folio
-
-- **Colophon** (footer, after the page index): `--doc-paper` ground, `--doc-ink` text, mono line `--doc-muted`, 1px `--border-rule`, 10px squircle, 32px padding; static; in paper theme the ground equals the canvas so it reads as a hairline frame.
+### PRESSWORK — folio
 - **Folio** (article routes): JetBrains Mono `text-caption` (12px) in `--text-muted`; 2×16px tick in `--page-hue`; count/current computed from the article's own `h2` sequence; one IntersectionObserver per section change (zero rAF, zero scroll listeners); reduced motion keeps it; without JS it does not render (fails open). It sticks at 64px on a canvas chip (static below 1040px).
 
 ### Applied from the pixel-reference flags (24 Dec 01:20)
