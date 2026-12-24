@@ -3296,7 +3296,7 @@
       });
     }
 
-    function createBookRig(book, index) {
+    async function createBookRig(book, index) {
       const root = new THREE.Group();
       root.name = `book-${book.id}`;
       root.userData.index = index;
@@ -3322,6 +3322,7 @@
       const foilTexture = makeFoilTexture(book);
       const clothBumpTexture = makeClothBumpTexture(book);
       const clothSurfaceMaps = makeClothSurfaceMaps(book);
+      await yieldToNextTask();
       const paperFaceTexture = makePaperFaceTexture(book);
       const interiorPageTextures = makeInteriorPageTextures(book);
       const endpaperTexture = makeEndpaperTexture(book);
@@ -3330,6 +3331,7 @@
       const spineFoilTexture = makeSpineFoilTexture(book);
       const backCoverTexture = makeBackCoverTexture(book);
       const backFoilTexture = makeBackFoilTexture(book);
+      await yieldToNextTask();
       const foilEmbossTexture = makeEmbossMap(foilTexture, `${book.id}-front-foil-emboss`);
       const spineEmbossTexture = makeEmbossMap(spineFoilTexture, `${book.id}-spine-foil-emboss`);
       const backEmbossTexture = makeEmbossMap(backFoilTexture, `${book.id}-back-foil-emboss`);
@@ -5577,7 +5579,7 @@
     }
 
     function requestFrame() {
-      if (started && !rafId && !suspended) {
+      if (started && framesEnabled && !rafId && !suspended) {
         rafId = requestAnimationFrame(frame);
       }
     }
@@ -5804,6 +5806,8 @@
       renderer?.dispose();
     }
 
+    const yieldToNextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
     async function initialize() {
       const woodTexturePromise = woodTextureImage.decode().then(
         () => true,
@@ -5824,6 +5828,12 @@
       }
 
       try {
+        woodTextureReady = await woodTexturePromise;
+      } catch (error) {
+        woodTextureReady = false;
+      }
+
+      try {
         renderer = new THREE.WebGLRenderer({
           canvas,
           antialias: true,
@@ -5835,12 +5845,14 @@
         return;
       }
 
+      renderer.debug.checkShaderErrors = false;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.9;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x000000, 0);
+      await yieldToNextTask();
 
       scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0xe9dfcb, 0.027);
@@ -5849,6 +5861,7 @@
       scene.environment = environmentTarget.texture;
       scene.environmentIntensity = 0.72;
       pmremGenerator.dispose();
+      await yieldToNextTask();
 
       camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
       shelfStage = new THREE.Group();
@@ -5877,14 +5890,24 @@
       addLights();
       buildMarkers();
 
-      bookRigs = BOOKS.map((book, index) => {
-        const rig = createBookRig(book, index);
+      bookRigs = [];
+      for (let index = 0; index < BOOKS.length; index += 1) {
+        const rig = await createBookRig(BOOKS[index], index);
         shelfStage.add(rig.root);
-        return rig;
-      });
+        bookRigs.push(rig);
+        await yieldToNextTask();
+      }
 
       updateSelection(0, true);
       resize();
+      applyWoodTexture();
+
+      /* Prepare every shader before the first frame: compiling the physical
+         programs in one synchronous first render blocked the main thread for
+         seconds. compileAsync queues them, then the settle lets the driver
+         finish background linking before the first draw queries uniforms. */
+      await renderer.compileAsync(scene, camera);
+      await new Promise((resolve) => setTimeout(resolve, 350));
 
       canvas.addEventListener("pointermove", onPointerMove);
       canvas.addEventListener("pointerleave", onPointerLeave);
@@ -5919,18 +5942,14 @@
       resetButton.addEventListener("click", resetInspectionView);
 
       renderer.render(scene, camera);
+      framesEnabled = true;
       loading.hidden = true;
       experience.classList.add("webgl-ready");
       requestFrame();
-
-      woodTexturePromise.then((ready) => {
-        if (!ready || suspended || !renderer) return;
-        woodTextureReady = true;
-        applyWoodTexture();
-      });
     }
 
     let started = false;
+    let framesEnabled = false;
     window.__completeShelf = {
       /* Embedded under a scrolling page: the section starts the WebGL context
          on first approach, suspends it when the plate leaves the viewport or

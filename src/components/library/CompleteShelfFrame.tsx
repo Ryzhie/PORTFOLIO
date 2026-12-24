@@ -164,9 +164,11 @@ export function LandingPageFrame({
     if (frameRef.current) applyScene?.(frameRef.current);
   }, [applyScene, backgroundCanvasSelector, backgroundVisualSelector, customization]);
 
-  /* The plate mounts its document on first approach — no WebGL context exists
-     before the shelf is actually reachable — and drives the document's own
-     suspension seam from then on: running in view, stopped out of it, disposed
+  /* The plate mounts its document only once it actually enters the viewport —
+     the shelf sits below the fold on /gallery, and a lookahead margin let its
+     multi-second WebGL build run during the page's own load. No WebGL context
+     exists before the shelf is reachable; from then on the document's own
+     suspension seam drives it: running in view, stopped out of it, disposed
      when the route takes the section down. */
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -183,7 +185,7 @@ export function LandingPageFrame({
         if (visible) setMounted(true);
         if (startedRef.current) seamOf(frameRef.current)?.setSuspended(!visible);
       },
-      { rootMargin: "25% 0px 25% 0px" },
+      { rootMargin: "0px" },
     );
     observer.observe(wrapper);
     return () => observer.disconnect();
