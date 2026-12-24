@@ -32,83 +32,63 @@ function ResultRow({ hit }: { hit: SearchHit }) {
   const { record, titleRanges, snippet } = hit;
 
   return (
-    <a
-      href={`/gallery/writing/${record.slug}`}
-      className="page-row group flex flex-col gap-4 border-t py-8 transition-colors hover:bg-hover md:flex-row md:gap-8"
-    >
-      <div className="text-caption text-ink-secondary md:w-32 md:shrink-0">
-        <span className="block">{record.date}</span>
-        <span className="mt-1 block">{KIND_LABEL[record.kind]}</span>
-      </div>
-
-      <div>
-        <h3 dir="auto" className="page-row-ink display wrap-long text-title text-ink transition-colors">
-          <Highlighted text={record.title} ranges={titleRanges} />
-        </h3>
-        <p dir="auto" className="mt-2 max-w-measure wrap-long text-small text-ink-secondary">
-          {record.excerpt}
-        </p>
-        {snippet && (
-          <p dir="auto" className="mt-2 max-w-measure wrap-long text-small text-ink">
-            <Highlighted text={snippet.text} ranges={snippet.ranges} />
-          </p>
-        )}
-        <p className="mt-4 text-caption text-ink-secondary">
-          <time dateTime={record.date}>{formatDay(record.date)}</time>.{" "}
-          {record.minutes} min read. {record.topic}.
-        </p>
-      </div>
-    </a>
-  );
-}
-
-/** One entry, presented as the piece it is rather than as a row in a list. */
-function LeadEntry({ record }: { record: SearchHit["record"] }) {
-  return (
-    <a
-      href={`/gallery/writing/${record.slug}`}
-      className="page-row group block"
-    >
-      <h2 dir="auto" className="page-row-ink display wrap-long text-display text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-colors">
-        {record.title}
-      </h2>
-      <p dir="auto" className="mt-4 max-w-brief wrap-long text-small text-ink-secondary">
-        {record.excerpt}
-      </p>
-      <p className="mt-4 text-caption text-ink-secondary">
-        <time dateTime={record.date}>{formatDay(record.date)}</time>.{" "}
-        {record.minutes} min read. {record.firstEntry ? "First entry." : `${record.topic}.`}
-      </p>
-    </a>
+    <li className="gal-row">
+      <a
+        href={`/gallery/writing/${record.slug}`}
+        className="gal-row-link block transition-colors"
+      >
+        <div className="flex flex-col gap-4 md:flex-row md:gap-8">
+          <div className="min-w-0 flex-1">
+            <h3 dir="auto" className="gal-row-title display wrap-long text-title">
+              <Highlighted text={record.title} ranges={titleRanges} />
+            </h3>
+            <p dir="auto" className="mt-2 max-w-measure wrap-long text-small text-ink-muted">
+              {record.excerpt}
+            </p>
+            {snippet && (
+              <p dir="auto" className="mt-2 max-w-measure wrap-long text-small text-ink">
+                <Highlighted text={snippet.text} ranges={snippet.ranges} />
+              </p>
+            )}
+            <p className="mt-2 text-caption text-ink-muted">
+              <time className="font-mono" dateTime={record.date}>
+                {formatDay(record.date)}
+              </time>
+              . <span className="font-mono">{record.minutes} min read</span>.{" "}
+              {record.firstEntry ? "First entry." : `${record.topic}.`}
+            </p>
+            <p className="gal-book-meta-line mt-2 text-caption text-ink-muted">
+              {KIND_LABEL[record.kind]}, {record.topic}
+            </p>
+          </div>
+          <div className="gal-book-meta hidden md:flex">
+            <span className="gal-field-label text-caption">{KIND_LABEL[record.kind]}</span>
+            <span className="gal-field-label text-caption">{record.topic}</span>
+          </div>
+        </div>
+      </a>
+    </li>
   );
 }
 
 export function GalleryCards({ hits }: { hits: SearchHit[] }) {
   if (hits.length === 0) {
     return (
-      <div className="mt-8">
-        <p className="max-w-measure text-small text-ink-secondary">
-          Nothing is published yet. A piece appears here when it is done,
-          written from my own notes and checked against what I can actually
-          show.
-        </p>
-      </div>
-    );
-  }
-
-  if (hits.length === 1) {
-    return (
-      <div className="page-section mt-8 pt-8">
-        <LeadEntry record={hits[0].record} />
-      </div>
+      <p className="mt-8 max-w-measure text-small text-ink-secondary">
+        Nothing is published yet. A piece appears here when it is done,
+        written from my own notes and checked against what I can actually
+        show.
+      </p>
     );
   }
 
   return (
-    <div className="mt-8">
-      {hits.map((hit) => (
-        <ResultRow key={hit.record.slug} hit={hit} />
-      ))}
+    <div className="gal-register">
+      <ol className="gal-list gal-list--rail" aria-label="Writing">
+        {hits.map((hit) => (
+          <ResultRow key={hit.record.slug} hit={hit} />
+        ))}
+      </ol>
     </div>
   );
 }
