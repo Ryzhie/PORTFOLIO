@@ -138,8 +138,8 @@ function threadSections(entry: ProjectEntry): ThreadSection[] {
       body: <PlainList items={entry.nextSteps} />,
       note: (
         <>
-          <Annotated mark="ring">{count}</Annotated> steps open on the record, none
-          closed by a claim.
+          <Annotated mark="ring">{count}</Annotated>{" "}
+          {count === 1 ? "step" : "steps"} open on the record, none closed by a claim.
         </>
       ),
     });

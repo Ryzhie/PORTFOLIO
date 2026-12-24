@@ -21,7 +21,9 @@ function Lede({ entry }: { entry: ProjectEntry }) {
   return (
     <>
       {entry.summary.slice(0, index)}
-      <Annotated mark="underline">{phrase}</Annotated>
+      <Annotated mark="underline">
+        <span className="whitespace-nowrap">{phrase}</span>
+      </Annotated>
       {entry.summary.slice(index + phrase.length)}
     </>
   );
