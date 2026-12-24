@@ -34,17 +34,16 @@
 
 /* The portrait is the server-rendered plate: it holds the hero before the field
    is drawn, and it is the whole hero when the field is not allowed to run
-   (reduced motion, no WebGL2, no JavaScript). The field is opaque and sits over
-   it, so this opacity is only ever seen in those fallbacks. */
+   (reduced motion, no WebGL2, no JavaScript). Both are transparent cutouts, so
+   once the field is live the still is hidden rather than stacked under it. */
 .dither-poster {
   position: absolute;
-  background-color: color-mix(in oklab, var(--bg-canvas) 82%, transparent);
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: var(--portrait-focus-x, 50%) var(--portrait-focus-y, 0%);
-  opacity: 0.92;
+  opacity: 1;
 }
 
 .dither-field {
@@ -59,9 +58,9 @@
   opacity: 1;
 }
 
-/* The ball poster is transparent so the dark theme's fold gradient reads
-   through it. Paper keeps its own ground behind the still, the same ground the
-   live field paints there, so the light theme never shows a dark plate. */
-[data-theme="paper"] .dither-poster {
-  background-color: var(--bg-canvas);
+/* The ball poster is a transparent cutout in both themes: its ground is the
+   page's own wash, so the still and the live field sit on the same field and
+   no rectangle ever marks the plate. */
+.dither-portrait[data-live] .dither-poster {
+  opacity: 0;
 }

@@ -285,28 +285,28 @@
 }
 
 /* ── the first viewport ─────────────────────────────────────────────────── */
-/* One composition: the word, the sentence, the doors. The field's wash is the
-   section's own background — the accent, not the route hue, because a cyan
-   wash under a violet plate desaturates the plate's edges until the violet
-   reads as grey. One hue per field, never two. */
+/* One composition: the word, the sentence, the doors, and the head on the
+   page's own wash. The section is transparent, so the fixed page wash reads
+   through it, and one cobalt bloom sits behind the plate and one low on the
+   left so the ground carries the route's blue instead of a flat canvas. */
 .hero-fold {
-  --hero-wash: 6%;
-  background-color: var(--bg-canvas);
+  --hero-wash: 16%;
+  background-color: transparent;
   background-image:
     radial-gradient(
-      ellipse 72% 60% at 78% 16%,
-      color-mix(in oklab, var(--color-signal) var(--hero-wash), transparent),
-      transparent 70%
+      ellipse 64% 72% at 76% 36%,
+      color-mix(in oklab, var(--page-hue) var(--hero-wash), transparent),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 56% 48% at 18% 82%,
-      color-mix(in oklab, var(--color-signal) calc(var(--hero-wash) * 0.7), transparent),
-      transparent 72%
+      ellipse 52% 50% at 14% 88%,
+      color-mix(in oklab, var(--page-hue) calc(var(--hero-wash) * 0.45), transparent),
+      transparent 76%
     );
 }
 
 [data-theme="paper"] .hero-fold {
-  --hero-wash: 9%;
+  --hero-wash: 12%;
 }
 
 .hero-copy {
@@ -402,8 +402,8 @@
 
 /* ── the page's wash ────────────────────────────────────────────────────── */
 /* Fixed, static, and behind everything: a background image the compositor
-   paints once. The hero's opaque ground covers it in the first viewport, so
-   this is the field below the hero and nowhere else. */
+   paints once. The hero is transparent, so the wash is the ground in the first
+   viewport too and the head floats on it. */
 .page-wash {
   --wash-ink: 6%;
   position: fixed;

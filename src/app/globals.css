@@ -1014,22 +1014,23 @@ summary,
   .hero-shade {
     background: linear-gradient(
       100deg,
-      var(--bg-canvas) 6%,
-      var(--bg-canvas) 60%,
+      color-mix(in oklab, var(--bg-canvas) 86%, transparent) 6%,
+      color-mix(in oklab, var(--bg-canvas) 78%, transparent) 58%,
       color-mix(in oklab, var(--bg-canvas) 26%, transparent) 78%,
       transparent 96%
     );
   }
 }
 
-/* Hero: the field fades into the page, in whichever theme is live. */
+/* Hero: the copy sits on a scrim that loosens toward the plate, so the wash
+   and the head show through on the right while the text keeps its contrast. */
 .hero-shade {
   background: linear-gradient(
     100deg,
-    var(--bg-canvas) 6%,
-    color-mix(in oklab, var(--bg-canvas) 86%, transparent) 38%,
-    color-mix(in oklab, var(--bg-canvas) 18%, transparent) 68%,
-    transparent 88%
+    color-mix(in oklab, var(--bg-canvas) 84%, transparent) 4%,
+    color-mix(in oklab, var(--bg-canvas) 74%, transparent) 34%,
+    color-mix(in oklab, var(--bg-canvas) 20%, transparent) 62%,
+    transparent 84%
   );
 }
 .hero-foot {
