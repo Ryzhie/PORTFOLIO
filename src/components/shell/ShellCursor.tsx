@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMedia } from "../interaction/prefs";
+import { onFirstPress } from "@/lib/after-paint";
 import { CURSOR_TARGETS } from "./cursor-targets";
 import TargetCursor from "./TargetCursor";
 
@@ -44,8 +45,9 @@ export function ShellCursor() {
         ? document.querySelector("main section")
         : null;
     if (!hero || typeof IntersectionObserver !== "function") {
-      setArmed(true);
-      return;
+      /* The reticle exists for the pointer, so it mounts when the pointer
+         first moves rather than with the hydration commit. */
+      return onFirstPress(() => setArmed(true));
     }
     const observer = new IntersectionObserver(
       (entries) => {

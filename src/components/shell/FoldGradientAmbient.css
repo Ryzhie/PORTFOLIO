@@ -52,7 +52,14 @@
     );
 }
 
-html:has(.fold-gradient) body {
+/* The shader's own host, appended to the body by `fold-gradient-host.ts` so
+   it outlives the route that starts it. It sits in the same fixed plane as the
+   wash; the wash is inside the page and paints first, the canvas after it. */
+html:not([data-fold="on"]) .fold-gradient--canvas {
+  visibility: hidden;
+}
+
+html[data-fold="on"] body {
   background-color: transparent;
 }
 

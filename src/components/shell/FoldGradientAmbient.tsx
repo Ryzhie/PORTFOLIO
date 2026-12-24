@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import FoldGradient from "@/FoldGradient";
+import { afterLoad } from "@/lib/after-paint";
+import { mountFoldGradient, setFoldGradientSpeed } from "./fold-gradient-host";
 import "./FoldGradientAmbient.css";
 
 /**
@@ -29,10 +30,39 @@ import "./FoldGradientAmbient.css";
  *
  * The wash is also what a visitor without JavaScript sees, since the canvas
  * only exists after hydration.
+ *
+ * The shader mounts after the page is interactive, not with the hydration
+ * commit. Paper compiles and links the fragment shader synchronously on the
+ * main thread — measured here as 2.4 s of the home route's load task on a
+ * loaded machine — and the wash underneath is the designed still state, so the
+ * artwork arrives once the page can answer a click.
+ *
+ * The mount itself lives in `fold-gradient-host.ts`, outside the route tree:
+ * Cache Components cleans up a route's effects when it is hidden, and Paper's
+ * cleanup destroys the GL context, so a shader owned by the page was torn down
+ * on every navigation away (0.4–0.5 s of `gl.getError` in the transition) and
+ * recompiled on every return. This component now only starts and stops the
+ * persistent mount; the context survives the navigation.
  */
 export function FoldGradientAmbient() {
   const [reduced, setReduced] = useState(false);
   const [webgl2, setWebgl2] = useState(true);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => afterLoad(() => setReady(true)), []);
+
+  /* Start and stop the document's one fold shader. The cleanup stops the
+     animation but never disposes the mount: a hidden route must not take the
+     context down with it. */
+  useEffect(() => {
+    if (!webgl2) return undefined;
+    document.documentElement.setAttribute("data-fold", "on");
+    if (ready && mountFoldGradient()) setFoldGradientSpeed(reduced ? 0 : 1);
+    return () => {
+      setFoldGradientSpeed(0);
+      document.documentElement.removeAttribute("data-fold");
+    };
+  }, [ready, webgl2, reduced]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,7 +92,6 @@ export function FoldGradientAmbient() {
   return (
     <div className="fold-gradient" aria-hidden="true">
       <div className="fold-gradient__fallback" />
-      {webgl2 && <FoldGradient style={{ position: "fixed", inset: 0 }} speed={reduced ? 0 : 1} />}
     </div>
   );
 }

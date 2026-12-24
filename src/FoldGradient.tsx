@@ -35,6 +35,45 @@ const hexRGBA = (h: string): [number, number, number, number] => {
 const hexRGB = (h: string): [number, number, number] =>
   hexRGBA(h).slice(0, 3) as [number, number, number]
 
+/** The uniforms Paper's mount needs, from the same defaults the component
+ *  renders with. Exported so the persistent host and the React component can
+ *  never drift apart. */
+export function foldGradientUniforms({
+  colors = ['#700000', '#008cff', '#75daff', '#ff0026', '#ff3626'],
+  bgColor = '#121212',
+  shadowColor = '#0a1c2a',
+  softness = 1,
+  saturation = 1,
+  rotation = 52,
+  zoom = 9,
+  ribbon = 0,
+  ribbonWidth = 1,
+}: {
+  colors?: string[];
+  bgColor?: string;
+  shadowColor?: string;
+  softness?: number;
+  saturation?: number;
+  rotation?: number;
+  zoom?: number;
+  ribbon?: number;
+  ribbonWidth?: number;
+} = {}) {
+  return {
+    u_colors: colors.map(hexRGBA),
+    u_ncols: colors.length,
+    u_back: hexRGB(bgColor),
+    u_shadow: hexRGB(shadowColor),
+    u_softness: softness,
+    u_saturation: saturation,
+    u_noise: 0.0,
+    u_rotation: rotation,
+    u_folds: zoom,
+    u_ribbon: ribbon,
+    u_ribbonWidth: ribbonWidth,
+  };
+}
+
 export default function FoldGradient({
   colors = ['#700000', '#008cff', '#75daff', '#ff0026', '#ff3626'],
   bgColor = '#121212',
@@ -49,19 +88,7 @@ export default function FoldGradient({
   style,
 }: FoldGradientProps) {
   const uniforms = useMemo(
-    () => ({
-      u_colors: colors.map(hexRGBA),
-      u_ncols: colors.length,
-      u_back: hexRGB(bgColor),
-      u_shadow: hexRGB(shadowColor),
-      u_softness: softness,
-      u_saturation: saturation,
-      u_noise: 0.0,
-      u_rotation: rotation,
-      u_folds: zoom,
-      u_ribbon: ribbon,
-      u_ribbonWidth: ribbonWidth,
-    }),
+    () => foldGradientUniforms({ colors, bgColor, shadowColor, softness, saturation, rotation, zoom, ribbon, ribbonWidth }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [colors.join(), bgColor, shadowColor, softness, saturation, rotation, zoom, ribbon, ribbonWidth]
   )

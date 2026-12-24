@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterLoad } from "@/lib/after-paint";
 import "./MeshField.css";
 
 /**
@@ -144,6 +145,22 @@ export function MeshField({ variant }: { variant: Variant }) {
   const hue = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    /* The field is atmosphere behind the page, and its CSS fallback is the
+       same three stops as a still gradient. Compiling its shader inside the
+       hydration commit put that work on the task that blocks the first click;
+       it now starts once the page is interactive. */
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
+    const cancelDefer = afterLoad(() => {
+      if (!cancelled) teardown = start();
+    });
+    return () => {
+      cancelled = true;
+      cancelDefer();
+      teardown?.();
+    };
+
+    function start(): (() => void) | undefined {
     const el = canvas.current;
     const root = host.current;
     if (!el || !root) return;
@@ -304,6 +321,7 @@ export function MeshField({ variant }: { variant: Variant }) {
       reduce.removeEventListener("change", onReduce);
       el.removeEventListener("webglcontextlost", onLost);
     };
+    }
   }, [variant]);
 
   return (
