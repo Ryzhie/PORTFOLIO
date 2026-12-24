@@ -10,6 +10,8 @@
     "lint": "eslint",
     "check:contrast": "node scripts/contrast.mjs",
     "check:contrast-pixels": "node scripts/check-contrast-pixels.mjs",
+    "check:contrast-ratchet": "node scripts/check-contrast-ratchet.mjs",
+    "prove:contrast-gate": "node scripts/prove-contrast-gate.mjs",
     "dates": "node scripts/content-dates.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
     "check:cursor": "node scripts/check-cursor.mjs",

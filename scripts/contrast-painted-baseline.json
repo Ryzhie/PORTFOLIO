@@ -1,0 +1,12 @@
+{
+  "note": "The ratchet's paper baseline. It is 0 at every width on purpose: the homepage that ships (PR #11, c99b6d8) has no paper residual left — the hero's copy-over-portrait that PROT-166 found is gone with the ambient plate, and b9690aa measured 0 at all four widths. c99b6d8 measures 2 runs at 4.3:1 at 768/paper ('reading now' and its full stop, from src/components/Presence.tsx:120, ink rgb(95,94,86) on rgb(210,210,207)), introduced by the dock fix that moved the who-line into Featured. That is a defect to fix, not a residual to bless, so the baseline stays 0 and the gate is red on c99b6d8 until it is fixed. If a future rebuild genuinely cannot reach 0, record the real count with UPDATE=1 and say why in the commit message.",
+  "recorded": "2026-12-24",
+  "floor": 4.5,
+  "routes": "/",
+  "paper": {
+    "390": 0,
+    "768": 0,
+    "1440": 0,
+    "1920": 0
+  }
+}
