@@ -295,3 +295,9 @@ THE AESTHETE, 24 Dec 10:15. Before this law the desktop grammar was a set of flo
 **Vertical rhythm.** Sections open on the existing 4px page-hue rule, and the spine's rows sit on the 64px step. Between-step offsets (the 48px, the disoriented gap) are eliminated: if a block wants 48px, it is wrong.
 
 **The test, mechanical.** A desktop screenshot passes when every ink edge of every block sits on one of the four datum lines (±0px), the portrait and prose share at least one datum, and no gap between blocks is off the 4/8/16/32/64/128 ladder. If the check fails, the composition is thrown-together whatever it looks like.
+
+## 9. The law gate
+
+`npm run check:law` runs `scripts/check-law.mjs`, the mechanical gate for the Instrumental editorial archive's law. It checks the radius inventory, non-token shadows, document-wide cursor replacement, `backdrop-filter` scope, glass treatments, skeleton labels in the served HTML, the seven route hues, the portrait's hue histogram, the desktop spine datums, and the painted-contrast ratchet. Every check prints PASS, FAIL, REPORT, SKIP or MANUAL, and the process exits non-zero on any FAIL.
+
+`--json` gives a machine-readable verdict. `SELFCHECK=1` proves every check can fail on a deliberately broken fixture. The static checks need no browser; the browser checks need `BASE=http://127.0.0.1:<port>` and `--browser`, and the contrast ratchet is included with `--all`. The dock check is MANUAL: whether a control cluster is "permanently exposed" is a design ruling, not a DOM fact the gate can fail reliably.
