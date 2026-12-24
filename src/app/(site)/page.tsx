@@ -51,9 +51,11 @@ const PORTRAIT_FIELD = {
    from a second request, so the visitor pays for whichever rung the browser
    chose for the viewport and no more. */
 
-/* The route's hue. The identity accent is the violet this route owns, so the
-   page reads it rather than inventing a second colour for itself; when the
-   per-route token lands in the token file this is the one line that changes. */
+/* The route's hue. The home reads `--hue-home` — cobalt — for its line, its
+   nodes and its section marks; the identity accent stays the plate's ink and
+   the send control's face. This wrapper is the one place the route declares
+   which page colour it is, and the token file is the one place the value
+   lives. */
 const pageHue = { "--page-hue": "var(--hue-home)" } as CSSProperties;
 
 export default function HomePage() {
@@ -100,7 +102,9 @@ export default function HomePage() {
               </LayeredWord>
             </h1>
 
-            <p className="max-w-brief text-body text-ink">{homeModule.lede}</p>
+            <p className="max-w-brief text-body text-ink md:text-title lg:text-heading">
+              {homeModule.lede}
+            </p>
           </div>
 
           <Entrance />

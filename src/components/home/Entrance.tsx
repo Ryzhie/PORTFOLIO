@@ -49,7 +49,7 @@ export function Entrance() {
               <span className="page-row-ink block text-title font-medium text-ink">
                 Explore the work
               </span>
-              <span className="mt-2 block max-w-measure text-small text-ink-secondary">
+              <span className="mt-2 block max-w-brief text-small text-ink-secondary">
                 Open questions taken to a bench, and the hobbies with no mark
                 scheme.
               </span>
@@ -64,7 +64,7 @@ export function Entrance() {
               <span className="page-row-ink block text-title font-medium text-ink">
                 Read the record
               </span>
-              <span className="mt-2 block max-w-measure text-small text-ink-secondary">
+              <span className="mt-2 block max-w-brief text-small text-ink-secondary">
                 School, experience and skills, each line at the level the
                 evidence supports.
               </span>
@@ -85,7 +85,7 @@ export function Entrance() {
                   <span className="page-row-ink block text-title font-medium text-ink">
                     {krypton.title}
                   </span>
-                  <span className="mt-2 block max-w-measure text-body text-ink-secondary">
+                  <span className="mt-2 block max-w-brief text-body text-ink-secondary">
                     {firstSentence(krypton.summary)}
                   </span>
                 </Link>

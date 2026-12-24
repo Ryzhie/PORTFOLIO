@@ -368,6 +368,15 @@
   bottom: 0;
 }
 
+/* The mark's rule sits at the top of its row, so without this the rule lands on
+   the sentence's own box and reads as an underline. The gap is the sentence's
+   descenders plus a step. */
+@media (min-width: 768px) {
+  .hero-doors {
+    margin-top: 32px;
+  }
+}
+
 /* On a phone the doors label themselves and the first one has to reach the
    fold, so the section heading is kept for the outline and the screen reader
    and not drawn. From 768 there is room for it. */

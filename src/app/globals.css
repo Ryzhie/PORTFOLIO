@@ -304,7 +304,11 @@
      throws — rather than the identity violet, so the page and the field behind
      it are one colour. Rishi's ruling, 2026-12-23. The accent and the data
      colour are separate tokens and stay where they are. */
-  --hue-home: #54A7D0; /* cyan — the fold's leak, held to 4.5:1 on near-black */
+  /* The home takes the fold's blue family — the cobalt of the moodboard and the
+     blue the art throws — rather than the identity violet, so the page's line
+     and the plate's ink sit in one family. The accent and the data colour are
+     separate tokens and stay where they are. */
+  --hue-home: #4C8DFF; /* cobalt — held to 5.17:1 on near-black */
   --hue-about: #AB7E4E; /* ochre */
   --hue-projects: #3D92A4; /* cyan */
   --hue-explorations: #689169; /* moss */
@@ -314,7 +318,7 @@
 }
 
 [data-theme="paper"] {
-  --hue-home: #1D6B85; /* the same cyan, deepened to hold 4.5:1 on paper */
+  --hue-home: #1E4FA8; /* the same blue, deepened to hold 5.91:1 on paper */
   --hue-about: #7C5E3E;
   --hue-projects: #376B77;
   --hue-explorations: #506A50;
@@ -999,23 +1003,21 @@ summary,
 
 /* Between the phone and the wide desktop the plate is wider than the viewport,
    so it hangs off the left and the drawing's face lands under the wordmark.
-   Here the plate is a right-hand panel instead: the drawing is cropped to a
-   tall portrait on the right and the type keeps the left field to itself. */
+   Shifting it right by a quarter of the viewport moves the face clear of the
+   type, and the scrim holds the left 60% solid so the sentence sits on the
+   page rather than on the drawing. The portrait reads on the right 40%. */
 @media (min-width: 760px) and (max-width: 1199px) {
   .hero-plate {
-    right: 0;
-    width: 62%;
-    height: 100%;
-    aspect-ratio: auto;
+    right: -24%;
   }
 
   .hero-shade {
     background: linear-gradient(
       100deg,
       var(--bg-canvas) 6%,
-      var(--bg-canvas) 45%,
-      color-mix(in oklab, var(--bg-canvas) 22%, transparent) 70%,
-      transparent 92%
+      var(--bg-canvas) 60%,
+      color-mix(in oklab, var(--bg-canvas) 26%, transparent) 78%,
+      transparent 96%
     );
   }
 }
