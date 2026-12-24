@@ -60,12 +60,18 @@ def render(src, dst, cell, paper, rim):
     local_x = (xx / cell) - cell_x - 0.5
     local_y = (yy / cell) - cell_y - 0.5
     t = tone[cell_y, cell_x]
-    radius = np.sqrt(t) * 0.5
-    aa = 1.0 / cell
+    radius = np.where(t < 0.785, np.sqrt(np.maximum(t, 0.0) / np.pi), 0.5)
+    w = 0.75 / cell
     d = np.sqrt(local_x * local_x + local_y * local_y)
-    coverage = (1.0 - smoothstep(radius - aa, radius + aa, d)) * smoothstep(0.0, 0.02, t)
+    coverage = (
+        (1.0 - smoothstep(radius - w, radius + w, d))
+        * np.clip(radius / (w * 2.0), 0.0, 1.0)
+        * smoothstep(0.0, 0.02, t)
+    )
 
-    n = np.stack([local_x / np.maximum(radius, 0.001), local_y / np.maximum(radius, 0.001)], axis=-1)
+    safe = np.maximum(radius, 0.0001)
+    n = np.stack([np.clip(local_x / safe, -1.0, 1.0), np.clip(local_y / safe, -1.0, 1.0)], axis=-1)
+    n = np.where((radius > 0.0001)[..., None], n, 0.0)
     z = np.sqrt(np.maximum(0.0, 1.0 - (n[..., 0] ** 2 + n[..., 1] ** 2)))
     normal = np.stack([n[..., 0], n[..., 1], z], axis=-1)
     light = np.array([-0.5, -0.62, 0.7], dtype=np.float32); light /= np.linalg.norm(light)
@@ -74,10 +80,11 @@ def render(src, dst, cell, paper, rim):
     spec = np.maximum(0.0, normal @ spec_dir) ** 12.0
     fresnel = (1.0 - z) ** 2.0
     mid = paper * (1.0 - 0.18) + rim * 0.18
-    mixv = (0.5 + 0.5 * diffuse)[..., None]
-    ball = (paper * 0.78)[None, None, :] * (1.0 - mixv) + mid[None, None, :] * mixv
+    mixv = (0.45 + 0.55 * diffuse)[..., None]
+    ball = (paper * 0.72)[None, None, :] * (1.0 - mixv) + mid[None, None, :] * mixv
     ball = ball + rim[None, None, :] * (spec * 1.5)[..., None]
     ball = ball + rim[None, None, :] * (fresnel * 0.18)[..., None]
+    ball = np.clip(ball, 0.0, 1.0)
 
     rgba = np.concatenate([np.clip(ball, 0, 1), np.clip(coverage, 0, 1)[..., None]], axis=-1)
     out = Image.fromarray((rgba * 255.0 + 0.5).astype(np.uint8), "RGBA")

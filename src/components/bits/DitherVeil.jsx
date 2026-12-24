@@ -255,12 +255,17 @@ const diffuse = (pixels, cols, rows, kernel, levels, rgb, grade) => {
     const r = pixels[i * 4] / 255;
     const g = pixels[i * 4 + 1] / 255;
     const b = pixels[i * 4 + 2] / 255;
+    /* The plate is a cutout: its ground is transparent, and a transparent
+       pixel's stored RGB is not its tone. Without this the diffusion reads the
+       ground's colour, grades it up off zero and prints a speckle across the
+       whole plate — the tone of a pixel is its colour times its coverage. */
+    const a = pixels[i * 4 + 3] / 255;
     if (rgb) {
-      values[i * 3] = grade(r);
-      values[i * 3 + 1] = grade(g);
-      values[i * 3 + 2] = grade(b);
+      values[i * 3] = grade(r) * a;
+      values[i * 3 + 1] = grade(g) * a;
+      values[i * 3 + 2] = grade(b) * a;
     } else {
-      values[i] = grade(0.2126 * r + 0.7152 * g + 0.0722 * b);
+      values[i] = grade(0.2126 * r + 0.7152 * g + 0.0722 * b) * a;
     }
   }
   const steps = levels - 1;
@@ -442,6 +447,53 @@ vec3 quantize(vec3 v, float t) {
   return min(base + step(vec3(t), s - base), vec3(steps)) / steps;
 }
 
+/* The screen prints balls, not cells.
+ *
+ * A cell's tone is the *area* of the dot it carries, so the plate reads as a
+ * halftone of round marks at any device pixel ratio: the radius is measured in
+ * cell units, which makes it resolution-independent by construction, and the
+ * edge is analytic (fwidth) rather than a texture, so it stays round when the
+ * canvas scales instead of turning into a staircase.
+ *
+ * The reach curve is HalftoneReveal's — sqrt(t/pi) up to the inscribed circle
+ * at t = pi/4 — and it stops there. This screen is one bit (levels = 2), so a
+ * dot that grew past the inscribed radius would merge with its neighbour and
+ * the field would stop being dots; the corner gaps are what keep the screen
+ * legible as a screen.
+ *
+ * Each dot is then lit as a bead: the cell's local offset is the surface
+ * normal's xy, so the mark carries a top-left key light and a tight glint. The
+ * base stays the page hue — the shading only moves it between 85% and 100% of
+ * the token, plus a glint toward white — so the field reads as blue balls
+ * rather than a screen of grey spheres. */
+float dotReach(float t) {
+  t = clamp(t, 0.0, 1.0);
+  return t < 0.785 ? sqrt(t / 3.14159) : 0.5;
+}
+
+float dotBall(vec2 px, float t, out vec3 tint) {
+  vec2 local = fract(px / uCell) - 0.5;
+  float d = length(local);
+  float r = dotReach(t);
+  float w = max(fwidth(d), 0.0001) * 0.75;
+  /* A dot smaller than a pixel would print at partial opacity and grey the
+     plate out; the second term holds its weight instead. */
+  float cover = (1.0 - smoothstep(r - w, r + w, d)) * clamp(r / (w * 2.0), 0.0, 1.0) * smoothstep(0.0, 0.02, t);
+  /* The normal only means anything inside the dot. Outside it the offset
+     divided by a vanishing radius explodes, the glint goes to infinity and the
+     tint to NaN — which the blend then paints as black at every empty cell,
+     over the whole plate. Guard the radius, clamp the normal, clamp the tint. */
+  vec2 n = r > 0.0001 ? clamp(local / r, -1.0, 1.0) : vec2(0.0);
+  float z = sqrt(max(0.0, 1.0 - dot(n, n)));
+  vec3 normal = vec3(n, z);
+  float diffuse = max(0.0, dot(normal, normalize(vec3(-0.5, -0.62, 0.7))));
+  float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.38, -0.48, 0.8)))), 12.0);
+  float rim = pow(1.0 - z, 2.0);
+  tint = mix(uPaper * 0.72, mix(uPaper, uRimColor, 0.18), 0.45 + 0.55 * diffuse);
+  tint = clamp(tint + uRimColor * spec * 1.5 + uRimColor * rim * 0.18, 0.0, 1.0);
+  return cover;
+}
+
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
   vec2 cell = floor(px / uCell);
@@ -513,18 +565,8 @@ void main() {
   /* The ball screen: one sphere per cell, its radius set by the tone the
      portrait carries there. The shading is a top-left key light and a tight
      specular, so the field reads as blue balls rather than flat dots. */
-  vec2 local = fract(px / uCell) - 0.5;
-  float radius = sqrt(clamp(tone, 0.0, 1.0)) * 0.5;
-  float aa = 1.0 / max(uCell, 1.0);
-  float coverage = (1.0 - smoothstep(radius - aa, radius + aa, length(local))) * smoothstep(0.0, 0.02, tone);
-  vec2 n = radius > 0.0001 ? clamp(local / radius, -1.0, 1.0) : vec2(0.0);
-  float z = sqrt(max(0.0, 1.0 - dot(n, n)));
-  vec3 normal = vec3(n, z);
-  float diffuse = max(0.0, dot(normal, normalize(vec3(-0.5, -0.62, 0.7))));
-  float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.38, -0.48, 0.8)))), 12.0);
-  float rim = pow(1.0 - z, 2.0);
-  vec3 ballColor = mix(uPaper * 0.78, mix(uPaper, uRimColor, 0.18), 0.5 + 0.5 * diffuse);
-  ballColor = clamp(ballColor + uRimColor * spec * 1.5 + uRimColor * rim * 0.18, 0.0, 1.0);
+  vec3 ballColor;
+  float coverage = dotBall(px, tone, ballColor);
 
   vec4 baseLayer = vec4(uInk * uBackdrop, uBackdrop);
   vec4 ballLayer = vec4(ballColor * coverage, coverage);
@@ -654,7 +696,14 @@ const DitherVeil = ({
     toneRef.current = tone;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const renderer = new Renderer({
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      /* A dot screen needs six device pixels per cell to print a round dot, and
+         a phone is the one place the plate is small enough that the pitch
+         cannot be raised to buy them. So the buffer follows the display up to
+         3x instead of stopping at 2x: a 2px screen on a 3x phone is 6 device
+         pixels, which is the same dot a 3px screen gives a 2x laptop. The
+         canvas stays transparent so the dark theme's fold reads through the
+         ball screen at its backdrop alpha. */
+      dpr: Math.min(window.devicePixelRatio || 1, 3),
       alpha: true,
       antialias: false
     });
@@ -974,7 +1023,14 @@ const DitherVeil = ({
       brush.px = brush.x;
       brush.py = brush.y;
 
-      const cell = Math.max(1, Math.round(s.pixelSize * renderer.dpr));
+      /* The screen's pitch is a decision about the plate, not a constant: the
+         phone's plate is 406 CSS px wide and its face only 200, so a coarser
+         screen loses the face; the desktop's plate is 958 and its face 500, so
+         it can spend a CSS pixel per cell to give the dot the device pixels it
+         needs to read as a ball. Below 800 CSS px of plate the pitch stays as
+         asked; above it the screen steps up one. */
+      const pitch = width < 800 ? s.pixelSize : s.pixelSize + 1;
+      const cell = Math.max(3, Math.round(pitch * renderer.dpr));
       if (image) {
         viewUniforms.uCover.value = fitScale(
           canvas.width,

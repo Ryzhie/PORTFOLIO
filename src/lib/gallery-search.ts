@@ -1,5 +1,5 @@
 import type { Book } from "@/content/library";
-import { foldText, queryTerms } from "@/lib/writing-search";
+import { foldText, queryTerms } from "./search-text";
 
 /**
  * The shelf's side of the gallery search. One field covers the writing and

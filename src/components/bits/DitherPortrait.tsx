@@ -185,6 +185,10 @@ export default function DitherPortrait({
       const value = (name: string) => tokens.getPropertyValue(name).trim();
       setInks({
         ink: value('--bg-canvas'),
+        /* The dots are the page's own hue, not the identity accent: `--hue-home`
+           is the fold's leak family — the azure and cyan the art throws —
+           tokenised, so the plate and the field behind it are one colour.
+           Rishi's ruling, 2026-12-23, and the reason the token exists. */
         paper: value('--hue-home') || value('--page-hue') || value('--color-signal'),
         rim: value('--portrait-hi') || value('--accent-data'),
       });
