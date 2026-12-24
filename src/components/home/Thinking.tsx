@@ -30,7 +30,7 @@ export function Thinking() {
 
           <ol className="mt-16 flex flex-col gap-16 md:mt-32">
             {thinking.movements.map((movement) => (
-              <li key={movement.title} className="thread-row">
+              <li key={movement.title} className="thread-row" data-zoom>
                 <span
                   aria-hidden="true"
                   className="thread-node mt-1"
