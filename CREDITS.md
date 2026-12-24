@@ -94,3 +94,22 @@ The seven volumes, their bindings, motifs, cover artworks and room are the
 study's own, as its static catalog prints: *all bindings, motifs, descriptions,
 geometry, and cover artworks are original to this conceptual study; product
 names are used editorially and remain the property of their respective owners.*
+
+## Vendored runtime — three.js r165 + Inter (24 Dec 2026)
+
+The shelf's runtime lives under `public/shelf/vendor/`, so the framed
+document loads nothing off an asset host:
+
+- **three.js r165** — `build/three.module.js` and the four example modules the
+  shelf's scene imports (`OrbitControls`, `RoomEnvironment`,
+  `RoundedBoxGeometry`, `RectAreaLightUniformsLib`), fetched byte-exact from
+  `cdn.jsdelivr.net/npm/three@0.165.0` (the exact URLs the source's own
+  importmap named). Three.js is MIT-licensed (copyright © 2010-2024
+  three.js authors); the licence file rides the npm package, and this credit
+  records it here.
+- **Inter 400/500/600** — the canvas-lettering face the source loaded from
+  Google Fonts, vendored as the same seven subset woff2 files Google's CSS2
+  endpoint serves for `family=Inter:wght@400;500;600` plus its own
+  `@font-face` sheet with the subsets' unicode-ranges intact, at
+  `public/shelf/vendor/inter/` with the SIL Open Font License 1.1 text
+  alongside (`OFL.txt`).
