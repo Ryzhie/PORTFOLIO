@@ -37,6 +37,7 @@ import {
   Studio,
   turntable,
   underShadow,
+  yieldToBrowser,
 } from "./studio";
 
 /** Overview, one stop per artefact, then the overview again at the end of the day. */
@@ -772,26 +773,6 @@ export class Stage {
 
 /** Pixels of pointer movement that would take the cube from scrambled to solved. */
 const TRAVEL = 5200;
-
-/**
- * Hand the frame back to the browser. A slice of the build ends here, so the
- * page can paint and answer input before the next one starts.
- *
- * The rAF is what makes it a real break — a bare `setTimeout` still runs before
- * the next paint. The timer is the fallback for a hidden tab, where rAF never
- * fires and the desk would otherwise never finish standing up.
- */
-const yieldToBrowser = () =>
-  new Promise<void>((resolve) => {
-    let done = false;
-    const go = () => {
-      if (done) return;
-      done = true;
-      resolve();
-    };
-    requestAnimationFrame(() => setTimeout(go, 0));
-    setTimeout(go, 120);
-  });
 
 function guitarStand() {
   const metal = new MeshStandardMaterial({ color: 0x232725, metalness: 0.5, roughness: 0.45 });
