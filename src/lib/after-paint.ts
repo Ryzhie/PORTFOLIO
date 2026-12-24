@@ -80,27 +80,3 @@ export function afterLoad(run: () => void, timeout = 2000): () => void {
     window.removeEventListener("load", onLoad);
   };
 }
-
-/** Run on the visitor's first pointer movement or press, never before. For
- *  work that only exists because the visitor is pointing at something. */
-export function onFirstPress(run: () => void): () => void {
-  let done = false;
-  const fire = () => {
-    if (done) return;
-    done = true;
-    cleanup();
-    run();
-  };
-  const cleanup = () => {
-    window.removeEventListener("pointermove", fire);
-    window.removeEventListener("pointerdown", fire);
-    window.removeEventListener("keydown", fire);
-  };
-  window.addEventListener("pointermove", fire, { once: true, passive: true });
-  window.addEventListener("pointerdown", fire, { once: true, passive: true });
-  window.addEventListener("keydown", fire, { once: true });
-  return () => {
-    done = true;
-    cleanup();
-  };
-}
