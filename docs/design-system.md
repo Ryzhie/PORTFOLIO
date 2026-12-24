@@ -200,6 +200,8 @@ The paper theme is where the audit found a real failure. Its muted grey was `#75
 
 Two honest limits of this check: it verifies text against flat surfaces, so it says nothing about text over the dithered field or halftone plates (those are ink on generated ground, designed to hold contrast at the extremes), and it does not check the 3:1 non-text requirement for focus rings and hairlines, which are chosen by eye.
 
+`npm run check:contrast-pixels` closes both: it is the rig's composited-pixel contrast scan, using PR #9's author method (PROT-166). It loads each route in a real browser, hides the text, screenshots the composited page at scroll stops, and measures every painted text run's ink against an 18-point sample of the pixels actually behind it (gate 4.5:1, worst pixel), plus reading-bearing non-text marks (`.hw-tick`, `.hw-needle`, `[data-contrast-nontext]`) against the background just outside their rect (gate 3:1, the ticks rule).
+
 ## 5. The chrome ban
 
 Structural marks have to encode something true. The following read as generated decoration, they were on the first version of every route, and they are not allowed back. The token check cannot see most of these, so they are held in review.

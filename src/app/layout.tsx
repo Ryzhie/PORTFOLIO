@@ -13,7 +13,6 @@ import { NoPageZoom } from "@/components/shell/NoPageZoom";
 import { GradualBlur } from "@/components/shell/GradualBlur";
 import { NotOnHome } from "@/components/shell/NotOnHome";
 import { BootSequence } from "@/components/shell/BootSequence";
-import { FocusRadio } from "@/components/interaction/FocusRadio";
 
 export const metadata: Metadata = rootMetadata;
 export const viewport: Viewport = siteViewport;
@@ -163,7 +162,8 @@ export default function RootLayout({
                 zIndex={40}
               />
             </NotOnHome>
-            <FocusRadio />
+            {/* Music player disabled for now (Rishi, 24 Dec 01:33). Restore the
+                FocusRadio import and this mount to bring the dock back. */}
             <ShellCursor />
             <NoContextMenu />
             <NoPageZoom />
