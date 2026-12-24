@@ -61,7 +61,7 @@ function ResultRow({ hit }: { hit: SearchHit }) {
               {KIND_LABEL[record.kind]}, {record.topic}
             </p>
           </div>
-          <div className="gal-book-meta hidden md:flex">
+          <div className="gal-book-meta">
             <span className="gal-field-label text-caption">{KIND_LABEL[record.kind]}</span>
             <span className="gal-field-label text-caption">{record.topic}</span>
           </div>
