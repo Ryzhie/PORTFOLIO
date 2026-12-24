@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { pageKeyFor, siteConfig } from "@/content/site";
+import { useExperienceSettings } from "./ExperienceSettingsProvider";
+import { SquishSwitch } from "./interaction/SquishSwitch";
 import { RyzheMark } from "./RyzheMark";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
@@ -29,6 +31,7 @@ const LINKS = siteConfig.navLinks;
  */
 export function SiteHeader() {
   const pathname = usePathname();
+  const { theme, setTheme } = useExperienceSettings();
   const rail = useRef<HTMLElement>(null);
   /* Sibling routes are prefetched, but not from the viewport: a first-time
      visitor was paying to parse the next route's chunk before reading a word.
@@ -97,6 +100,14 @@ export function SiteHeader() {
       </nav>
 
       <div className="rail__foot">
+        <div className="rail__theme">
+          <span className="text-caption text-ink-muted">Theme</span>
+          <SquishSwitch
+            checked={theme === "paper"}
+            onChange={(paper) => setTheme(paper ? "paper" : "dark")}
+            label="Paper theme"
+          />
+        </div>
         <Magnet className="rail__action">
           <BorderGlow>
             <a
