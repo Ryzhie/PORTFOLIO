@@ -240,6 +240,15 @@
   gap: 16px;
 }
 
+.rail__theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-inline: 4px;
+}
+
 .rail__action {
   display: block;
 }

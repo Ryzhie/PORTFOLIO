@@ -11,6 +11,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { siteConfig } from "@/content/site";
+import { useExperienceSettings } from "../ExperienceSettingsProvider";
+import { SquishSwitch } from "../interaction/SquishSwitch";
 import { cue } from "../interaction/sound";
 import { RyzheMark } from "../RyzheMark";
 import "./TopSeam.css";
@@ -82,6 +84,7 @@ function classify(inset: number): SeamClass {
  */
 export function TopSeam() {
   const pathname = usePathname();
+  const { theme, setTheme } = useExperienceSettings();
 
   const [seamClass, setSeamClass] = useState<SeamClass>("browser");
   const [inset, setInset] = useState(0);
@@ -621,12 +624,23 @@ export function TopSeam() {
             </ul>
           </nav>
 
+          <div className="seam__prefs" style={{ "--i": 2 } as CSSProperties}>
+            <div className="seam__row">
+              <span className="text-caption text-ink-muted">Theme</span>
+              <SquishSwitch
+                checked={theme === "paper"}
+                onChange={(paper) => setTheme(paper ? "paper" : "dark")}
+                label="Paper theme"
+              />
+            </div>
+          </div>
+
           {/* Socials is a card, not a sixth row: it leaves the site's own
               pages, and the row list is an index of those. */}
           <Link
             href="/socials"
             className="seam__card"
-            style={{ "--i": 2 } as CSSProperties}
+            style={{ "--i": 3 } as CSSProperties}
             onClick={dismiss}
           >
             <span className="text-body text-ink">Socials</span>
