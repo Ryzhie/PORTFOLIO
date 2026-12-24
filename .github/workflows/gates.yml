@@ -37,6 +37,8 @@ jobs:
         run: BASE=http://127.0.0.1:3141 npm run check:mobile
       - name: Cursor sweep
         run: BASE=http://127.0.0.1:3141 npm run check:cursor
+      - name: Homepage tree (spine datum + density)
+        run: BASE=http://127.0.0.1:3141 npm run check:tree
       # Blocking. The harness measures the painted glyph against the painted
       # ground at the scroll position where the run is on screen, and a run it
       # cannot find a glyph pixel for is reported unpainted rather than scored.
