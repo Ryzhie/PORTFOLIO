@@ -128,7 +128,7 @@ export function DockTrigger() {
 
   return (
     <div
-      className="dock-root"
+      className="theme-dock"
       ref={rootRef}
       data-dock=""
       data-open={mounted ? (open ? "true" : "false") : undefined}

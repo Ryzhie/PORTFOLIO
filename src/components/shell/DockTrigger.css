@@ -7,7 +7,7 @@
    soft inset shade at the lip, a lit bottom rim, one hairline border, one
    radius. Inset light only — no cast shadow, no glass, no backdrop-filter. */
 
-.dock-root {
+.theme-dock {
   position: fixed;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
@@ -100,7 +100,7 @@
     transform var(--dur-enter) var(--ease-drawer);
 }
 
-.dock-root[data-open="false"] .dock-panel {
+.theme-dock[data-open="false"] .dock-panel {
   opacity: 0;
   transform: translateY(6px);
   pointer-events: none;
@@ -110,6 +110,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* The dock's ON state stays in the blue family: the global signal sits at
+   249.5° and anti-aliases across the 250° violet line on the open panel. */
+.theme-dock .sq-root[aria-checked="true"] .sq-thumb {
+  background-color: var(--accent-data);
+  border-color: var(--accent-data);
+}
+
+.theme-dock .sq-root[aria-checked="true"] .sq-track {
+  background-color: color-mix(in oklab, var(--hw-well) 82%, var(--accent-data));
 }
 
 .dock-row-label {
@@ -134,7 +145,7 @@
     transition: opacity 0.001s linear;
   }
 
-  .dock-root[data-open="false"] .dock-panel {
+  .theme-dock[data-open="false"] .dock-panel {
     transform: none;
   }
 }
