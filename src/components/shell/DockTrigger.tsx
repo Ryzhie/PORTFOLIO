@@ -73,6 +73,27 @@ export function DockTrigger() {
     focusTarget?.focus();
   }, [open]);
 
+  /* A focused page element must never sit under the dock: when focus lands
+     where the trigger covers it, bring it clear at once (WCAG 2.4.11). The
+     page's smooth scroll would otherwise leave it behind the fixed control
+     for the length of the animation. */
+  useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || !rootRef.current || rootRef.current.contains(target)) return;
+      const rect = target.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      if (cy < 0 || cy > window.innerHeight || cx < 0 || cx > window.innerWidth) return;
+      const top = document.elementFromPoint(cx, cy);
+      if (top && (top === triggerRef.current || rootRef.current.contains(top))) {
+        target.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+      }
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
