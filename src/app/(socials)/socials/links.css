@@ -13,20 +13,41 @@
   padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
 }
 
-@media (min-width: 768px) {
-  .links-page {
-    padding: 64px 32px 128px;
-  }
-}
-
-/* The object. A card is small: it stays a card on a desktop instead of
-   stretching into a page. */
+/* The object. On a phone a card is small: it stays a card instead of
+   stretching into the screen. */
 .links-card {
   position: relative;
   width: min(100%, 26rem);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
   background-color: var(--bg-surface);
+}
+
+/* ── the desktop column spine ─────────────────────────────────────────────
+   From 760px the card is placed on the 12-column grid of the 1180px page
+   container (AESTHETE ruling, 24 Dec 10:15): equal columns, 32px gutters.
+   The card fills the prose column — cols 2–7 — so its left edge sits on the
+   prose datum and its right edge on the prose column's right datum, the same
+   column the homepage's lede occupies. The gutter (cols 8–10) and the right
+   margin (cols 11–12) stay empty: the card is the page's one block. Nothing
+   inside it changes; the phone layout below 760px is untouched. */
+@media (min-width: 760px) {
+  .links-page {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 32px;
+    align-content: start;
+    justify-content: stretch;
+    width: min(1180px, calc(100% - 64px));
+    margin-inline: auto;
+    padding: 64px 0 128px;
+  }
+
+  .links-card {
+    grid-column: 2 / 8;
+    width: 100%;
+    max-width: none;
+  }
 }
 
 /* ── the ink plate ────────────────────────────────────────────────────────

@@ -100,21 +100,27 @@ export default function HomePage() {
           {/* The brush answers the plate, not the page: this block is the
               reading copy, and the veil skips it. */}
           <div className="hero-copy-block" data-brush-block>
+            {/* A6 §4: the identity label names the archive, the wordmark is the
+                signature. The label is plain caption text on the wordmark's
+                left edge — no rule, no uppercase, no tracking. */}
+            <p className="hero-label text-caption text-ink-muted">
+              {homeModule.identity}
+            </p>
             {/* The ghost is a signature stamp two thirds of the word's width,
-                offset along the Z's diagonal. It reaches 0.51em below the
-                wordmark's ink at every clamp size, so 0.6em keeps the sentence
-                below clear without spending a line of the hero on nothing. */}
-            <h1 className="display text-mega text-ink" style={{ marginBottom: "0.6em" }}>
+                offset along the Z's diagonal. With the two-word wordmark it
+                reaches 0.92em below the wordmark's ink at every clamp size, so
+                1.05em keeps the sentence below clear of the signature. The
+                wordmark carries the A4 bulb treatment (dotBall bulbs, static
+                per-bulb variance, scroll-scrubbed intensity). */}
+            <h1 className="display text-mega text-ink" style={{ marginBottom: "1.05em" }}>
               <LayeredWord opacity={ghostMark.opacity.hero} weight="medium">
-                RISHI
+                <span className="hero-bulbs">{homeModule.wordmark}</span>
               </LayeredWord>
             </h1>
 
             <p className="hero-intro max-w-brief text-body text-ink md:text-title lg:text-heading">
-              <span className="font-semibold text-accent">
-                {homeModule.intro.name}
-              </span>{" "}
-              {homeModule.intro.stage} {homeModule.intro.place}{" "}
+              {homeModule.intro.stage} {homeModule.intro.place}
+              <br />
               <em className="hero-intro-em">{homeModule.intro.lead}</em>{" "}
               <span className="page-ink font-semibold">
                 {homeModule.intro.focus}

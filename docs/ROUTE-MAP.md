@@ -100,8 +100,9 @@ on the book it named. No old page URL 404s.
 
 - `check:mobile`: 10 routes × 5 widths × 2 themes = **100 cells** (the route list moved with
   the redirects; the count follows the list, the assertions do not).
-- `check:cursor`: 10 routes × 2 widths; the certificate-scan sample scrolls
-  `/journey#certificates-heading`.
+- `check:cursor`: 10 routes × 2 widths (101 controls at 1440, 29 at 360); native
+  pointer policy — every control answers pointer/text/grab/ew-resize/not-allowed,
+  0 reticles mounted, 0 document-root `cursor: none`.
 - `check:contrast`: 7 page hues × 2 themes, AA everywhere; orphan hue = failure.
 - `check:meta`: 11 routes against a live server; each route carries its own
   `<title>`, `og:title`, canonical and generated card, no string repeats the
