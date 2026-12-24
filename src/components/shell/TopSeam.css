@@ -399,6 +399,18 @@
   pointer-events: auto;
 }
 
+/* Closing: the scrim leaves with the panel, not after it. It eases out over
+   the panel's own close — same 300ms and ease — so its last frame is the
+   panel's last frame, with no full-opacity scrim left lingering behind a
+   panel that has already gone. Reopening mid-close falls back to the enter
+   transition above. Pointer-events stay on while `data-on` holds, so the
+   capture guard is up through the close. */
+.seam[data-state="closing"] .seam__backdrop {
+  opacity: 0;
+  transition-duration: var(--dur-seam-close);
+  transition-timing-function: var(--seam-close-ease);
+}
+
 /* ── the hint ──────────────────────────────────────────────────────────────
    First visit only: the line draws itself out from its centre and says what it
    is, once, for 1.6 seconds. Never again after the first open. */
