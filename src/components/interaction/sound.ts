@@ -3,9 +3,10 @@
 /**
  * One audio engine for the whole site. Two voices, one switch:
  *
- * 1. **Sampled** — three cues from the Botanica free pack (see CREDITS.md),
- *    trimmed, level-matched and played back with a small randomised rate. This
- *    is what a visitor hears.
+ * 1. **Sampled** — five cues from the uisfx soft pack (CC0, see CREDITS.md),
+ *    level-matched at decode and played back with a small randomised rate.
+ *    This is what a visitor hears. Swapping the pack is replacing these five
+ *    files — the same names — and the five numbers beside them.
  * 2. **Synthesised** — a procedural keyboard kept in this file as the fallback
  *    for the first cue after unlock (before the files have decoded) and for
  *    any browser where the fetch fails. It is one commit away from being the
@@ -13,7 +14,8 @@
  *
  * The gain is fixed and quiet: a texture under the page, not a control the
  * visitor can turn up. On and off is the dock panel's Sounds switch — the
- * site's one sound control, and no other may appear beside it.
+ * site's one sound control, and no other may appear beside it. While the
+ * dock's music plays the cues dip to half level, and come back when it stops.
  *
  * Sound answers an action the visitor took — a press, a copy, a page turn —
  * never a place the pointer rested. There is no hover cue and no
@@ -28,10 +30,11 @@
 
 export type CueName =
   | "press"
-  | "select"
   | "toggle-on"
   | "toggle-off"
   | "copy"
+  | "open"
+  | "close"
   | "back"
   | "forward"
   | "success"
@@ -41,11 +44,20 @@ export type CueName =
 export const GAIN = 0.12;
 
 /**
- * The sampled pack. Each file is peak-normalised to −19.8 dBFS and plays
- * through `1 / GAIN`, so what leaves the fixed bus is the same −19.8 dBFS the
- * synthesiser was measured at.
+ * The sampled pack, and the whole pack decision in one block: the uisfx soft
+ * pack (CC0 1.0), five one-shots measured with ffprobe. `level` puts each
+ * file's peak at −19.8 dBFS through `1 / GAIN` — the same level the
+ * synthesiser was measured at — so the register survives a pack swap. Swapping
+ * is replacing the five files in `public/sfx/` (same names) and these five
+ * numbers; CREDITS.md names the source and the alternates measured.
  */
-const SAMPLES = { press: "/sfx/press.wav", select: "/sfx/select.wav", copy: "/sfx/copy.wav" } as const;
+const SAMPLES = {
+  press: { src: "/sfx/press.ogg", level: 0.24 },
+  "toggle-on": { src: "/sfx/toggle-on.ogg", level: 0.24 },
+  "toggle-off": { src: "/sfx/toggle-off.ogg", level: 0.25 },
+  open: { src: "/sfx/open.ogg", level: 0.25 },
+  close: { src: "/sfx/close.ogg", level: 0.25 },
+} as const;
 type SampleName = keyof typeof SAMPLES;
 
 const buffers = new Map<SampleName, AudioBuffer>();
@@ -74,6 +86,7 @@ let noise: AudioBuffer | null = null;
 let tap: AnalyserNode | null = null;
 let meter = false;
 let enabled = false;
+let suspendTimer: number | undefined;
 let voices = 0;
 /** A cue asked for while a resume was still resolving. */
 let owed: CueName | null = null;
@@ -119,7 +132,7 @@ function build(): AudioContext | null {
   if (!Ctor) return null;
   ctx = new Ctor();
   master = ctx.createGain();
-  master.gain.value = GAIN;
+  master.gain.value = (ducked ? DUCK : 1) * GAIN;
   master.connect(ctx.destination);
   noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * NOISE_SECONDS), ctx.sampleRate);
   const data = noise.getChannelData(0);
@@ -148,12 +161,38 @@ function settle() {
 
 export function setEnabled(on: boolean) {
   enabled = on;
+  window.clearTimeout(suspendTimer);
   if (!ctx) return;
   if (on) {
     if (ctx.state !== "running") void ctx.resume().catch(() => {});
   } else if (ctx.state === "running") {
-    void ctx.suspend();
+    /* A cue the visitor just earned finishes before the room goes quiet:
+       suspending mid-buffer audibly chops it off. */
+    if (voices > 0) {
+      suspendTimer = window.setTimeout(() => {
+        if (!enabled && ctx && ctx.state === "running") void ctx.suspend();
+      }, 700);
+    } else {
+      void ctx.suspend();
+    }
   }
+}
+
+/**
+ * The cues dip under the dock's music while it plays, and come back when it
+ * stops. The radio calls this from its own playing state; nothing else does.
+ */
+const DUCK = 0.5;
+let ducked = false;
+
+export function setDuck(on: boolean) {
+  ducked = on;
+  if (!ctx || !master) return;
+  const target = (ducked ? DUCK : 1) * GAIN;
+  const now = ctx.currentTime;
+  master.gain.cancelScheduledValues(now);
+  master.gain.setValueAtTime(master.gain.value, now);
+  master.gain.linearRampToValueAtTime(target, now + 0.08);
 }
 
 /**
@@ -188,7 +227,7 @@ function loadSamples(engine: AudioContext) {
   loading = Promise.all(
     (Object.keys(SAMPLES) as SampleName[]).map(async (name) => {
       try {
-        const response = await fetch(SAMPLES[name]);
+        const response = await fetch(SAMPLES[name].src);
         if (!response.ok) return;
         const data = await response.arrayBuffer();
         buffers.set(name, await engine.decodeAudioData(data));
@@ -212,17 +251,13 @@ interface Hit {
 /** One cue as the sampled pack plays it: what the synthesiser table says, in samples. */
 const HITS: Record<CueName, Hit[]> = {
   press: [{ at: 0, sample: "press", gain: 1, rate: 1 }],
-  select: [{ at: 0, sample: "select", gain: 1, rate: 1 }],
-  // Down, then the softer gleam as it settles; the reverse for off.
-  "toggle-on": [
-    { at: 0, sample: "press", gain: 0.95, rate: 1 },
-    { at: 70, sample: "select", gain: 0.6, rate: 1 },
-  ],
-  "toggle-off": [
-    { at: 0, sample: "select", gain: 0.6, rate: 0.95 },
-    { at: 70, sample: "press", gain: 0.95, rate: 1 },
-  ],
-  copy: [{ at: 0, sample: "copy", gain: 1, rate: 1 }],
+  // The pack's own on and off takes, not a composite of two other cues.
+  "toggle-on": [{ at: 0, sample: "toggle-on", gain: 1, rate: 1 }],
+  "toggle-off": [{ at: 0, sample: "toggle-off", gain: 1, rate: 1 }],
+  open: [{ at: 0, sample: "open", gain: 1, rate: 1 }],
+  close: [{ at: 0, sample: "close", gain: 1, rate: 1 }],
+  // A copy is a key: the same press one-shot answers it.
+  copy: [{ at: 0, sample: "press", gain: 1, rate: 1 }],
   back: [{ at: 0, sample: "press", gain: 0.8, rate: 0.94 }],
   forward: [{ at: 0, sample: "press", gain: 0.8, rate: 1.06 }],
   success: [
@@ -251,7 +286,7 @@ function hitNow(hit: Hit) {
      small enough that the cue never sounds like a different sound. */
   source.playbackRate.value = hit.rate * (1 + (Math.random() - 0.5) * 0.03);
   const level = ctx.createGain();
-  level.gain.value = hit.gain / GAIN;
+  level.gain.value = (hit.gain * SAMPLES[hit.sample].level) / GAIN;
   source.connect(level).connect(master);
   source.start(t);
   source.onended = () => {
@@ -329,7 +364,6 @@ const key = (body: number, at = 0, gain = 1): Strike => ({
 
 const RECIPES: Record<CueName, Strike[]> = {
   press: [key(205)],
-  select: [{ at: 0, gain: 1, body: 175, bodyGain: 0.92, decay: 0.1, air: 0.15, airHz: 1000 }],
   // Down, then up 46 ms later — the release is lighter and a little higher.
   "toggle-on": [
     { at: 0, gain: 0.9, body: 215, bodyGain: 0.82, decay: 0.075, air: 0.12, airHz: 1200 },
@@ -339,8 +373,11 @@ const RECIPES: Record<CueName, Strike[]> = {
     { at: 0, gain: 0.55, body: 252, bodyGain: 0.45, decay: 0.055, air: 0.08, airHz: 1400 },
     { at: 50, gain: 0.9, body: 198, bodyGain: 0.85, decay: 0.08, air: 0.12, airHz: 1150 },
   ],
-  // Two or three keys in a quick roll, rising.
-  copy: [key(225, 0, 0.8), key(238, 55, 0.9), key(252, 110, 0.75)],
+  // A copy is the same key as a press.
+  copy: [key(205)],
+  // The panel morph in two strikes: rising for open, falling for close.
+  open: [key(205, 0, 0.8), key(248, 70, 0.65)],
+  close: [key(248, 0, 0.8), key(198, 60, 0.7)],
   back: [{ at: 0, gain: 0.85, body: 190, bodyGain: 0.85, decay: 0.09, air: 0.12, airHz: 1050 }],
   forward: [{ at: 0, gain: 0.85, body: 225, bodyGain: 0.8, decay: 0.08, air: 0.12, airHz: 1150 }],
   success: [key(240, 0, 0.85), key(300, 70, 0.9)],
@@ -370,8 +407,16 @@ export function cue(name: CueName) {
   play(name);
 }
 
+const MIN_GAP_MS = 55;
+const lastPlayedAt = new Map<CueName, number>();
+
 function play(name: CueName) {
   if (!ctx || !master) return;
+  /* One press is one sound: the same cue inside 55 ms is a stray double
+     event, not a second key. Typing pace (a key every ~80 ms) passes. */
+  const now = performance.now();
+  if (now - (lastPlayedAt.get(name) ?? -Infinity) < MIN_GAP_MS) return;
+  lastPlayedAt.set(name, now);
   played += 1;
   last = name;
   if (sampled(name)) {
@@ -394,10 +439,11 @@ function play(name: CueName) {
 
 export const CUE_NAMES: CueName[] = [
   "press",
-  "select",
   "toggle-on",
   "toggle-off",
   "copy",
+  "open",
+  "close",
   "back",
   "forward",
   "success",

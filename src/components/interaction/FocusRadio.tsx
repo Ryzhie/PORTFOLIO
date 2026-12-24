@@ -6,7 +6,7 @@ import { Pause, Play } from "lucide-react";
 import { create, type FocusMusic, type StationName } from "@/lib/focus-music";
 import { useExperienceSettings } from "@/components/ExperienceSettingsProvider";
 import { setPrefs, useMedia, usePrefs } from "./prefs";
-import { setEnabled, unlock } from "./sound";
+import { setDuck, setEnabled, unlock, cue } from "./sound";
 import { SquishSwitch } from "./SquishSwitch";
 import "./RadioDock.css";
 
@@ -111,6 +111,12 @@ export function FocusRadio() {
   useEffect(() => {
     engine.current?.setVolume(prefs.music / 100);
   }, [prefs.music]);
+
+  /* While the radio plays, the interface cues dip under it; when it stops
+     they come back. The duck lives on the cue bus, never on the music. */
+  useEffect(() => {
+    setDuck(playing);
+  }, [playing]);
 
   /* The panel belongs to the page it was opened on. */
   useEffect(() => {
@@ -267,11 +273,13 @@ export function FocusRadio() {
   /* ── the panel ────────────────────────────────────────────────────────── */
 
   const openPanel = useCallback(() => {
+    cue("open");
     setDock("open");
   }, []);
 
   /** Escape asks for focus back; a pointer outside does not. */
   const closePanel = useCallback(() => {
+    cue("close");
     setDock((state) => {
       if (state !== "open") return state;
       if (reduce.current) {
@@ -403,6 +411,7 @@ export function FocusRadio() {
           ref={trigger}
           type="button"
           className="radio-dock__open"
+          data-silent=""
           onClick={() => {
             if (dock === "open") {
               restore.current = false;
@@ -568,7 +577,16 @@ export function FocusRadio() {
               <SquishSwitch
                 checked={!prefs.calm && !reduced}
                 disabled={reduced}
-                onChange={(next) => setPrefs({ calm: !next })}
+                onChange={(next) => {
+                  setPrefs({ calm: !next });
+                  /* Motion coming back on un-mutes the engine here, inside
+                     the gesture, so the switch's own cue is heard; motion
+                     going off lets its cue finish before the bridge suspends. */
+                  if (next && prefs.sound) {
+                    setEnabled(true);
+                    void unlock();
+                  }
+                }}
                 label={reduced ? "Motion reduced by your system setting" : "Interface motion"}
               />
             </div>
@@ -576,7 +594,16 @@ export function FocusRadio() {
               <span className="text-caption text-ink-muted">Sounds</span>
               <SquishSwitch
                 checked={prefs.sound}
-                onChange={(next) => setPrefs({ sound: next, decided: true })}
+                onChange={(next) => {
+                  setPrefs({ sound: next, decided: true });
+                  /* The switch's own toggle cue must hear the new state:
+                     arming here, inside the gesture, is what makes turning
+                     sound on answer itself. */
+                  if (next) {
+                    setEnabled(true);
+                    void unlock();
+                  }
+                }}
                 label="Interface sound"
               />
             </div>

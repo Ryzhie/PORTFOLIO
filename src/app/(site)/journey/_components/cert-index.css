@@ -1,3 +1,24 @@
+/* The compressed index: the record's own rows, each skipped while it is far
+   below the screen. Offscreen rows lay out as a hint-sized box instead of
+   their own text run — nineteen rows are the last long stretch of the page,
+   and the scroll no longer pays their layout and paint before it reaches
+   them. The hint is the measured row height across widths (59–115px, median
+   88); the `auto` keyword has the browser remember each row's real height
+   after its first render, so a re-skip reuses the true size. Skipped rows
+   stay in the accessibility tree and keep their links focusable, and they
+   print in full: content-visibility is a scroll optimisation, not a
+   content cut. */
+.cert-index > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 88px;
+}
+
+@media print {
+  .cert-index > li {
+    content-visibility: visible;
+  }
+}
+
 /* The certificates expander: a native <details> holding the plate wall of
    scans. Opened, the panel overlays what follows instead of pushing it down —
    an expander that moves the page below it is a layout shift, so this one
