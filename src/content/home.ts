@@ -9,17 +9,21 @@
  */
 
 export const homeModule = {
-  /** Rishi's intro, in his exact words. The parts carry only the emphasis
-   * spans; joined with single spaces they reproduce the sentence character for
-   * character: "Rishi Patel. Year 12 Harrow London working out where physics
-   * hardware and code meet". */
+  /** The identity label above the wordmark (A6 §4, A9): the archive's name,
+   * sentence case, plain, one line. The wordmark is the signature. */
+  identity: "Rishi Patel's living archive",
+  wordmark: "Rishi Patel",
+  /** Rishi's intro, in his exact words, with the leading name dropped per the
+   * AESTHETE ruling of 24 Dec: the wordmark is the name now, so the lede stands
+   * alone. The parts carry only the emphasis spans; the markup breaks the line
+   * after the place, so the two lines read "Year 12, Harrow, London" and
+   * "working out where physics hardware and code meet." */
   intro: {
-    name: "Rishi Patel.",
-    stage: "Year 12",
-    place: "Harrow London",
+    stage: "Year 12,",
+    place: "Harrow, London",
     lead: "working out where",
     focus: "physics hardware and code",
-    tail: "meet",
+    tail: "meet.",
   },
 
   thinking: {

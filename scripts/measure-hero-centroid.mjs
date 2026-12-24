@@ -317,16 +317,22 @@ for (const theme of THEMES) {
         regionInk(fx, fx + fw, fy + Math.round((fh * b) / 3), fy + Math.round((fh * (b + 1)) / 3)),
       );
       const whole = regionInk(fx, fx + fw, fy, fy + fh);
+      /* The A10 ink-floor gate binds the desktop height law (>= 1200); below
+         1200 the phone and mid-width compositions keep their own crops. */
+      const gated = width >= 1200;
       inkFloor = {
+        gated,
         right45Pct: right45,
         lowerThirdPct: bands[2],
         bandsPct: bands,
         wholePct: whole,
         minBandPct: Math.min(...bands),
-        checks: {
-          right45AtLeast8: right45 === null ? null : right45 >= 8,
-          noZeroBand: Math.min(...bands) > 0,
-        },
+        checks: gated
+          ? {
+              right45AtLeast8: right45 === null ? null : right45 >= 8,
+              noZeroBand: Math.min(...bands) > 0,
+            }
+          : {},
       };
     }
 
@@ -371,11 +377,11 @@ for (const theme of THEMES) {
         edges,
         checks: {
           copyLeftOnProseLeft: near(edges.copyLeft, d.proseLeft),
-          copyRightOnProseRight: near(edges.copyRight, d.proseRight),
+          copyRightOnGutterRight: near(edges.copyRight, d.gutterRight),
           h1LeftOnProseLeft: near(edges.h1Left, d.proseLeft),
-          h1RightOnProseRight: near(edges.h1Right, d.proseRight),
+          h1RightOnGutterRight: near(edges.h1Right, d.gutterRight),
           introLeftOnProseLeft: near(edges.introLeft, d.proseLeft),
-          introRightOnProseRight: near(edges.introRight, d.proseRight),
+          introRightOnGutterRight: near(edges.introRight, d.gutterRight),
           plateLeftOnGutterLeft: near(edges.plateLeft, d.gutterLeft),
           plateRightBleedsRight: edges.plateRight >= d.rightMarginRight - 0.5,
           textInkLeftOnProseLeft: edges.textInkLeft === null ? null : Math.abs(edges.textInkLeft - d.proseLeft) <= 1,
