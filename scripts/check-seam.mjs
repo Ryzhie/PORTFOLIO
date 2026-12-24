@@ -940,7 +940,9 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
    horizontal padding its glyph ink still starts on the datum (the block is
    shifted left by that padding); asymmetric blocks align their rule to the
    datum. Here the gate reads ink only, so every block class is compared at
-   its ink edge. */
+   its ink edge. A10 (12:15) governs the portrait: full-bleed from the gutter
+   datum (left ink edge, mask-fade allowed inside the 16px band) to the
+   viewport's right edge (right ink edge bleeds, not the right-margin datum). */
 {
   const SPINE_SIZES = [
     [1200, 900],
@@ -1171,18 +1173,31 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
       if (!plateInk) {
         fail(where, "hero-plate: no painted ink found against the ground");
       } else {
-        verdict(
-          "hero-plate left",
-          plateInk.left,
-          datums.gutterLeft,
-          "portrait left edge on the gutter datum (spine placement)",
-        );
-        verdict(
-          "hero-plate right",
-          plateInk.right,
-          datums.rightMarginRight,
-          "portrait right edge on the right-margin datum",
-        );
+        /* A10 (12:15): the portrait's horizontal placement is full-bleed from
+           the gutter datum to the viewport — its left ink edge sits on the
+           gutter datum with the 8-16px pitch-proportional mask-fade dissolving
+           up to 16px of it, and its right ink edge bleeds to the viewport's
+           right edge (not the right-margin datum). */
+        const FADE_BAND = 16;
+        const leftDelta = plateInk.left - datums.gutterLeft;
+        if (leftDelta < -INK_TOL || leftDelta > FADE_BAND) {
+          fail(
+            where,
+            `hero-plate left ink edge ${plateInk.left}px vs gutter datum ${datums.gutterLeft.toFixed(1)}px (off ${leftDelta >= 0 ? "+" : ""}${leftDelta.toFixed(1)}px; allowed -${INK_TOL}..+${FADE_BAND}px for the mask-fade band)`,
+          );
+        } else {
+          ok(
+            `${where}: hero-plate ink left ${plateInk.left} on the gutter datum ${datums.gutterLeft.toFixed(1)} (Δ${leftDelta.toFixed(1)}px${Math.abs(leftDelta) > INK_TOL ? ", inside the 16px mask-fade band" : ""})`,
+          );
+        }
+        if (plateInk.right < width - INK_TOL) {
+          fail(
+            where,
+            `hero-plate right ink edge ${plateInk.right}px does not reach the viewport edge ${width}px (A10 full-bleed right, short by ${(width - plateInk.right).toFixed(1)}px)`,
+          );
+        } else {
+          ok(`${where}: hero-plate ink right ${plateInk.right} bleeds to the viewport edge ${width}`);
+        }
       }
 
       if (errors.length) fail(where, `page error: ${errors[0]}`);
