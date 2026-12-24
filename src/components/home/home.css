@@ -25,12 +25,11 @@
   }
 }
 
-/* A violet rule opens each section, and the rail drops from its left end, so
-   every section begins at the same corner: down, then across. This is the
-   page's hue doing the section marking — there is no neutral hairline above a
-   heading anywhere on the route. The heading sits one step under the rule at
-   every width, so the mark reads as the heading's own edge rather than a
-   connector floating above it. */
+/* A violet rule opens each section, so every section begins at the same
+   corner. This is the page's hue doing the section marking — there is no
+   neutral hairline above a heading anywhere on the route. The heading sits one
+   step under the rule at every width, so the mark reads as the heading's own
+   edge rather than a connector floating above it. */
 .thread-mark {
   position: relative;
   padding-top: 16px;
@@ -49,36 +48,12 @@
   transform-origin: left center;
 }
 
-/* The frame holds the rail and the column of rows. Every row starts with an
-   8px square sitting on the rail, so the marks line up by construction rather
-   than by an absolute offset that drifts with the type. */
+/* The frame holds the column of rows. Every row starts with an 8px square, so
+   the marks line up by construction rather than by an absolute offset that
+   drifts with the type. */
 .thread-frame {
   position: relative;
   padding-left: var(--thread-gap);
-}
-
-/* Each rail belongs to its own section: it starts at the section's mark or
-   first row and ends at its last row. It no longer reaches into the padding
-   above and below, so there are no long dead stretches between sections and
-   no scroll-drawn stubs left dangling before a heading. */
-.thread-rail {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--thread-gap) + 4px);
-  width: 1px;
-  background: var(--thread-hue);
-  pointer-events: none;
-}
-
-/* The last frame of the thread has no bottom: it fades out over its last 240px
-   instead of terminating on a full stop. */
-.thread-rail[data-end="open"] {
-  background: linear-gradient(
-    to bottom,
-    var(--thread-hue) calc(100% - 240px),
-    transparent 100%
-  );
 }
 
 /* ── the scroll zoom ────────────────────────────────────────────────────── */
@@ -538,8 +513,7 @@
   }
 }
 
-/* The featured block continues the same thread frame, so its rail reaches back
-   over the gap to the hero's edge and no further. */
+/* The featured block continues the same thread frame. */
 .hero-featured {
   padding-top: 0;
   padding-bottom: 64px;

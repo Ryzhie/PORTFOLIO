@@ -65,8 +65,6 @@ export function TurningOver() {
     <section aria-labelledby="turning-heading">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
         <div className="thread-frame">
-          <span className="thread-rail" data-end="open" aria-hidden="true" />
-
           <ThreadMark>
             <h2
               id="turning-heading"
