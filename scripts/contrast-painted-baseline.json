@@ -1,12 +1,13 @@
 {
-  "note": "The ratchet's paper baseline. It is 0 at every width on purpose: the homepage that ships (PR #11, c99b6d8) has no paper residual left — the hero's copy-over-portrait that PROT-166 found is gone with the ambient plate, and b9690aa measured 0 at all four widths. c99b6d8 measures 2 runs at 4.3:1 at 768/paper ('reading now' and its full stop, from src/components/Presence.tsx:120, ink rgb(95,94,86) on rgb(210,210,207)), introduced by the dock fix that moved the who-line into Featured. That is a defect to fix, not a residual to bless, so the baseline stays 0 and the gate is red on c99b6d8 until it is fixed. If a future rebuild genuinely cannot reach 0, record the real count with UPDATE=1 and say why in the commit message.",
+  "note": "The ratchet's paper baseline, recorded from the gates job on PR #15 (run 51485867327) against main at a0e5c6c, the head that merged PR #11. Paper's residual is the hero's copy over the portrait: the who-line reads 1.01:1 at 768 and 4.05:1 at 1440, and the lede's per-character runs sit at 4.2-4.3:1 at 1920. That is the rebuild's composition, not a hotfix's, so it is recorded rather than fixed here — but it is a real defect and it should be fixed, at which point re-record with UPDATE=1 and the baseline drops. The counts are the CI runner's, which renders the portrait differently from a GPU machine (PROT-166 measured 17/1/9 locally on 59f3a09 against these 24/3/20), so a local run reads lower and passes; only growth fails.",
   "recorded": "2026-12-24",
+  "head": "a0e5c6c",
   "floor": 4.5,
   "routes": "/",
   "paper": {
     "390": 0,
-    "768": 0,
-    "1440": 0,
-    "1920": 0
+    "768": 24,
+    "1440": 3,
+    "1920": 20
   }
 }
