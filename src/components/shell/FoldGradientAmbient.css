@@ -70,7 +70,16 @@ html:has(.fold-gradient) body {
 }
 
 /* The footer sits outside the thread scope and carries the same ink, so it
-   takes the same ground in both themes. */
+   takes the same ground in both themes. The body carries the dock's clearance
+   as bottom padding, which is outside the footer's box — with the ground on the
+   footer and not on the body, that last 80px would be the one strip of art left
+   at the foot of the page. The clearance moves onto the footer, so the ground
+   reaches the page's edge and the page is the same height. */
+html:has(.fold-gradient) body {
+  padding-bottom: 0;
+}
+
 html:has(.fold-gradient) .site-footer {
   background: var(--bg-canvas);
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
 }
