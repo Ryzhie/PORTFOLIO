@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { homeModule } from "@/content/home";
 import { ThreadMark } from "./ThreadMark";
 import "./home.css";
@@ -12,16 +12,53 @@ import "./home.css";
  * the thing you open, and it holds the stage, the change, the cost and what
  * would end it.
  *
- * One is open on first paint, because a closed row with no indicator is a
- * wall; the first one teaches the pattern. Everything else stays still: no
- * idle animation, no reveal that fails closed, and under reduced motion the
- * panel simply appears.
+ * A panel opens as the page scrolls through its question: the row crossing the
+ * reading band opens it once and leaves it open, so the section demonstrates
+ * its own disclosure instead of waiting for a click nobody makes. The button is
+ * the keyboard path and the override — Enter or Space toggles it as before, and
+ * a manual choice sticks while scrolling continues. No frame loop: the
+ * observer only fires when a row enters the band, and reduced motion simply
+ * drops the panel's transition (the CSS handles that).
  */
 export function TurningOver() {
-  const [open, setOpen] = useState<string | null>(
-    homeModule.turning.questions[0].id
-  );
   const { turning } = homeModule;
+  const firstId = turning.questions[0].id;
+  const [opened, setOpened] = useState<Record<string, boolean>>({
+    [firstId]: true,
+  });
+  const [manual, setManual] = useState<Record<string, boolean>>({});
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof IntersectionObserver === "undefined") return;
+
+    const rows = Array.from(
+      list.querySelectorAll<HTMLElement>("[data-question]")
+    );
+    if (rows.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = (entry.target as HTMLElement).dataset.question;
+          observer.unobserve(entry.target);
+          if (!id) continue;
+          setOpened((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+        }
+      },
+      { rootMargin: "-40% 0px -45% 0px" }
+    );
+
+    try {
+      for (const row of rows) observer.observe(row);
+    } catch {
+      /* No observer support: the first panel stays open and the buttons toggle. */
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section aria-labelledby="turning-heading">
@@ -43,15 +80,17 @@ export function TurningOver() {
             </div>
           </ThreadMark>
 
-          <ul className="mt-16 md:mt-32">
+          <ul className="mt-16 md:mt-32" ref={listRef}>
             {turning.questions.map((item, index) => {
-              const isOpen = open === item.id;
+              const isOpen = manual[item.id] ?? opened[item.id] ?? false;
               const panelId = `turning-${item.id}-panel`;
               const buttonId = `turning-${item.id}-button`;
 
               return (
                 <li
                   key={item.id}
+                  data-question={item.id}
+                  data-zoom
                   className={
                     index === 0
                       ? "thread-row pb-8 md:pb-16"
@@ -69,7 +108,9 @@ export function TurningOver() {
                       id={buttonId}
                       aria-expanded={isOpen}
                       aria-controls={panelId}
-                      onClick={() => setOpen(isOpen ? null : item.id)}
+                      onClick={() =>
+                        setManual((prev) => ({ ...prev, [item.id]: !isOpen }))
+                      }
                       className="group -my-2 block w-full py-2 text-left"
                     >
                       <span

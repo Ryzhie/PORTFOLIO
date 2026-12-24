@@ -9,7 +9,6 @@ import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
 import { PageWash } from "@/components/home/PageWash";
-import { ThreadMotion } from "@/components/home/ThreadMotion";
 import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
@@ -126,7 +125,6 @@ export default function HomePage() {
       <Thinking />
       <TurningOver />
       <Contact />
-      <ThreadMotion />
     </div>
   );
 }
