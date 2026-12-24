@@ -240,6 +240,9 @@
   --bg-hover: #1E1E27;
   --border-rule: #2A2A34;
   --border-strong: #3D3D4A;
+  /* The tree's hairline (A14-3): one alpha step above --border-rule so the
+     spine and plate rule clear 3:1 non-text against the canvas in dark. */
+  --tree-rule: #60606D;
   --text-ink: #F2F1ED;
   --text-secondary: #C9C8C1;
   --text-muted: #A5A4AE;
@@ -285,6 +288,7 @@
   --bg-hover: #E4E2D9;
   --border-rule: #D5D3C9;
   --border-strong: #B4B2A6;
+  --tree-rule: var(--border-rule);
   --text-ink: #12120F;
   --text-secondary: #46453F;
   --text-muted: #5F5E56;
@@ -1248,11 +1252,17 @@ summary,
   }
 
   .hero-shade {
+    /* A14-2: the scrim's hard 32px ramp read as a rectangular seam over the
+       portrait. It now dissolves across the gutter and into the portrait's
+       blank side, so no edge pixel crosses a bright or pale plate. */
     background: linear-gradient(
       to right,
       color-mix(in oklab, var(--bg-canvas) 92%, transparent) 0,
       color-mix(in oklab, var(--bg-canvas) 92%, transparent) var(--spine-prose-right),
-      transparent var(--spine-gutter-left)
+      color-mix(in oklab, var(--bg-canvas) 58%, transparent) calc(var(--spine-gutter-left) + 64px),
+      color-mix(in oklab, var(--bg-canvas) 24%, transparent) calc(var(--spine-gutter-left) + 176px),
+      color-mix(in oklab, var(--bg-canvas) 8%, transparent) calc(var(--spine-gutter-left) + 272px),
+      transparent calc(var(--spine-gutter-left) + 360px)
     );
   }
 }
@@ -1266,7 +1276,11 @@ summary,
    it at x = 16. The scrim is a ground wash behind the text: solid at the top
    and clear over the head. The plate's own mask is the DitherPortrait clip
    mask (the 8-16px edge band), so the old phone mask is turned off here. */
-@media (max-width: 759px) {
+/* A14-2 (M2): at 768 the face cannot share the band with the wordmark — the
+   clear zone right of the lede is 184px and the head draws 512px wide. The
+   phone composition (copy above, portrait below, vertical scrim) is used for
+   the portrait tablet band too, so the face is in the fold at every width. */
+@media (max-width: 759px), (min-width: 760px) and (max-width: 900px) and (orientation: portrait) {
   .hero-fold .hero-plate {
     top: 380px;
     bottom: auto;

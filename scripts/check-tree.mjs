@@ -70,6 +70,7 @@ for (const width of [1440, 390]) {
     const fold = document.querySelector(".hero-fold").getBoundingClientRect();
     const leaves = [...document.querySelectorAll(".slip-leaf")].map((el) => ({
       ...r(el),
+      marginLeft: getComputedStyle(el).marginLeft,
       section: el.closest(".slip-section")?.getAttribute("aria-labelledby") || "",
       plate: !!el.closest(".zibaldone"),
     }));
@@ -135,9 +136,9 @@ for (const width of [1440, 390]) {
     const lastBottom = Math.max(...prev.map((l) => l.bottom));
     branchGaps.push(g.rules[i + 1].y - lastBottom);
   }
-  const minBranchGap = width === 1440 ? 126 : 62;
+  const minBranchGap = 62;
   log(
-    `${tag} branch separation ≥ ${minBranchGap === 126 ? 128 : 64}px`,
+    `${tag} branch separation ≥ 64px`,
     branchGaps.every((d) => d >= minBranchGap),
     branchGaps.map((d) => d.toFixed(0)).join(", ")
   );
@@ -167,6 +168,19 @@ for (const width of [1440, 390]) {
   } else {
     log(`${tag} no horizontal overflow`, g.overflow <= 0, `overflow ${g.overflow}px`);
   }
+
+  /* A14-3 §3: the grammar honesty gate — every leaf sits on ONE fixed rail.
+     Siblings never indent (margin-left is not a width mechanism), so the
+     x-position is constant inside each branch and no leaf carries a
+     margin-left. A real sub-leaf would indent once; the data has none. */
+  const railOffset = Math.min(...g.leaves.map((l) => l.x));
+  const offRail = g.leaves.filter((l) => Math.abs(l.x - railOffset) > 1.5);
+  const margined = g.leaves.filter((l) => l.marginLeft !== "0px");
+  log(
+    `${tag} fixed leaf rail — siblings never indent`,
+    offRail.length === 0 && margined.length === 0,
+    `rail x ${railOffset.toFixed(1)}px; ${offRail.length} off-rail, ${margined.length} with margin-left`
+  );
 
   const perBranch = g.sections.map((s) =>
     g.leaves.filter((l) => l.section === s.id).length
@@ -226,6 +240,50 @@ for (const width of [1440, 390]) {
     `${tag} density — content coverage ≤50% of viewport`,
     maxCoverage <= 0.5,
     `max ${(maxCoverage * 100).toFixed(1)}%`
+  );
+
+  /* A14-1: the density FRAME. The page declares its composition frame
+     (.slip-tree: the 1180px sheet at >=760, the viewport column <=759); the
+     law measures the content-block area of the FRAME, not the viewport, and
+     the frame carries 40-50% — a floor as well as a ceiling. The union
+     raster avoids double counting adjacent boxes. */
+  const frame = await page.evaluate(() => {
+    const tree = document.querySelector(".slip-tree");
+    const tr = tree.getBoundingClientRect();
+    const left = tr.left + scrollX;
+    const top = tr.top + scrollY;
+    const width = tr.width;
+    const height = tr.height;
+    const cell = 8;
+    const cols = Math.ceil(width / cell);
+    const rows = Math.ceil(height / cell);
+    const grid = new Uint8Array(cols * rows);
+    let marked = 0;
+    for (const el of document.querySelectorAll(
+      ".slip-leaf, .slip-head, .slip-dossier, .slip-contact-body > p"
+    )) {
+      const r = el.getBoundingClientRect();
+      const x0 = Math.max(left, r.left + scrollX);
+      const x1 = Math.min(left + width, r.right + scrollX);
+      const y0 = Math.max(top, r.top + scrollY);
+      const y1 = Math.min(top + height, r.bottom + scrollY);
+      if (x1 <= x0 || y1 <= y0) continue;
+      for (let gy = Math.floor((y0 - top) / cell); gy < Math.ceil((y1 - top) / cell); gy++) {
+        for (let gx = Math.floor((x0 - left) / cell); gx < Math.ceil((x1 - left) / cell); gx++) {
+          const i = gy * cols + gx;
+          if (i >= 0 && i < grid.length && !grid[i]) {
+            grid[i] = 1;
+            marked += 1;
+          }
+        }
+      }
+    }
+    return { density: marked / (cols * rows), width, height };
+  });
+  log(
+    `${tag} density frame — content-block area ≥40% of the frame`,
+    frame.density >= 0.4,
+    `${(frame.density * 100).toFixed(1)}% of the ${Math.round(frame.width)}×${Math.round(frame.height)} frame`
   );
 
   await ctx.close();

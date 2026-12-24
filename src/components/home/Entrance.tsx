@@ -16,19 +16,19 @@ export function Entrance() {
 
       <ol className="slip-leaves slip-leaves--links">
         <li>
-          <Link href="/explorations" className="slip-leaf slip-leaf--link page-row">
+          <Link href="/explorations" className="slip-leaf slip-leaf--link slip-leaf--door page-row">
             <span className="slip-leaf-node" aria-hidden="true" />
             <span className="slip-leaf-addr font-mono text-caption">01-1</span>
-            <span className="slip-leaf-title page-row-ink text-title font-medium text-ink">
+            <span className="slip-leaf-title page-row-ink display text-display font-medium text-ink">
               Explore the work
             </span>
           </Link>
         </li>
         <li>
-          <Link href="/journey" className="slip-leaf slip-leaf--link page-row">
+          <Link href="/journey" className="slip-leaf slip-leaf--link slip-leaf--door page-row">
             <span className="slip-leaf-node" aria-hidden="true" />
             <span className="slip-leaf-addr font-mono text-caption">01-2</span>
-            <span className="slip-leaf-title page-row-ink text-title font-medium text-ink">
+            <span className="slip-leaf-title page-row-ink display text-display font-medium text-ink">
               Read the record
             </span>
           </Link>
