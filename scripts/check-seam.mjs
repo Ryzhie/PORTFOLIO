@@ -940,9 +940,15 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
    horizontal padding its glyph ink still starts on the datum (the block is
    shifted left by that padding); asymmetric blocks align their rule to the
    datum. Here the gate reads ink only, so every block class is compared at
-   its ink edge. A10 (12:15) governs the portrait: full-bleed from the gutter
-   datum (left ink edge, mask-fade allowed inside the 16px band) to the
-   viewport's right edge (right ink edge bleeds, not the right-margin datum). */
+   its ink edge. The copy block spans cols 2-10 since #39 (#39's merged width
+   reaches the gutter-right datum), so its ink right edge is gated on
+   gutter-right, not prose-right. A10 (12:15) governs the portrait: full-bleed
+   from the gutter datum (left ink edge, mask-fade allowed inside the 16px
+   band) to the viewport's right edge (right ink edge bleeds, not the
+   right-margin datum). A13-3 (15:00): the legal edge of a mask-faded edge is
+   the 50%-opacity crossing of the fade, measured from composited pixels; this
+   gate uses the 0.01-contrast ONSET as the practical proxy for that crossing
+   — the crossing remains the legal definition if the two ever diverge. */
 {
   const SPINE_SIZES = [
     [1200, 900],
@@ -1067,6 +1073,7 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
         proseLeft: foldX + offset + col + 32,
         proseRight: foldX + offset + 7 * col + 192,
         gutterLeft: foldX + offset + 7 * col + 224,
+        gutterRight: foldX + offset + 10 * col + 288,
         rightMarginRight: foldX + offset + containerW,
       };
 
@@ -1126,20 +1133,22 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
       const plateWhole = inkPct(fx0, fx1, fy0, fy1);
 
       console.log(
-        `  ${width}x${height} ${theme} datums: prose-left ${datums.proseLeft.toFixed(1)} prose-right ${datums.proseRight.toFixed(1)} gutter-left ${datums.gutterLeft.toFixed(1)} right-margin-right ${datums.rightMarginRight.toFixed(1)} | text ink ${textInk ? `${textInk.left}..${textInk.right}` : "none"} | plate ink ${plateInk ? `${plateInk.left}..${plateInk.right}` : "none"}`,
+        `  ${width}x${height} ${theme} datums: prose-left ${datums.proseLeft.toFixed(1)} prose-right ${datums.proseRight.toFixed(1)} gutter-left ${datums.gutterLeft.toFixed(1)} gutter-right ${datums.gutterRight.toFixed(1)} right-margin-right ${datums.rightMarginRight.toFixed(1)} | text ink ${textInk ? `${textInk.left}..${textInk.right}` : "none"} | plate ink ${plateInk ? `${plateInk.left}..${plateInk.right}` : "none"}`,
       );
       console.log(
         `    plate ink% (contrastΔ>${INK}, ground diff, text hidden): right45=${plateRight45}% bands=${JSON.stringify(plateBands)} whole=${plateWhole}%`,
       );
 
-      const verdict = (label, measured, datum, pending = "") => {
+      const verdict = (label, measured, datum, expectation = "") => {
         const delta = measured - datum;
         if (Math.abs(delta) <= INK_TOL) {
-          ok(`${where}: ${label} ink ${measured.toFixed(1)} on datum ${datum.toFixed(1)} (Δ${delta.toFixed(1)}px)`);
+          ok(
+            `${where}: ${label} ink ${measured.toFixed(1)} on datum ${datum.toFixed(1)} (Δ${delta.toFixed(1)}px${expectation ? `; ${expectation}` : ""})`,
+          );
         } else {
           fail(
             where,
-            `${label} ink edge ${measured}px vs datum ${datum.toFixed(1)}px (off ${delta >= 0 ? "+" : ""}${delta.toFixed(1)}px)${pending ? ` — ${pending}` : ""}`,
+            `${label} ink edge ${measured}px vs datum ${datum.toFixed(1)}px (off ${delta >= 0 ? "+" : ""}${delta.toFixed(1)}px)`,
           );
         }
       };
@@ -1148,25 +1157,25 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
         fail(where, "hero-copy: no painted ink found against the ground");
       } else {
         /* Copy block: glyph ink starts on the prose-left datum. A11's
-           compensation: the px-8 block is shifted 32px left so its ink, not
-           its box, starts on the datum; on main this is the ~34px painted
-           read PROT-234 measured, and the compensation rides #39's A6
-           re-conform. */
+           compensation: the block is shifted left by its horizontal padding
+           so its ink, not its box, starts on the datum (the #39 A6 re-conform
+           is landed; its cols 2-10 span puts the copy's right edge on the
+           gutter-right datum). */
         verdict(
           "hero-copy left",
           textInk.left,
           datums.proseLeft,
-          textInk.left > datums.proseLeft
-            ? "pending #39 A6 re-conform (A11: 32px px-8 compensation so glyph ink starts on the datum)"
-            : "",
+          "A11: glyph ink starts on the datum (horizontal padding compensated)",
         );
-        if (textInk.right > datums.proseRight + INK_TOL) {
+        if (textInk.right > datums.gutterRight + INK_TOL) {
           fail(
             where,
-            `hero-copy ink right edge ${textInk.right}px crosses the prose-right datum ${datums.proseRight.toFixed(1)}px`,
+            `hero-copy ink right edge ${textInk.right}px crosses the gutter-right datum ${datums.gutterRight.toFixed(1)}px (cols 2-10 span, #39)`,
           );
         } else {
-          ok(`${where}: hero-copy ink right ${textInk.right} within the prose column (≤ ${datums.proseRight.toFixed(1)})`);
+          ok(
+            `${where}: hero-copy ink right ${textInk.right} within the gutter-right datum ${datums.gutterRight.toFixed(1)} (cols 2-10 span, #39)`,
+          );
         }
       }
 
