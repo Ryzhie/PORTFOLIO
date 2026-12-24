@@ -69,6 +69,7 @@ import { resolve } from "node:path";
 const env = (name, fallback) => process.env[name] ?? fallback;
 
 const QUICK = env("QUICK", "") === "1";
+const SELFCHECK = env("SELFCHECK", "") === "1";
 const BASE = env("BASE", "http://127.0.0.1:3141").replace(/\/$/, "");
 const ROUTES = (
   env("ROUTES", "") || (QUICK ? "/" : "/,/about,/explorations,/gallery,/journey,/projects,/socials")
@@ -124,16 +125,64 @@ const DRIFT_MIN = 24;
 
 if (OUT) mkdirSync(resolve(OUT), { recursive: true });
 
+/* ── the probe's own self-check ────────────────────────────────────────────
+   A synthetic page with known painted colours, run through the same scan the
+   real page gets. It proves the probe can still see: a known-good pair at the
+   top and deep down a tall page must read its computed ratio, a pair painted
+   in its own ground colour must be caught, and a run under a fixed bar must be
+   attributed as CHROME rather than counted as a page failure. A probe that
+   cannot pass this is broken, and its verdict is not a verdict.
+
+   `SELFCHECK=1 npm run check:contrast-pixels` runs it alone and exits. */
+const SELFCHECK_INK = [70, 69, 63];
+const SELFCHECK_BG = [243, 242, 237];
+const SELFCHECK_TICK = [100, 100, 100];
+const SELFCHECK_FIXTURE = `<!doctype html><html><head><style>
+  html,body{margin:0;padding:0}
+  body{background:rgb(243,242,237);color:rgb(70,69,63);font:16px sans-serif}
+  p{margin:8px;width:300px}
+  .spacer{height:3000px}
+  .bad{color:rgb(243,242,237);background:rgb(243,242,237)}
+  .tick{display:block;width:40px;height:4px;background:rgb(100,100,100);margin:12px}
+  .fixedbar{position:fixed;left:0;right:0;bottom:0;height:80px;background:rgb(79,78,72);z-index:10}
+</style></head><body>
+  <p id="good-top">Good top run</p>
+  <div class="spacer"></div>
+  <p id="good-deep">Good deep run</p>
+  <p class="bad" id="bad-deep">Bad deep run</p>
+  <div class="tick hw-tick" id="tick"></div>
+  <div class="spacer" style="height:300px"></div>
+  <p id="under-chrome">Under chrome run</p>
+  <div class="fixedbar"></div>
+</body></html>`;
+
+const wcagRatio = (a, b) => {
+  const lum = ([r, g, b]) => {
+    const f = (v) => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const l1 = lum(a);
+  const l2 = lum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+};
+
 const browser = await chromium.launch();
 
-const report = { base: BASE, routes: ROUTES, widths: WIDTHS, themes: THEMES, combos: [] };
+const SCAN_ROUTES = SELFCHECK ? ["/"] : ROUTES;
+const SCAN_WIDTHS = SELFCHECK ? [800] : WIDTHS;
+const SCAN_THEMES = SELFCHECK ? ["paper"] : THEMES;
+
+const report = { base: BASE, routes: SCAN_ROUTES, widths: SCAN_WIDTHS, themes: SCAN_THEMES, combos: [] };
 let failed = false;
 let worstText = null;
 let worstNonText = null;
 
-for (const route of ROUTES) {
-  for (const width of WIDTHS) {
-    for (const theme of THEMES) {
+for (const route of SCAN_ROUTES) {
+  for (const width of SCAN_WIDTHS) {
+    for (const theme of SCAN_THEMES) {
       const context = await browser.newContext({
         viewport: { width, height: VIEWPORT_H },
         colorScheme: theme === "paper" ? "light" : "dark",
@@ -147,8 +196,13 @@ for (const route of ROUTES) {
         } catch {}
       }, theme);
 
-      await page.goto(BASE + route, { waitUntil: "load", timeout: 120000 });
-      await page.waitForTimeout(SETTLE_MS);
+      if (SELFCHECK) {
+        await page.setContent(SELFCHECK_FIXTURE);
+        await page.waitForTimeout(100);
+      } else {
+        await page.goto(BASE + route, { waitUntil: "load", timeout: 120000 });
+        await page.waitForTimeout(SETTLE_MS);
+      }
 
       /* freeze the ambient shader after settle: a moving background changes
          the pixel behind text every frame, so an unfrozen scan wobbles run to
@@ -740,6 +794,50 @@ for (const route of ROUTES) {
       }
     }
   }
+}
+
+if (SELFCHECK) {
+  const combo = report.combos[0];
+  const find = (t) => combo.text.find((r) => r.text === t);
+  const goodTop = find("Good top run");
+  const goodDeep = find("Good deep run");
+  const badDeep = find("Bad deep run");
+  const underChrome = find("Under chrome run");
+  const tick = combo.nonText.find((r) => r.selector.includes("hw-tick"));
+  const expectedGood = wcagRatio(SELFCHECK_INK, SELFCHECK_BG);
+  const expectedTick = wcagRatio(SELFCHECK_TICK, SELFCHECK_BG);
+  const near = (a, b, tol = 0.15) => typeof a === "number" && Math.abs(a - b) <= tol;
+  const failures = [];
+  if (!goodTop) failures.push("known-good top run was not measured");
+  else if (!near(goodTop.ratio, expectedGood))
+    failures.push(`known-good top run read ${goodTop.ratio}:1, expected ≈${expectedGood.toFixed(2)}:1`);
+  else if (goodTop.ratio < TEXT_BAR)
+    failures.push(`known-good top run fell below the floor (${goodTop.ratio}:1)`);
+  if (!goodDeep) failures.push("known-good deep run was not measured");
+  else if (!near(goodDeep.ratio, expectedGood))
+    failures.push(`known-good deep run read ${goodDeep.ratio}:1, expected ≈${expectedGood.toFixed(2)}:1`);
+  if (!badDeep) failures.push("the pair painted in its own ground colour was not measured");
+  else if (badDeep.ratio >= TEXT_BAR)
+    failures.push(`the pair painted in its own ground colour read ${badDeep.ratio}:1 and was not caught`);
+  if (!underChrome) failures.push("the run under fixed chrome was not measured");
+  else if (!underChrome.chrome)
+    failures.push(`the run under fixed chrome was not attributed (read ${underChrome.ratio}:1)`);
+  if (!tick) failures.push("the non-text tick was not measured");
+  else if (!near(tick.ratio, expectedTick))
+    failures.push(`the tick read ${tick.ratio}:1, expected ≈${expectedTick.toFixed(2)}:1`);
+
+  await browser.close();
+  if (failures.length) {
+    console.error(
+      "\ncheck:contrast-pixels — SELF-CHECK FAILED. The probe is broken; its verdict is not a verdict."
+    );
+    for (const f of failures) console.error(`  ${f}`);
+    process.exit(1);
+  }
+  console.log(
+    `\ncheck:contrast-pixels — self-check passed: the known-good pair reads ≈${expectedGood.toFixed(2)}:1 at the top and deep down the page, the pair painted in its own ground colour is caught, the run under fixed chrome is attributed, the tick reads ≈${expectedTick.toFixed(2)}:1.`
+  );
+  process.exit(0);
 }
 
 await browser.close();

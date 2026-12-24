@@ -325,7 +325,7 @@
   outline: none;
 }
 
-.seam:has(.seam__hit:focus-visible) .seam__sheet {
+.seam:has(:focus-visible) .seam__sheet {
   outline: 2px solid var(--seam-ring);
   outline-offset: 4px;
 }
@@ -351,7 +351,23 @@
 }
 
 .seam[data-scroll="down"][data-state="closed"] .seam__hit {
-  visibility: hidden;
+  /* Dissolved for the pointer, but still in the tab order: a keyboard
+     visitor who has scrolled on can still reach the menu. Focusing it
+     brings the seam back. */
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seam[data-scroll="down"][data-state="closed"] .seam__hit:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Keyed on any focus inside the seam, not just the hit: if focus ever lands
+   on a link in the closed sheet, the sheet must be on screen for it. */
+.seam[data-scroll="down"][data-state="closed"]:has(:focus-visible) .seam__sheet {
+  opacity: 1;
+  translate: -50% 0;
 }
 
 .seam[data-state="pressing"] .seam__sheet,

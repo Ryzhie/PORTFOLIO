@@ -334,6 +334,25 @@
   --hue-gallery: #B37877; /* rose — the value the writing page held */
   --hue-journey: #7C889B; /* slate — the value the profile page held */
   --hue-socials: #7686C6; /* blue — the value the card route held */
+
+  /* The plate's ink: the same seven, travelled 76% toward the text ink. That
+     is the shallowest mix that keeps every hue above 4.5:1 on the plate with
+     margin — the grain layer costs about 0.6 of the ratio, so a mix that only
+     just clears on the token plate does not clear on the painted one. Change a
+     hue and its plate ink has to be re-derived by the same rule (the mix,
+     rounded to hex); `npm run check:contrast` measures every one against its
+     own plate and fails if it does not clear.
+     Literal rather than a `color-mix` because the painted-contrast harness
+     reads the computed colour, and a mix computes to `oklab()`, which its
+     rgb() parser cannot read — a token the gate cannot measure is not a
+     verified token. */
+  --plate-ink-home: #75A7FD;
+  --plate-ink-about: #BC9974;
+  --plate-ink-projects: #6EA9B5;
+  --plate-ink-explorations: #88A887;
+  --plate-ink-gallery: #C39492;
+  --plate-ink-journey: #97A0AE;
+  --plate-ink-socials: #929FD0;
 }
 
 [data-theme="paper"] {
@@ -344,6 +363,15 @@
   --hue-gallery: #825958;
   --hue-journey: #5A6474;
   --hue-socials: #43548A;
+
+  /* The plate's ink, deepened for paper — see the dark theme's note. */
+  --plate-ink-home: #1D4080;
+  --plate-ink-about: #604A32;
+  --plate-ink-projects: #2F545C;
+  --plate-ink-explorations: #40533F;
+  --plate-ink-gallery: #654745;
+  --plate-ink-journey: #474F59;
+  --plate-ink-socials: #36436A;
 }
 
 /* The one slot components read. Registered so the value is a colour the
@@ -365,22 +393,22 @@
 /* One rule per route. A route wrapper may carry `data-page` itself — that is
    what makes the hue server-rendered — and the shell otherwise sets it on the
    document element for the route it is showing. */
-[data-page="home"] { --page-hue: var(--hue-home); }
+[data-page="home"] { --page-hue: var(--hue-home); --page-ink-plate: var(--plate-ink-home); }
 /* On the document root the home's hue has to outrank the theme's own
    `:root` declaration, which sets the accent: same specificity would leave the
    paper theme showing the violet on the root while the page's own wrapper read
    the cyan. One element selector settles it in both themes. */
-html[data-page="home"] { --page-hue: var(--hue-home); }
-[data-page="about"] { --page-hue: var(--hue-about); }
-[data-page="projects"] { --page-hue: var(--hue-projects); }
-[data-page="explorations"] { --page-hue: var(--hue-explorations); }
-[data-page="gallery"] { --page-hue: var(--hue-gallery); }
-[data-page="journey"] { --page-hue: var(--hue-journey); }
-[data-page="socials"] { --page-hue: var(--hue-socials); }
+html[data-page="home"] { --page-hue: var(--hue-home); --page-ink-plate: var(--plate-ink-home); }
+[data-page="about"] { --page-hue: var(--hue-about); --page-ink-plate: var(--plate-ink-about); }
+[data-page="projects"] { --page-hue: var(--hue-projects); --page-ink-plate: var(--plate-ink-projects); }
+[data-page="explorations"] { --page-hue: var(--hue-explorations); --page-ink-plate: var(--plate-ink-explorations); }
+[data-page="gallery"] { --page-hue: var(--hue-gallery); --page-ink-plate: var(--plate-ink-gallery); }
+[data-page="journey"] { --page-hue: var(--hue-journey); --page-ink-plate: var(--plate-ink-journey); }
+[data-page="socials"] { --page-hue: var(--hue-socials); --page-ink-plate: var(--plate-ink-socials); }
 /* Socials sits in its own route group, so — like the card route before it —
    the page puts its hue on the document root with `:has`, and a scan that
    reads only the root still sees the page's colour. */
-html:has([data-page="socials"]) { --page-hue: var(--hue-socials); }
+html:has([data-page="socials"]) { --page-hue: var(--hue-socials); --page-ink-plate: var(--plate-ink-socials); }
 
 /* Two values derived from the hue, declared wherever the hue is, so a wrapper
    that selects a page gets all three and no component has to mix its own.
@@ -1195,6 +1223,16 @@ p, li, figcaption { text-wrap: pretty; }
    — keep the plain surface. */
 .page-plate {
   background-color: color-mix(in oklab, var(--page-hue) 10%, var(--bg-surface));
+}
+
+/* The tint costs the hue ink its contrast. A hue is tuned to hold 4.5:1 on the
+   canvas, and a surface mixed 10% toward that same hue gives back about 0.6 of
+   the ratio — so a page title in the raw hue lands at 4.0:1 on its own plate.
+   The plate therefore reads `--page-ink-plate`, the hue travelled toward the
+   text ink until it clears 4.5:1 on the tint, and the next page to put its
+   title on a plate inherits the fix instead of the bug. */
+.page-plate .page-ink {
+  color: var(--page-ink-plate, var(--page-hue));
 }
 
 @media (prefers-reduced-motion: reduce) {
