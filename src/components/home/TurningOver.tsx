@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { homeModule } from "@/content/home";
 import { ThreadMark } from "./ThreadMark";
 import "./home.css";
@@ -75,7 +76,7 @@ export function TurningOver() {
             </h2>
           </ThreadMark>
 
-          <ul className="mt-16 md:mt-32" ref={listRef}>
+          <ul className="mt-8 md:mt-16" ref={listRef}>
             {turning.questions.map((item, index) => {
               const isOpen = manual[item.id] ?? opened[item.id] ?? false;
               const panelId = `turning-${item.id}-panel`;
@@ -126,8 +127,12 @@ export function TurningOver() {
                       <div className="qa-panel-inner">
                         <div className="qa-body pt-8 md:pt-16">
                           <dl>
-                            {item.moves.map((move) => (
-                              <div key={move.label} className="qa-move">
+                            {item.moves.map((move, moveIndex) => (
+                              <div
+                                key={move.label}
+                                className="qa-move"
+                                style={{ "--i": moveIndex } as CSSProperties}
+                              >
                                 <dt className="text-small text-ink-secondary">
                                   {move.label}
                                 </dt>

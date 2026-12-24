@@ -115,6 +115,7 @@ No other `max-w-[…]` exists.
 | `--dur-press` | 140ms | press feedback |
 | `--dur-hover` | 180ms | hover, colour, underline |
 | `--dur-enter` | 420ms | one entrance per view |
+| `--stagger-step` | 40ms | one step between siblings in a staggered reveal |
 | `--ease-settle` | `cubic-bezier(0.22, 1.12, 0.32, 1)` | INSTRUMENT's settle: a needle overshoots its mark and comes to rest (`needle-settle`, 420ms) |
 
 `ease-in` is not in the set: it delays the first frame, which is the frame being watched. Nothing appears from `scale(0)` — entrances start at 0.97. Every pressable answers with `scale(0.97)` on `:active`, and every one of these is disabled under `prefers-reduced-motion`.
