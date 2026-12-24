@@ -72,6 +72,39 @@ export interface ProjectProgress {
   lastVerified: string;
 }
 
+/**
+ * One named field a flagship record stage carries. A field with a value is
+ * filed; a field without one is an open slot and the page shows it open.
+ */
+export interface ProjectRecordField {
+  name: string;
+  value?: string;
+}
+
+/**
+ * One stage of a flagship record, in the order the record is read. The stage
+ * holds prose, named fields, or both; the page renders only what is here.
+ */
+export interface ProjectRecordStage {
+  key: string;
+  title: string;
+  /** The stage's own prose, where the record holds a sentence for it. */
+  body?: string;
+  /** The stage's named fields (functional, non-functional, …). */
+  fields?: ProjectRecordField[];
+}
+
+/**
+ * A flagship record: the full process structure a detail page is read by,
+ * stage by stage (direction-v3 §4). Every field is real or open; an open
+ * field carries no value and never a placeholder claim.
+ */
+export interface ProjectRecord {
+  /** What the register line files the work under. */
+  programme: string;
+  stages: ProjectRecordStage[];
+}
+
 export interface ProjectEntry {
   slug: string;
   title: string;
@@ -95,6 +128,8 @@ export interface ProjectEntry {
   holding?: ProjectHolding;
   /** The honest progress band. See "Where it stands" on the record. */
   progress?: ProjectProgress;
+  /** The flagship record structure. When present the page reads this. */
+  record?: ProjectRecord;
   /** What would fill this record. Rendered under "What the record will need". */
   needed?: string[];
   tags: string[];
@@ -109,6 +144,9 @@ export interface ProjectEntry {
  * `/explorations` (src/content/explorations.ts) where a missing conclusion is
  * allowed to be the result.
  */
+const kryptObjective =
+  "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.";
+
 export const projects: ProjectEntry[] = [
   {
     slug: "krypt-on",
@@ -117,11 +155,83 @@ export const projects: ProjectEntry[] = [
     pendingDisclosure: true,
     summary:
       "KRYPT//ON is an ongoing OCR A-Level Computer Science NEA: a substantial software system being developed from requirements through design, implementation, testing and evaluation.",
-    motivation:
-      "The NEA assesses the complete engineering process: investigate a real problem, analyse the requirements, design a solution, implement it, test it systematically and evaluate the result. That process is what the project demonstrates, and what each stage of it produces is filed here as it can responsibly be shared.",
+    motivation: kryptObjective,
     nextSteps: ["The record follows the build."],
+    record: {
+      programme: "OCR A-Level Computer Science NEA",
+      stages: [
+        {
+          key: "problem",
+          title: "Problem",
+          body:
+            "The project is in early development. The public record begins with the problem definition and requirements once those documents are stable enough to share.",
+        },
+        {
+          key: "objective",
+          title: "Objective",
+          body: kryptObjective,
+        },
+        {
+          key: "requirements",
+          title: "Requirements",
+          fields: [
+            { name: "Functional" },
+            { name: "Non-functional" },
+            { name: "Constraints" },
+          ],
+        },
+        {
+          key: "design",
+          title: "Design",
+          fields: [
+            { name: "Architecture" },
+            { name: "Interface" },
+            { name: "Data" },
+            { name: "Key decisions" },
+          ],
+        },
+        {
+          key: "build",
+          title: "Build record",
+          fields: [
+            { name: "Completed" },
+            { name: "In progress" },
+            { name: "Next", value: "The record follows the build." },
+          ],
+        },
+        {
+          key: "testing",
+          title: "Testing",
+          fields: [
+            { name: "Test" },
+            { name: "Result" },
+            { name: "Evidence" },
+            { name: "Change made" },
+          ],
+        },
+        {
+          key: "evaluation",
+          title: "Evaluation",
+          fields: [
+            { name: "Works" },
+            { name: "Does not" },
+            { name: "Trade-offs" },
+          ],
+        },
+        {
+          key: "evidence",
+          title: "Evidence shelf",
+          fields: [
+            { name: "Repository" },
+            { name: "Screenshots" },
+            { name: "Diagrams" },
+            { name: "Logs" },
+          ],
+        },
+      ],
+    },
     progress: {
-      phase: "The stage the work has reached is not on file yet.",
+      phase: "Early development",
       slots: [
         {
           name: "The problem it investigates",

@@ -1,0 +1,429 @@
+/* The flagship record — /projects/krypt-on (direction-v3 §4).
+   Materials: .record-head is the page's one Plate (one hairline, corner
+   brackets, 10px squircle, tinted page paper, no shadow); .record-band and
+   .record-stages sit on the Ground (rules and spacing only); .record-waiting
+   is the page's one Instrument — a native disclosure, the only operated
+   control. A6 tree grammar: the 1px page-tinted rail, 8px branch nodes, the
+   4px section rule. */
+
+.record {
+  padding-block: 64px 128px;
+}
+
+.record-wrap {
+  margin-inline: auto;
+  max-width: var(--container-page);
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .record-wrap {
+    padding-inline: 32px;
+  }
+}
+
+.record-back {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ── the heading plate ──────────────────────────────────────────────────── */
+
+.record-head {
+  position: relative;
+  margin-top: 16px;
+  padding: 32px 24px;
+  border: 1px solid var(--border-rule);
+  border-top: 4px solid var(--page-hue);
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 768px) {
+  .record-head {
+    padding: 64px;
+  }
+}
+
+.record-register {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--page-rule);
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.record-ref {
+  color: var(--text-ink);
+}
+
+.record-head .status-word {
+  color: var(--page-ink-plate, var(--page-hue));
+}
+
+@media (min-width: 768px) {
+  .record-programme {
+    margin-left: auto;
+  }
+}
+
+.record-title {
+  margin-top: 32px;
+  overflow-wrap: anywhere;
+}
+
+.record-lede {
+  margin-top: 16px;
+  max-width: var(--container-measure);
+  line-height: 1.45;
+}
+
+/* ── the status band (Ground: dossier register, ruled) ──────────────────── */
+
+.record-band {
+  margin-top: 32px;
+  border-top: 1px solid var(--border-rule);
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.record-band-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.record-band-cell {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-rule);
+}
+
+.record-band-cell:first-child {
+  border-top: 0;
+}
+
+.record-label {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.record-band-value {
+  color: var(--text-ink);
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .record-band-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+  }
+
+  .record-band-cell {
+    padding: 24px 0;
+    border-top: 0;
+  }
+
+  .record-band-cell + .record-band-cell {
+    border-left: 1px solid var(--border-rule);
+    padding-left: 32px;
+  }
+}
+
+.record-evidence {
+  letter-spacing: 0.04em;
+}
+
+/* ── the one Instrument: the status band's disclosure ───────────────────── */
+
+.record-waiting {
+  border-top: 1px solid var(--border-rule);
+}
+
+.record-waiting-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 16px 0;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-ink);
+}
+
+.record-waiting-summary::-webkit-details-marker {
+  display: none;
+}
+
+.record-waiting-summary:focus-visible {
+  outline: 2px solid var(--page-hue);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .record-waiting-summary:hover .record-waiting-title {
+    color: var(--page-hue-hover);
+  }
+}
+
+.record-waiting-node {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border: 1px solid var(--page-hue);
+  transition: background-color var(--dur-press) var(--ease-out);
+}
+
+.record-waiting[open] .record-waiting-node {
+  background-color: var(--page-hue);
+}
+
+.record-waiting-title {
+  flex: 1 1 auto;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.record-waiting-count {
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.record-waiting-toggle {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.record-waiting-toggle::before,
+.record-waiting-toggle::after {
+  content: "";
+  position: absolute;
+  background-color: var(--text-muted);
+}
+
+.record-waiting-toggle::before {
+  left: 0;
+  top: 5.5px;
+  width: 12px;
+  height: 1px;
+}
+
+.record-waiting-toggle::after {
+  left: 5.5px;
+  top: 0;
+  width: 1px;
+  height: 12px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.record-waiting[open] .record-waiting-toggle::after {
+  transform: scaleY(0);
+}
+
+.record-waiting-body {
+  padding-bottom: 24px;
+}
+
+.record-slots {
+  border-top: 1px solid var(--border-rule);
+}
+
+.record-slot {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.record-slot:last-child {
+  border-bottom: 0;
+}
+
+.record-slot-name {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-ink);
+}
+
+.record-slot-fill {
+  color: var(--text-secondary);
+  max-width: var(--container-measure);
+}
+
+@media (min-width: 768px) {
+  .record-slot {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    gap: 32px;
+    align-items: baseline;
+  }
+}
+
+/* ── the record stages (Ground: the tree spine) ─────────────────────────── */
+
+.record-stages {
+  margin-top: 64px;
+  padding: 0;
+  list-style: none;
+}
+
+.record-stage {
+  position: relative;
+  padding-left: 24px;
+  padding-bottom: 64px;
+}
+
+.record-stage:last-child {
+  padding-bottom: 0;
+}
+
+.record-stage::before {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 8px;
+  bottom: -4px;
+  width: 1px;
+  background-color: var(--page-rule);
+}
+
+.record-stage:last-child::before {
+  display: none;
+}
+
+.record-node {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--page-hue);
+}
+
+.record-branch {
+  position: absolute;
+  left: 8px;
+  top: 7.5px;
+  width: 16px;
+  height: 1px;
+  background-color: var(--page-rule);
+}
+
+.record-stage-inner {
+  position: relative;
+  padding-top: 32px;
+}
+
+.record-stage-inner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 4px;
+  background-color: var(--page-hue);
+}
+
+.record-stage-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+}
+
+.record-address {
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.record-prose {
+  margin-top: 16px;
+  max-width: var(--container-measure);
+  color: var(--text-secondary);
+}
+
+.record-fields {
+  margin-top: 16px;
+  max-width: var(--container-rail);
+  border-top: 1px solid var(--border-rule);
+}
+
+.record-field {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-rule);
+}
+
+@media (min-width: 768px) {
+  .record-field {
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: baseline;
+  }
+}
+
+.record-field-name {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.record-field-value {
+  color: var(--text-ink);
+}
+
+.record-related {
+  margin-top: 16px;
+  max-width: var(--container-rail);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-rule);
+}
+
+.record-related li {
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.record-related-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 0;
+  min-height: 44px;
+}
+
+.record-related-title {
+  color: var(--text-ink);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .record-related-link:hover .record-related-title {
+    color: var(--page-hue-hover);
+  }
+}
+
+.record-related-link:focus-visible {
+  outline: 2px solid var(--page-hue);
+  outline-offset: 2px;
+}
+
+.record-foot {
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-waiting-node,
+  .record-waiting-title,
+  .record-waiting-toggle::after,
+  .record-related-title {
+    transition: none;
+  }
+}
