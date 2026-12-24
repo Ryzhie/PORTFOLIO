@@ -1024,6 +1024,14 @@ summary,
      edge, so with the plate pinned to the section top it would touch the bar. */
   .hero-plate {
     top: 8px;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, black 26%, black 74%, transparent 100%),
+      linear-gradient(to right, transparent 0%, black 24%, black 76%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, black 26%, black 74%, transparent 100%),
+      linear-gradient(to right, transparent 0%, black 24%, black 76%, transparent 100%);
+    mask-composite: intersect;
   }
   .hero-shade {
     /* Pulled back from the head: the solid band now ends where the headline

@@ -63,16 +63,20 @@ export function SiteFooter() {
           {/* The newest day any page's copy changed, read from git rather
               than typed here — see src/lib/updated.ts. */}
           {siteUpdated && (
-            <p>
-              Last updated{" "}
-              <time dateTime={siteUpdated}>{formatDay(siteUpdated)}</time>.{" "}
-              <Link
-                href={siteConfig.feed.path}
-                className="tap underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-              >
-                {siteConfig.feed.label}
-              </Link>
-            </p>
+            <>
+              <p>
+                Last updated{" "}
+                <time dateTime={siteUpdated}>{formatDay(siteUpdated)}</time>.
+              </p>
+              <p>
+                <Link
+                  href={siteConfig.feed.path}
+                  className="tap underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                >
+                  {siteConfig.feed.label}
+                </Link>
+              </p>
+            </>
           )}
         </div>
         {/* The line only ever arrives after the first heartbeat, at the foot
