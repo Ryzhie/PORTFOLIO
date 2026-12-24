@@ -81,7 +81,6 @@ type DitherVeilProps = {
   rim?: number;
   clickBurst?: boolean;
   ball?: boolean;
-  backdrop?: number;
   tone?: 'alpha' | 'luminance';
   className?: string;
 };
@@ -115,16 +114,16 @@ export default function DitherPortrait({
 }: DitherPortraitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [inks, setInks] = useState<Inks | null>(null);
-  const [backdrop, setBackdrop] = useState(1);
   const [paper, setPaper] = useState(false);
   const [field, setField] = useState(false);
   const [coarse, setCoarse] = useState(false);
   const [pitch, setPitch] = useState(pixelSize);
 
-  /* A 3px pitch on a desktop plate and 2px on a narrow one: at 3px the phone's
-     ~200px face is only ~70 cells wide and the eyes and mouth dissolve, and the
-     poster renders its cells at the same pitch so the live screen and the still
-     stay in step in both. */
+  /* The ball pitch is a property of the plate: `pixelSize` is the desktop
+     cell in CSS px, and a narrow plate steps down one so the phone's face keeps
+     enough cells to hold its features. scripts/portrait-balls.py renders the
+     still at the same CSS pitch, so the live screen and the poster stay in
+     step in both. */
   useEffect(() => {
     if (!ball) {
       setPitch(pixelSize);
@@ -134,7 +133,7 @@ export default function DitherPortrait({
     if (!host) return undefined;
     const read = () => {
       const width = host.clientWidth || 1;
-      setPitch(width > 800 ? 3 : 2);
+      setPitch(width > 800 ? pixelSize : Math.max(3, Math.round(pixelSize * 0.6)));
     };
     read();
     const observer = new ResizeObserver(read);
@@ -188,13 +187,14 @@ export default function DitherPortrait({
         /* The dots are the page's own hue, not the identity accent: `--hue-home`
            is the fold's leak family — the azure and cyan the art throws —
            tokenised, so the plate and the field behind it are one colour.
-           Rishi's ruling, 2026-12-23, and the reason the token exists. */
+           Rishi's ruling, 2026-12-23, and the reason the token exists. The
+           highlight is mixed toward the ink, not a second colour, so the plate
+           stays one hue. */
         paper: value('--hue-home') || value('--page-hue') || value('--color-signal'),
-        rim: value('--portrait-hi') || value('--accent-data'),
+        rim: value('--text-ink') || value('--color-signal'),
       });
       const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
       setPaper(isPaper);
-      setBackdrop(isPaper ? 1 : 0.82);
     };
     read();
     const observer = new MutationObserver(read);
@@ -213,6 +213,7 @@ export default function DitherPortrait({
       ref={hostRef}
       className={`dither-portrait ${className}`.trim()}
       data-static={field ? undefined : ''}
+      data-live={field ? '' : undefined}
     >
       <picture>
         {stillSources.map((source) => (
@@ -258,7 +259,6 @@ export default function DitherPortrait({
           rim={rim}
           clickBurst={clickBurst}
           ball={ball}
-          backdrop={backdrop}
           tone={tone}
           className="dither-field"
         />
