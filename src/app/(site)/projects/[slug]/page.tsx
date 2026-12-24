@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProjectBySlug, projects } from "@/content/projects";
 import { projectMetadata } from "@/content/site";
+import { FlagshipRecord } from "@/components/projects/FlagshipRecord";
 import { RecordPlate } from "@/components/projects/RecordPlate";
 import { RecordSections } from "@/components/projects/RecordSections";
 
@@ -33,6 +34,16 @@ export default async function ProjectDetailPage({
 
   if (!project) {
     notFound();
+  }
+
+  if (project.record) {
+    return (
+      <FlagshipRecord
+        entry={project}
+        index={projects.findIndex((p) => p.slug === project.slug)}
+        related={projects.filter((p) => p.slug !== project.slug)}
+      />
+    );
   }
 
   return (
