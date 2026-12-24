@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import "./SourceStack.css";
 
@@ -9,8 +6,7 @@ function renderNoteText(text: string) {
     const match = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
     if (!match) return part;
     const [, label, href] = match;
-    const className =
-      "underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
+    const className = "link-dotted";
     return href.startsWith("/") ? (
       <Link key={`note-link-${i}`} href={href} className={className}>
         {label}
@@ -42,74 +38,12 @@ export interface SourceItem {
   };
 }
 
-function SourceEntry({
-  item,
-  open,
-  onToggle,
-  tint,
-}: {
-  item: SourceItem;
-  open: boolean;
-  onToggle: () => void;
-  tint: string;
-}) {
-  return (
-    <li
-      id={`note-${item.id}`}
-      className="source-card"
-      data-open={open ? "true" : "false"}
-      style={{ ["--tint" as string]: tint }}
-    >
-      <button
-        type="button"
-        className="source-head"
-        aria-expanded={open}
-        aria-controls={`note-body-${item.id}`}
-        onClick={onToggle}
-      >
-        <span className="source-count text-caption" aria-hidden="true">
-          {item.id}
-        </span>
-        <span className="source-label text-caption">
-          {item.source?.label ?? `Note ${item.id}`}
-        </span>
-        <span className="source-marker" aria-hidden="true" />
-      </button>
-
-      <div className="source-body text-small" id={`note-body-${item.id}`}>
-        <p dir="auto" className="wrap-long">
-          {renderNoteText(item.text)}
-        </p>
-
-        {item.source &&
-          (item.source.href ? (
-            <a
-              className="source-link text-caption"
-              href={item.source.href}
-              rel="noreferrer"
-              target="_blank"
-            >
-              {item.source.label}
-            </a>
-          ) : (
-            <p className="source-plain text-caption">{item.source.label}</p>
-          ))}
-
-        <a className="source-back tap text-caption" href={`#ref-${item.id}`}>
-          Return to the text
-        </a>
-      </div>
-    </li>
-  );
-}
-
 /**
- * The endnotes, stacked until one is opened.
+ * The endnotes, printed complete.
  *
- * Two behaviours worth keeping: every note is complete in the server HTML, so
- * a reader without JavaScript gets the whole set and CSS only collapses it
- * once the component has hydrated; and a link to `#note-2` from the body opens
- * that card rather than scrolling to a closed one.
+ * Every note is in the server HTML and open at rest — no collapse, no state,
+ * nothing hidden behind a control. Each note links back to its first
+ * reference in the body.
  */
 export function SourceStack({
   items,
@@ -118,44 +52,43 @@ export function SourceStack({
   items: SourceItem[];
   title?: string;
 }) {
-  const [open, setOpen] = useState<number | null>(null);
-  const [live, setLive] = useState(false);
-
-  useEffect(() => {
-    setLive(true);
-    const fromHash = () => {
-      const match = /^#note-(\d+)$/.exec(window.location.hash);
-      if (match) setOpen(Number(match[1]));
-    };
-    fromHash();
-    window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
-
   if (items.length === 0) return null;
 
-  const heading = items.length === 1 ? title.replace(/s$/, "") : title;
-
   return (
-    <section
-      aria-labelledby="notes-heading"
-      className="source-stack"
-      data-live={live ? "true" : "false"}
-    >
-      <h2 id="notes-heading" className="text-small text-ink">
-        {heading}
-        <span className="source-total text-caption">{items.length}</span>
+    <section aria-labelledby="notes-heading" className="gal-notes">
+      <h2 id="notes-heading" className="display text-title text-ink">
+        {title}
       </h2>
+      <ol className="mt-4">
+        {items.map((item) => (
+          <li key={item.id} id={`note-${item.id}`} className="gal-note scroll-mt-24">
+            <span className="font-mono text-caption text-ink-secondary" aria-hidden="true">
+              {item.id}
+            </span>
+            <div>
+              <p dir="auto" className="wrap-long text-small text-ink-secondary">
+                {renderNoteText(item.text)}
+              </p>
 
-      <ol className="source-list">
-        {items.map((item, index) => (
-          <SourceEntry
-            key={item.id}
-            item={item}
-            open={open === item.id}
-            tint={`color-mix(in oklab, var(--color-signal) ${12 + index * 8}%, var(--border-rule))`}
-            onToggle={() => setOpen((current) => (current === item.id ? null : item.id))}
-          />
+              {item.source &&
+                (item.source.href ? (
+                  <a
+                    className="tap gal-note-link text-caption"
+                    href={item.source.href}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    {item.source.label}
+                  </a>
+                ) : (
+                  <p className="gal-note-link text-caption">{item.source.label}</p>
+                ))}
+
+              <a className="tap gal-note-link text-caption" href={`#ref-${item.id}`}>
+                Return to the text
+              </a>
+            </div>
+          </li>
         ))}
       </ol>
     </section>

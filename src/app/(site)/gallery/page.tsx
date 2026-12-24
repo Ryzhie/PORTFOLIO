@@ -6,9 +6,10 @@ import { buildSearchRecords } from "@/lib/writing-search";
 import { loadGalleryPhotographs } from "@/content/vault";
 import { GallerySearchPanel } from "@/components/gallery/GallerySearchPanel";
 import { LiminalCanvas } from "@/components/gallery/LiminalCanvas";
+import { MarginalNote } from "@/components/bits/MarginalNote";
 import { EmptyShelf } from "@/components/library/EmptyShelf";
 import { MeshField } from "@/components/shell/MeshField";
-import "@/components/library/bookshelf.css";
+import "@/components/gallery/gallery.css";
 import { Revised } from "@/components/Revised";
 import { routeRevised } from "@/lib/updated";
 
@@ -22,16 +23,19 @@ export const instant = false;
 export const metadata = metadataFor("/gallery");
 
 /**
- * The cabinet.
+ * The cabinet — the finding aid for the archive's public papers.
  *
  * One page holds the writing and the shelf it sits beside: the search covers
- * both, the writing cards filter by their own subjects, and the bookshelf is
- * a panel of the same page rather than a second address. The panel below owns
- * the field, the chips, the count and both results from one committed query;
- * this page ships it the records the index was precomputed from, so a typed
- * query filters the browser's own copy and the server render answers the same
- * query the same way — which is what keeps `?q=` and `?tag=` working with
- * JavaScript off.
+ * both, the writing rows filter by their own subjects, and the bookshelf is a
+ * register of the same page rather than a second address. The panel below owns
+ * the cabinet, the count and both registers from one committed query; this
+ * page ships it the records the index was precomputed from, so a typed query
+ * filters the browser's own copy and the server render answers the same query
+ * the same way — which is what keeps `?q=` and `?tag=` working with JavaScript
+ * off.
+ *
+ * The route is a list of doors: rows, no marks, no notes. The marginal layer
+ * belongs to the piece a door opens onto.
  */
 
 type GallerySearchParams = { q?: string | string[]; tag?: string | string[] };
@@ -68,10 +72,13 @@ export default async function GalleryPage({
     <div data-page="gallery" className="mx-auto max-w-page px-4 py-16 md:px-8">
       <MeshField variant="gallery" />
       <header>
-        <h1 className="display text-mega page-ink">Gallery</h1>
-        <p className="mt-4 max-w-measure text-body text-ink-secondary">
+        <h1 className="display text-display page-ink">Gallery</h1>
+        <p className="mt-4 max-w-measure text-heading text-ink-secondary">
           The writing and the shelf it sits beside, in one cabinet.
         </p>
+        <div className="mt-4">
+          <Revised iso={routeRevised("/gallery")} />
+        </div>
       </header>
 
       {/* The key pins one panel instance to one served answer: a navigation
@@ -92,44 +99,69 @@ export default async function GalleryPage({
 
       {/* The photographs: his picks, filed under vault/gallery/. The canvas
           and its drop-in are built and documented in vault/README.md, so the
-          section renders the day a note lands there. Until then it renders
-          nothing: an empty album is clutter, and the note below says what
-          waits. Nothing is scraped, no stand-in image, no invented caption. */}
-      {photographs.length > 0 && (
-        <section aria-labelledby="photographs-heading" className="page-section mt-16 pt-8">
-          <h2 id="photographs-heading" className="display sw-arrive text-heading text-ink scroll-mt-24">
-            Photographs
-          </h2>
-          <p className="mt-4 max-w-measure text-small text-ink-secondary">
-            The liminal photographs he keeps picking out — the frame holds a
-            larger canvas, and the canvas pans.
-          </p>
+          section renders the day a note lands there. Until then the register
+          prints the shelf as an open slot rather than an empty album. Nothing
+          is scraped, no stand-in image, no invented caption. */}
+      {photographs.length > 0 ? (
+        <section aria-labelledby="photographs-heading" className="mt-16">
+          <div className="gal-register">
+            <ol className="gal-list gal-list--rail">
+              <li className="gal-row">
+                <h2
+                  id="photographs-heading"
+                  className="display text-title text-ink"
+                >
+                  Photographs
+                </h2>
+                <p className="mt-2 max-w-measure text-small text-ink-secondary">
+                  The liminal photographs he keeps picking out — the frame holds
+                  a larger canvas, and the canvas pans.
+                </p>
+              </li>
+            </ol>
+          </div>
           <div className="mt-8">
             <LiminalCanvas photographs={photographs} />
           </div>
         </section>
+      ) : (
+        <section aria-label="Shelves in reserve" className="mt-16">
+          <div className="gal-register">
+            <ol className="gal-list gal-list--rail">
+              <li className="gal-row gal-row--open">
+                <MarginalNote
+                  note={
+                    <>
+                      The photograph canvas is built and waits on{" "}
+                      <span className="font-mono">vault/gallery/</span> — the
+                      cabinet renders neither shelf as an empty album.
+                    </>
+                  }
+                >
+                  <div>
+                    <h2 className="display text-title text-ink">Photographs</h2>
+                    <p className="mt-2 max-w-measure text-small text-ink-muted">
+                      Two more shelves — photographs and curations — appear when
+                      there is something real to file.
+                    </p>
+                    <p className="mt-2 font-mono text-caption text-ink-muted">
+                      not on file
+                    </p>
+                  </div>
+                </MarginalNote>
+              </li>
+            </ol>
+          </div>
+        </section>
       )}
 
-      {/* The shelves in reserve. The photograph canvas is wired above and
-          waits for vault/gallery/; the curations slots sit parked in
-          `GalleryCurations` until the lists exist to fill them. The cabinet
-          carries one honest note instead of two empty albums. */}
       <p className="mt-16 max-w-measure text-small text-ink-secondary">
-        Two more shelves — photographs and curations — appear when there is
-        something real to file.
-      </p>
-
-      <p className="page-rule mt-16 border-t pt-8 text-small text-ink-secondary">
         Reading as a habit sits with the cube, the guitar and the radio on the{" "}
-        <Link href="/explorations" className="link-dotted page-link page-ink-hover tap text-ink">
+        <Link href="/explorations" className="link-dotted page-link page-ink-hover text-ink">
           explorations
         </Link>{" "}
         page.
       </p>
-
-      <div className="mt-4">
-        <Revised iso={routeRevised("/gallery")} />
-      </div>
     </div>
   );
 }

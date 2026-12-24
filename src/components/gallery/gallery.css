@@ -1,0 +1,301 @@
+/* Gallery and writing routes — MARGINALIA route language.
+   Tokens only: no hex, no font-size (the type scale comes from the closed
+   utilities), one radius. The gallery is a finding aid: rows, no marks. The
+   writing piece carries the folio and the marginal notes. */
+
+/* ── registers: the row grammar shared by writing and the shelf ─────────── */
+.gal-register {
+  position: relative;
+  padding-left: 24px;
+}
+
+.gal-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gal-list--rail::before {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 48px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--page-hue) calc(100% - 120px), transparent 100%);
+  pointer-events: none;
+}
+
+.gal-list--thread::before {
+  background: linear-gradient(to bottom, var(--page-hue) calc(100% - 240px), transparent 100%);
+}
+
+.gal-row {
+  position: relative;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--page-rule);
+}
+
+.gal-row:last-child {
+  border-bottom: none;
+}
+
+.gal-row::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 40px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--page-hue);
+}
+
+.gal-row--open::before {
+  background-color: transparent;
+  outline: 1px solid var(--page-hue);
+  outline-offset: 1px;
+}
+
+.gal-row-title {
+  color: var(--text-ink);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.gal-row-link:hover .gal-row-title,
+.gal-row-link:focus-visible .gal-row-title {
+  color: var(--page-hue-hover);
+}
+
+.gal-field-label {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+/* ── the cabinet: the route's one plate of tinted stock ─────────────────── */
+.gal-field {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 64px;
+  padding: 0 64px 0 16px;
+  border: 2px solid var(--page-hue);
+  border-radius: var(--radius-card);
+  background-color: color-mix(in oklab, var(--page-hue) 10%, var(--bg-surface));
+  color: var(--text-ink);
+  font-family: inherit;
+  transition: border-color var(--dur-hover) var(--ease-out);
+}
+
+.gal-field::placeholder {
+  color: var(--text-muted);
+}
+
+.gal-field::-webkit-search-decoration,
+.gal-field::-webkit-search-cancel-button,
+.gal-field::-webkit-search-results-button,
+.gal-field::-webkit-search-results-decoration {
+  display: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.gal-field:focus {
+  border-color: var(--page-hue-hover);
+}
+
+/* ── the shelf's book rows: a small cover plate pinned to its row ───────── */
+.gal-book {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.gal-book-head {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px 32px;
+  align-items: start;
+}
+
+.gal-cover {
+  display: block;
+  width: 96px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-elevated);
+}
+
+.gal-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gal-book-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+
+.gal-book-meta-line {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .gal-book-head {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+
+  .gal-cover {
+    width: 64px;
+  }
+
+  .gal-book-meta {
+    display: none;
+  }
+
+  .gal-book-meta-line {
+    display: block;
+  }
+}
+
+/* ── the article: plate, thread, folio, marginal notes ──────────────────── */
+
+/* The ring sits at z-index -1 inside its phrase; the phrase needs to be its
+   own stacking context or the stroke paints behind the page ground and
+   disappears. (The same fix the pixel-reference's .ring carries.) */
+.annotated--ring {
+  isolation: isolate;
+}
+
+.gal-plate {
+  position: relative;
+  border: 1px solid var(--border-rule);
+  border-top: 4px solid var(--page-hue);
+  padding: 32px;
+}
+
+.gal-thread {
+  position: relative;
+  margin-top: 64px;
+}
+
+.gal-section + .gal-section {
+  margin-top: 64px;
+}
+
+.gal-prose {
+  max-width: var(--container-measure);
+}
+
+.gal-prose > p + p,
+.gal-prose > p + aside,
+.gal-prose > p + blockquote,
+.gal-prose > blockquote + p,
+.gal-prose > aside + p {
+  margin-top: 24px;
+}
+
+/* the folio rides the head of the note gutter and sticks 64px under the top
+   edge while the piece scrolls (foundations Folio.css owns the stick). */
+.gal-folio {
+  display: none;
+}
+
+@media (min-width: 1040px) {
+  .gal-folio {
+    display: block;
+    position: absolute;
+    top: 24px;
+    right: 0;
+    width: var(--annot-gutter);
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .gal-thread .gal-section:first-of-type .annotated-block > .marginal-note {
+    margin-top: 64px;
+  }
+}
+
+@media (max-width: 1039.98px) {
+  .gal-folio {
+    display: block;
+    margin-bottom: 32px;
+  }
+}
+
+/* the thread's rail: one line through the sections, fading after the last */
+.gal-thread .gal-register {
+  position: relative;
+  padding-left: 24px;
+}
+
+.gal-thread .gal-register::before {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 48px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--page-hue) calc(100% - 240px), transparent 100%);
+  pointer-events: none;
+}
+
+/* section nodes are hollow until passed; the reading position is stated by
+   the folio, so the node is the section mark only. */
+.gal-thread .gal-section {
+  position: relative;
+}
+
+.gal-thread .gal-section::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  background-color: transparent;
+  outline: 1px solid var(--page-hue);
+  outline-offset: 1px;
+}
+
+.gal-thread .gal-section:first-of-type::before {
+  background-color: var(--page-hue);
+}
+
+/* ── the endnotes (SourceStack): complete and open at rest ──────────────── */
+.gal-notes {
+  max-width: var(--container-measure);
+  margin-top: 64px;
+}
+
+.gal-note {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-rule);
+}
+
+.gal-note-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--text-muted);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.gal-note-link:hover {
+  color: var(--text-ink);
+}
