@@ -118,16 +118,18 @@
     border-radius var(--dur-seam-open) var(--seam-spring),
     background-color var(--dur-seam-open) var(--ease-out),
     box-shadow var(--dur-seam-open) var(--ease-out),
-    opacity var(--dur-hover) var(--ease-out);
+    opacity var(--dur-state) var(--ease-out),
+    translate var(--dur-state) var(--ease-out);
 }
 
 /* A press is the island growing a little: wider, thicker, brighter, and only
-   for as long as the finger is down. */
+   for as long as the finger is down. No ring: the line is the control, and a
+   border drawn around it on tap reads as a focus box the phone did not ask
+   for. */
 .seam[data-state="pressing"] .seam__sheet {
   width: calc(var(--seam-line-w) + 28px);
   height: 7px;
   box-shadow:
-    0 0 0 1px var(--seam-edge),
     0 2px 22px 0 var(--seam-glow),
     inset 0 1px 0 var(--seam-spec);
   transition-duration: var(--dur-seam-press);
@@ -311,9 +313,9 @@
   padding: 0;
   border: 0;
   background: none;
-  /* The one place a drag belongs to the seam: a swipe starting here opens the
-     menu, and the page's scroll has every other square inch to itself. */
-  touch-action: none;
+  /* A drag that starts here belongs to the page: a vertical swipe scrolls and
+     cancels the press, so only a tap or a deliberate hold opens the menu. */
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -337,49 +339,26 @@
   pointer-events: none;
 }
 
-/* ── the pull: the morph, driven by the finger ────────────────────────────
-   At the top of a page a downward pull walks the same interpolation the tap
-   animates, with the distance travelled as progress. No transition while the
-   finger is down — it must track 1:1 — and when the finger lifts under the
-   threshold, `data-pull` comes off and the ordinary transitions ease the line
-   back, which is the settle spring the rest of the seam already uses. */
-.seam[data-pull="true"] .seam__sheet {
-  --sp: var(--seam-pull, 0);
-  inset-block-start: calc(
-    var(--seam-top) + (var(--seam-inset) + var(--seam-open-top) - var(--seam-top)) * var(--sp)
-  );
-  width: calc(
-    var(--seam-line-w) +
-      (
-        min(
-            92vw,
-            var(--seam-panel-w),
-            calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px)
-          ) - var(--seam-line-w)
-      ) * var(--sp)
-  );
-  height: calc(var(--seam-line-h) + (var(--seam-pull-h, var(--seam-line-h)) - var(--seam-line-h)) * var(--sp));
-  --seam-pull-r: calc(
-    var(--seam-line-radius) + (var(--seam-panel-radius) - var(--seam-line-radius)) * var(--sp)
-  );
-  border-radius: var(--seam-pull-r);
-  transition: none;
+/* ── scroll: dissolve going down, peek coming back up ───────────────────
+   The line is reading chrome, not a bar: it dissolves into the hardware's top
+   edge the moment the visitor scrolls on, and only slides back out when they
+   reverse direction. That peek is the signal that they have finished reading
+   and want to navigate, so it is the one moment the target is live again. */
+.seam[data-scroll="down"][data-state="closed"] .seam__sheet {
+  opacity: 0;
+  translate: -50% calc(-1 * (var(--seam-top) + var(--seam-line-h) + 4px));
+  pointer-events: none;
 }
 
-.seam[data-pull="true"] .seam__body > * {
-  opacity: calc((var(--seam-pull, 0) - 0.4) * 1.6);
-}
-
-/* ── scroll: dim, never hide ─────────────────────────────────────────────── */
-
-.seam[data-scroll="down"] .seam__sheet {
-  opacity: var(--seam-scroll-opacity);
+.seam[data-scroll="down"][data-state="closed"] .seam__hit {
+  visibility: hidden;
 }
 
 .seam[data-state="pressing"] .seam__sheet,
 .seam[data-state="opening"] .seam__sheet,
 .seam[data-state="open"] .seam__sheet {
   opacity: 1;
+  translate: -50% 0;
 }
 
 /* ── the backdrop ──────────────────────────────────────────────────────── */
