@@ -10,6 +10,8 @@ import {
   DirectionalLight,
   DoubleSide,
   HemisphereLight,
+  InstancedMesh,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -54,6 +56,8 @@ export class Studio {
   render = () => this.renderer.render(this.scene, this.camera);
 
   private observer: ResizeObserver;
+  /** Whether the driver links programs off the main thread. */
+  private readonly parallel: boolean;
   private request = 0;
   private last = 0;
   private time = 0;
@@ -78,6 +82,7 @@ export class Studio {
        first frame does not stall on a program. It only ever gated console
        diagnostics — the picture is the same either way. */
     this.renderer.debug.checkShaderErrors = false;
+    this.parallel = this.renderer.extensions.has("KHR_parallel_shader_compile");
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.shadowMap.enabled = shadows;
     this.renderer.shadowMap.type = VSMShadowMap;
@@ -150,15 +155,66 @@ export class Studio {
    * Build every shader the scene needs before the first frame asks for it.
    *
    * Where the driver supports parallel compilation the work happens off the
-   * main thread and the promise settles when it is done; where it does not,
-   * this is a plain synchronous compile and the first frame costs what it
-   * always did. Either way the picture is the same.
+   * main thread and the promise settles when it is done. Where it does not,
+   * `compileAsync` still builds every new program in one synchronous call —
+   * the longest task of the build — so each material is compiled on its own,
+   * a frame given back between the ones that cost time. Either way the
+   * picture is the same.
    */
   async compile() {
-    try {
-      await this.renderer.compileAsync(this.scene, this.camera);
-    } catch {
-      /* No parallel compile here: the first frame pays, as before. */
+    if (this.parallel) {
+      try {
+        await this.renderer.compileAsync(this.scene, this.camera);
+        return;
+      } catch {
+        /* Fall through to building the programs one at a time. */
+      }
+    }
+    await this.compilePaced();
+  }
+
+  /**
+   * Build the scene's programs one material at a time.
+   *
+   * Each material is compiled through a stand-in scene that mirrors the real
+   * one's environment, rotation and fog, with the real scene as the lighting
+   * target, so the program is the exact one the first draw will ask for. The
+   * frame is handed back once a compile has cost enough to be felt, so a
+   * piece never lands as more than one program in one task.
+   */
+  private async compilePaced() {
+    const batch = new Scene();
+    batch.environment = this.scene.environment;
+    batch.environmentRotation = this.scene.environmentRotation;
+    batch.fog = this.scene.fog;
+    const jobs: { geometry: BufferGeometry; material: Material; instanced?: InstancedMesh }[] = [];
+    const seen = new Set<string>();
+    this.scene.traverse((object) => {
+      const mesh = object as Mesh;
+      if (!mesh.isMesh) return;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      const instanced = (mesh as InstancedMesh).isInstancedMesh ? (mesh as InstancedMesh) : undefined;
+      for (const material of materials) {
+        const key = `${material.uuid}:${mesh.geometry.uuid}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        jobs.push({ geometry: mesh.geometry, material, instanced });
+      }
+    });
+    let since = performance.now();
+    for (const { geometry, material, instanced } of jobs) {
+      if (performance.now() - since > 24) {
+        await yieldToBrowser();
+        since = performance.now();
+      }
+      const proxy = instanced
+        ? Object.assign(new InstancedMesh(geometry, material, instanced.count), {
+            instanceColor: instanced.instanceColor,
+          })
+        : new Mesh(geometry, material);
+      batch.add(proxy);
+      this.renderer.compile(batch, this.camera, this.scene);
+      batch.remove(proxy);
     }
   }
 
@@ -213,6 +269,26 @@ export class Studio {
     this.canvas.remove();
   }
 }
+
+/**
+ * Hand the frame back to the browser. A slice of work ends here, so the page
+ * can paint and answer input before the next one starts.
+ *
+ * The rAF is what makes it a real break — a bare `setTimeout` still runs
+ * before the next paint. The timer is the fallback for a hidden tab, where
+ * rAF never fires and the build would otherwise never finish.
+ */
+export const yieldToBrowser = () =>
+  new Promise<void>((resolve) => {
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    requestAnimationFrame(() => setTimeout(go, 0));
+    setTimeout(go, 120);
+  });
 
 /** Reflections from a room lit by big softboxes: overhead, a window side and a fill side. */
 export function softboxes(renderer: WebGLRenderer): Texture {

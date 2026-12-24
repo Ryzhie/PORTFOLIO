@@ -7,7 +7,7 @@ classes grouped into six test classes. Existing automated coverage: `check:mobil
 `viewport-fit=cover`), plus 17 menu-key cells (seven widths × two themes, and the 1199/1200/1280
 seam): the key's 44×44 painted hit area at nine points, its name / `aria-expanded` /
 `aria-controls`, the `env()` insets in the rule that places it, no bar across the top, and no key
-at 1200 and above; `check:cursor` runs 1440 + 360 × 12 routes (257 + 66 controls); `check:contrast` covers all nine
+at 1200 and above; `check:cursor` runs 1440 + 360 × 10 routes (101 + 29 controls, native pointer policy: 0 reticles, 0 hidden roots); `check:contrast` covers all nine
 page hues in both themes; Lighthouse CI runs 4 routes. **The matrix below extends the gate to
 Rishi's classes; the widths not in today's gate are marked.**
 
@@ -17,7 +17,7 @@ Rishi's classes; the widths not in today's gate are marked.**
 | **B — standard/tall phones** | 414×896, 393×852, 430×932 | Everything in A, plus: safe-area top/bottom on the notch and Dynamic Island geometries (393×852 and 430×932 are the iPhone 14/15/16 Pro classes); `interactiveWidget: resizes-content` behaviour when the keyboard opens over the writing search; thumb-zone audit — dock play and dial at 44+ inside the bottom third (principles T2); portrait brush coarse radius 48 (7 % of the plate). |
 | **C — tablets portrait** | 768×1024, 820×1180 | The rail is still the mobile drawer below 1200 — drawer behaviour at tablet widths; the hero plate's mobile framing still applies (`max-width: 759px` rule) — verify the break reads deliberately at 768; desk canvas drag ergonomics; certificate shelf `92dvh` overlay behaviour (`shelf.css:60-80`). |
 | **D — tablets landscape** | 1180×820 | The 1200px rail breakpoint sits just above — verify the transition drawer→spine does not flash or shift (`shell.css:365-420`, and the key's own `display: none` at 1200); article sidebar (`top: 50%` fixed TOC) clearance; desk stage at `100svh` sticky. |
-| **E — laptops** | 1280×800, 1440×900 | Spine rail fixed left with `env(safe-area-inset-left)` padding; GradualBlur autoHide over footer links; `check:cursor` 257-control sweep at 1440; Lighthouse desktop pass for the four scored routes; article sidebar appears (≥4 headings, ≥6 min). |
+| **E — laptops** | 1280×800, 1440×900 | Spine rail fixed left with `env(safe-area-inset-left)` padding; GradualBlur autoHide over footer links; `check:cursor` 101-control sweep at 1440; Lighthouse desktop pass for the four scored routes; article sidebar appears (≥4 headings, ≥6 min). |
 | **F — desktop** | 1920×1080 | `max-w-page`/`max-w-rail` centring; dock bar `max-width: 728px` reads as an object, not a stretched strip; three.js desk confined to `/explorations` (request-log check, audit §1.10); idle = 0 rAF and 0 running CSS animations on the six quiet routes (principles rAF table). |
 
 Checks every class shares: both themes (dark/paper), reduced-motion pass (field absent, page turn

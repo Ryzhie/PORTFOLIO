@@ -43,7 +43,7 @@ JSX anywhere sets `data-cue` or `data-silent` (rg: 0 hits), so `select`, `toggle
 | Page turn overlay | auto on internal navigation | popstate = back | cover→turn phases, `aria-hidden` | **disabled** under RM/calm (`PageTurn.tsx:17`) | back / forward | — | full screen, non-interactive | `PageTurn.tsx` |
 | Click spark canvas | pointer-fine clicks off-controls only | none (intentionally never on controls) | — | **off** under RM/calm (`ClickSpark.tsx:27`) | — (silent by design) | — | n/a | `ClickSpark.tsx` |
 | Toast host | auto | dismiss button, Escape/swipe keys (`SwipeToast.tsx:233`) | `role=status` `aria-live=polite` `aria-atomic` | slide removed by RM CSS | copy/error cues via actions | — | system | `SwipeToast.tsx:204-263` |
-| Shell cursor reticle | pointer-fine only | n/a | locks wordmark + "Write to me" (`cursor-targets.ts`) | hidden (media query in `TargetCursor.jsx`) | — | — | n/a | `ShellCursor.tsx`, `check-cursor.mjs` |
+| Native cursor policy | pointer-fine only | n/a | stylesheet cursor vocabulary (`globals.css`: pointer / text / grab / ew-resize / not-allowed); no reticle, no document-wide `cursor: none` | hidden (custom reticle removed) | — | — | n/a | `globals.css`, `check-cursor.mjs` |
 | NoContextMenu | suppresses right-click menu globally | n/a | — | — | — | — | n/a | `layout.tsx:156` |
 | Boot sequence | auto, once per session (`sessionStorage` skip on revisit) | none | `data-boot="skip"` on return | **no field at all** under RM (carries no information) | — | — | full screen, non-interactive | `layout.tsx:28`, `globals.css:1095-1098` |
 | GradualBlur floor band | non-interactive | n/a | autoHide at scroll end; hover clears the band | CSS | — | — | n/a | `layout.tsx:137-153` |

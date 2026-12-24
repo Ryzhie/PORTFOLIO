@@ -120,7 +120,7 @@ No other `max-w-[…]` exists.
 
 `ease-in` is not in the set: it delays the first frame, which is the frame being watched. Nothing appears from `scale(0)` — entrances start at 0.97. Every pressable answers with `scale(0.97)` on `:active`, and every one of these is disabled under `prefers-reduced-motion`.
 
-**M1 amended (THE AESTHETE, 24 Dec 10:15):** the homepage runs three motions — the mark wipes (M2), the plate's brush (M3), the page's one entrance. The rail sits at rest, full height, at 1440; it is structure, not motion. A bounded scroll-draw survives only where the rail runs beside continuous prose it belongs to (an essay's section spine), never beside the homepage's carded compositions. See §7, Rulings recorded.
+**M1 amended (THE AESTHETE, 24 Dec 10:15; rail removed by Rishi's word 24 Dec 11:25):** the homepage runs three motions — the mark wipes (M2), the plate's brush (M3), the page's one entrance. The homepage has no rail: the vertical thread line is removed entirely (Rishi, 24 Dec 11:25) — no rail, no fade stub, no replacement — and a rail survives only beside an essay's continuous prose section spine. See §7, Rulings recorded.
 
 ## 3. What `check:tokens` enforces
 
@@ -278,7 +278,7 @@ The homepage is a plate in a technical dossier. The routes behind the doors read
 
 ### Rulings recorded (24 Dec 10:15–10:47)
 
-- **M1 amendment (THE AESTHETE, 10:15).** The home rail sits at rest, full height, at 1440. A bounded scroll-draw survives only where the rail runs beside continuous prose it belongs to (an essay's section spine), never beside the homepage's carded compositions. Homepage motion list: the mark wipes (M2), the plate's brush (M3), the page's one entrance. The rail is structure, not motion.
+- **M1 amendment (THE AESTHETE, 10:15; rail removed by Rishi's word 11:25).** The home rail sits at rest, full height, at 1440; **amended 11:25: the home rail is removed entirely** (Rishi, 24 Dec 11:25) — no rail, no fade stub, no replacement — and a rail survives only beside an essay's continuous prose section spine, never beside the homepage's carded compositions. Homepage motion list: the mark wipes (M2), the plate's brush (M3), the page's one entrance.
 - **Colophon withdrawn (DICTATOR 10:47, Rishi's word 10:46).** The PRESSWORK colophon element is removed from the design system, not restyled; PRESSWORK narrows to the folio only. The production facts remain available statements, and no footer card returns.
 - **Desktop composition law (THE AESTHETE, 10:15).** The 12-column spine, its four datum lines and the mechanical test — §8.
 
@@ -295,3 +295,9 @@ THE AESTHETE, 24 Dec 10:15. Before this law the desktop grammar was a set of flo
 **Vertical rhythm.** Sections open on the existing 4px page-hue rule, and the spine's rows sit on the 64px step. Between-step offsets (the 48px, the disoriented gap) are eliminated: if a block wants 48px, it is wrong.
 
 **The test, mechanical.** A desktop screenshot passes when every ink edge of every block sits on one of the four datum lines (±0px), the portrait and prose share at least one datum, and no gap between blocks is off the 4/8/16/32/64/128 ladder. If the check fails, the composition is thrown-together whatever it looks like.
+
+## 9. The law gate
+
+`npm run check:law` runs `scripts/check-law.mjs`, the mechanical gate for the Instrumental editorial archive's law. It checks the radius inventory, non-token shadows, document-wide cursor replacement, `backdrop-filter` scope, glass treatments, skeleton labels in the served HTML, the seven route hues, the portrait's hue histogram, the desktop spine datums, and the painted-contrast ratchet. Every check prints PASS, FAIL, REPORT, SKIP or MANUAL, and the process exits non-zero on any FAIL.
+
+`--json` gives a machine-readable verdict. `SELFCHECK=1` proves every check can fail on a deliberately broken fixture. The static checks need no browser; the browser checks need `BASE=http://127.0.0.1:<port>` and `--browser`, and the contrast ratchet is included with `--all`. The dock check is MANUAL: whether a control cluster is "permanently exposed" is a design ruling, not a DOM fact the gate can fail reliably.
