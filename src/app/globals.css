@@ -1054,6 +1054,19 @@ summary,
   }
 }
 
+/* Hero: the copy sits on a scrim that loosens toward the plate, so the wash
+   and the head show through on the right while the text keeps its contrast. */
+.hero-shade {
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--bg-canvas) 84%, transparent) 4%,
+    color-mix(in oklab, var(--bg-canvas) 74%, transparent) 34%,
+    color-mix(in oklab, var(--bg-canvas) 46%, transparent) 66%,
+    color-mix(in oklab, var(--bg-canvas) 18%, transparent) 80%,
+    transparent 94%
+  );
+}
+
 /* Between the phone and the wide desktop the plate is wider than the viewport,
    so it hangs off the left and the drawing's face lands under the wordmark.
    Shifting it right by a quarter of the viewport moves the face clear of the
@@ -1075,17 +1088,6 @@ summary,
   }
 }
 
-/* Hero: the copy sits on a scrim that loosens toward the plate, so the wash
-   and the head show through on the right while the text keeps its contrast. */
-.hero-shade {
-  background: linear-gradient(
-    100deg,
-    color-mix(in oklab, var(--bg-canvas) 84%, transparent) 4%,
-    color-mix(in oklab, var(--bg-canvas) 74%, transparent) 34%,
-    color-mix(in oklab, var(--bg-canvas) 20%, transparent) 62%,
-    transparent 84%
-  );
-}
 .hero-foot {
   background: linear-gradient(to top, var(--bg-canvas), transparent);
 }
