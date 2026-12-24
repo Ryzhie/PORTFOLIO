@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 
+import './DitherVeil.css';
+
 /* DitherVeil is the ogl field behind the plate. It is nothing a visitor reads
    at first paint — the still portrait is the server's <img> and the LCP
    element — so its chunk is fetched after the first paint instead of with
@@ -26,13 +28,15 @@ const DitherVeil = dynamic(() => import('./DitherVeil'), {
  * forcing the hero dark.
  */
 
-type PortraitSource = { type: string; srcSet: string; sizes?: string };
+type PortraitSource = { type?: string; media?: string; srcSet: string; sizes?: string };
 
 type DitherPortraitProps = {
   src: string;
   poster: string;
   posterSrcSet?: string;
   posterSources?: PortraitSource[];
+  posterPaper?: string;
+  posterPaperSources?: PortraitSource[];
   posterPriority?: boolean;
   alt: string;
   revealSrc?: string;
@@ -50,6 +54,7 @@ type DitherPortraitProps = {
   linger?: number;
   rim?: number;
   clickBurst?: boolean;
+  ball?: boolean;
   className?: string;
 };
 
@@ -75,6 +80,8 @@ type DitherVeilProps = {
   linger?: number;
   rim?: number;
   clickBurst?: boolean;
+  ball?: boolean;
+  backdrop?: number;
   tone?: 'alpha' | 'luminance';
   className?: string;
 };
@@ -84,6 +91,8 @@ export default function DitherPortrait({
   poster,
   posterSrcSet,
   posterSources,
+  posterPaper,
+  posterPaperSources,
   posterPriority = false,
   alt,
   revealSrc,
@@ -101,19 +110,52 @@ export default function DitherPortrait({
   linger = 0.8,
   rim = 0,
   clickBurst = true,
+  ball = false,
   className = '',
 }: DitherPortraitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [inks, setInks] = useState<Inks | null>(null);
+  const [backdrop, setBackdrop] = useState(1);
+  const [paper, setPaper] = useState(false);
   const [field, setField] = useState(false);
   const [coarse, setCoarse] = useState(false);
+  const [pitch, setPitch] = useState(pixelSize);
+
+  /* A 3px pitch on a desktop plate and 2px on a narrow one: at 3px the phone's
+     ~200px face is only ~70 cells wide and the eyes and mouth dissolve, and the
+     poster renders its cells at the same pitch so the live screen and the still
+     stay in step in both. */
+  useEffect(() => {
+    if (!ball) {
+      setPitch(pixelSize);
+      return undefined;
+    }
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const read = () => {
+      const width = host.clientWidth || 1;
+      setPitch(width > 800 ? 3 : 2);
+    };
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [ball, pixelSize]);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const webgl2 = (() => {
       try {
         const probe = document.createElement('canvas');
-        return Boolean(probe.getContext('webgl2'));
+        const gl = probe.getContext('webgl2');
+        if (!gl) return false;
+        /* A software rasteriser (SwiftShader, llvmpipe) cannot run the field at
+           a useful frame rate; the blue-ball poster is the same screen, so it
+           carries the plate there and the page stays responsive. */
+        const info = gl.getExtension('WEBGL_debug_renderer_info');
+        const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return !/swiftshader|llvmpipe|software/i.test(renderer);
       } catch {
         return false;
       }
@@ -147,9 +189,12 @@ export default function DitherPortrait({
            is the fold's leak family — the azure and cyan the art throws —
            tokenised, so the plate and the field behind it are one colour.
            Rishi's ruling, 2026-12-23, and the reason the token exists. */
-        paper: value('--hue-home'),
-        rim: value('--accent-data'),
+        paper: value('--hue-home') || value('--page-hue') || value('--color-signal'),
+        rim: value('--portrait-hi') || value('--accent-data'),
       });
+      const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+      setPaper(isPaper);
+      setBackdrop(isPaper ? 1 : 0.82);
     };
     read();
     const observer = new MutationObserver(read);
@@ -160,6 +205,9 @@ export default function DitherPortrait({
     return () => observer.disconnect();
   }, []);
 
+  const usePaper = paper && Boolean(posterPaper);
+  const stillSources = usePaper ? posterPaperSources ?? [] : posterSources ?? [];
+
   return (
     <div
       ref={hostRef}
@@ -167,18 +215,19 @@ export default function DitherPortrait({
       data-static={field ? undefined : ''}
     >
       <picture>
-        {(posterSources ?? []).map((source) => (
+        {stillSources.map((source) => (
           <source
-            key={source.type}
+            key={source.media ?? source.type}
             type={source.type}
+            media={source.media}
             srcSet={source.srcSet}
             sizes={source.sizes ?? '100vw'}
           />
         ))}
         <img
           className="dither-poster"
-          src={poster}
-          srcSet={posterSrcSet}
+          src={usePaper ? posterPaper : poster}
+          srcSet={usePaper ? undefined : posterSrcSet}
           sizes="100vw"
           alt={alt}
           decoding="async"
@@ -195,7 +244,7 @@ export default function DitherPortrait({
           revealSrc={revealSrc}
           fit={fit}
           pattern={pattern}
-          pixelSize={pixelSize}
+          pixelSize={pitch}
           levels={levels}
           palette={palette}
           inkColor={inks.ink}
@@ -208,6 +257,8 @@ export default function DitherPortrait({
           linger={linger}
           rim={rim}
           clickBurst={clickBurst}
+          ball={ball}
+          backdrop={backdrop}
           tone={tone}
           className="dither-field"
         />

@@ -35,8 +35,6 @@
 import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget } from 'ogl';
 
-import './DitherVeil.css';
-
 const ORDERED = { bayer: 0, noise: 1, lines: 2 };
 
 const KERNELS = {
@@ -63,7 +61,12 @@ const HOLD = 1.6;
 const INTRO_MS = 1100;
 
 const hexToRgb = (hex, fallback = [0, 0, 0]) => {
-  let h = String(hex || '').replace('#', '');
+  const raw = String(hex || '').trim();
+  /* Registered colour tokens (--page-hue) compute to an rgb triple rather
+     than a hex string; parse both so the ball screen reads the live hue. */
+  const rgb = raw.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+  if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255];
+  let h = raw.replace('#', '');
   if (h.length === 3) h = h.replace(/./g, (c) => c + c);
   const n = parseInt(h.slice(0, 6), 16);
   return Number.isNaN(n)
@@ -369,6 +372,8 @@ uniform float uBurstWidth;
 uniform float uCutout;
 uniform float uToneMap;
 uniform float uReveal;
+uniform float uBall;
+uniform float uBackdrop;
 
 in vec2 vUv;
 out vec4 fragColor;
@@ -416,7 +421,7 @@ vec3 grade(vec3 c) {
 }
 
 float gradeScalar(float v) {
-  return pow(clamp((v - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0), 1.6);
+  return pow(clamp((v - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0), 1.15);
 }
 
 float shockwave(vec2 p) {
@@ -473,7 +478,7 @@ float dotBall(vec2 px, float t, out vec3 tint) {
   float w = max(fwidth(d), 0.0001) * 0.75;
   /* A dot smaller than a pixel would print at partial opacity and grey the
      plate out; the second term holds its weight instead. */
-  float cover = (1.0 - smoothstep(r - w, r + w, d)) * clamp(r / (w * 2.0), 0.0, 1.0);
+  float cover = (1.0 - smoothstep(r - w, r + w, d)) * clamp(r / (w * 2.0), 0.0, 1.0) * smoothstep(0.0, 0.02, t);
   /* The normal only means anything inside the dot. Outside it the offset
      divided by a vanishing radius explodes, the glint goes to infinity and the
      tint to NaN — which the blend then paints as black at every empty cell,
@@ -481,13 +486,11 @@ float dotBall(vec2 px, float t, out vec3 tint) {
   vec2 n = r > 0.0001 ? clamp(local / r, -1.0, 1.0) : vec2(0.0);
   float z = sqrt(max(0.0, 1.0 - dot(n, n)));
   vec3 normal = vec3(n, z);
-  float key = clamp(dot(normal, normalize(vec3(-0.5, -0.6, 0.72))), 0.0, 1.0);
-  float glint = pow(clamp(dot(normal, normalize(vec3(-0.3, -0.42, 0.86))), 0.0, 1.0), 14.0);
-  tint = clamp(
-    mix(uPaper * 0.72, uPaper, 0.45 + 0.55 * key) + mix(uPaper, vec3(1.0), 0.5) * glint * 0.3,
-    0.0,
-    1.0
-  );
+  float diffuse = max(0.0, dot(normal, normalize(vec3(-0.5, -0.62, 0.7))));
+  float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.38, -0.48, 0.8)))), 12.0);
+  float rim = pow(1.0 - z, 2.0);
+  tint = mix(uPaper * 0.88, mix(uPaper, uRimColor, 0.15), 0.55 + 0.45 * diffuse);
+  tint = clamp(tint + uRimColor * spec * 1.5 + uRimColor * rim * 0.18, 0.0, 1.0);
   return cover;
 }
 
@@ -499,21 +502,30 @@ void main() {
 
   vec2 sampleUv = imageUv(cellUv);
   float framed = within(sampleUv);
-  vec3 level;
-  float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
-  if (uPattern == 3) {
-    level = texelFetch(tDiffused, ivec2(cell), 0).rgb;
-  } else if (uToneMap > 0.5) {
-    level = quantize(vec3(gradeScalar(texture(tTone, sampleUv).r) * framed), t);
+  float tone = 0.0;
+  if (uToneMap > 0.5) {
+    tone = gradeScalar(texture(tTone, sampleUv).r) * framed;
   } else {
     vec4 s4 = textureLod(tImage, imageSampleUv(cellUv), uLod);
     vec3 base = mix(s4.rgb, s4.rgb * s4.a, uCutout);
-    level = quantize(toned(mix(uMatte, base, framed)), t);
+    tone = gradeScalar(dot(base, vec3(0.2126, 0.7152, 0.0722))) * framed;
   }
 
-  vec3 tint;
-  float cover = dotBall(px, dot(level, vec3(0.2126, 0.7152, 0.0722)), tint);
-  vec3 color = mix(uInk, mix(uInk, tint, cover), max(framed, uKey));
+  vec3 level = vec3(0.0);
+  float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
+  if (uBall < 0.5) {
+    if (uPattern == 3) {
+      level = texelFetch(tDiffused, ivec2(cell), 0).rgb;
+    } else if (uToneMap > 0.5) {
+      level = quantize(vec3(tone), t);
+    } else {
+      vec4 s4 = textureLod(tImage, imageSampleUv(cellUv), uLod);
+      vec3 base = mix(s4.rgb, s4.rgb * s4.a, uCutout);
+      level = quantize(toned(mix(uMatte, base, framed)), t);
+    }
+  }
+
+  vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
 
   vec2 photoUv = imageUv(vUv);
   vec2 photoTex = imageSampleUv(vUv);
@@ -538,13 +550,44 @@ void main() {
   float shown = mix(mask, 1.0 - mask, uReverse);
   float order = bayer(cell.yx);
   float low = order * (1.0 - uRim);
-  color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
-  color = mix(color, photo, step(low + uRim, shown));
 
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  fragColor = vec4(mix(uInk, color, appear), 1.0);
+
+  if (uBall < 0.5) {
+    color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
+    color = mix(color, photo, step(low + uRim, shown));
+    fragColor = vec4(mix(uInk, color, appear), 1.0);
+    return;
+  }
+
+  /* The ball screen: one sphere per cell, its radius set by the tone the
+     portrait carries there. The shading is a top-left key light and a tight
+     specular, so the field reads as blue balls rather than flat dots. */
+  vec3 ballColor;
+  float coverage = dotBall(px, tone, ballColor);
+
+  vec4 baseLayer = vec4(uInk * uBackdrop, uBackdrop);
+  vec4 ballLayer = vec4(ballColor * coverage, coverage);
+  vec4 layer = mix(baseLayer, ballLayer, coverage);
+
+  vec4 srcTex = texture(tImage, photoTex);
+  float lum = dot(srcTex.rgb, vec3(0.2126, 0.7152, 0.0722));
+  if (uToneMap > 0.5) lum = gradeScalar(texture(tTone, photoUv).r);
+  vec3 photoColor = mix(uInk, uPaper, clamp(lum, 0.0, 1.0));
+  float photoAlpha = srcTex.a * within(photoUv);
+  if (uReveal > 0.5) {
+    vec4 rev = texture(tReveal, photoTex);
+    photoColor = mix(photoColor, rev.rgb, rev.a);
+    photoAlpha = max(photoAlpha, rev.a * within(photoUv));
+  }
+  vec4 photoLayer = uBackdrop > 0.5
+    ? vec4(mix(uInk, photoColor, photoAlpha), 1.0)
+    : vec4(photoColor * photoAlpha, photoAlpha);
+  layer = mix(layer, photoLayer, step(low + uRim, shown));
+  layer = mix(baseLayer, layer, appear);
+  fragColor = layer;
 }
 `;
 
@@ -573,6 +616,8 @@ void main() {
  * @property {boolean} [clickBurst]
  * @property {'alpha'|'luminance'} [tone]
  * @property {string|null} [revealSrc]
+ * @property {boolean} [ball]
+ * @property {number} [backdrop]
  * @property {string} [className]
  * @property {import('react').CSSProperties} [style]
  */
@@ -599,6 +644,8 @@ const DitherVeil = ({
   clickBurst = true,
   tone = 'luminance',
   revealSrc = null,
+  ball = false,
+  backdrop = 1,
   className = '',
   style
 }) => {
@@ -628,7 +675,9 @@ const DitherVeil = ({
     wander,
     clickBurst,
     tone,
-    revealSrc
+    revealSrc,
+    ball,
+    backdrop
   };
 
   /* Props reach the loop through the ref, so a render only has to wake it when
@@ -651,12 +700,15 @@ const DitherVeil = ({
          a phone is the one place the plate is small enough that the pitch
          cannot be raised to buy them. So the buffer follows the display up to
          3x instead of stopping at 2x: a 2px screen on a 3x phone is 6 device
-         pixels, which is the same dot a 3px screen gives a 2x laptop. */
+         pixels, which is the same dot a 3px screen gives a 2x laptop. The
+         canvas stays transparent so the dark theme's fold reads through the
+         ball screen at its backdrop alpha. */
       dpr: Math.min(window.devicePixelRatio || 1, 3),
-      alpha: false,
+      alpha: true,
       antialias: false
     });
     const gl = renderer.gl;
+    gl.clearColor(0, 0, 0, 0);
     const canvas = gl.canvas;
     canvas.style.display = 'block';
     canvas.style.width = '100%';
@@ -759,7 +811,9 @@ const DitherVeil = ({
       uBurstWidth: { value: 60 },
       uCutout: { value: 0 },
       uToneMap: { value: 0 },
-      uReveal: { value: 0 }
+      uReveal: { value: 0 },
+      uBall: { value: 0 },
+      uBackdrop: { value: 1 }
     };
     const program = (fragment, uniforms) =>
       new Program(gl, { vertex, fragment, uniforms, depthTest: false, depthWrite: false });
@@ -990,7 +1044,9 @@ const DitherVeil = ({
         viewUniforms.uOffset.value = [(fx - 0.5) * (1 - cx), (fy - 0.5) * (1 - cy)];
       }
       let patternIndex = ORDERED[s.pattern] ?? 0;
-      if (KERNELS[s.pattern]) {
+      if (s.ball) {
+        patternIndex = 0;
+      } else if (KERNELS[s.pattern]) {
         patternIndex = 0;
         if (image && !diffusionBlocked) {
           try {
@@ -1027,6 +1083,8 @@ const DitherVeil = ({
       viewUniforms.uCutout.value = cutout ? 1 : 0;
       viewUniforms.uToneMap.value = s.tone === 'alpha' && toneMap ? 1 : 0;
       viewUniforms.uReveal.value = s.revealSrc && revealReady ? 1 : 0;
+      viewUniforms.uBall.value = s.ball ? 1 : 0;
+      viewUniforms.uBackdrop.value = s.backdrop;
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
@@ -1057,13 +1115,14 @@ const DitherVeil = ({
        viewport needs, so the plate is built from that element: one request, one
        decode, and the plate and the still can never disagree about which file
        they are. `src` is the fallback for a caller that renders no still. */
-    const posterEl = container.parentElement?.querySelector('img.dither-poster') ?? null;
-    const img = posterEl ?? new Image();
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.decoding = 'async';
     img.onload = () => {
       image = img;
       imageTexture.image = img;
       cutout = hasAlpha(img);
+      container.dataset.cutout = cutout ? '1' : '0';
       try {
         if (samplerContext && !cutout) {
           const edge = measureEdge(samplerContext, img);
@@ -1084,12 +1143,7 @@ const DitherVeil = ({
       introStart = performance.now();
       wake();
     };
-    if (posterEl) {
-      if (posterEl.complete) img.onload();
-    } else {
-      img.crossOrigin = 'anonymous';
-      img.src = src;
-    }
+    img.src = src;
 
     if (revealSrc) {
       const reveal = new Image();
@@ -1106,45 +1160,19 @@ const DitherVeil = ({
       reveal.src = revealSrc;
     }
 
-    /* The brush answers the plate, not the page. Two cached boxes decide it:
-       the plate's own box, and the reading copy that sits over it. Both are
-       re-measured on resize and on scroll rather than on every pointer move —
-       a layout read per move is the cost that made the page feel reactive
-       everywhere. */
-    let plateRect = null;
-    let blockRects = [];
-    const measure = () => {
-      plateRect = container.getBoundingClientRect();
-      const scope = container.closest('section') || document;
-      blockRects = Array.from(scope.querySelectorAll('[data-brush-block]')).map((el) =>
-        el.getBoundingClientRect()
+    const withinRect = (e) => {
+      const rect = container.getBoundingClientRect();
+      return (
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
       );
     };
-    const withinRect = (e) => {
-      if (!plateRect) return false;
-      if (
-        e.clientX < plateRect.left ||
-        e.clientX > plateRect.right ||
-        e.clientY < plateRect.top ||
-        e.clientY > plateRect.bottom
-      ) {
-        return false;
-      }
-      for (const r of blockRects) {
-        if (
-          e.clientX >= r.left &&
-          e.clientX <= r.right &&
-          e.clientY >= r.top &&
-          e.clientY <= r.bottom
-        ) {
-          return false;
-        }
-      }
-      return true;
-    };
     const locate = (e) => {
-      pointer.x = e.clientX - plateRect.left;
-      pointer.y = e.clientY - plateRect.top;
+      const rect = container.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
       pointer.placed = true;
     };
     /* ADAPTATION 3: the hero's copy is painted above this canvas, so a
@@ -1182,12 +1210,9 @@ const DitherVeil = ({
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointercancel', onLeaveWindow, { passive: true });
     document.addEventListener('pointerleave', onLeaveWindow);
-    window.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
 
     const resizeObserver = new ResizeObserver(() => {
       layout();
-      measure();
       wake();
     });
     resizeObserver.observe(container);
@@ -1214,7 +1239,6 @@ const DitherVeil = ({
     document.addEventListener('visibilitychange', onVisibility);
 
     layout();
-    measure();
     wake();
 
     return () => {
@@ -1227,8 +1251,6 @@ const DitherVeil = ({
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointercancel', onLeaveWindow);
       document.removeEventListener('pointerleave', onLeaveWindow);
-      window.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
       document.removeEventListener('visibilitychange', onVisibility);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
