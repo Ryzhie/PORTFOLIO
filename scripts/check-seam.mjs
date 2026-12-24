@@ -15,7 +15,9 @@
  * What it cannot close: the real optical gap between the page's black and a
  * real Dynamic Island or notch. That is a photograph on Rishi's phone.
  */
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import sharp from "sharp";
 
 const BASE = process.env.BASE || "http://127.0.0.1:3437";
 /* A quiet route by default: the home page's canvases starve the main thread on
@@ -922,6 +924,305 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   else ok("scrim: a tap on the dimmed page reaches nothing underneath");
   if (after.state !== "closed") fail("scrim", `background tap left state ${after.state}`);
   await context.close();
+}
+
+/* ── 8. the desktop spine, measured on painted ink ─────────────────────────
+   A11 (13:05): the datum governs PAINTED INK, not the box. The four datum
+   lines are the spine math from globals.css (#51's @media min-width 1200px):
+   the 1180px container centred in the reading area beside the 148px rail, a
+   12-column grid with 32px gutters. Each block's ink edges are read from
+   composited screenshots (each layer diffed against the ground with every
+   layer hidden). The ink definition mirrors scripts/check-law.mjs's spine
+   read on main (#55): a pixel whose WCAG luminance ratio against the ground
+   differs by more than 0.01. The datum math is the same spine formula; this
+   section is the strict failing gate A11 asks for (check:law reports by
+   default). A11's compensation rule: where a block carries symmetric
+   horizontal padding its glyph ink still starts on the datum (the block is
+   shifted left by that padding); asymmetric blocks align their rule to the
+   datum. Here the gate reads ink only, so every block class is compared at
+   its ink edge. The copy block spans cols 2-10 since #39 (#39's merged width
+   reaches the gutter-right datum), so its ink right edge is gated on
+   gutter-right, not prose-right. A10 (12:15) governs the portrait: full-bleed
+   from the gutter datum (left ink edge, mask-fade allowed inside the 16px
+   band) to the viewport's right edge (right ink edge bleeds, not the
+   right-margin datum). A13-3 (15:00): the legal edge of a mask-faded edge is
+   the 50%-opacity crossing of the fade, measured from composited pixels; this
+   gate uses the 0.01-contrast ONSET as the practical proxy for that crossing
+   — the crossing remains the legal definition if the two ever diverge. */
+{
+  const SPINE_SIZES = [
+    [1200, 900],
+    [1440, 985],
+    [1920, 1080],
+  ];
+  const SPINE_THEMES = ["dark", "paper"];
+  const INK = 0.01;
+  const INK_TOL = 1;
+  const HIDE_TEXT = ".hero-copy-block{visibility:hidden!important}";
+  const HIDE_PLATE = ".hero-plate{visibility:hidden!important}";
+  const HIDE_BOTH = `${HIDE_TEXT}${HIDE_PLATE}`;
+
+  const loadavg = () => {
+    try {
+      return readFileSync("/proc/loadavg", "utf8").trim().split(" ").slice(0, 3).join(" ");
+    } catch {
+      return "unavailable";
+    }
+  };
+  const toLinear = (c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const luminance = (data, i) =>
+    0.2126 * toLinear(data[i]) + 0.7152 * toLinear(data[i + 1]) + 0.0722 * toLinear(data[i + 2]);
+  const contrastRatio = (a, b) => {
+    const hi = Math.max(a, b);
+    const lo = Math.min(a, b);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const raw = async (png) => {
+    const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    return { data, width: info.width, height: info.height };
+  };
+  /* Ink bounding box of one hidden layer against the ground: the leftmost and
+     rightmost painted-ink columns across the whole hero frame. */
+  const inkBox = (shot, ground, width, height) => {
+    let minX = width;
+    let maxX = -1;
+    let minY = height;
+    let maxY = -1;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 3;
+        const w = contrastRatio(luminance(shot.data, i), luminance(ground.data, i)) - 1;
+        if (w <= INK) continue;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+    if (maxX < 0) return null;
+    return { left: minX, right: maxX + 1, top: minY, bottom: maxY + 1 };
+  };
+
+  console.log(`spine: loadavg start ${loadavg()}`);
+  const spineBrowser = await chromium.launch({ args: ["--use-angle=gl"] });
+
+  for (const theme of SPINE_THEMES) {
+    for (const [width, height] of SPINE_SIZES) {
+      const where = `spine ${width} ${theme}`;
+      const context = await spineBrowser.newContext({
+        viewport: { width, height },
+        deviceScaleFactor: 1,
+        reducedMotion: "reduce",
+        colorScheme: theme === "paper" ? "light" : "dark",
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
+      await page.addInitScript(
+        ({ t }) => {
+          try {
+            localStorage.setItem("ryzhe:theme", t);
+            sessionStorage.setItem("ryzhe:boot", "1");
+          } catch {
+            /* nothing to do */
+          }
+        },
+        { t: theme },
+      );
+      await page.goto(BASE + "/", { waitUntil: "load", timeout: 45000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForFunction((wanted) => document.documentElement.dataset.theme === wanted, theme, {
+        timeout: 10000,
+        polling: 100,
+      }).catch(() => {});
+      await page.waitForTimeout(500);
+
+      const geom = await page.evaluate(() => {
+        const box = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height };
+        };
+        return {
+          fold: box(".hero-fold"),
+          copy: box(".hero-copy-block"),
+          plate: box(".hero-plate"),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+
+      if (!geom.fold || !geom.copy || !geom.plate) {
+        fail(where, `hero blocks missing (fold ${!!geom.fold}, copy ${!!geom.copy}, plate ${!!geom.plate})`);
+        await context.close();
+        continue;
+      }
+      if (geom.overflow > 0) fail(where, `horizontal overflow ${geom.overflow}px`);
+
+      /* The spine math, in the fold's coordinates (the fold sits beside the
+         148px rail). Same formulas as globals.css. */
+      const foldX = geom.fold.x;
+      const containerW = Math.min(1180, geom.fold.w);
+      const offset = Math.max(0, (geom.fold.w - containerW) / 2);
+      const col = (containerW - 352) / 12;
+      const datums = {
+        leftContentEdge: foldX + offset,
+        proseLeft: foldX + offset + col + 32,
+        proseRight: foldX + offset + 7 * col + 192,
+        gutterLeft: foldX + offset + 7 * col + 224,
+        gutterRight: foldX + offset + 10 * col + 288,
+        rightMarginRight: foldX + offset + containerW,
+      };
+
+      const styleId = "spine-probe";
+      await page.evaluate((id) => {
+        const s = document.createElement("style");
+        s.id = id;
+        s.textContent = "";
+        document.head.appendChild(s);
+      }, styleId);
+      const setHide = async (css) => {
+        await page.evaluate(
+          ({ id, css }) => {
+            document.getElementById(id).textContent = css;
+          },
+          { id: styleId, css },
+        );
+        await page.waitForTimeout(100);
+      };
+      const clip = { x: 0, y: 0, width, height };
+      await setHide(HIDE_BOTH);
+      const groundPng = await page.screenshot({ clip });
+      await setHide(HIDE_PLATE);
+      const textPng = await page.screenshot({ clip });
+      await setHide(HIDE_TEXT);
+      const platePng = await page.screenshot({ clip });
+      await setHide("");
+
+      const [ground, textShot, plateShot] = await Promise.all([groundPng, textPng, platePng].map(raw));
+      const textInk = inkBox(textShot, ground, width, height);
+      const plateInk = inkBox(plateShot, ground, width, height);
+      /* Ink coverage of the portrait layer, reported per band as evidence.
+         Recorded method: a pixel whose composited colour differs from the
+         ground by WCAG luminance ratio - 1 > 0.01 (check-law's spine ink
+         definition, applied to the hidden-layer ground diff), so its numbers
+         are not interchangeable with the r+g+b > 150 gate of record. */
+      const inkPct = (x0, x1, y0, y1) => {
+        let ink = 0;
+        let total = 0;
+        for (let y = Math.max(0, Math.round(y0)); y < Math.min(height, Math.round(y1)); y++) {
+          for (let x = Math.max(0, Math.round(x0)); x < Math.min(width, Math.round(x1)); x++) {
+            const i = (y * width + x) * 3;
+            total++;
+            if (contrastRatio(luminance(plateShot.data, i), luminance(ground.data, i)) - 1 > INK) ink++;
+          }
+        }
+        return total ? +((ink / total) * 100).toFixed(2) : null;
+      };
+      const fx0 = geom.fold.x;
+      const fx1 = geom.fold.x + geom.fold.w;
+      const fy0 = geom.fold.y;
+      const fy1 = geom.fold.y + geom.fold.h;
+      const plateBands = [0, 1, 2].map((b) =>
+        inkPct(fx0, fx1, fy0 + ((fy1 - fy0) * b) / 3, fy0 + ((fy1 - fy0) * (b + 1)) / 3),
+      );
+      const plateRight45 = inkPct(fx0 + geom.fold.w * 0.55, fx1, fy0, fy1);
+      const plateWhole = inkPct(fx0, fx1, fy0, fy1);
+
+      console.log(
+        `  ${width}x${height} ${theme} datums: prose-left ${datums.proseLeft.toFixed(1)} prose-right ${datums.proseRight.toFixed(1)} gutter-left ${datums.gutterLeft.toFixed(1)} gutter-right ${datums.gutterRight.toFixed(1)} right-margin-right ${datums.rightMarginRight.toFixed(1)} | text ink ${textInk ? `${textInk.left}..${textInk.right}` : "none"} | plate ink ${plateInk ? `${plateInk.left}..${plateInk.right}` : "none"}`,
+      );
+      console.log(
+        `    plate ink% (contrastΔ>${INK}, ground diff, text hidden): right45=${plateRight45}% bands=${JSON.stringify(plateBands)} whole=${plateWhole}%`,
+      );
+
+      const verdict = (label, measured, datum, expectation = "") => {
+        const delta = measured - datum;
+        if (Math.abs(delta) <= INK_TOL) {
+          ok(
+            `${where}: ${label} ink ${measured.toFixed(1)} on datum ${datum.toFixed(1)} (Δ${delta.toFixed(1)}px${expectation ? `; ${expectation}` : ""})`,
+          );
+        } else {
+          fail(
+            where,
+            `${label} ink edge ${measured}px vs datum ${datum.toFixed(1)}px (off ${delta >= 0 ? "+" : ""}${delta.toFixed(1)}px)`,
+          );
+        }
+      };
+
+      if (!textInk) {
+        fail(where, "hero-copy: no painted ink found against the ground");
+      } else {
+        /* Copy block: glyph ink starts on the prose-left datum. A11's
+           compensation: the block is shifted left by its horizontal padding
+           so its ink, not its box, starts on the datum (the #39 A6 re-conform
+           is landed; its cols 2-10 span puts the copy's right edge on the
+           gutter-right datum). */
+        verdict(
+          "hero-copy left",
+          textInk.left,
+          datums.proseLeft,
+          "A11: glyph ink starts on the datum (horizontal padding compensated)",
+        );
+        if (textInk.right > datums.gutterRight + INK_TOL) {
+          fail(
+            where,
+            `hero-copy ink right edge ${textInk.right}px crosses the gutter-right datum ${datums.gutterRight.toFixed(1)}px (cols 2-10 span, #39)`,
+          );
+        } else {
+          ok(
+            `${where}: hero-copy ink right ${textInk.right} within the gutter-right datum ${datums.gutterRight.toFixed(1)} (cols 2-10 span, #39)`,
+          );
+        }
+      }
+
+      if (!plateInk) {
+        fail(where, "hero-plate: no painted ink found against the ground");
+      } else {
+        /* A10 (12:15): the portrait's horizontal placement is full-bleed from
+           the gutter datum to the viewport — its left ink edge sits on the
+           gutter datum with the 8-16px pitch-proportional mask-fade dissolving
+           up to 16px of it, and its right ink edge bleeds to the viewport's
+           right edge (not the right-margin datum). The DitherVeil mask fades
+           both clip edges symmetrically (DitherPortrait fadeBand, applied to
+           clip x1 in DitherVeil.css), so the right edge takes the same 16px
+           allowance the left edge has (ruling 24 Dec 15:09). The allowance is
+           for the viewport bleed edge only and is bounded at 16px: a plate
+           stopping further short still fails. */
+        const FADE_BAND = 16;
+        const leftDelta = plateInk.left - datums.gutterLeft;
+        if (leftDelta < -INK_TOL || leftDelta > FADE_BAND) {
+          fail(
+            where,
+            `hero-plate left ink edge ${plateInk.left}px vs gutter datum ${datums.gutterLeft.toFixed(1)}px (off ${leftDelta >= 0 ? "+" : ""}${leftDelta.toFixed(1)}px; allowed -${INK_TOL}..+${FADE_BAND}px for the mask-fade band)`,
+          );
+        } else {
+          ok(
+            `${where}: hero-plate ink left ${plateInk.left} on the gutter datum ${datums.gutterLeft.toFixed(1)} (Δ${leftDelta.toFixed(1)}px${Math.abs(leftDelta) > INK_TOL ? ", inside the 16px mask-fade band" : ""})`,
+          );
+        }
+        const rightShort = width - plateInk.right;
+        if (plateInk.right < width - FADE_BAND) {
+          fail(
+            where,
+            `hero-plate right ink edge ${plateInk.right}px does not reach the viewport edge ${width}px (A10 full-bleed right, short by ${rightShort.toFixed(1)}px; allowed up to the ${FADE_BAND}px mask-fade band)`,
+          );
+        } else {
+          ok(
+            `${where}: hero-plate ink right ${plateInk.right} bleeds to the viewport edge ${width}${rightShort > INK_TOL ? ` (${rightShort.toFixed(1)}px inside the ${FADE_BAND}px mask-fade band)` : ""}`,
+          );
+        }
+      }
+
+      if (errors.length) fail(where, `page error: ${errors[0]}`);
+      await context.close();
+    }
+  }
+  await spineBrowser.close();
+  console.log(`spine: loadavg end ${loadavg()}`);
 }
 
 await browser.close();
