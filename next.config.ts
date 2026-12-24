@@ -80,10 +80,10 @@ const nextConfig: NextConfig = {
       {
         /* The vendored shelf document is framed by the site's own Library
            section. The anti-framing defence holds — the doc narrows DENY to
-           SAMEORIGIN, so only this site may frame it, and its policy carries
-           the sources the document actually loads (three r165 from the CDN and
-           the canvas-lettering fonts the source links) with frame-ancestors
-           narrowed to self. */
+           SAMEORIGIN, so only this site may frame it. The document is fully
+           self-hosted since the vendored-runtime pass (three r165 and the
+           canvas-lettering fonts load from /shelf/vendor), so its policy
+           needs no external source at all. */
         source: "/shelf/:path*",
         headers: [
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -91,11 +91,11 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy-Report-Only",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              "style-src 'self' 'unsafe-inline'",
+              "font-src 'self'",
               "img-src 'self' data: blob:",
-              "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+              "connect-src 'self'",
               "worker-src 'self' blob:",
               "frame-ancestors 'self'",
               "base-uri 'self'",
