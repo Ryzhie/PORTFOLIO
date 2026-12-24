@@ -612,6 +612,7 @@
 }
 
 @supports (animation-timeline: view()) {
+  @media (scripting: enabled) {
   @media (prefers-reduced-motion: no-preference) {
     .home-entrance .thread-rail::after {
       animation: et-rail-fill linear both;
@@ -635,6 +636,7 @@
       animation-timeline: --et-field;
       animation-range: entry 0% cover 85%;
     }
+  }
   }
 }
 

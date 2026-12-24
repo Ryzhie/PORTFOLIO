@@ -66,6 +66,7 @@
 }
 
 @supports (animation-timeline: view()) {
+  @media (scripting: enabled) {
   @media (prefers-reduced-motion: no-preference) {
     /* The wipe completes as the heading comes into view, not after it is well
        past the middle of it. With a `cover` range a heading already in the
@@ -93,15 +94,18 @@
       animation-range: 0 100vh;
     }
   }
+  }
 }
 
 @supports (animation-timeline: scroll()) {
+  @media (scripting: enabled) {
   @media (prefers-reduced-motion: no-preference) {
     .sw-progress {
       transform-origin: 0 50%;
       animation: sw-draw linear both;
       animation-timeline: scroll(root block);
     }
+  }
   }
 }
 

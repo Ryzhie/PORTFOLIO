@@ -759,6 +759,7 @@
 }
 
 @supports (animation-timeline: view()) {
+  @media (scripting: enabled) {
   @media (prefers-reduced-motion: no-preference) {
     .sw-rise {
       animation: sw-rise linear both;
@@ -778,14 +779,17 @@
       animation-range: entry 0% cover 100%;
     }
   }
+  }
 }
 
 @supports (animation-timeline: scroll()) {
+  @media (scripting: enabled) {
   @media (prefers-reduced-motion: no-preference) {
     .home-progress-ball {
       animation: home-progress linear both;
       animation-timeline: scroll(root block);
     }
+  }
   }
 }
 
