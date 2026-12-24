@@ -8,7 +8,8 @@
  *
  *   - no long task over 50 ms on load
  *   - INP under 200 ms
- *   - 0 rAF frames and 0 running CSS animations when idle
+ *   - 0 rAF frames and 0 running CSS animations on a time-based timeline when idle
+ *   - no text that is never visible while it is in view, with motion off or no JS
  *   - no scroll jank
  *
  * Everything else it reports (FCP, LCP, TBT, TTI, CLS, request weight, ambient
@@ -65,7 +66,7 @@ const BAR = {
   longTasksOnLoad: 0, // count of tasks over 50 ms, navigation start → settle
   inp: 200, // ms, worst interaction
   idleRaf: 0, // frames in a 2 s idle window, reduced motion
-  idleCssAnims: 0, // running CSS animations, duration > 50 ms or infinite
+  idleCssAnims: 0, // running CSS animations on a TIME-BASED timeline, duration > 50 ms or infinite
   scrollDropped: 0, // frames missed against the display's own cadence
   cls: 0.1, // from lighthouserc.json
   ambientFpsRatio: 0.9, // ambient canvas must hold 90% of the display rate
@@ -361,7 +362,8 @@ const measureRefresh = async (browser) => {
 
 /* Idle reads three things at once: how many rAF callbacks the page scheduled
    (the rule's number), the cadence the panel actually delivered (the lag
-   number), and which CSS animations are still running. The cadence comes from
+   number), and which CSS animations are still running on a time-based
+   timeline (scroll-driven ones are counted separately and never gated). The cadence comes from
    the sampler's own timestamps, not from the callback count — a page can
    schedule two callbacks per frame and still be perfectly smooth. */
 const readIdle = (page, ms) =>
@@ -383,21 +385,35 @@ const readIdle = (page, ms) =>
     for (let i = 1; i < stamps.length; i++) deltas.push(stamps[i] - stamps[i - 1]);
     const sorted = [...deltas].sort((a, b) => a - b);
     const cadence = sorted.length ? sorted[sorted.length >> 1] : 0;
-    const timed = document
-      .getAnimations()
-      .filter((a) => a.playState === "running")
-      .filter((a) => {
-        const t = a.effect?.getTiming();
-        const dur = typeof t?.duration === "number" ? t.duration : Infinity;
-        const iters = t?.iterations ?? Infinity;
-        return dur > 50 || iters === Infinity;
-      })
-      .filter((a) => !a.timeline || a.timeline.constructor.name === "DocumentTimeline")
+    /* The gate is about animation that keeps running on its own. A
+       scroll-driven animation (animation-timeline: scroll() / view()) is
+       playState "running" forever while advancing nothing, so counting it
+       would fail every page that uses one and say nothing about lag. The
+       assertion is therefore time-based timelines only; the scroll-driven
+       ones are counted and reported beside it, never hidden. */
+    const running = document.getAnimations().filter((a) => a.playState === "running");
+    const timeBased = (a) => !a.timeline || a.timeline.constructor.name === "DocumentTimeline";
+    const longLived = (a) => {
+      const t = a.effect?.getTiming();
+      const dur = typeof t?.duration === "number" ? t.duration : Infinity;
+      const iters = t?.iterations ?? Infinity;
+      return dur > 50 || iters === Infinity;
+    };
+    const timed = running
+      .filter(timeBased)
+      .filter(longLived)
       .map((a) => a.animationName || a.constructor.name);
+    const scrollDriven = running
+      .filter((a) => !timeBased(a))
+      .map((a) => {
+        const tl = a.timeline?.constructor?.name || "unknown";
+        return `${a.animationName || a.constructor.name} (${tl})`;
+      });
     return {
       frames,
       fps: cadence > 0 ? Math.round(1000 / cadence) : 0,
       anims: timed,
+      scrollAnims: scrollDriven,
       ambient: !!document.querySelector(".fold-gradient canvas, .mesh-field canvas"),
       fold: !!document.querySelector(".fold-gradient canvas"),
       field: !!document.querySelector(".mesh-field canvas"),
@@ -537,65 +553,88 @@ const measureAmbientAttribution = async (browser, route) => {
 /* ── content with motion off, and with no script at all ──────────────────── */
 
 /* The rule is not "the animation stops", it is "the information survives".
-   This walks the page, then counts text that a visitor can actually see:
-   headings, paragraphs, list items, links and buttons that are not inside an
-   aria-hidden decoration, are not sr-only, and are not left at opacity 0, a
-   collapsed box, or a clip-path that hides them. */
-const CONTENT_AUDIT = () => {
+   The trap this had to be rebuilt around: a scroll-driven reveal
+   (animation-timeline: view(), range entry 0% → entry 100%) leaves an element
+   BELOW the fold at opacity 0 by design, and opens it as it enters. Read the
+   page at one scroll position and you measure the scroll position, not the
+   content — the first version of this audit did exactly that, walked to the
+   bottom, scrolled back to the top, and reported twelve healthy elements on
+   swarm/homepage-wave as hidden.
+
+   So the audit is per element, in view: walk the page in viewport steps and
+   record visibility only for elements currently intersecting the viewport. An
+   element is stranded only if it was IN VIEW at some step and never visible.
+   Where the walk ends cannot change the answer. */
+const CONTENT_IN_VIEW = () => {
   const sel = "h1,h2,h3,h4,p,li,a,button,figcaption,blockquote,dt,dd,label";
-  const nodes = [...document.querySelectorAll(sel)];
-  const hidden = [];
-  let visibleText = 0;
-  for (const el of nodes) {
+  const out = [];
+  for (const el of document.querySelectorAll(sel)) {
     const text = (el.textContent || "").replace(/\s+/g, " ").trim();
     if (!text) continue;
     if (el.closest('[aria-hidden="true"], .sr-only, [hidden]')) continue;
-    const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
+    const inView = r.bottom > 0 && r.top < window.innerHeight && r.width > 1 && r.height > 1;
+    if (!inView) continue;
+    const cs = getComputedStyle(el);
     const clip = cs.clipPath && cs.clipPath !== "none" ? cs.clipPath : "";
     const clippedAway = /inset\(\s*(9[0-9]|100)%/.test(clip) || /circle\(\s*0/.test(clip);
-    const invisible =
-      cs.visibility === "hidden" ||
-      cs.display === "none" ||
-      Number(cs.opacity) < 0.05 ||
-      r.width < 1 ||
-      r.height < 1 ||
-      clippedAway;
-    if (invisible) {
-      hidden.push({
-        tag: el.tagName.toLowerCase(),
-        text: text.slice(0, 48),
-        opacity: cs.opacity,
-        clip,
-        visibility: cs.visibility,
-      });
-    } else visibleText += text.length;
+    out.push({
+      key: text.slice(0, 80),
+      tag: el.tagName.toLowerCase(),
+      text: text.slice(0, 48),
+      visible:
+        cs.visibility !== "hidden" &&
+        cs.display !== "none" &&
+        Number(cs.opacity) >= 0.05 &&
+        !clippedAway,
+      opacity: cs.opacity,
+      clip,
+    });
   }
-  return {
-    visibleText,
-    hiddenCount: hidden.length,
-    hidden: hidden.slice(0, 8),
-    title: document.title,
-    h1: (document.querySelector("h1")?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) || null,
-    links: document.querySelectorAll("a[href]").length,
-    scrollHeight: document.documentElement.scrollHeight,
-  };
+  return out;
 };
 
 /* Driven from the harness, not from the page: with JavaScript disabled a
    page-side timer never fires, so an in-page walk hangs forever. */
-const walkPage = async (page) => {
-  const { height, vh } = await page.evaluate(() => ({
+const auditContent = async (page) => {
+  const meta = await page.evaluate(() => ({
     height: document.documentElement.scrollHeight,
     vh: window.innerHeight,
+    title: document.title,
+    h1: (document.querySelector("h1")?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) || null,
+    links: document.querySelectorAll("a[href]").length,
   }));
-  const step = Math.max(200, Math.round(vh * 0.8));
-  for (let y = 0; y <= height; y += step) {
+  const step = Math.max(160, Math.round(meta.vh * 0.5));
+  const seen = new Map();
+  const counted = new Set();
+  let visibleText = 0;
+  for (let y = 0; y <= meta.height; y += step) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-    await page.waitForTimeout(90);
+    await page.waitForTimeout(140);
+    const batch = await page.evaluate(CONTENT_IN_VIEW);
+    for (const b of batch) {
+      const cur = seen.get(b.key) || { ...b, everVisible: false };
+      if (b.visible) cur.everVisible = true;
+      cur.opacity = b.opacity;
+      cur.clip = b.clip;
+      seen.set(b.key, cur);
+      if (b.visible && !counted.has(b.key)) {
+        counted.add(b.key);
+        visibleText += b.key.length;
+      }
+    }
   }
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForTimeout(600);
+  const stranded = [...seen.values()].filter((s) => !s.everVisible);
+  return {
+    visibleText,
+    inViewTotal: seen.size,
+    hiddenCount: stranded.length,
+    hidden: stranded.slice(0, 8).map(({ tag, text, opacity, clip }) => ({ tag, text, opacity, clip })),
+    title: meta.title,
+    h1: meta.h1,
+    links: meta.links,
+    scrollHeight: meta.height,
+  };
 };
 
 const measureNoJs = async (browser, route) => {
@@ -607,8 +646,7 @@ const measureNoJs = async (browser, route) => {
   const page = await ctx.newPage();
   await page.goto(BASE + route, { waitUntil: "load", timeout: 45000 });
   await page.waitForTimeout(800);
-  await walkPage(page);
-  const audit = await page.evaluate(CONTENT_AUDIT);
+  const audit = await auditContent(page);
   await ctx.close();
   return audit;
 };
@@ -623,8 +661,7 @@ const measureReducedContent = async (browser, route) => {
   await page.addInitScript(INIT);
   await page.goto(BASE + route, { waitUntil: "load", timeout: 45000 });
   await page.waitForTimeout(SETTLE);
-  await walkPage(page);
-  const audit = await page.evaluate(CONTENT_AUDIT);
+  const audit = await auditContent(page);
   await ctx.close();
   return audit;
 };
@@ -969,6 +1006,8 @@ const main = async () => {
       idleFps: median(idles.map((i) => i.fps)),
       idleAnims: max(idles.map((i) => i.anims.length)),
       idleAnimNames: [...new Set(idles.flatMap((i) => i.anims))],
+      idleScrollAnims: max(idles.map((i) => (i.scrollAnims || []).length)),
+      idleScrollAnimNames: [...new Set(idles.flatMap((i) => i.scrollAnims || []))],
       ambient: idles.some((i) => i.ambient),
       fold: idles.some((i) => i.fold),
       field: idles.some((i) => i.field),
@@ -1014,17 +1053,28 @@ const main = async () => {
       " frames/2s",
       row.ambient ? (ambientOk ? "AUTH" : verdictOf(false, row.contended)) : verdictOf(row.idleFrames === 0, row.contended),
       row.ambient
-        ? `${row.idleFps}fps${row.fold ? " fold" : ""}${row.field ? " field" : ""} — authorised ambient`
+        ? `${row.idleFps}fps${row.fold ? " fold" : ""}${row.field ? " field" : ""} — authorised ambient, measured under contention (load ${device.loadAtStart})`
         : "",
     );
     record(
       route,
-      "idle CSS animations",
+      "idle time-based CSS animations",
       BAR.idleCssAnims,
       row.idleAnims,
       "",
       verdictOf(row.idleAnims === 0, row.contended),
       row.idleAnimNames.join(", "),
+    );
+    record(
+      route,
+      "scroll-driven animations at rest",
+      null,
+      row.idleScrollAnims,
+      "",
+      "—",
+      row.idleScrollAnimNames.length
+        ? `excluded from the gate: ${row.idleScrollAnimNames.slice(0, 3).join(", ")}`
+        : "none",
     );
     record(
       route,
@@ -1036,7 +1086,7 @@ const main = async () => {
     );
     record(
       route,
-      "idle CSS animations (reduced motion)",
+      "idle time-based CSS animations (reduced motion)",
       BAR.idleCssAnims,
       row.reducedAnims,
       "",
@@ -1111,7 +1161,7 @@ const main = async () => {
   );
   record(
     "/",
-    "no-JS text left hidden",
+    "no-JS text never visible in view",
     BAR.idleCssAnims,
     noJs.hiddenCount,
     "",
@@ -1130,7 +1180,7 @@ const main = async () => {
   );
   record(
     "/",
-    "reduced-motion text left hidden",
+    "reduced-motion text never visible in view",
     BAR.idleCssAnims,
     rmContent.hiddenCount,
     "",

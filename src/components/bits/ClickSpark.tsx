@@ -34,12 +34,17 @@ export function ClickSpark() {
     if (!ctx) return;
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    /* The backing store is viewport-sized and only exists to hold a burst.
+       Allocating it on mount put a 5–22 MB canvas on the hydration task for a
+       layer that is empty until the visitor clicks; it is sized on the first
+       click instead. */
+    let sized = false;
     const resize = () => {
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sized = true;
     };
-    resize();
 
     let frame = 0;
     let ink = "currentColor";
@@ -76,6 +81,7 @@ export function ClickSpark() {
       const node = event.target as Element | null;
       if (!node || typeof node.closest !== "function") return;
       if (node.closest("a[href], button, [role='button'], input, select, textarea, summary")) return;
+      if (!sized) resize();
       const now = performance.now();
       for (let i = 0; i < COUNT; i += 1) {
         sparks.current.push({
@@ -89,7 +95,7 @@ export function ClickSpark() {
     };
 
     const onResize = () => {
-      resize();
+      if (sized) resize();
       readInk();
     };
 

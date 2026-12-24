@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { readTokens, watchTheme } from "@/lib/tokens";
+import { afterLoad } from "@/lib/after-paint";
 import "./Noise.css";
 
 /**
@@ -92,38 +93,93 @@ const yieldBand = (): Promise<void> => {
  * across more than one. No `image-rendering` hint is set anywhere, so if the
  * scale is ever reduced the browser smooths rather than blocking.
  *
- * The walk and the reveal run in row bands, yielding between them so no single
- * task carries the field: `WALK_BAND_PIXELS` bounds the per-task compute,
- * `PUT_BAND_PIXELS` the per-task copy (a put is a plain blit, several times
- * cheaper per pixel than the walk). `isCurrent` returns false once a newer
- * paint has taken the canvas or the component has gone; the bands stop at the
- * next boundary, and the finished raster is byte-for-byte what the single-task
- * walk wrote, because the seed and the row-major sample order are unchanged.
+ * The walk itself runs in `noise-grain.worker.ts`: on the main thread it was
+ * 0.4–1.1 s of the load task on every route (LoAF, this site), for a texture
+ * the visitor never touches. The finished buffer is cached per field, so a
+ * theme change or a remount puts the same pixels back without recomputing.
+ *
+ * A browser without workers falls back to the banded main-thread walk:
+ * `WALK_BAND_PIXELS` bounds the per-task compute, `PUT_BAND_PIXELS` the
+ * per-task copy (a put is a plain blit, several times cheaper per pixel than
+ * the walk). `isCurrent` returns false once a newer paint has taken the canvas
+ * or the component has gone; the bands stop at the next boundary, and the
+ * finished raster is byte-for-byte what the single-task walk wrote, because
+ * the seed and the row-major sample order are unchanged.
  */
 const WALK_BAND_PIXELS = 8_192;
 const PUT_BAND_PIXELS = 65_536;
 
-const paintGrainField = async (
-  canvas: HTMLCanvasElement,
-  width: number,
-  height: number,
+const grainCache = new Map<string, Uint8ClampedArray<ArrayBuffer>>();
+let grainWorker: Worker | null = null;
+let grainWorkerTried = false;
+const grainPending = new Map<string, (data: Uint8ClampedArray<ArrayBuffer>) => void>();
+
+type GrainReply = { key: string; width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> };
+
+const grainWorkerFor = () => {
+  if (grainWorker || grainWorkerTried) return grainWorker;
+  grainWorkerTried = true;
+  try {
+    grainWorker = new Worker(new URL("./noise-grain.worker.ts", import.meta.url));
+    grainWorker.onmessage = (event: MessageEvent<GrainReply>) => {
+      const { key, data } = event.data;
+      grainCache.set(key, data);
+      const resolve = grainPending.get(key);
+      grainPending.delete(key);
+      resolve?.(data);
+    };
+    grainWorker.onerror = () => {
+      grainWorker = null;
+      for (const resolve of grainPending.values()) resolve(new Uint8ClampedArray(0));
+      grainPending.clear();
+    };
+  } catch {
+    grainWorker = null;
+  }
+  return grainWorker;
+};
+
+const requestGrain = (key: string, request: Omit<GrainReply, "data"> & { contrast: number; colored: boolean; centre: number; size: number }) =>
+  new Promise<Uint8ClampedArray<ArrayBuffer> | null>((resolve) => {
+    const worker = grainWorkerFor();
+    if (!worker) {
+      resolve(null);
+      return;
+    }
+    grainPending.set(key, resolve);
+    worker.postMessage({ ...request, key });
+  });
+
+/** Put a finished raster in bands, so no single task carries the copy. */
+const putBanded = async (
+  ctx: CanvasRenderingContext2D,
+  image: ImageData,
+  W: number,
+  H: number,
+  isCurrent: () => boolean
+) => {
+  const putRows = Math.max(1, Math.round(PUT_BAND_PIXELS / W));
+  for (let y0 = 0; y0 < H; y0 += putRows) {
+    if (!isCurrent()) return;
+    const y1 = Math.min(y0 + putRows, H);
+    // The dirty rect selects source rows y0..y1 in the buffer; the image's
+    // origin sits at (dx, dy), so a source pixel (x, y0) lands on (x, y0).
+    ctx.putImageData(image, 0, 0, 0, y0, W, y1 - y0);
+    if (y1 < H) await yieldBand();
+  }
+};
+
+/** The same field on the main thread, for a browser without workers. */
+const paintGrainHere = async (
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
   contrast: number,
   colored: boolean,
   centre: number,
   size: number,
   isCurrent: () => boolean
-): Promise<void> => {
-  const dpr = window.devicePixelRatio || 1;
-  let scale = dpr;
-  if (width * height * scale * scale > MAX_GRAIN_PIXELS) {
-    scale = Math.sqrt(MAX_GRAIN_PIXELS / (width * height));
-  }
-  const W = Math.max(1, Math.round(width * scale));
-  const H = Math.max(1, Math.round(height * scale));
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+) => {
   const image = ctx.createImageData(W, H);
   const data = image.data;
   const random = generator(1013904223);
@@ -133,7 +189,6 @@ const paintGrainField = async (
   // Band boundaries sit on block multiples, so a `block`-pixel cell never
   // straddles a yield and the sample order is the single-task order.
   const walkRows = Math.max(block, Math.round(WALK_BAND_PIXELS / W / block) * block);
-  const putRows = Math.max(block, Math.round(PUT_BAND_PIXELS / W / block) * block);
 
   for (let y0 = 0; y0 < H; y0 += walkRows) {
     if (!isCurrent()) return;
@@ -172,14 +227,43 @@ const paintGrainField = async (
     if (y1 < H) await yieldBand();
   }
 
-  for (let y0 = 0; y0 < H; y0 += putRows) {
-    if (!isCurrent()) return;
-    const y1 = Math.min(y0 + putRows, H);
-    // The dirty rect selects source rows y0..y1 in the buffer; the image's
-    // origin sits at (dx, dy), so a source pixel (x, y0) lands on (x, y0).
-    ctx.putImageData(image, 0, 0, 0, y0, W, y1 - y0);
-    if (y1 < H) await yieldBand();
+  await putBanded(ctx, image, W, H, isCurrent);
+};
+
+const paintGrainField = async (
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  contrast: number,
+  colored: boolean,
+  centre: number,
+  size: number,
+  isCurrent: () => boolean
+) => {
+  const dpr = window.devicePixelRatio || 1;
+  let scale = dpr;
+  if (width * height * scale * scale > MAX_GRAIN_PIXELS) {
+    scale = Math.sqrt(MAX_GRAIN_PIXELS / (width * height));
   }
+  const W = Math.max(1, Math.round(width * scale));
+  const H = Math.max(1, Math.round(height * scale));
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const key = `${W}x${H}:${contrast}:${colored ? 1 : 0}:${centre}:${size}`;
+  const cached = grainCache.get(key);
+  if (cached) {
+    await putBanded(ctx, new ImageData(cached, W, H), W, H, isCurrent);
+    return;
+  }
+  const data = await requestGrain(key, { key, width: W, height: H, contrast, colored, centre, size });
+  if (!isCurrent()) return;
+  if (!data || data.length !== W * H * 4) {
+    await paintGrainHere(ctx, W, H, contrast, colored, centre, size, isCurrent);
+    return;
+  }
+  await putBanded(ctx, new ImageData(data, W, H), W, H, isCurrent);
 };
 
 /** The tile's mean, in the same 0–1 space `paintGrainField` samples in. */
@@ -314,6 +398,7 @@ export function Noise({
     let alive = true;
     let width = 1;
     let height = 1;
+    let grainReady = false;
     // One paint owns the canvas at a time: a resize or theme change mid-paint
     // bumps the token, and the superseded bands stop at their next boundary.
     let paintSeq = 0;
@@ -397,7 +482,7 @@ export function Noise({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = Math.max(1, root.clientWidth);
       height = Math.max(1, root.clientHeight);
-      paintGrain();
+      if (grainReady) paintGrain();
       const s = settingsRef.current;
       if (s.dust <= 0 && s.scratches <= 0 && scratchList.length === 0) {
         // Nothing to paint: keep the canvas at a single pixel rather than
@@ -447,6 +532,13 @@ export function Noise({
     visibility.observe(root);
     resize();
     wake();
+    /* The grain is texture, not the page: it is painted once the page is
+       interactive, so its field never shares the hydration task. */
+    const stopDefer = afterLoad(() => {
+      if (!alive) return;
+      grainReady = true;
+      paintGrain();
+    });
 
     const unwatch = watchTheme(() => {
       if (!alive) return;
@@ -456,6 +548,7 @@ export function Noise({
 
     return () => {
       alive = false;
+      stopDefer();
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       unwatch();
