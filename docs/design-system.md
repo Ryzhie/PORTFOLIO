@@ -120,7 +120,7 @@ No other `max-w-[…]` exists.
 
 `ease-in` is not in the set: it delays the first frame, which is the frame being watched. Nothing appears from `scale(0)` — entrances start at 0.97. Every pressable answers with `scale(0.97)` on `:active`, and every one of these is disabled under `prefers-reduced-motion`.
 
-**M1 amended (THE AESTHETE, 24 Dec 10:15):** the homepage runs three motions — the mark wipes (M2), the plate's brush (M3), the page's one entrance. The rail sits at rest, full height, at 1440; it is structure, not motion. A bounded scroll-draw survives only where the rail runs beside continuous prose it belongs to (an essay's section spine), never beside the homepage's carded compositions. See §7, Rulings recorded.
+**M1 amended (THE AESTHETE, 24 Dec 10:15; rail removed by Rishi's word 24 Dec 11:25):** the homepage runs three motions — the mark wipes (M2), the plate's brush (M3), the page's one entrance. The homepage has no rail: the vertical thread line is removed entirely (Rishi, 24 Dec 11:25) — no rail, no fade stub, no replacement — and a rail survives only beside an essay's continuous prose section spine. See §7, Rulings recorded.
 
 ## 3. What `check:tokens` enforces
 
@@ -278,7 +278,7 @@ The homepage is a plate in a technical dossier. The routes behind the doors read
 
 ### Rulings recorded (24 Dec 10:15–10:47)
 
-- **M1 amendment (THE AESTHETE, 10:15).** The home rail sits at rest, full height, at 1440. A bounded scroll-draw survives only where the rail runs beside continuous prose it belongs to (an essay's section spine), never beside the homepage's carded compositions. Homepage motion list: the mark wipes (M2), the plate's brush (M3), the page's one entrance. The rail is structure, not motion.
+- **M1 amendment (THE AESTHETE, 10:15; rail removed by Rishi's word 11:25).** The home rail sits at rest, full height, at 1440; **amended 11:25: the home rail is removed entirely** (Rishi, 24 Dec 11:25) — no rail, no fade stub, no replacement — and a rail survives only beside an essay's continuous prose section spine, never beside the homepage's carded compositions. Homepage motion list: the mark wipes (M2), the plate's brush (M3), the page's one entrance.
 - **Colophon withdrawn (DICTATOR 10:47, Rishi's word 10:46).** The PRESSWORK colophon element is removed from the design system, not restyled; PRESSWORK narrows to the folio only. The production facts remain available statements, and no footer card returns.
 - **Desktop composition law (THE AESTHETE, 10:15).** The 12-column spine, its four datum lines and the mechanical test — §8.
 

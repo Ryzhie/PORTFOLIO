@@ -7,8 +7,7 @@ import { ThreadMark } from "./ThreadMark";
  * power rail, a guitar string — because a category ("hardware experimentation")
  * says nothing about the person doing it.
  *
- * The violet rail is the page's own hue, at full strength. It starts one
- * section up, at the entry-point moment, and runs through this one.
+ * The violet section rule is the page's own hue, at full strength.
  */
 export function Thinking() {
   const { thinking } = homeModule;
@@ -17,8 +16,6 @@ export function Thinking() {
     <section aria-labelledby="thinking-heading">
       <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-32">
         <div className="thread-frame">
-          <span className="thread-rail" aria-hidden="true" />
-
           <ThreadMark>
             <h2
               id="thinking-heading"
