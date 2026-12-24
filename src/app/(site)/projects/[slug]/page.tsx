@@ -41,7 +41,7 @@ export default async function ProjectDetailPage({
         <Link
           href="/projects"
           data-back-to-index
-          className="text-caption text-ink-muted transition-colors hover:text-ink"
+          className="tap text-caption text-ink-muted transition-colors hover:text-ink"
         >
           All projects
         </Link>
