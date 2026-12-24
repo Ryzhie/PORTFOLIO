@@ -82,8 +82,7 @@ const POSITION_PREFIXES = /^(?:-)?(?:inset|inset-x|inset-y|top|right|bottom|left
 const COLOUR_PREFIXES = /^(?:bg|text|border|divide|ring|decoration|outline|fill|stroke)-([a-z-]+)$/;
 
 /* The one radius is `--radius-card` (10px squircle). FolderFloat aliases it
-   as `--ff-r`; `inherit` follows a parent; the cursor dot is a true circle and
-   the slider thumb is a 1px bar. The top seam's two are the named exceptions
+   as `--ff-r`; `inherit` follows a parent and the slider thumb is a 1px bar. The top seam's two are the named exceptions
    in Rishi's spec — the line is a full-radius pill and the panel it opens into
    is 24px — and they are tokens in globals.css rather than values at the call
    site, so the set stays enumerable. `--seam-pull-r` is not a third radius:

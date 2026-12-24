@@ -1,6 +1,5 @@
 /* ── shell layer ─────────────────────────────────────────────
-   The page grain, the cursor brackets and the bottom edge fade wrap every
-   route.
+   The page grain and the bottom edge fade wrap every route.
 
    Every rule is additive and keyed on a data attribute this layer owns,
    so with the components unmounted the page renders exactly as the

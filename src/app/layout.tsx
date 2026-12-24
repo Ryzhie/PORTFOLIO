@@ -7,7 +7,6 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { RouteFocus } from "@/components/shell/RouteFocus";
 import { ExperienceSettingsProvider } from "@/components/ExperienceSettingsProvider";
 import { Noise } from "@/components/shell/Noise";
-import { ShellCursor } from "@/components/shell/ShellCursor";
 import { NoContextMenu } from "@/components/shell/NoContextMenu";
 import { NoPageZoom } from "@/components/shell/NoPageZoom";
 import { GradualBlur } from "@/components/shell/GradualBlur";
@@ -164,7 +163,6 @@ export default function RootLayout({
             </NotOnHome>
             {/* Music player disabled for now (Rishi, 24 Dec 01:33). Restore the
                 FocusRadio import and this mount to bring the dock back. */}
-            <ShellCursor />
             <NoContextMenu />
             <NoPageZoom />
           </ExperienceSettingsProvider>
