@@ -8,52 +8,56 @@ import { ThreadMark } from "./ThreadMark";
  * The entry-point moment: after the word and the sentence, the page says where
  * a visit starts. Two doors — the work on the desk, the record behind it.
  *
- * It is the thread's first section, and it sits inside the hero's first
- * viewport rather than below it: the hierarchy is word, then sentence, then
- * doors, and a door the visitor has to scroll to find is not the tertiary of
- * anything. The featured project continues the same thread
- * immediately below the hero (`Featured`), because the first viewport has to
- * end above the floating dock — the dock is chrome and the hero is content, so
- * the content is the thing that moves.
+ * It is the thread's first section, and it sits below the hero's first
+ * viewport: the first frame holds only the dither field, the wordmark and the
+ * lede, so the doors begin at or below the fold at every supported width. The
+ * featured project continues the same thread immediately below the doors
+ * (`Featured`), because the first viewport has to end above the floating dock —
+ * the dock is chrome and the hero is content, so the content is the thing that
+ * moves.
  */
 
 export function Entrance() {
   return (
-    <div className="thread-frame hero-doors">
-      <span className="thread-rail" data-start="mark" aria-hidden="true" />
+    <section aria-label="Where to start">
+      <div className="mx-auto max-w-page px-4 md:px-8">
+        <div className="thread-frame hero-doors">
+          <span className="thread-rail" data-start="mark" aria-hidden="true" />
 
-      <ThreadMark>
-        <h2 id="start-heading" className="display max-w-brief text-display text-ink">
-          Where to start
-        </h2>
-      </ThreadMark>
+          <ThreadMark>
+            <h2 id="start-heading" className="display max-w-brief text-display text-ink">
+              Where to start
+            </h2>
+          </ThreadMark>
 
-      <ul className="mt-4 md:mt-8">
-        <li>
-          {/* The whole door is the target: the row is the link, so the
-              pointer lands anywhere on it and the title answers. */}
-          <Link href="/explorations" className="page-row thread-row py-4">
-            <span aria-hidden="true" className="thread-node mt-1" />
-            <span className="thread-body">
-              <span className="page-row-ink block text-title font-medium text-ink">
-                Explore the work
-              </span>
-            </span>
-          </Link>
-        </li>
+          <ul className="mt-4 md:mt-8">
+            <li>
+              {/* The whole door is the target: the row is the link, so the
+                  pointer lands anywhere on it and the title answers. */}
+              <Link href="/explorations" className="page-row thread-row py-4">
+                <span aria-hidden="true" className="thread-node mt-1" />
+                <span className="thread-body">
+                  <span className="page-row-ink block text-title font-medium text-ink">
+                    Explore the work
+                  </span>
+                </span>
+              </Link>
+            </li>
 
-        <li className="border-t border-rule">
-          <Link href="/journey" className="page-row thread-row py-4">
-            <span aria-hidden="true" className="thread-node mt-1" />
-            <span className="thread-body">
-              <span className="page-row-ink block text-title font-medium text-ink">
-                Read the record
-              </span>
-            </span>
-          </Link>
-        </li>
-      </ul>
-    </div>
+            <li className="border-t border-rule">
+              <Link href="/journey" className="page-row thread-row py-4">
+                <span aria-hidden="true" className="thread-node mt-1" />
+                <span className="thread-body">
+                  <span className="page-row-ink block text-title font-medium text-ink">
+                    Read the record
+                  </span>
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 

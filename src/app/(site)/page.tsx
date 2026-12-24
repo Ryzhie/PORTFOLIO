@@ -72,9 +72,10 @@ export default function HomePage() {
           per field, never two. */}
       <PageWash />
 
-      {/* The first viewport is one composition: the word, the sentence, and the
-          doors. Two layers behind the text — the plate and one scrim — and the
-          field's wash is the section's own background, so nothing stacks. */}
+      {/* The first viewport is one composition: the dither field, the word and
+          the sentence, and nothing else. The doors begin below the fold. Two
+          layers behind the text — the plate and one scrim — and the field's
+          wash is the section's own background, so nothing stacks. */}
       <section className="hero-fold relative isolate overflow-hidden">
         <div className="hero-plate -z-10">
           <DitherPortrait
@@ -121,13 +122,13 @@ export default function HomePage() {
               {homeModule.intro.tail}
             </p>
           </div>
-
-          <Entrance />
         </div>
       </section>
 
+      <Entrance />
+
       {/* The featured project and the who-line continue the thread one step
-          below the hero, so the first viewport can end above the floating
+          below the doors, so the first viewport can end above the floating
           dock. */}
       <Featured />
 
