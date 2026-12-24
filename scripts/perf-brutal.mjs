@@ -8,7 +8,7 @@
  *
  *   - no long task over 50 ms on load
  *   - INP under 200 ms
- *   - 0 rAF frames and 0 running CSS animations when idle
+ *   - 0 rAF frames and 0 running CSS animations on a time-based timeline when idle
  *   - no scroll jank
  *
  * Everything else it reports (FCP, LCP, TBT, TTI, CLS, request weight, ambient
@@ -60,7 +60,7 @@ const BAR = {
   longTasksOnLoad: 0, // count of tasks over 50 ms, navigation start → settle
   inp: 200, // ms, worst interaction
   idleRaf: 0, // frames in a 2 s idle window, reduced motion
-  idleCssAnims: 0, // running CSS animations, duration > 50 ms or infinite
+  idleCssAnims: 0, // running CSS animations on a TIME-BASED timeline, duration > 50 ms or infinite
   scrollDropped: 0, // frames missed against the display's own cadence
   cls: 0.1, // from lighthouserc.json
   ambientFpsRatio: 0.9, // ambient canvas must hold 90% of the display rate
@@ -356,7 +356,8 @@ const measureRefresh = async (browser) => {
 
 /* Idle reads three things at once: how many rAF callbacks the page scheduled
    (the rule's number), the cadence the panel actually delivered (the lag
-   number), and which CSS animations are still running. The cadence comes from
+   number), and which CSS animations are still running on a time-based
+   timeline (scroll-driven ones are counted separately and never gated). The cadence comes from
    the sampler's own timestamps, not from the callback count — a page can
    schedule two callbacks per frame and still be perfectly smooth. */
 const readIdle = (page, ms) =>
@@ -378,21 +379,35 @@ const readIdle = (page, ms) =>
     for (let i = 1; i < stamps.length; i++) deltas.push(stamps[i] - stamps[i - 1]);
     const sorted = [...deltas].sort((a, b) => a - b);
     const cadence = sorted.length ? sorted[sorted.length >> 1] : 0;
-    const timed = document
-      .getAnimations()
-      .filter((a) => a.playState === "running")
-      .filter((a) => {
-        const t = a.effect?.getTiming();
-        const dur = typeof t?.duration === "number" ? t.duration : Infinity;
-        const iters = t?.iterations ?? Infinity;
-        return dur > 50 || iters === Infinity;
-      })
-      .filter((a) => !a.timeline || a.timeline.constructor.name === "DocumentTimeline")
+    /* The gate is about animation that keeps running on its own. A
+       scroll-driven animation (animation-timeline: scroll() / view()) is
+       playState "running" forever while advancing nothing, so counting it
+       would fail every page that uses one and say nothing about lag. The
+       assertion is therefore time-based timelines only; the scroll-driven
+       ones are counted and reported beside it, never hidden. */
+    const running = document.getAnimations().filter((a) => a.playState === "running");
+    const timeBased = (a) => !a.timeline || a.timeline.constructor.name === "DocumentTimeline";
+    const longLived = (a) => {
+      const t = a.effect?.getTiming();
+      const dur = typeof t?.duration === "number" ? t.duration : Infinity;
+      const iters = t?.iterations ?? Infinity;
+      return dur > 50 || iters === Infinity;
+    };
+    const timed = running
+      .filter(timeBased)
+      .filter(longLived)
       .map((a) => a.animationName || a.constructor.name);
+    const scrollDriven = running
+      .filter((a) => !timeBased(a))
+      .map((a) => {
+        const tl = a.timeline?.constructor?.name || "unknown";
+        return `${a.animationName || a.constructor.name} (${tl})`;
+      });
     return {
       frames,
       fps: cadence > 0 ? Math.round(1000 / cadence) : 0,
       anims: timed,
+      scrollAnims: scrollDriven,
       ambient: !!document.querySelector(".fold-gradient canvas, .mesh-field canvas"),
       fold: !!document.querySelector(".fold-gradient canvas"),
       field: !!document.querySelector(".mesh-field canvas"),
@@ -964,6 +979,8 @@ const main = async () => {
       idleFps: median(idles.map((i) => i.fps)),
       idleAnims: max(idles.map((i) => i.anims.length)),
       idleAnimNames: [...new Set(idles.flatMap((i) => i.anims))],
+      idleScrollAnims: max(idles.map((i) => (i.scrollAnims || []).length)),
+      idleScrollAnimNames: [...new Set(idles.flatMap((i) => i.scrollAnims || []))],
       ambient: idles.some((i) => i.ambient),
       fold: idles.some((i) => i.fold),
       field: idles.some((i) => i.field),
@@ -1009,17 +1026,28 @@ const main = async () => {
       " frames/2s",
       row.ambient ? (ambientOk ? "AUTH" : verdictOf(false, row.contended)) : verdictOf(row.idleFrames === 0, row.contended),
       row.ambient
-        ? `${row.idleFps}fps${row.fold ? " fold" : ""}${row.field ? " field" : ""} — authorised ambient`
+        ? `${row.idleFps}fps${row.fold ? " fold" : ""}${row.field ? " field" : ""} — authorised ambient, measured under contention (load ${device.loadAtStart})`
         : "",
     );
     record(
       route,
-      "idle CSS animations",
+      "idle time-based CSS animations",
       BAR.idleCssAnims,
       row.idleAnims,
       "",
       verdictOf(row.idleAnims === 0, row.contended),
       row.idleAnimNames.join(", "),
+    );
+    record(
+      route,
+      "scroll-driven animations at rest",
+      null,
+      row.idleScrollAnims,
+      "",
+      "—",
+      row.idleScrollAnimNames.length
+        ? `excluded from the gate: ${row.idleScrollAnimNames.slice(0, 3).join(", ")}`
+        : "none",
     );
     record(
       route,
@@ -1031,7 +1059,7 @@ const main = async () => {
     );
     record(
       route,
-      "idle CSS animations (reduced motion)",
+      "idle time-based CSS animations (reduced motion)",
       BAR.idleCssAnims,
       row.reducedAnims,
       "",
