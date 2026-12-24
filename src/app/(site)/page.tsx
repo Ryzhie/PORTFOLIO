@@ -105,12 +105,20 @@ export default function HomePage() {
                 below clear without spending a line of the hero on nothing. */}
             <h1 className="display text-mega text-ink" style={{ marginBottom: "0.6em" }}>
               <LayeredWord opacity={ghostMark.opacity.hero} weight="medium">
-                RYZHE
+                RISHI
               </LayeredWord>
             </h1>
 
-            <p className="max-w-brief text-body text-ink md:text-title lg:text-heading">
-              {homeModule.lede}
+            <p className="hero-intro max-w-brief text-body text-ink md:text-title lg:text-heading">
+              <span className="font-semibold text-accent">
+                {homeModule.intro.name}
+              </span>{" "}
+              {homeModule.intro.stage} {homeModule.intro.place}{" "}
+              <em className="hero-intro-em">{homeModule.intro.lead}</em>{" "}
+              <span className="page-ink font-semibold">
+                {homeModule.intro.focus}
+              </span>{" "}
+              {homeModule.intro.tail}
             </p>
           </div>
 

@@ -30,17 +30,12 @@ export function TurningOver() {
           <span className="thread-rail" data-end="open" aria-hidden="true" />
 
           <ThreadMark>
-            <div className="thread-body">
-              <h2
-                id="turning-heading"
-                className="display max-w-brief text-display text-ink"
-              >
-                {turning.title}
-              </h2>
-              <p className="mt-8 max-w-measure text-body text-ink-secondary">
-                {turning.lede}
-              </p>
-            </div>
+            <h2
+              id="turning-heading"
+              className="display max-w-brief text-display text-ink"
+            >
+              {turning.title}
+            </h2>
           </ThreadMark>
 
           <ul className="mt-16 md:mt-32">
