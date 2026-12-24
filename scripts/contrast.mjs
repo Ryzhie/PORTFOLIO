@@ -370,6 +370,58 @@ for (const { path, key } of ROUTES) {
   }
 }
 
+/* ── the plate's ink ─────────────────────────────────────────────────────────
+   `.page-plate` tints the surface 10% toward the page's own hue, and a hue
+   tuned against the canvas loses about 0.6 of its ratio on that tint — the
+   /projects title read 4.00:1 on paper and 3.81:1 in dark while every token
+   above was green. So the pairing is measured here: the plate's ink against
+   the plate it actually sits on, per route, both themes. The raw hue is
+   printed beside it as the number this token exists to fix. */
+
+console.log("\nPLATE INK  (the page title on the plate: 4.5:1 against the tint)");
+console.log(
+  `${"route".padEnd(16)}${"theme".padEnd(7)}${"plate".padEnd(10)}${"ink".padEnd(10)}${"ratio".padStart(8)}${"raw hue".padStart(10)}`
+);
+
+for (const { path, key } of ROUTES) {
+  for (const theme of ["dark", "paper"]) {
+    const themeVars = themeBlock(theme);
+    const raw = HUES[theme][`--hue-${key}`];
+    if (!raw) continue;
+    const hue = resolve(raw, themeVars);
+    if (!/^#[0-9a-f]{6}$/i.test(hue)) continue;
+
+    const plate = mixOklab(
+      "color-mix(in oklab, var(--page-hue) 10%, var(--bg-surface))",
+      themeVars,
+      hue
+    );
+    const inkRaw = HUES[theme][`--plate-ink-${key}`];
+    if (!inkRaw) {
+      missing.push(`--plate-ink-${key} for ${path} (${theme} theme)`);
+      continue;
+    }
+    const ink = resolve(inkRaw, themeVars);
+    if (!/^#[0-9a-f]{6}$/i.test(ink)) {
+      missing.push(`--plate-ink-${key} for ${path} (${theme} theme) is not a resolvable hex: ${inkRaw}`);
+      continue;
+    }
+
+    const onPlate = ratio(hexToRgb(ink), hexToRgb(plate));
+    const rawOnPlate = ratio(hexToRgb(hue), hexToRgb(plate));
+    console.log(
+      `${path.padEnd(16)}${theme.padEnd(7)}${plate.padEnd(10)}${ink.padEnd(10)}` +
+        onPlate.toFixed(2).padStart(8) +
+        rawOnPlate.toFixed(2).padStart(10) +
+        (onPlate < 4.5 ? "  PLATE FAIL" : "")
+    );
+    if (onPlate < 4.5) {
+      failures++;
+      console.log(`  ${path} (${theme}) plate ink is ${onPlate.toFixed(2)}:1 on its own plate`);
+    }
+  }
+}
+
 if (missing.length) {
   failures++;
   console.error("\nPage hues missing:");
@@ -378,7 +430,7 @@ if (missing.length) {
 
 console.log(
   failures === 0
-    ? `\nAll text/surface pairs pass WCAG AA (4.5:1), all ${ROUTES.length} page hues pass in both themes, and every derived hover and rule token is measured.\n`
+    ? `\nAll text/surface pairs pass WCAG AA (4.5:1), all ${ROUTES.length} page hues pass in both themes, every derived hover and rule token is measured, and every plate ink clears 4.5:1 on its own plate.\n`
     : `\n${failures} check(s) failed.\n`
 );
 process.exit(failures === 0 ? 0 : 1);

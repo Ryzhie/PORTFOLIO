@@ -16,7 +16,7 @@ export function RegisterHeader() {
       {/* A record's own date is its year, printed on its row. This is the day
           the register itself last changed, which is a different fact. */}
       {projectsRevised && (
-        <p className="text-caption text-ink-muted">
+        <p className="text-caption text-ink-secondary">
           Register last revised{" "}
           <time dateTime={projectsRevised}>{formatDay(projectsRevised)}</time>.
         </p>
