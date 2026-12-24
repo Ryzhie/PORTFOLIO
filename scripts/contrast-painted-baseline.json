@@ -1,7 +1,8 @@
 {
-  "note": "The ratchet's paper baseline, recorded from the gates job on PR #15 (run 51485867327) against main at a0e5c6c, the head that merged PR #11. Paper's residual is the hero's copy over the portrait: the who-line reads 1.01:1 at 768 and 4.05:1 at 1440, and the lede's per-character runs sit at 4.2-4.3:1 at 1920. That is the rebuild's composition, not a hotfix's, so it is recorded rather than fixed here — but it is a real defect and it should be fixed, at which point re-record with UPDATE=1 and the baseline drops. The counts are the CI runner's, which renders the portrait differently from a GPU machine (PROT-166 measured 17/1/9 locally on 59f3a09 against these 24/3/20), so a local run reads lower and passes; only growth fails.",
+  "note": "The ratchet's paper baseline. RECORD FROM CI RUNS ONLY — a local count and a CI count are not the same quantity on this page. The gates job counts 171 text runs at 768 where a local GPU machine counts 77, and it composites the portrait differently: the who-line reads 1.01:1 on the runner and 5.97:1 on a real Chromium (PROT-203, 812a58c), so the runner's absolute numbers are not portable. These counts come from the gates job on PR #15 against main at a0e5c6c. Paper's residual is body copy over the portrait; the one genuine page defect found so far is 'What I noticed' at 1920 paper, 4.43:1, muted #5F5E56 on the first Turning Over card's glass panel — 0.07 below the floor, routed separately. When the hero is fixed, re-record with UPDATE=1 and the baseline drops. The PAPER_TOLERANCE of 2 in check-contrast-ratchet.mjs exists because the runner's count drifts (3 then 5 at 1440 on the same commit); the follow-up is to make the portrait composite deterministically and then drop the tolerance to 0.",
   "recorded": "2026-12-24",
   "head": "a0e5c6c",
+  "source": "ci",
   "floor": 4.5,
   "routes": "/",
   "paper": {
