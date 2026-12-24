@@ -71,7 +71,7 @@ The rules that keep it from becoming a synthesiser:
 - One plate per region. The header has one row of metal controls, not seven separate ones; the gate has one keypad plate, not six plates.
 - The metal never changes a colour. A lamp is `currentColor`; a selected switch is `--color-signal`; a filled slot is ink on well.
 
-### Colour — nine neutrals, one accent, one data colour
+### Colour — nine neutrals, one accent, one data colour, one annotation ink
 
 | Slot | Dark | Paper | Job |
 | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ The rules that keep it from becoming a synthesiser:
 | `accent` | `#8A7CD8` | `#4A3D8F` | the one accent: links, focus, active |
 | `accent-hover` | `#9C8FE6` | `#3B3173` | pointer state on the accent |
 | `data` | `#4BA3C3` | `#26657A` | measurements and status marks |
+| `annot` | `#A8A39B` | `#55524A` | the graphite pen: marginal notes and the three marks (never an accent) |
 
 Two rules hold this table together:
 
@@ -114,6 +115,7 @@ No other `max-w-[…]` exists.
 | `--dur-press` | 140ms | press feedback |
 | `--dur-hover` | 180ms | hover, colour, underline |
 | `--dur-enter` | 420ms | one entrance per view |
+| `--ease-settle` | `cubic-bezier(0.22, 1.12, 0.32, 1)` | INSTRUMENT's settle: a needle overshoots its mark and comes to rest (`needle-settle`, 420ms) |
 
 `ease-in` is not in the set: it delays the first frame, which is the frame being watched. Nothing appears from `scale(0)` — entrances start at 0.97. Every pressable answers with `scale(0.97)` on `:active`, and every one of these is disabled under `prefers-reduced-motion`.
 
@@ -182,6 +184,7 @@ muted                           8.16      7.56      6.87      6.71
 accent                          5.71      5.28      4.80      4.69
 accent-hover                    7.17      6.64      6.03      5.89
 data                            7.02      6.50      5.90      5.77
+annot                           8.03      7.43      6.75      6.60
 on-accent 5.58   on-ink 17.80
 
 PAPER                         canvas   surface  elevated     hover
@@ -191,6 +194,7 @@ muted                           5.97      5.87      5.46      5.02
 accent                          8.17      8.03      7.47      6.87
 accent-hover                   10.28     10.09      9.40      8.64
 data                            5.97      5.86      5.46      5.02
+annot                           7.15      7.02      6.54      6.01
 on-accent 8.54   on-ink 17.20
 ```
 
@@ -229,3 +233,42 @@ The set is closed, not frozen. It has been changed deliberately — the paper ac
 3. If it cannot: add the slot to `src/app/globals.css` — both themes, same name — and to the table in this document in the same commit.
 4. Run `check:contrast` for a new colour and `check:tokens` for everything else. Both must pass before the change is proposed.
 5. Expect the change to be read as a cost, because it is one: every value in the set is a value someone has to hold in their head. The set is small so that it can be remembered.
+
+## 7. MARGINALIA, INSTRUMENT, PRESSWORK — the route language after home
+
+The homepage is a plate in a technical dossier. The routes behind the doors read it as a shared language: the dossier thesis extended by marginal notes that hold facts, with the ring mark as the annotation signature (decision 0005). Three pieces of furniture are shared; the seams compose them and never re-implement them.
+
+### MARGINALIA — the marginal-note system
+
+- `--annot` — the graphite pen: `#A8A39B` dark / `#55524A` paper. Measured against the four surfaces in both themes (dark min 6.60:1, paper min 6.01:1); a row in `scripts/contrast.mjs`. It sits beside the twelve slots and is never an accent.
+- `--annot-gutter` — 272px, the note column. Annotated block: content column fluid `minmax(0, 1fr)` + 32px gap + `var(--annot-gutter)` at ≥1040px (fills the 1116px content box); below 1040px the note sits under its paragraph, full measure, 2px pencil stem, 32px inset. Left-anchored; never hidden, never a tooltip.
+- Three marks, a closed set of SVG paths (verbatim from the MARGINALIA board): underline (`M3 24 C 70 16, 130 29, 190 21 S 262 27, 297 20`, `viewBox="0 0 300 32"`), bracket (`M8.4 2 L2.4 3.6 L2.9 30 L2.4 56.4 L8.4 58`, `viewBox="0 0 10 60"`), ring (`M51 3 C 79 2.2 97.4 7.8 97.6 19.6 C 97.8 32.2 75 37 48 37.4 C 22 37.8 2.6 32.2 2.8 20.2 C 3 8.2 24 2.4 52.6 3.4`, `viewBox="0 0 100 40"`). Stroke `currentColor` = `--annot`, `fill: none`, `stroke-width: 2`, round caps/joins, `vector-effect: non-scaling-stroke`, `aria-hidden`, `pointer-events: none`. A fourth shape is a new token with a new job.
+- Notes are `<p class="marginal-note" role="note">` after their paragraph in DOM order, Bricolage Grotesque at `--text-small`. No third face, no sixth size.
+- Motion (motion-pattern-library §11): **MN-1** — the bracket stem draws and the note text fades as one block when the note mounts (route arrival), pure CSS, no JS, no rAF; the resting drawn state is the base style and the keyframes run with fill-mode none (a finished forwards/both animation stays in `document.getAnimations()` and leaks the idle count). **MN-2** — the ring closes its at-rest ~10% overshoot gap on intent (hover / focus-within on the host phrase) over `--dur-hover` on `--ease-rule`, a transition that ends by construction. Reduced motion: animation none, transition none — everything drawn; idle zero.
+- Refused: handwriting face, hand-drawn UI chrome, highlighter wash, paper texture, doodles, tilted type, pen cursor, hover-revealed notes, mono annotation chrome, a fourth mark.
+
+### INSTRUMENT — the instrument face and the settle
+
+- `--ease-settle: cubic-bezier(0.22, 1.12, 0.32, 1)` + `@keyframes needle-settle` (0% → 58% overshoot 1.048 → 82% recede 0.984 → 100% rest) at `--dur-enter` 420ms; event-driven, ends; never on prose or the printed number.
+- **Idle-gate rule:** post-settle `document.getAnimations()` must be exactly 0 — a finished WAAPI animation with `fill: forwards` still registers there. The settle sets its resting transform in the base style and runs keyframes with `animation-fill-mode: none` (or removes the animation on `animationend`).
+- Classes: `.hw-scale` (track, `--border-rule`), `.hw-tick` (1px minor / 2px major, `--text-muted`), `.hw-needle` (2px, `--accent-data`), `.hw-readout` (`.hw-well` + mono value + unit, 10px squircle, rim `--border-rule`). Every value resolves to an existing slot.
+- **Ticks correction (mandatory):** reading-bearing ticks move from rule colours (measured 1.16–1.95:1, below the 3:1 non-text floor) to `--text-muted` (5.02–8.16:1 everywhere); major/minor by geometry (2px vs 1px). Rule colours stay structural only.
+
+### PRESSWORK — colophon and folio
+
+- **Colophon** (footer, after the page index): `--doc-paper` ground, `--doc-ink` text, mono line `--doc-muted`, 1px `--border-rule`, 10px squircle, 32px padding; static; in paper theme the ground equals the canvas so it reads as a hairline frame.
+- **Folio** (article routes): JetBrains Mono `text-caption` (12px) in `--text-muted`; 2×16px tick in `--page-hue`; count/current computed from the article's own `h2` sequence; one IntersectionObserver per section change (zero rAF, zero scroll listeners); reduced motion keeps it; without JS it does not render (fails open). It sticks at 64px on a canvas chip (static below 1040px).
+
+### Applied from the pixel-reference flags (24 Dec 01:20)
+
+- `.em-mark` drops the shipped 16% hue tint — emphasis is the Fraunces Em italic in full ink (MARGINALIA §c3).
+- The annotated block's content column is fluid `minmax(0, 1fr)` (content + 32px gap + 272px gutter fills the 1116px content box).
+- The folio sticks at 64px on a canvas chip (static below 1040px).
+- `--page-rule` is unchanged (42% mix; the 65% option is parked in council/build/alternates.md for Rishi).
+
+### Rulings recorded (DICTATOR, 24 Dec 00:53)
+
+- Reduced motion keeps an opacity-only ≤200ms settle (proposed bible amendment).
+- Per-route hue vars stay wired-but-inert.
+- The paper-mass token amendment is rejected for the build (bible value stands).
+- Scroll may be held ≤560ms during owned transitions with release-on-interrupt (codified in the transition utilities).

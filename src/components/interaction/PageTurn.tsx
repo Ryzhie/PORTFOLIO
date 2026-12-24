@@ -6,6 +6,11 @@ import { cue } from "./sound";
 
 const COVER = 160;
 const TURN = 340;
+/* Transition hold contract (DICTATOR ruling, 24 Dec 00:53): a transition this
+   site owns — PageTurn's cover + turn, 500ms — may hold scroll for at most
+   560ms, released on the first interrupt (wheel, touch, key, pointer). The
+   hold is a courtesy to the transition, never a lock on the reader. Reduced
+   motion and calm never hold, and the hold never outlives the transition. */
 type Phase = "idle" | "cover" | "turn";
 type Dir = "fwd" | "back";
 

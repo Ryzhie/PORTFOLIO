@@ -1,0 +1,19 @@
+/* PRESSWORK colophon — record paper in both themes, hairline frame, 10px squircle. */
+
+.colophon {
+  margin-top: 32px;
+  padding: 32px;
+  background: var(--doc-paper);
+  color: var(--doc-ink);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+}
+
+.colophon__text {
+  max-width: var(--container-brief);
+}
+
+.colophon__line {
+  margin-top: 16px;
+  color: var(--doc-muted);
+}

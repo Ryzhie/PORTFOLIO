@@ -272,6 +272,9 @@
   --acrylic-edge: rgba(0, 0, 0, 0.55);
   --acrylic-cast: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.7);
   --acrylic-cast-press: 0 1px 1px rgba(0, 0, 0, 0.45), 0 2px 5px -3px rgba(0, 0, 0, 0.55);
+
+  /* MARGINALIA: the graphite pen — annotation ink, never an accent. */
+  --annot: #A8A39B;
 }
 
 /* ── Archive paper ───────────────────────────────────────── */
@@ -302,6 +305,19 @@
   --acrylic-edge: rgba(17, 17, 16, 0.18);
   --acrylic-cast: 0 1px 2px rgba(17, 17, 16, 0.1), 0 6px 14px -6px rgba(17, 17, 16, 0.22);
   --acrylic-cast-press: 0 1px 1px rgba(17, 17, 16, 0.12), 0 2px 5px -3px rgba(17, 17, 16, 0.18);
+
+  /* MARGINALIA: the graphite pen — annotation ink, never an accent. */
+  --annot: #55524A;
+}
+
+/* ── MARGINALIA · the graphite pen ───────────────────────────────────────
+   The annotation ink: a warm graphite that sits beside the twelve slots
+   (--annot is declared in both theme blocks above) and clears 4.5:1 on every
+   surface of its theme (measured by check:contrast: dark min 6.60, paper min
+   6.01). It is never an accent — it marks a note, not a state.
+   --annot-gutter is the margin column the notes live in. */
+:root {
+  --annot-gutter: 272px;
 }
 
 /* ── page hues ───────────────────────────────────────────────────────────────
@@ -693,26 +709,15 @@ summary,
 
 /* ── emphasis ────────────────────────────────────────────────────────────────
    One treatment, used everywhere a phrase is marked (see src/lib/emphasis.tsx).
-   The italic is Fraunces; the mark is the page's own hue at a low alpha, set
-   behind the words like a marker pass rather than a highlighter stripe. Because
-   the tint is `--page-hue`, emphasis carries the same colour the selection
-   does, on every route, in both themes. The wash is deliberately faint so it
-   sits under the dither rather than competing with it; the phrase lifts to full
-   ink so it stays AA against the tint. `box-decoration-break: clone` keeps the
-   wash continuous when a phrase wraps, and the horizontal padding is a hair, so
-   a marked word never jams against its neighbour. Vertical metrics never move:
-   an inline's vertical padding paints outside the line box, so the italic can
-   swap in without shifting a single line. */
+   The italic is Fraunces, in full ink. MARGINALIA §c3 refuses a fill behind
+   text — a wash is a surface the contrast measurement has not seen and that
+   fails on one of the two themes by construction — so the shipped 16% hue tint
+   is gone: emphasis is the italic face alone, never a colour behind it. */
 .em-mark {
   font-family: var(--font-em);
   font-style: italic;
   font-synthesis: none;
   color: var(--text-ink);
-  background-color: color-mix(in oklab, var(--page-hue) 16%, transparent);
-  padding: 0.02em 0.14em;
-  margin-inline: -0.04em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 
 :focus-visible {
@@ -975,6 +980,73 @@ summary,
   box-shadow:
     inset 0 1px 1px color-mix(in oklab, var(--hw-shade) 75%, transparent),
     0 1px 0 color-mix(in oklab, var(--hw-spec) 80%, transparent);
+}
+
+/* ── INSTRUMENT · the instrument face ────────────────────────────────────
+   The gauge's scale, ticks, needle and readout. Every value resolves to an
+   existing slot: ticks and the ceiling mark read --text-muted (the ticks
+   correction — they are reading marks, not rules), the baseline hairline
+   stays --border-rule, the needle reads --accent-data. */
+.hw-scale {
+  position: relative;
+  height: 2px;
+  background: var(--border-rule);
+}
+
+.hw-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 4px;
+  background: var(--text-muted);
+}
+
+.hw-tick--major {
+  width: 2px;
+  height: 8px;
+}
+
+.hw-needle {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 32px;
+  background: var(--accent-data);
+  transform-origin: bottom center;
+}
+
+.hw-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--hw-well);
+  color: var(--accent-data);
+  font-family: var(--font-mono);
+}
+
+/* The settle: a needle overshoots its mark by 4.8%, dips under by 1.6%, and
+   comes to rest. The resting transform is set in the base style; the keyframes
+   run with fill-mode none (or the animation is removed on animationend), so a
+   finished settle leaves nothing in document.getAnimations() — a finished
+   WAAPI animation with fill:forwards still registers there and leaks the idle
+   count. Reduced motion collapses the animation to 0.01ms and the needle sits
+   at its value. */
+@keyframes needle-settle {
+  0% {
+    transform: translateX(calc(var(--needle-travel, 0px) * 0));
+  }
+  58% {
+    transform: translateX(calc(var(--needle-travel, 0px) * 1.048));
+  }
+  82% {
+    transform: translateX(calc(var(--needle-travel, 0px) * 0.984));
+  }
+  100% {
+    transform: translateX(var(--needle-travel, 0px));
+  }
 }
 
 .link-dotted {
@@ -1254,6 +1326,8 @@ p, li, figcaption { text-wrap: pretty; }
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-rule: cubic-bezier(0.33, 0, 0.2, 1);
   --ease-ink: cubic-bezier(0.32, 0.72, 0, 1);
+  /* INSTRUMENT's settle: the needle overshoots its mark and comes to rest. */
+  --ease-settle: cubic-bezier(0.22, 1.12, 0.32, 1);
   --dur-press: 140ms;
   --dur-hover: 180ms;
   --dur-state: 180ms;
