@@ -1243,7 +1243,7 @@ summary,
     height: auto;
     aspect-ratio: auto;
     translate: none;
-    --portrait-focus-x: 62%;
+    --portrait-focus-x: 58%;
     --portrait-focus-y: 50%;
   }
 
@@ -1261,14 +1261,14 @@ summary,
   background: linear-gradient(to top, var(--bg-canvas), transparent);
 }
 
-/* A6 §4 (390 x 844): the portrait anchor occupies the lower ~55% (y 320 ->
-   844) and bleeds off the bottom; the text block sits above it at x = 16,
-   width <= 342. The scrim is a ground wash behind the text: solid at the top
+/* A6 §4 (390 x 844): the portrait anchor occupies the lower ~55% (y 380 ->
+   844, 55% of the fold) and bleeds off the bottom; the text block sits above
+   it at x = 16. The scrim is a ground wash behind the text: solid at the top
    and clear over the head. The plate's own mask is the DitherPortrait clip
    mask (the 8-16px edge band), so the old phone mask is turned off here. */
 @media (max-width: 759px) {
   .hero-fold .hero-plate {
-    top: 320px;
+    top: 380px;
     bottom: auto;
     left: 0;
     right: 0;
