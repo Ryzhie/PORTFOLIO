@@ -39,7 +39,7 @@ export function SolveGauge({ best, ceiling }: { best: number; ceiling: number })
       <span
         aria-hidden="true"
         className="hw-readout absolute bottom-8 -translate-x-1/2 text-caption"
-        style={{ left: `${position}%`, color: "var(--page-hue)" }}
+        style={{ left: `${position}%`, color: "var(--text-ink)" }}
       >
         {best.toFixed(3)} s
       </span>
