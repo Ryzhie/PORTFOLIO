@@ -517,6 +517,8 @@ body {
 a,
 button,
 [role="button"],
+[role="switch"],
+[data-pressable],
 summary,
 label,
 input,
@@ -581,8 +583,8 @@ textarea:disabled,
 
 /* A tap on a link answers before the next route paints. The browser's own
    flash is off above, so without this the press is silent until it lands. */
-a.tap:active,
-.rail__link:active {
+a.tap[data-pressed],
+.rail__link[data-pressed] {
   color: var(--text-ink);
 }
 
@@ -799,7 +801,6 @@ summary,
   }
 }
 
-.hw-key:active,
 .hw-key[data-pressed] {
   translate: 0 2px;
   transform: none;
@@ -1367,15 +1368,15 @@ a.button,
     color var(--dur-hover) ease, border-color var(--dur-hover) ease,
     background-color var(--dur-hover) ease;
 }
-button:active,
-a.button:active,
-[data-pressable]:active {
+button[data-pressed],
+a.button[data-pressed],
+[data-pressable][data-pressed] {
   transform: scale(0.97);
 }
 @media (prefers-reduced-motion: reduce) {
-  button:active,
-  a.button:active,
-  [data-pressable]:active { transform: none; }
+  button[data-pressed],
+  a.button[data-pressed],
+  [data-pressable][data-pressed] { transform: none; }
 }
 
 /* Theme cross-fade (View Transitions API) */
