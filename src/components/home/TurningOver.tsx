@@ -75,7 +75,7 @@ export function TurningOver() {
           setOpened((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
         }
       },
-      { rootMargin: "-40% 0px -45% 0px" }
+      { rootMargin: "0px 0px -8% 0px" }
     );
 
     try {

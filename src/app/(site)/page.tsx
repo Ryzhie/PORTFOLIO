@@ -113,7 +113,7 @@ export default function HomePage() {
                 wordmark carries the A4 bulb treatment (dotBall bulbs, static
                 per-bulb variance, scroll-scrubbed intensity). */}
             <h1 className="display text-mega text-ink" style={{ marginBottom: "1.05em" }}>
-              <LayeredWord opacity={ghostMark.opacity.hero} weight="medium">
+              <LayeredWord opacity={ghostMark.opacity.hero} weight="drawn">
                 <span className="hero-bulbs">{homeModule.wordmark}</span>
               </LayeredWord>
             </h1>
@@ -122,7 +122,7 @@ export default function HomePage() {
               {homeModule.intro.stage} {homeModule.intro.place}
               <br />
               <em className="hero-intro-em">{homeModule.intro.lead}</em>{" "}
-              <span className="page-ink font-semibold">
+              <span className="font-semibold">
                 {homeModule.intro.focus}
               </span>{" "}
               {homeModule.intro.tail}

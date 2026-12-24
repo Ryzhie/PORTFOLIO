@@ -25,6 +25,7 @@
   --slip-gutter: 16px;
   --slip-x: -16px;
   --slip-air: 64px;
+  --slip-colgap: 24px;
   position: relative;
   width: min(1180px, calc(100% - 32px));
   margin-inline: auto;
@@ -57,20 +58,20 @@
   bottom: 0;
   left: var(--slip-x);
   width: 1px;
-  background: var(--border-rule);
+  background: var(--tree-rule);
 }
 
 .slip-doors {
   padding-top: 64px;
   padding-bottom: 64px;
-  --slip-rule: 478px;
+  --slip-rule: 100%;
 }
 
 /* The spine stops at node 05: the last branch's hairline ends at its rule. */
 .slip-contact {
   padding-top: 64px;
   padding-bottom: 0;
-  --slip-rule: 377px;
+  --slip-rule: 100%;
 }
 
 .slip-contact::before {
@@ -86,7 +87,7 @@
   position: relative;
   padding-block: 64px;
   padding-inline: var(--slip-gutter);
-  border: 1px solid var(--border-rule);
+  border: 1px solid var(--tree-rule);
   border-radius: var(--radius-card);
 }
 
@@ -99,9 +100,9 @@
   padding-top: 0;
 }
 
-.slip-featured { --slip-rule: 566px; }
-.slip-thinking { --slip-rule: 478px; }
-.slip-turning { --slip-rule: 678px; }
+.slip-featured,
+.slip-thinking,
+.slip-turning { --slip-rule: 100%; }
 
 @media (max-width: 767px) {
   .slip-section {
@@ -148,7 +149,7 @@
   left: var(--slip-x);
   width: calc(-1 * var(--slip-x));
   height: 1px;
-  background: var(--border-rule);
+  background: var(--tree-rule);
 }
 
 /* The 4px page-hue section mark; its width varies per branch so the spine
@@ -213,6 +214,7 @@
 .slip-leaf {
   position: relative;
   max-width: var(--slip-w, 100%);
+  min-width: 0;
   padding-left: 24px;
 }
 
@@ -225,7 +227,7 @@
   bottom: 0;
   left: 0;
   width: 1px;
-  background: var(--border-rule);
+  background: var(--tree-rule);
 }
 
 .slip-leaf-node {
@@ -259,6 +261,53 @@
   top: 18px;
 }
 
+/* A14-4 / M6: the doors are the page's largest interactive moment below the
+   fold. A full-frame row each, a display type step, the tree's hairline above
+   and below, and the page's own hover grammar (row ink → hue) on the title. */
+.slip-leaf--door {
+  align-items: center;
+  gap: 24px;
+  min-height: 96px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  border-top: 1px solid var(--tree-rule);
+}
+
+/* Branch 01's own 4px page-hue rule is the edge above the first door: one
+   rule, not a 4px mark and a hairline stacked on the same edge. */
+.slip-leaves--links li:first-child .slip-leaf--door {
+  border-top: 0;
+}
+
+.slip-leaves--links li:last-child .slip-leaf--door {
+  border-bottom: 1px solid var(--tree-rule);
+}
+
+/* A12-A3 focus parity: the door is one object; hover and focus answer with
+   the same grammar (row ink → --page-hue-hover, the rule answers the hue). */
+@media (hover: hover) and (pointer: fine) {
+  .slip-leaf--door:hover {
+    border-color: var(--page-hue);
+  }
+  .slip-leaf--door:hover + .slip-leaf--door,
+  .slip-leaves--links li:hover .slip-leaf--door {
+    border-color: var(--page-hue);
+  }
+}
+
+.slip-leaf--door:focus-visible {
+  border-color: var(--page-hue);
+}
+
+.slip-leaf--door .slip-leaf-node {
+  top: 50%;
+  margin-top: -3px;
+}
+
+.slip-leaf--door .slip-leaf-addr {
+  align-self: center;
+}
+
 .slip-leaf--note {
   display: block;
   padding-top: 0;
@@ -277,19 +326,38 @@
   margin-right: 8px;
 }
 
-/* The cluster widths vary across the datum (4 / 5 / 3 cols for 03,
-   7 / 4 / 5 for 04); the second slip of each steps in from the spine. */
+/* A14-4: varied cluster width is a column span on the 12-col frame grid
+   (03: 6 / 5 / 4, 04: 8 / 5 / 6). Every leaf starts on column 1 — the fixed
+   leaf rail — and siblings never indent. The first slip of each branch keeps
+   its own row; a branch's later slips may share a row when they fit. */
 @media (min-width: 768px) {
-  .slip-leaves--notes .slip-leaf:nth-child(1) { --slip-w: 377px; }
-  .slip-leaves--notes .slip-leaf:nth-child(2) { --slip-w: 478px; margin-left: 64px; }
-  .slip-leaves--notes .slip-leaf:nth-child(3) { --slip-w: 277px; }
+  .slip-leaves {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--slip-colgap);
+    row-gap: 64px;
+  }
 
-  .slip-leaves--questions .slip-leaf:nth-child(1) { --slip-w: 678px; }
-  .slip-leaves--questions .slip-leaf:nth-child(2) { --slip-w: 377px; margin-left: 64px; }
-  .slip-leaves--questions .slip-leaf:nth-child(3) { --slip-w: 478px; margin-left: 32px; }
+  .slip-leaves--links {
+    row-gap: 0;
+  }
 
-  .slip-leaves--links .slip-leaf { --slip-w: 478px; }
-  .slip-featured .slip-leaf { --slip-w: 566px; }
+  /* The grid items are the <ol>'s <li>s; a leaf that is its own <li> (03, 04)
+     and a leaf wrapped in a link <li> (01, 02) both start on column 1. */
+  .slip-leaves > li {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .slip-leaves--notes > li:nth-child(1) { grid-column: 1 / span 8; }
+  .slip-leaves--notes > li:nth-child(2) { grid-column: 1 / span 6; }
+  .slip-leaves--notes > li:nth-child(3) { grid-column: 1 / span 5; }
+
+  .slip-leaves--questions > li:nth-child(1) { grid-column: 1 / span 10; }
+  .slip-leaves--questions > li:nth-child(2) { grid-column: 1 / span 6; }
+  .slip-leaves--questions > li:nth-child(3) { grid-column: 1 / span 7; }
+
+  .slip-featured .slip-leaves > li { grid-column: 1 / span 8; }
 }
 
 /* ── the open question ──────────────────────────────────────────────────── */
@@ -430,6 +498,15 @@
 @media (max-width: 767px) {
   .slip-field {
     display: none;
+  }
+
+  .slip-leaf--door {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    min-height: 0;
   }
 }
 
@@ -635,7 +712,7 @@
    of the width and the medium pen make it read as a mark, and it needs less
    clearance below the heading than the full-width version did. */
 .ghost-mark {
-  width: 62%;
+  width: 24%;
 }
 
 /* A printed page is not caught mid-wipe, and a capture that never scrolls still
