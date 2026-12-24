@@ -1,0 +1,19 @@
+/* The engraved certificate's ground window: the plate itself is drawn inside
+   the vendored document (one hairline border, the one 10px radius, the
+   engraved canvas field), so this wrapper only holds its box — the authored
+   1.08 aspect at the authored 720px cap, centred in the record's column. */
+.cert-plate {
+  position: relative;
+  max-width: 720px;
+  margin-inline: auto;
+  aspect-ratio: 1.08 / 1;
+}
+
+/* The narrow plate goes portrait so the engraved column keeps its air — the
+   certificate reads as the portrait document it is. This hands the iframe
+   the taller box the document's own narrow rule expects. */
+@media (max-width: 560px) {
+  .cert-plate {
+    aspect-ratio: 4 / 5;
+  }
+}

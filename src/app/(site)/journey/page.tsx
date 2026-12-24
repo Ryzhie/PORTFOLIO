@@ -3,8 +3,10 @@ import Link from "next/link";
 import { profileData } from "@/content/profile";
 import { siteConfig } from "@/content/site";
 import { certificates, certificateNote } from "@/content/certificates";
+import { PLATE_PALETTES } from "@/lib/plate-tokens";
 import { ToolGlass } from "./_components/ToolGlass";
 import { CertificateIndex } from "./_components/CertificateIndex";
+import { CertificatePlate } from "./_components/CertificatePlate";
 import { ReflectiveCard } from "./_components/ReflectiveCard";
 import { SloshGauge, type SloshLevel } from "./_components/SloshGauge";
 import { isFilled } from "@/content/shape";
@@ -259,13 +261,23 @@ export default function JourneyPage() {
               No scan has been filed on this page yet.
             </p>
           ) : (
-            <MarginalNote
-              note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
-            >
-              <div>
-                <CertificateIndex />
-              </div>
-            </MarginalNote>
+            <>
+              <CertificatePlate
+                record={{
+                  mark: certificates[0].body,
+                  title: certificates[0].title,
+                  caption: `${certificates[0].result} · ${certificates[0].date}`,
+                }}
+                themes={PLATE_PALETTES}
+              />
+              <MarginalNote
+                note={`${certificateNote} Two further documents are held back for now: both say only that a special mention was received, and neither names a subject, so there is nothing honest to caption them with.`}
+              >
+                <div className="mt-16">
+                  <CertificateIndex />
+                </div>
+              </MarginalNote>
+            </>
           )}
         </div>
       </section>
