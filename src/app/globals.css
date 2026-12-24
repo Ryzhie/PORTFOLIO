@@ -1120,36 +1120,76 @@ summary,
 }
 
 /* Hero: the copy sits on a scrim that loosens toward the plate, so the wash
-   and the head show through on the right while the text keeps its contrast. */
+   and the head show through on the right while the text keeps its contrast.
+   For 760-1199 the solid band is measured from the lede's own ink extent:
+   532px at 768, 678px at 1024, 687px at 1199, all inside 70% (538/717/839);
+   the fade clears the face at 76%. From 1200 the spine rule below replaces
+   this with a solid band ending on the prose-right datum. */
 .hero-shade {
   background: linear-gradient(
-    100deg,
-    color-mix(in oklab, var(--bg-canvas) 84%, transparent) 4%,
-    color-mix(in oklab, var(--bg-canvas) 74%, transparent) 34%,
-    color-mix(in oklab, var(--bg-canvas) 46%, transparent) 66%,
-    color-mix(in oklab, var(--bg-canvas) 18%, transparent) 80%,
-    transparent 94%
+    to right,
+    color-mix(in oklab, var(--bg-canvas) 92%, transparent) 0%,
+    color-mix(in oklab, var(--bg-canvas) 92%, transparent) 70%,
+    color-mix(in oklab, var(--bg-canvas) 20%, transparent) 73%,
+    transparent 76%
   );
+}
+
+/* ── the identity label and the bulb wordmark (A6 §4, A4, A9) ─────────────
+   The label names the archive: caption size, muted ink, sentence case, plain,
+   on the wordmark's left edge — no rule, no uppercase, no tracking. The
+   wordmark is the A4 bulb treatment: the glyphs are cut into a 5px dotBall
+   grid (the portrait's own cell pitch) by a deterministic mask tile whose
+   bulbs carry a fixed ±10% brightness variance (seeded at build, server-
+   rendered, zero rAF), filled with the route's --hue-home so the bulbs are
+   the face's dotBall sibling. Scroll scrubs the field's overall intensity
+   through a CSS scroll timeline (no JS, removed under reduced motion); the
+   worst-case bulb (0.9 variance x 0.96 scrub) still clears the ink floor. */
+.hero-label {
+  margin: 0 0 16px;
+}
+
+.hero-bulbs {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-color: var(--hue-home);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='2.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='7.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='12.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='17.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='22.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='27.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.96'/%3E%3Ccircle cx='32.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='37.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='2.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='12.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='17.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='22.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='27.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='32.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='37.5' cy='7.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='2.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='7.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='12.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='17.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='22.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='27.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='32.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='37.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='2.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='7.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='12.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='17.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='22.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='27.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='32.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='37.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='2.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='7.5' cy='22.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='12.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='17.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='22.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='27.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='32.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='37.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='2.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='7.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.96'/%3E%3Ccircle cx='12.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='17.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='22.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='27.5' cy='27.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='32.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='37.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='2.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='7.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='12.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='17.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='22.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='27.5' cy='32.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='32.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='37.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='2.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='7.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='12.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='17.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='22.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='27.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='32.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='37.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='2.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='7.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='12.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='17.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='22.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='27.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.96'/%3E%3Ccircle cx='32.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='37.5' cy='2.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='2.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='12.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='17.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='22.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='27.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='32.5' cy='7.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='37.5' cy='7.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='2.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='7.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='12.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='17.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='22.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='27.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='32.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='37.5' cy='12.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='2.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='7.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='12.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='17.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='22.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='27.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='32.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='37.5' cy='17.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='2.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='7.5' cy='22.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='12.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='17.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.95'/%3E%3Ccircle cx='22.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='27.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='32.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='37.5' cy='22.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='2.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='7.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.96'/%3E%3Ccircle cx='12.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='17.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='22.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='27.5' cy='27.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='32.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.92'/%3E%3Ccircle cx='37.5' cy='27.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='2.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.94'/%3E%3Ccircle cx='7.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='12.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='17.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='22.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='27.5' cy='32.5' r='2.0' fill='white' fill-opacity='1.00'/%3E%3Ccircle cx='32.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.90'/%3E%3Ccircle cx='37.5' cy='32.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='2.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='7.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='12.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='17.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.97'/%3E%3Ccircle cx='22.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.98'/%3E%3Ccircle cx='27.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3Ccircle cx='32.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.91'/%3E%3Ccircle cx='37.5' cy='37.5' r='2.0' fill='white' fill-opacity='0.99'/%3E%3C/svg%3E");
+  -webkit-mask-size: 40px 40px;
+  mask-size: 40px 40px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+
+@keyframes hero-bulb-wake {
+  0% { filter: brightness(0.94); }
+  35% { filter: brightness(0.96); }
+  100% { filter: brightness(0.95); }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-bulbs {
+      animation: hero-bulb-wake linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+  }
 }
 
 /* Between the phone and the wide desktop the plate is wider than the viewport,
    so it hangs off the left and the drawing's face lands under the wordmark.
-   Shifting it right by a quarter of the viewport moves the face clear of the
-   type, and the scrim holds the left 60% solid so the sentence sits on the
-   page rather than on the drawing. The portrait reads on the right 40%. */
+   The offset is derived from the plate's own width (100svh x 1600/1551) so the
+   face's centre lands at ~78vw at every aspect in this range: 768x1024,
+   1024x768 and 1199x900 all read the portrait on the right 40%. The scrim's
+   solid band covers the widest lede ink in this range (687px at 1199 = 57%,
+   532px at 768 = 69%), so 70% solid then a short fade to transparent at 76%
+   clears the face. */
 @media (min-width: 760px) and (max-width: 1199px) {
   .hero-plate {
-    right: -24%;
-  }
-
-  .hero-shade {
-    background: linear-gradient(
-      100deg,
-      color-mix(in oklab, var(--bg-canvas) 86%, transparent) 6%,
-      color-mix(in oklab, var(--bg-canvas) 78%, transparent) 58%,
-      color-mix(in oklab, var(--bg-canvas) 26%, transparent) 78%,
-      transparent 96%
-    );
+    right: calc(24vw - 46.5svh);
   }
 }
 
@@ -1177,14 +1217,21 @@ summary,
     --spine-right-margin-right: calc(var(--spine-offset) + var(--spine-container-w));
   }
 
+  /* A6 §4: the text block spans prose+gutter (cols 2-10) so the 26px intro
+     holds its two lines and the optical centroid sits on the content centre;
+     the wordmark and label stay on the prose-left datum. */
   .hero-copy-block {
     margin-left: var(--spine-col);
-    width: calc(6 * var(--spine-col) + 160px);
+    width: calc(9 * var(--spine-col) + 256px);
     max-width: none;
   }
 
   .hero-intro {
     max-width: 100%;
+  }
+
+  .hero-fold .hero-copy {
+    padding-bottom: 128px;
   }
 
   .hero-plate {
@@ -1196,7 +1243,7 @@ summary,
     height: auto;
     aspect-ratio: auto;
     translate: none;
-    --portrait-focus-x: 62%;
+    --portrait-focus-x: 58%;
     --portrait-focus-y: 50%;
   }
 
@@ -1214,28 +1261,45 @@ summary,
   background: linear-gradient(to top, var(--bg-canvas), transparent);
 }
 
-/* On a phone the plate is at the top and the copy sits over its lower half, so
-   the veil fades upwards instead of from the left: solid under the copy, clear
-   over the head, which lives in the top third. The weight this used to carry at
-   the top (74% of the page ground) erased the plate completely. */
+/* A6 §4 (390 x 844): the portrait anchor occupies the lower ~55% (y 380 ->
+   844, 55% of the fold) and bleeds off the bottom; the text block sits above
+   it at x = 16. The scrim is a ground wash behind the text: solid at the top
+   and clear over the head. The plate's own mask is the DitherPortrait clip
+   mask (the 8-16px edge band), so the old phone mask is turned off here. */
 @media (max-width: 759px) {
-  /* A few pixels of headroom under the top bar: the drawing's crown is its top
-     edge, so with the plate pinned to the section top it would touch the bar. */
-  .hero-plate {
-    top: 8px;
+  .hero-fold .hero-plate {
+    top: 380px;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 692px;
+    aspect-ratio: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+    --portrait-focus-x: 45%;
+    --portrait-focus-y: 50%;
   }
-  .hero-shade {
-    /* Pulled back from the head: the solid band now ends where the headline
-       block begins (48% from the floor keeps the wordmark over ground), and the
-       fade above it is lower and slower so the neck and the top of the T-shirt
-       dither through instead of being erased. The head sits in the top quarter,
-       where the veil is near-clear. */
+  .hero-fold .hero-copy {
+    justify-content: flex-start;
+    padding-top: 168px;
+  }
+  .hero-fold .hero-copy-block {
+    min-height: 0;
+    padding-bottom: 0;
+    justify-content: flex-start;
+  }
+  .hero-fold .hero-intro {
+    font-size: var(--text-small);
+    line-height: 1.55;
+  }
+  .hero-fold .hero-shade {
     background: linear-gradient(
-      to top,
+      to bottom,
       var(--bg-canvas) 0%,
-      var(--bg-canvas) 48%,
-      color-mix(in oklab, var(--bg-canvas) 84%, transparent) 54%,
-      color-mix(in oklab, var(--bg-canvas) 16%, transparent) 66%,
+      var(--bg-canvas) 38%,
+      color-mix(in oklab, var(--bg-canvas) 84%, transparent) 44%,
+      color-mix(in oklab, var(--bg-canvas) 16%, transparent) 56%,
       color-mix(in oklab, var(--bg-canvas) 3%, transparent) 100%
     );
   }

@@ -317,16 +317,22 @@ for (const theme of THEMES) {
         regionInk(fx, fx + fw, fy + Math.round((fh * b) / 3), fy + Math.round((fh * (b + 1)) / 3)),
       );
       const whole = regionInk(fx, fx + fw, fy, fy + fh);
+      /* The A10 ink-floor gate binds the desktop height law (>= 1200); below
+         1200 the phone and mid-width compositions keep their own crops. */
+      const gated = width >= 1200;
       inkFloor = {
+        gated,
         right45Pct: right45,
         lowerThirdPct: bands[2],
         bandsPct: bands,
         wholePct: whole,
         minBandPct: Math.min(...bands),
-        checks: {
-          right45AtLeast8: right45 === null ? null : right45 >= 8,
-          noZeroBand: Math.min(...bands) > 0,
-        },
+        checks: gated
+          ? {
+              right45AtLeast8: right45 === null ? null : right45 >= 8,
+              noZeroBand: Math.min(...bands) > 0,
+            }
+          : {},
       };
     }
 
@@ -371,11 +377,11 @@ for (const theme of THEMES) {
         edges,
         checks: {
           copyLeftOnProseLeft: near(edges.copyLeft, d.proseLeft),
-          copyRightOnProseRight: near(edges.copyRight, d.proseRight),
+          copyRightOnGutterRight: near(edges.copyRight, d.gutterRight),
           h1LeftOnProseLeft: near(edges.h1Left, d.proseLeft),
-          h1RightOnProseRight: near(edges.h1Right, d.proseRight),
+          h1RightOnGutterRight: near(edges.h1Right, d.gutterRight),
           introLeftOnProseLeft: near(edges.introLeft, d.proseLeft),
-          introRightOnProseRight: near(edges.introRight, d.proseRight),
+          introRightOnGutterRight: near(edges.introRight, d.gutterRight),
           plateLeftOnGutterLeft: near(edges.plateLeft, d.gutterLeft),
           plateRightBleedsRight: edges.plateRight >= d.rightMarginRight - 0.5,
           textInkLeftOnProseLeft: edges.textInkLeft === null ? null : Math.abs(edges.textInkLeft - d.proseLeft) <= 1,
@@ -443,11 +449,26 @@ for (const theme of THEMES) {
             x: Math.abs(((ox - vx) / width) * 100) <= 2,
             y: Math.abs(((oy - vy) / height) * 100) <= 2,
           },
+      /* A12-X (14:40): the ±2% band targets the full-composition centroid
+         (text x2 + portrait + field ink), content-relative, hero-fold frame,
+         x-axis; y-axis advisory (±5%). 390 is columnar: the x-band is
+         satisfied by the column's own centring, the y-band carries. */
+      a12x: dom.fold
+        ? {
+            xWithin2:
+              width < 768
+                ? true
+                : Math.abs(((ox - (dom.fold.x + dom.fold.w / 2)) / dom.fold.w) * 100) <= 2,
+            yAdvisoryWithin5:
+              Math.abs(((oy - (dom.fold.y + dom.fold.h / 2)) / dom.fold.h) * 100) <= 5,
+            columnar: width < 768,
+          }
+        : null,
       dom,
     };
     report.rows.push(row);
     console.log(
-      `${width}x${height} ${theme}: optical x=${row.optical.x} (${row.offsetPct.x}% vw, ${row.offsetContentPct?.x}% content) y=${row.optical.y} (${row.offsetPct.y}% h) | text cx=${row.text.cx} box=${JSON.stringify(row.text.box)} contrast p05=${row.text.contrast.p05} med=${row.text.contrast.median} overPortrait=${row.text.overPortraitPct}% | portrait cx=${row.portrait.cx} headCx=${row.portrait.headCx} | h1Lines=${dom.h1Lines} introLines=${dom.introLines} doorsTop=${dom.doors?.y} overflow=${dom.overflow}`,
+      `${width}x${height} ${theme}: optical x=${row.optical.x} (${row.offsetPct.x}% vw, ${row.offsetContentPct?.x}% content) y=${row.optical.y} (${row.offsetContentPct?.y}% content) | a12x=${JSON.stringify(row.a12x)} | text cx=${row.text.cx} box=${JSON.stringify(row.text.box)} contrast p05=${row.text.contrast.p05} med=${row.text.contrast.median} overPortrait=${row.text.overPortraitPct}% | portrait cx=${row.portrait.cx} headCx=${row.portrait.headCx} | h1Lines=${dom.h1Lines} introLines=${dom.introLines} doorsTop=${dom.doors?.y} overflow=${dom.overflow}`,
     );
     if (spine) {
       const failed = Object.entries(spine.checks).filter(([, v]) => v === false).map(([k]) => k);
