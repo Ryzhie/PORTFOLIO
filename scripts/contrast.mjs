@@ -54,6 +54,7 @@ const INKS = [
   ["accent", "--color-signal"],
   ["accent-hover", "--color-signal-hover"],
   ["data", "--accent-data"],
+  ["annot", "--annot"],
 ];
 
 let failures = 0;
