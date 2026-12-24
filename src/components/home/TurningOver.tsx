@@ -6,6 +6,8 @@ import { homeModule } from "@/content/home";
 import { SlipHead } from "./SlipHead";
 import "./home.css";
 
+const STATE_KEY = "ryzhe:home:open-questions";
+
 /**
  * Branch 04 — the open questions, each an outline-node slip whose four moves
  * tuck under it. Reading a question is easy; the useful part is what happened
@@ -25,6 +27,34 @@ export function TurningOver() {
   });
   const [manual, setManual] = useState<Record<string, boolean>>({});
   const listRef = useRef<HTMLUListElement>(null);
+
+  /* A12-A return-state: the reader's open/closed questions survive leaving
+     the page and coming back. The first question is open by default only
+     until the reader has made a choice of their own. */
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as Record<string, boolean>;
+      if (saved && typeof saved === "object") {
+        setManual((prev) => ({ ...saved, ...prev }));
+      }
+    } catch {
+      /* Private mode or corrupted state: fall back to the default row. */
+    }
+  }, []);
+
+  const choose = (id: string, next: boolean) => {
+    setManual((prev) => {
+      const updated = { ...prev, [id]: next };
+      try {
+        sessionStorage.setItem(STATE_KEY, JSON.stringify(updated));
+      } catch {
+        /* Storage unavailable: the toggle still works for this visit. */
+      }
+      return updated;
+    });
+  };
 
   useEffect(() => {
     const list = listRef.current;
@@ -80,9 +110,7 @@ export function TurningOver() {
                 id={buttonId}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                onClick={() =>
-                  setManual((prev) => ({ ...prev, [item.id]: !isOpen }))
-                }
+                onClick={() => choose(item.id, !isOpen)}
                 className="slip-question group"
               >
                 <span className="slip-leaf-addr font-mono text-caption">

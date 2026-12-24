@@ -311,14 +311,26 @@
   transition: color var(--dur-hover) var(--ease-out);
 }
 
+/* A12-A no-unexplained-state-change: the open state is in the control itself
+   (hue plus a drawn 2px underline), not only in the panel below it. */
 .slip-question[aria-expanded="true"] .slip-question-text {
   color: var(--page-hue);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .slip-question:hover .slip-question-text {
     color: var(--page-hue-hover);
   }
+}
+
+/* A12-A focus-parity: wherever a hover state exists, the same visual grammar
+   answers keyboard focus. */
+.slip-question:focus-visible .slip-question-text,
+.slip-leaf--link:focus-visible .slip-leaf-title {
+  color: var(--page-hue-hover);
 }
 
 /* ── disclosure (moves tucked under each question) ──────────────────────── */
