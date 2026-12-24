@@ -22,8 +22,6 @@ export function Entrance() {
     <section aria-label="Where to start">
       <div className="mx-auto max-w-page px-4 md:px-8">
         <div className="thread-frame hero-doors">
-          <span className="thread-rail" data-start="mark" aria-hidden="true" />
-
           <ThreadMark>
             <h2 id="start-heading" className="display max-w-brief text-display text-ink">
               Where to start
@@ -66,9 +64,9 @@ export function Entrance() {
  * the record names it — the approved description sentence and the status word,
  * and nothing else.
  *
- * It continues the same thread frame and the same rail, one step below the
- * hero, so it reads as the same section rather than a second one. The row is
- * absent entirely if the register has no entry to point at.
+ * It continues the same thread frame, one step below the hero, so it reads as
+ * the same section rather than a second one. The row is absent entirely if the
+ * register has no entry to point at.
  */
 export function Featured() {
   const krypton = getProjectBySlug("krypt-on");
@@ -77,8 +75,6 @@ export function Featured() {
     <section aria-label="Where to start, continued">
       <div className="mx-auto max-w-page px-4 md:px-8">
         <div className="thread-frame hero-featured">
-          <span className="thread-rail" aria-hidden="true" />
-
           {krypton && (
             <div className="thread-row py-4">
               <span aria-hidden="true" className="thread-node mt-1" />
