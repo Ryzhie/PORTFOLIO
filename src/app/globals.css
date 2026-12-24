@@ -335,12 +335,17 @@
   --hue-journey: #7C889B; /* slate — the value the profile page held */
   --hue-socials: #7686C6; /* blue — the value the card route held */
 
-  /* The plate's ink: the same seven, travelled toward the text ink until each
-     clears 4.5:1 on the plate (the surface mixed 10% toward the hue). Literal
-     rather than a `color-mix` because the painted-contrast harness reads the
-     computed colour, and a mix computes to `oklab()`, which its rgb() parser
-     cannot read — a token the gate cannot measure is not a verified token.
-     `npm run check:contrast` measures every one against its own plate. */
+  /* The plate's ink: the same seven, travelled 76% toward the text ink. That
+     is the shallowest mix that keeps every hue above 4.5:1 on the plate with
+     margin — the grain layer costs about 0.6 of the ratio, so a mix that only
+     just clears on the token plate does not clear on the painted one. Change a
+     hue and its plate ink has to be re-derived by the same rule (the mix,
+     rounded to hex); `npm run check:contrast` measures every one against its
+     own plate and fails if it does not clear.
+     Literal rather than a `color-mix` because the painted-contrast harness
+     reads the computed colour, and a mix computes to `oklab()`, which its
+     rgb() parser cannot read — a token the gate cannot measure is not a
+     verified token. */
   --plate-ink-home: #75A7FD;
   --plate-ink-about: #BC9974;
   --plate-ink-projects: #6EA9B5;
