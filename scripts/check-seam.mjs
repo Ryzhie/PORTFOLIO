@@ -544,6 +544,12 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
      thumb lands, or the gesture is measured against a scroll still travelling. */
   await page.evaluate(() => window.scrollTo({ top: 220, behavior: "instant" }));
   await page.waitForFunction(() => Math.abs(window.scrollY - 220) < 1, undefined, { timeout: 4000 }).catch(() => {});
+  /* The browser delivers scroll events at most once a frame, so a second
+     instant jump in the same frame as the first is coalesced: the listener
+     only ever sees the final offset and reads it as a single downward move.
+     Wait for the seam to register the downward leg before reversing, which is
+     also what a real thumb does. */
+  await page.waitForFunction(() => document.querySelector(".seam")?.dataset.scroll === "down", undefined, { timeout: 4000 });
   /* Coming back up is what peeks the line out; the target is live only once
      the visitor has reversed direction (the cue that they want to navigate). */
   await page.evaluate(() => window.scrollTo({ top: 160, behavior: "instant" }));
