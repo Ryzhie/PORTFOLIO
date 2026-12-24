@@ -932,12 +932,15 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
    the 1180px container centred in the reading area beside the 148px rail, a
    12-column grid with 32px gutters. Each block's ink edges are read from
    composited screenshots (each layer diffed against the ground with every
-   layer hidden), the same painted-ink definition the centroid harness uses:
-   a pixel whose painted colour differs from the ground by contrast - 1 > 0.02.
-   A11's compensation rule: where a block carries symmetric horizontal padding
-   its glyph ink still starts on the datum (the block is shifted left by that
-   padding); asymmetric blocks align their rule to the datum. Here the gate
-   reads ink only, so every block class is compared at its ink edge. */
+   layer hidden). The ink definition mirrors scripts/check-law.mjs's spine
+   read on main (#55): a pixel whose WCAG luminance ratio against the ground
+   differs by more than 0.01. The datum math is the same spine formula; this
+   section is the strict failing gate A11 asks for (check:law reports by
+   default). A11's compensation rule: where a block carries symmetric
+   horizontal padding its glyph ink still starts on the datum (the block is
+   shifted left by that padding); asymmetric blocks align their rule to the
+   datum. Here the gate reads ink only, so every block class is compared at
+   its ink edge. */
 {
   const SPINE_SIZES = [
     [1200, 900],
@@ -945,7 +948,7 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
     [1920, 1080],
   ];
   const SPINE_THEMES = ["dark", "paper"];
-  const INK = 0.02;
+  const INK = 0.01;
   const INK_TOL = 1;
   const HIDE_TEXT = ".hero-copy-block{visibility:hidden!important}";
   const HIDE_PLATE = ".hero-plate{visibility:hidden!important}";
@@ -1095,7 +1098,7 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
       const plateInk = inkBox(plateShot, ground, width, height);
       /* Ink coverage of the portrait layer, reported per band as evidence.
          Recorded method: a pixel whose composited colour differs from the
-         ground by WCAG contrast - 1 > 0.02 (the centroid harness's painted-ink
+         ground by WCAG luminance ratio - 1 > 0.01 (check-law's spine ink
          definition, applied to the hidden-layer ground diff), so its numbers
          are not interchangeable with the r+g+b > 150 gate of record. */
       const inkPct = (x0, x1, y0, y1) => {
