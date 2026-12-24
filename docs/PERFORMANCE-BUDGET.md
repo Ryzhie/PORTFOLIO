@@ -69,3 +69,38 @@ removable with it). `ExperienceSettingsProvider`'s `clickSparks`/`spotlightCards
 but read by nothing that ships (`ClickSpark` reads `prefs.calm` directly; `SpotlightCard` is
 itself unused). `/`'s `Link` import is unused (`page.tsx:2`). Removal is code hygiene inside
 RYZHE-PERF-001, not a content decision — nothing visual changes because nothing renders.
+
+## The rig that measures this — `npm run check:perf`
+
+`scripts/perf-brutal.mjs` (PROT-150) is the instrument behind the numbers above. It measures a
+built head or production and prints a pass/fail table: long tasks over 50 ms on load with
+`long-animation-frame` attribution naming the blocking script, INP and hover latency from Event
+Timing, idle rAF frames, idle time-based CSS animations, scroll frame pacing from one CDP gesture,
+CLS, TTI, and the ambient canvas's own cadence.
+
+```
+npm run check:perf                            # starts npm start on a free port
+BASE=https://ryzhe.me npm run check:perf       # production
+BASE=http://127.0.0.1:3311 npm run check:perf  # a server you already have up
+```
+
+It refuses to call a red on a loaded box: every run records a blank-page control and a CPU
+calibration (a fixed 20M-iteration loop × 20 — best is the machine's real speed, median is what a
+measurement got, the ratio is the contention factor), and a row measured above `PERF_MAX_LOAD` is
+`CONTENDED`, not `FAIL`. A pass is always trustworthy; contention only makes a number worse.
+
+### Two rules the rig learned the hard way
+
+**A gate that reads a page at one scroll position is measuring the scroll position.** The
+no-JS/reduced-motion content audit walked to the bottom, scrolled back to the top, and read computed
+styles there. A scroll-driven reveal (`animation-timeline: view()`, `animation-range: entry 0% entry
+100%`) leaves an element below the fold at `opacity: 0` by design, so the audit reported twelve
+healthy elements on `swarm/homepage-wave` as hidden. It was measuring where the walk ended. The
+audit now records visibility per element **while it is in view**, and an element is stranded only if
+it was in view at some step and never visible. This is the same class of error as a contrast gate
+passing an unreadable page: the gate was green because it was looking at the wrong thing.
+
+**A scroll-driven animation is `playState: running` forever while advancing nothing.** Counting it
+in the idle gate fails every page that uses one and says nothing about lag. The assertion is
+**0 animations on a time-based timeline at rest**; scroll-driven ones are counted and printed in
+their own row, so they are reported rather than hidden.
