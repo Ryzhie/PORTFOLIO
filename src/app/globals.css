@@ -1160,6 +1160,60 @@ summary,
   }
 }
 
+/* ── the desktop column spine (AESTHETE ruling, 24 Dec 10:15) ─────────────
+   From 1200 the hero is placed on the 12-column grid of the 1180px page
+   container: 32px gutters, four datum lines only. The copy block fills the
+   prose column (cols 2-7), the portrait spans cols 8-12 with its left edge on
+   the gutter datum and its right edge on the right margin edge (the plate
+   bleeds to that edge and the mask-fade dissolves it into the page). The
+   scrim is solid across the prose column and clears the portrait in the
+   gutter, so the lede never crosses the face. All values are derived from the
+   spine, not free percentages. */
+@media (min-width: 1200px) {
+  .hero-fold {
+    --spine-container-w: min(1180px, calc(100vw - 148px));
+    --spine-offset: max(0px, calc((100vw - 148px - 1180px) / 2));
+    --spine-col: calc((var(--spine-container-w) - 352px) / 12);
+    --spine-prose-left: calc(var(--spine-offset) + var(--spine-col) + 32px);
+    --spine-prose-right: calc(var(--spine-offset) + 7 * var(--spine-col) + 192px);
+    --spine-gutter-left: calc(var(--spine-offset) + 7 * var(--spine-col) + 224px);
+    --spine-gutter-right: calc(var(--spine-offset) + 10 * var(--spine-col) + 288px);
+    --spine-right-margin-left: calc(var(--spine-offset) + 10 * var(--spine-col) + 320px);
+    --spine-right-margin-right: calc(var(--spine-offset) + var(--spine-container-w));
+  }
+
+  .hero-copy-block {
+    margin-left: var(--spine-col);
+    width: calc(6 * var(--spine-col) + 160px);
+    max-width: none;
+  }
+
+  .hero-intro {
+    max-width: 100%;
+  }
+
+  .hero-plate {
+    left: var(--spine-gutter-left);
+    right: auto;
+    top: 50%;
+    translate: 0 -50%;
+    width: calc(5 * var(--spine-col) + 128px);
+    height: auto;
+    aspect-ratio: 1600 / 1551;
+    --portrait-focus-x: 50%;
+    --portrait-focus-y: 50%;
+  }
+
+  .hero-shade {
+    background: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--bg-canvas) 92%, transparent) 0,
+      color-mix(in oklab, var(--bg-canvas) 92%, transparent) var(--spine-prose-right),
+      transparent var(--spine-gutter-left)
+    );
+  }
+}
+
 .hero-foot {
   background: linear-gradient(to top, var(--bg-canvas), transparent);
 }
