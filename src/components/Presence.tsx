@@ -116,7 +116,7 @@ export function Presence() {
   const codes = snapshot.countries;
 
   return (
-    <p className="mt-4 text-caption text-ink-muted">
+    <p className="mt-4 text-caption text-ink">
       <span className="font-mono text-data">{snapshot.count}</span> reading now
       {codes.length > 0 && (
         <>
