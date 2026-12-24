@@ -6,6 +6,7 @@ out/
 npm-debug.log*
 .vercel
 tsconfig.tsbuildinfo
+perf-brutal.json
 
 # Obsidian vault: share the editor settings, never workspace state, caches or
 # plugin data. Obsidian writes these on its own and they are per-machine.
