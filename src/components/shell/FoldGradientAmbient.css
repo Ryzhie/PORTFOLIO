@@ -56,13 +56,30 @@ html:has(.fold-gradient) body {
   background-color: transparent;
 }
 
-/* Paper theme: the art stays dark, and the body sections are transparent, so
-   dark ink would sit directly on it. The hero already covers itself with the
-   theme's ground (hero-shade, --bg-canvas); these bands give the three body
-   sections the same ground, edge to edge, so the page returns to paper where
-   its ink does. Dark theme keeps the open field; no-JS is unchanged (the
-   theme attribute only exists with scripts). Structure-based selector so the
-   rule tracks the page's shape, not any component's class names. */
-[data-theme="paper"] .thread-scope > section:not(:first-of-type) {
+/* The art is the fold's, not the page's. Every band that carries body copy
+   takes the theme's ground in both themes, so ink sits on a known surface
+   instead of on whatever the shader happens to be painting there: the shader's
+   cyan peaks at rgb(142,211,220), which is 1.00:1 against --text-secondary, so
+   a paragraph over it is invisible. The hero is excluded because it covers
+   itself (hero-shade, --bg-canvas) and is the one band the art is meant to
+   show through. No-JS is unchanged (the theme attribute only exists with
+   scripts). Structure-based selector so the rule tracks the page's shape, not
+   any component's class names. */
+.thread-scope > section:not(:first-of-type) {
   background: var(--bg-canvas);
+}
+
+/* The footer sits outside the thread scope and carries the same ink, so it
+   takes the same ground in both themes. The body carries the dock's clearance
+   as bottom padding, which is outside the footer's box — with the ground on the
+   footer and not on the body, that last 80px would be the one strip of art left
+   at the foot of the page. The clearance moves onto the footer, so the ground
+   reaches the page's edge and the page is the same height. */
+html:has(.fold-gradient) body {
+  padding-bottom: 0;
+}
+
+html:has(.fold-gradient) .site-footer {
+  background: var(--bg-canvas);
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
 }
