@@ -7,6 +7,7 @@ import { filterBooks } from "@/lib/gallery-search";
 import type { Book } from "@/content/library";
 import type { ShelfSection } from "@/components/library/Bookshelf";
 import { Bookshelf } from "@/components/library/Bookshelf";
+import { CompleteShelfLandingPage } from "@/components/library/CompleteShelfLandingPage";
 import { GalleryCards } from "@/components/gallery/GalleryCards";
 import type { ReactNode } from "react";
 import "@/components/writing/WritingSearch.css";
@@ -242,6 +243,28 @@ export function GallerySearchPanel({
         <p className="mt-2 max-w-measure text-small text-ink-secondary">
           {libraryLede}
         </p>
+
+        {/* The Working Volumes shelf: the section's one 3D anchor. Its seven
+            volumes are the piece's own authored study — the reading register
+            below stays his, with its open review slots — so the plate carries
+            the study's own name and nothing is filed in his name. */}
+        <div className="mt-8">
+          <h3 className="display text-title text-ink">Working Volumes</h3>
+          <p className="mt-2 max-w-brief text-small text-ink-secondary">
+            Seven field guides for making, kept as the interactive study they
+            were drawn as — beside the reading register, not on it.
+          </p>
+          <div className="lib-shelf-plate mt-4">
+            <CompleteShelfLandingPage
+              className="lib-shelf-frame"
+              style={{ width: "100%", height: "100%" }}
+            />
+          </div>
+          <p className="mt-4 flex flex-wrap items-baseline justify-between gap-4 text-caption text-ink-muted">
+            <span>Interactive shelf · runs while it is in view</span>
+            <span className="font-mono tabular-nums">Seven volumes</span>
+          </p>
+        </div>
 
         <div className="mt-8">
           {shelfBooks.length > 0 ? (

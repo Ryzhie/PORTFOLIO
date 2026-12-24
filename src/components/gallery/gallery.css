@@ -299,3 +299,30 @@
 .gal-note-link:hover {
   color: var(--text-ink);
 }
+
+/* ── the Working Volumes plate: the library's one 3D anchor ──────────────
+   One box, one material: the framed shelf's own dark room fills the plate, so
+   the plate carries no second frame inside it — the hairline edge and the
+   single radius are the route's plate grammar doing its normal work. Heights
+   are the fold contract the audits shoot at: 500 on a phone, 580 through the
+   mid sizes, 660 from 900 up. */
+.lib-shelf-plate {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--page-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-canvas);
+  height: 660px;
+}
+
+@media (max-width: 900px) {
+  .lib-shelf-plate {
+    height: 580px;
+  }
+}
+
+@media (max-width: 560px) {
+  .lib-shelf-plate {
+    height: 500px;
+  }
+}
