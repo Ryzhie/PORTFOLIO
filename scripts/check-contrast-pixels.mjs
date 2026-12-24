@@ -272,6 +272,7 @@ for (const route of SCAN_ROUTES) {
             return false;
           };
           const runs = [];
+          let skipped = 0;
           const range = document.createRange();
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
           let node;
@@ -300,10 +301,26 @@ for (const route of SCAN_ROUTES) {
             if (rect.top < -2 || rect.bottom > window.innerHeight + 2) continue;
             if (clipped(el, rect)) continue;
             const cs = getComputedStyle(el);
+            /* The effective opacity of the whole chain, and the fill colour
+               that actually paints the glyph. A run that is still fading in is
+               not a contrast failure — it is not on screen yet — so it is
+               counted as not-yet-painted and picked up at a later stop, once
+               the page has settled. */
+            let op = 1;
+            for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+              op *= Number(getComputedStyle(e).opacity);
+            }
+            const fill = cs.webkitTextFillColor || cs.color;
+            if (op < 0.999) {
+              skipped++;
+              continue;
+            }
             runs.push({
               cid: node.__cid,
               text: text.slice(0, 60),
               ink: cs.color,
+              fill,
+              opacity: Math.round(op * 1000) / 1000,
               x: rect.x,
               y: rect.y,
               w: rect.width,
@@ -358,6 +375,7 @@ for (const route of SCAN_ROUTES) {
           return {
             runs,
             probes,
+            notYetPainted: skipped,
             scrollY: Math.round(window.scrollY),
             scrollHeight: document.documentElement.scrollHeight,
             innerHeight: window.innerHeight,
@@ -440,6 +458,8 @@ for (const route of SCAN_ROUTES) {
                 cid: r.cid,
                 text: r.text,
                 ink: r.ink,
+                fill: r.fill,
+                opacity: r.opacity,
                 x: Math.round(r.x),
                 y: Math.round(r.y),
                 w: Math.round(r.w),
@@ -631,6 +651,46 @@ for (const route of SCAN_ROUTES) {
           return false;
         });
 
+      /* The page's own reveal animations are not all CSS animations: a section
+         that fades in when it enters the viewport starts *after* the settle
+         above, and the capture then catches it mid-fade — which is how a
+         legible line reports 1.17:1. The test is not a longer timeout, it is
+         two reads of the page's text opacity ~120 ms apart: when they agree,
+         nothing is still fading. */
+      const opacitySignature = () =>
+        page.evaluate(() => {
+          let n = 0;
+          let sum = 0;
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const text = node.textContent.replace(/\s+/g, " ").trim();
+            if (!text) continue;
+            const el = node.parentElement;
+            if (!el) continue;
+            let op = 1;
+            for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+              op *= Number(getComputedStyle(e).opacity);
+            }
+            if (op < 0.999) {
+              n++;
+              sum += op;
+            }
+          }
+          return `${n}:${sum.toFixed(3)}`;
+        });
+
+      const waitForStable = async () => {
+        let prev = await opacitySignature();
+        for (let i = 0; i < 12; i++) {
+          await page.waitForTimeout(120);
+          const next = await opacitySignature();
+          if (next === prev) return true;
+          prev = next;
+        }
+        return false;
+      };
+
       const capture = async () => {
         const collected = await collect();
         const v = await page.screenshot({ timeout: 120000 });
@@ -653,6 +713,7 @@ for (const route of SCAN_ROUTES) {
         await page.evaluate((yy) => window.scrollTo(0, yy), y);
         await page.waitForTimeout(STOP_MS);
         await settle();
+        await waitForStable();
         await page.waitForTimeout(150);
         let { collected, measured } = await capture();
         if (measured.drift > DRIFT_RETRY) {
@@ -667,6 +728,7 @@ for (const route of SCAN_ROUTES) {
           y: collected.scrollY,
           height: collected.scrollHeight,
           drift: measured.drift,
+          notYetPainted: collected.notYetPainted,
           text: measured.textOut,
           nonText: measured.nonTextOut,
         });
@@ -718,6 +780,7 @@ for (const route of SCAN_ROUTES) {
           await page.evaluate((yy) => window.scrollTo(0, yy), target);
           await page.waitForTimeout(STOP_MS);
           await settle();
+          await waitForStable();
           await page.waitForTimeout(150);
           const { collected, measured } = await capture();
           await page.evaluate((cids) => {
@@ -728,6 +791,7 @@ for (const route of SCAN_ROUTES) {
             y: collected.scrollY,
             height: collected.scrollHeight,
             drift: measured.drift,
+            notYetPainted: collected.notYetPainted,
             text: measured.textOut,
             nonText: measured.nonTextOut,
           });
@@ -742,6 +806,7 @@ for (const route of SCAN_ROUTES) {
       const driftPlate = plates.reduce((m, p) => (!m || p.drift > m.drift ? p : m), null);
       const drift = driftPlate ? driftPlate.drift : 0;
 
+      const notYetPainted = plates.reduce((n, p) => n + (p.notYetPainted || 0), 0);
       const unpainted = textOut.filter((r) => r.unpainted);
       const measuredRuns = textOut.filter((r) => !r.unpainted);
       const chromeText = measuredRuns.filter((r) => r.ratio < TEXT_BAR && r.chrome);
@@ -772,6 +837,7 @@ for (const route of SCAN_ROUTES) {
         textBelow3: belowRed.length,
         textChrome: chromeText.length,
         textUnpainted: unpainted.length,
+        textNotYetPainted: notYetPainted,
         textInferred: measuredRuns.filter((r) => r.inferred).length,
         drift: Math.round(drift * 1000) / 1000,
         driftAt: driftPlate ? driftPlate.y : null,
@@ -790,6 +856,7 @@ for (const route of SCAN_ROUTES) {
         `${route} @ ${width} ${theme}: ${combo.textRuns} runs, ${combo.textBelow45} <4.5:1, ${combo.textBelow3} <3:1` +
           (combo.textChrome ? `, ${combo.textChrome} under fixed chrome` : "") +
           (combo.textUnpainted ? `, ${combo.textUnpainted} unpainted` : "") +
+          (combo.textNotYetPainted ? `, ${combo.textNotYetPainted} not-yet-painted` : "") +
           (combo.textInferred ? `, ${combo.textInferred} inferred` : "") +
           (comboWorstText ? `, worst ${comboWorstText.ratio}:1 "${comboWorstText.text.slice(0, 32)}"` : "") +
           ` · non-text ${combo.nonTextProbes} probes, ${combo.nonTextBelow3} <3:1` +
@@ -799,7 +866,7 @@ for (const route of SCAN_ROUTES) {
       );
       for (const f of belowText.sort((a, b) => a.ratio - b.ratio).slice(0, 10)) {
         console.log(
-          `    text ${f.ratio}:1  ink=${f.inkPainted || f.ink} bg=${f.bg}  "${f.text}"` +
+          `    text ${f.ratio}:1  ink=${f.inkPainted || f.ink} bg=${f.bg}  opacity=${f.opacity} fill=${f.fill}  "${f.text}"` +
             (f.inferred ? "  [inferred]" : "")
         );
       }
@@ -892,6 +959,7 @@ if (SUMMARY) {
         below3: c.textBelow3,
         chrome: c.textChrome,
         unpainted: c.textUnpainted,
+        notYetPainted: c.textNotYetPainted,
         inferred: c.textInferred,
         drift: c.drift,
         worst: c.worstText ? c.worstText.ratio : null,
