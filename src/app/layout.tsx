@@ -11,6 +11,7 @@ import { ShellCursor } from "@/components/shell/ShellCursor";
 import { NoContextMenu } from "@/components/shell/NoContextMenu";
 import { NoPageZoom } from "@/components/shell/NoPageZoom";
 import { GradualBlur } from "@/components/shell/GradualBlur";
+import { NotOnHome } from "@/components/shell/NotOnHome";
 import { BootSequence } from "@/components/shell/BootSequence";
 
 export const metadata: Metadata = rootMetadata;
@@ -142,23 +143,25 @@ export default function RootLayout({
                 so content dissolves into the ground rather than blurring into a
                 smudge. `hoverIntensity` under 1 clears the band as the pointer
                 reaches it, which is what keeps it off a link. */}
-            <GradualBlur
-              position="bottom"
-              target="page"
-              height={64}
-              strength={1.5}
-              layers={6}
-              curve="linear"
-              exponential
-              opacity={1}
-              saturation={1}
-              tint="var(--bg-canvas)"
-              autoHide
-              hoverIntensity={0.35}
-              duration={0.3}
-              easing="ease-out"
-              zIndex={40}
-            />
+            <NotOnHome>
+              <GradualBlur
+                position="bottom"
+                target="page"
+                height={64}
+                strength={1.5}
+                layers={6}
+                curve="linear"
+                exponential
+                opacity={1}
+                saturation={1}
+                tint="var(--bg-canvas)"
+                autoHide
+                hoverIntensity={0.35}
+                duration={0.3}
+                easing="ease-out"
+                zIndex={40}
+              />
+            </NotOnHome>
             {/* Music player disabled for now (Rishi, 24 Dec 01:33). Restore the
                 FocusRadio import and this mount to bring the dock back. */}
             <ShellCursor />

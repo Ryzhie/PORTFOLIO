@@ -1,4 +1,5 @@
 import { homeModule } from "@/content/home";
+import { ThreadMark } from "./ThreadMark";
 
 /**
  * The heart of the page: four movements on handling a question, in the order
@@ -18,15 +19,14 @@ export function Thinking() {
         <div className="thread-frame">
           <span className="thread-rail" aria-hidden="true" />
 
-          <div className="thread-row thread-mark">
-            <span className="thread-indent" aria-hidden="true" />
+          <ThreadMark>
             <h2
               id="thinking-heading"
-              className="display sw-arrive max-w-brief text-display text-ink"
+              className="display max-w-brief text-display text-ink"
             >
               {thinking.title}
             </h2>
-          </div>
+          </ThreadMark>
 
           <ol className="mt-16 flex flex-col gap-16 md:mt-32">
             {thinking.movements.map((movement, index) => (
@@ -36,7 +36,7 @@ export function Thinking() {
                   className="thread-node mt-1"
                 />
                 <div className="thread-body">
-                  <h3 className="display sw-arrive max-w-brief text-heading text-ink">
+                  <h3 className="display max-w-brief text-heading text-ink">
                     {movement.title}
                   </h3>
                   <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">

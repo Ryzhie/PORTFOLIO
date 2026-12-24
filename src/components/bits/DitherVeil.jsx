@@ -1106,19 +1106,45 @@ const DitherVeil = ({
       reveal.src = revealSrc;
     }
 
-    const withinRect = (e) => {
-      const rect = container.getBoundingClientRect();
-      return (
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right &&
-        e.clientY >= rect.top &&
-        e.clientY <= rect.bottom
+    /* The brush answers the plate, not the page. Two cached boxes decide it:
+       the plate's own box, and the reading copy that sits over it. Both are
+       re-measured on resize and on scroll rather than on every pointer move —
+       a layout read per move is the cost that made the page feel reactive
+       everywhere. */
+    let plateRect = null;
+    let blockRects = [];
+    const measure = () => {
+      plateRect = container.getBoundingClientRect();
+      const scope = container.closest('section') || document;
+      blockRects = Array.from(scope.querySelectorAll('[data-brush-block]')).map((el) =>
+        el.getBoundingClientRect()
       );
     };
+    const withinRect = (e) => {
+      if (!plateRect) return false;
+      if (
+        e.clientX < plateRect.left ||
+        e.clientX > plateRect.right ||
+        e.clientY < plateRect.top ||
+        e.clientY > plateRect.bottom
+      ) {
+        return false;
+      }
+      for (const r of blockRects) {
+        if (
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom
+        ) {
+          return false;
+        }
+      }
+      return true;
+    };
     const locate = (e) => {
-      const rect = container.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
+      pointer.x = e.clientX - plateRect.left;
+      pointer.y = e.clientY - plateRect.top;
       pointer.placed = true;
     };
     /* ADAPTATION 3: the hero's copy is painted above this canvas, so a
@@ -1156,9 +1182,12 @@ const DitherVeil = ({
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointercancel', onLeaveWindow, { passive: true });
     document.addEventListener('pointerleave', onLeaveWindow);
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
 
     const resizeObserver = new ResizeObserver(() => {
       layout();
+      measure();
       wake();
     });
     resizeObserver.observe(container);
@@ -1185,6 +1214,7 @@ const DitherVeil = ({
     document.addEventListener('visibilitychange', onVisibility);
 
     layout();
+    measure();
     wake();
 
     return () => {
@@ -1197,6 +1227,8 @@ const DitherVeil = ({
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointercancel', onLeaveWindow);
       document.removeEventListener('pointerleave', onLeaveWindow);
+      window.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
       document.removeEventListener('visibilitychange', onVisibility);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
