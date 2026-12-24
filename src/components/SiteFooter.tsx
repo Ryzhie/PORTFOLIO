@@ -77,7 +77,7 @@ export function SiteFooter() {
           )}
         </div>
         {/* PRESSWORK's colophon: the production facts, stated once, after the
-            page index and the record row. Record paper in both themes. */}
+            page index and the record row. */}
         <Colophon />
         {/* The line only ever arrives after the first heartbeat, at the foot
             of the footer, so with it or without it nothing above moves. */}
