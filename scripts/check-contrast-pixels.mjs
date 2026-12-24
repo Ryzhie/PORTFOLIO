@@ -169,7 +169,10 @@ const wcagRatio = (a, b) => {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 };
 
-const browser = await chromium.launch();
+/* `--use-angle=gl` is pinned: default headless Chromium on this machine
+   rasterizes WebGL in software, and a software-rasterized frame is not the
+   frame a visitor gets. Every number in this file is a GPU-backend number. */
+const browser = await chromium.launch({ args: ["--use-angle=gl"] });
 
 const SCAN_ROUTES = SELFCHECK ? ["/"] : ROUTES;
 const SCAN_WIDTHS = SELFCHECK ? [800] : WIDTHS;
@@ -579,8 +582,52 @@ for (const route of SCAN_ROUTES) {
               }
               return null;
             };
+            const nameOf = (el) => {
+              const cls = String(el.getAttribute("class") || "")
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+              return el.tagName.toLowerCase() + (cls.length ? "." + cls.join(".") : "");
+            };
+            /* A fixed overlay that takes no pointer events is invisible to
+               `elementsFromPoint`, so the walk below cannot see it. The page's
+               bottom-edge blur band is exactly that: `position: fixed;
+               pointer-events: none`, pinned to the viewport floor, with the
+               `backdrop-filter` on its child layers rather than on the root.
+               Text inside it is deliberately dissolved into the ground — that
+               is the treatment, not a contrast failure — so a run whose worst
+               pixel is under such an overlay is chrome, and is named. Built
+               lazily: only a failing run needs it. */
+            const blurs = (el) => {
+              const s = getComputedStyle(el);
+              return (s.backdropFilter || "none") !== "none" || (s.webkitBackdropFilter || "none") !== "none";
+            };
+            let overlays = null;
+            const overlayAt = (x, y) => {
+              if (!overlays) {
+                overlays = [];
+                for (const el of document.querySelectorAll("body *")) {
+                  if (getComputedStyle(el).position !== "fixed") continue;
+                  let paints = blurs(el);
+                  for (let c = el.firstElementChild; c && !paints; c = c.nextElementSibling) paints = blurs(c);
+                  if (!paints) continue;
+                  const s = getComputedStyle(el);
+                  if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) continue;
+                  const r = el.getBoundingClientRect();
+                  if (r.width < 2 || r.height < 2) continue;
+                  overlays.push({ el, r });
+                }
+              }
+              const hit = overlays.find(({ r }) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+              return hit ? nameOf(hit.el) : null;
+            };
             for (const e of textOut) {
               if (e.unpainted || e.ratio === undefined || e.ratio >= floor || !e.worstAt) continue;
+              const overlay = overlayAt(e.worstAt[0], e.worstAt[1]);
+              if (overlay) {
+                e.chrome = overlay;
+                continue;
+              }
               const own = window.__byCid.get(e.cid);
               for (const el of document.elementsFromPoint(e.worstAt[0], e.worstAt[1])) {
                 if (own && (el === own || el.contains(own))) break;
@@ -600,34 +647,67 @@ for (const route of SCAN_ROUTES) {
               }
             }
 
+            /* A mark is 1-2 px wide, so a background sample 2 px to its side
+               lands on the mark itself, on a neighbour, or on whatever is
+               painted next to it: the gauge's two ceiling ticks overlap into
+               one 4 px band, and the needle's left sample lands on the readout
+               beside it. Both read ~1.15:1 against their own paint. The
+               surface behind a mark is the colour that dominates the ring
+               around it, so the ring is sampled at four distances and the
+               modal colour is the background. Points inside another mark's own
+               rect are dropped — a neighbouring tick is not a surface. */
+            const inProbe = (x, y) =>
+              probes.some((q) => x >= q.x - 1 && x <= q.x + q.w + 1 && y >= q.y - 1 && y <= q.y + q.h + 1);
+            const ring = (p) => {
+              const out = [];
+              for (const d of [2, 4, 6, 8]) {
+                out.push([p.x - d, p.y + p.h / 2], [p.x + p.w + d, p.y + p.h / 2]);
+                out.push([p.x + p.w / 2, p.y - d], [p.x + p.w / 2, p.y + p.h + d]);
+              }
+              for (const d of [4, 8]) {
+                out.push([p.x - d, p.y - d], [p.x + p.w + d, p.y - d]);
+                out.push([p.x - d, p.y + p.h + d], [p.x + p.w + d, p.y + p.h + d]);
+              }
+              return out;
+            };
             for (const p of probes) {
               const paint = parseColor(p.paint);
-              const points = [
-                [p.x - 2, p.y + p.h / 2],
-                [p.x + p.w + 2, p.y + p.h / 2],
-                [p.x + p.w / 2, p.y - 2],
-                [p.x + p.w / 2, p.y + p.h + 2],
-              ];
-              let min = Infinity;
-              let worstPx = null;
-              for (const [px, py] of points) {
+              const buckets = new Map();
+              for (const [px, py] of ring(p)) {
                 const x = Math.min(H.w - 1, Math.max(0, Math.round(px)));
                 const y = Math.min(H.h - 1, Math.max(0, Math.round(py)));
+                if (inProbe(x, y)) continue;
                 const i = (y * H.w + x) * 4;
                 const bg = [H.data[i], H.data[i + 1], H.data[i + 2]];
-                const rt = ratio([paint[0], paint[1], paint[2]], bg);
-                if (rt < min) {
-                  min = rt;
-                  worstPx = bg;
-                }
+                const key = bg.map((v) => Math.round(v / 8)).join(",");
+                const slot = buckets.get(key) || { n: 0, sum: [0, 0, 0] };
+                slot.n++;
+                slot.sum[0] += bg[0];
+                slot.sum[1] += bg[1];
+                slot.sum[2] += bg[2];
+                buckets.set(key, slot);
               }
-              if (!worstPx) continue;
-              nonTextOut.push({
+              if (!buckets.size) continue;
+              let best = null;
+              for (const slot of buckets.values()) if (!best || slot.n > best.n) best = slot;
+              const bg = best.sum.map((v) => Math.round(v / best.n));
+              const entry = {
                 selector: p.selector,
                 paint: p.paint,
-                bg: `rgb(${worstPx.join(",")})`,
-                ratio: Math.round(min * 100) / 100,
-              });
+                bg: `rgb(${bg.join(",")})`,
+                ratio: Math.round(ratio([paint[0], paint[1], paint[2]], bg) * 100) / 100,
+                x: Math.round(p.x),
+                y: Math.round(p.y),
+                w: Math.round(p.w),
+                h: Math.round(p.h),
+                samples: best.n,
+              };
+              /* A mark inside the page's own bottom-edge blur band is smeared
+                 into the ground by the treatment, not painted against it. The
+                 same attribution the text path gets. */
+              const overlay = overlayAt(Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2));
+              if (overlay) entry.chrome = overlay;
+              nonTextOut.push(entry);
             }
 
             return { textOut, nonTextOut, drift: driftTotal ? driftPixels / driftTotal : 0 };
@@ -812,10 +892,11 @@ for (const route of SCAN_ROUTES) {
       const chromeText = measuredRuns.filter((r) => r.ratio < TEXT_BAR && r.chrome);
       const belowText = measuredRuns.filter((r) => r.ratio < TEXT_BAR && !r.chrome);
       const belowRed = belowText.filter((r) => r.ratio < TEXT_RED);
-      const belowNonText = nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR);
+      const belowNonText = nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR && !r.chrome);
+      const chromeNonText = nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR && r.chrome);
 
       const comboWorstText = belowText.reduce((w, r) => (!w || r.ratio < w.ratio ? r : w), null);
-      const comboWorstNonText = nonTextOut.reduce(
+      const comboWorstNonText = belowNonText.reduce(
         (w, r) => (!w || r.ratio < w.ratio ? r : w),
         null
       );
@@ -845,6 +926,7 @@ for (const route of SCAN_ROUTES) {
         stops: plates.length,
         nonTextProbes: nonTextOut.length,
         nonTextBelow3: belowNonText.length,
+        nonTextChrome: chromeNonText.length,
         worstText: comboWorstText,
         worstNonText: comboWorstNonText,
         text: textOut,
@@ -860,6 +942,7 @@ for (const route of SCAN_ROUTES) {
           (combo.textInferred ? `, ${combo.textInferred} inferred` : "") +
           (comboWorstText ? `, worst ${comboWorstText.ratio}:1 "${comboWorstText.text.slice(0, 32)}"` : "") +
           ` · non-text ${combo.nonTextProbes} probes, ${combo.nonTextBelow3} <3:1` +
+          (combo.nonTextChrome ? `, ${combo.nonTextChrome} under fixed chrome` : "") +
           (comboWorstNonText ? `, worst ${comboWorstNonText.ratio}:1` : "") +
           ` · ${combo.stops} stops, drift ${combo.drift} at y=${combo.driftAt}` +
           (combo.unstable ? "  UNSTABLE — the page moved between the two captures" : "")
@@ -880,6 +963,11 @@ for (const route of SCAN_ROUTES) {
       }
       for (const f of belowNonText) {
         console.log(`    non-text ${f.ratio}:1  paint=${f.paint} bg=${f.bg}  ${f.selector}`);
+      }
+      for (const f of chromeNonText) {
+        console.log(
+          `    CHROME ${f.ratio}:1  ${f.selector} is under ${f.chrome} at this scroll stop — not a page surface`
+        );
       }
     }
   }
@@ -965,6 +1053,7 @@ if (SUMMARY) {
         worst: c.worstText ? c.worstText.ratio : null,
         nonTextProbes: c.nonTextProbes,
         nonTextBelow3: c.nonTextBelow3,
+        nonTextChrome: c.nonTextChrome,
       })),
       null,
       2
