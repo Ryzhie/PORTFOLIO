@@ -10,9 +10,12 @@
  *
  *   · dark theme — zero runs below 4.5:1 at every width. Hard fail.
  *   · paper theme — compared against `scripts/contrast-painted-baseline.json`
- *     and fails only if a width's count grows. When the rebuild fixes the hero,
- *     re-record with UPDATE=1 and the baseline drops to zero; the gate tightens
- *     with it.
+ *     and fails only if a width's count grows past the baseline plus a small
+ *     tolerance. The tolerance is there because paper's residual is body copy
+ *     over a photograph, and a photograph does not render identically twice:
+ *     the same commit measured 3 and then 5 runs at 1440/paper on the CI runner
+ *     twenty minutes apart. When the rebuild fixes the hero, re-record with
+ *     UPDATE=1 and the baseline drops to zero; the gate tightens with it.
  *   · non-text marks — the child's own 3:1 floor, hard fail. A reading-bearing
  *     tick that disappears is never a baseline.
  *
@@ -42,6 +45,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
 const BASELINE_FILE = join(HERE, "contrast-painted-baseline.json");
 const FLOOR = 4.5;
+/* Paper's residual is body copy over the portrait, and a photograph does not
+   render identically twice: the same commit measured 3 and then 5 runs at
+   1440/paper on the CI runner, 20 minutes apart, with 768 and 1920 stable. A
+   ratchet on a noisy count needs a tolerance or it flakes, and a gate that
+   flakes gets switched off. Two runs is wider than the drift observed and far
+   narrower than a real regression, which arrives in tens. */
+const PAPER_TOLERANCE = Number(process.env.PAPER_TOLERANCE || 2);
 const UPDATE = process.env.UPDATE === "1";
 const WIDTHS = (process.env.WIDTHS || "390,768,1440,1920").split(",").map((n) => Number(n.trim()));
 const THEMES = (process.env.THEMES || "dark,paper").split(",").map((t) => t.trim());
@@ -147,9 +157,11 @@ for (const p of pairs) {
     if (allowed === undefined) {
       verdict = "no baseline";
       failures.push(`${p.width}/paper: no baseline recorded — run UPDATE=1 once to record it`);
-    } else if (p.below45 > allowed) {
+    } else if (p.below45 > allowed + PAPER_TOLERANCE) {
       verdict = "FAIL";
-      failures.push(`${p.width}/paper: ${p.below45} run(s) below ${FLOOR}:1, baseline ${allowed}`);
+      failures.push(
+        `${p.width}/paper: ${p.below45} run(s) below ${FLOOR}:1, baseline ${allowed} +${PAPER_TOLERANCE} tolerance`
+      );
     } else {
       verdict = p.below45 < allowed ? "pass (tighter)" : "pass";
     }
