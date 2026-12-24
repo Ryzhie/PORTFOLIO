@@ -28,7 +28,7 @@ const SECTIONS = [
   {
     href: "/about",
     label: "About",
-    note: "What RYZHE is, the interests around it, and what is happening now.",
+    note: "Who Rishi Patel is, what RYZHE is online, and what is happening now.",
   },
 ];
 

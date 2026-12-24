@@ -23,7 +23,7 @@
  */
 const BASE = process.env.BASE || "http://127.0.0.1:3141";
 
-const HOME_TITLE = "RYZHE — Rishi Patel";
+const HOME_TITLE = "Rishi Patel — RYZHE";
 const HOME_DESCRIPTION =
   "Rishi Patel's living archive: a running record of what he is building, reading and measuring across engineering, computing, physics and mathematics.";
 
@@ -37,7 +37,7 @@ const ROUTES = [
   {
     path: "/about",
     title: "About — RYZHE",
-    description: "What RYZHE is, the interests around it, and what is happening now.",
+    description: "Who Rishi Patel is, what RYZHE is online, and what is happening now.",
     image: "/og/about.png",
   },
   {

@@ -32,13 +32,13 @@ const HUES = {
 
 const ROUTES = [
   { name: "home", title: "RYZHE", hue: HUES.home, copy: "A Kindle with the bootloader unlocked, and the write-up.", where: "ryzhe.me" },
-  { name: "about", title: "About", hue: HUES.about, copy: "What RYZHE is, the interests around it, and what is happening now.", where: "ryzhe.me/about" },
+  { name: "about", title: "About", hue: HUES.about, copy: "Who Rishi Patel is, what RYZHE is online, and what is happening now.", where: "ryzhe.me/about" },
   { name: "explorations", title: "Explorations", hue: HUES.explorations, copy: "Open questions taken to a bench — and the hobbies with no mark scheme, from the cube to the radio.", where: "ryzhe.me/explorations" },
   { name: "gallery", title: "Gallery", hue: HUES.gallery, copy: "The writing and the shelf it sits beside: essays and notes, and the books filed under non-fiction and fiction.", where: "ryzhe.me/gallery" },
   { name: "journey", title: "My Journey", hue: HUES.journey, copy: "How Rishi got here: A-Level subjects, GCSE results, experience, skills and the certificates on file.", where: "ryzhe.me/journey" },
   { name: "socials", title: "Socials", hue: HUES.socials, copy: "Rishi Patel's card: every contact route one tap away.", where: "ryzhe.me/socials" },
   { name: "projects", title: "Projects", hue: HUES.projects, copy: "Field notes on practical work, each labelled with how far it actually got.", where: "ryzhe.me/projects" },
-  { name: "project-krypt-on", title: "KRYPT//ON", hue: HUES.projects, copy: "KRYPT//ON is the project I'm working on now.", where: "ryzhe.me/projects/krypt-on" },
+  { name: "project-krypt-on", title: "KRYPT//ON", hue: HUES.projects, copy: "An ongoing OCR A-Level Computer Science NEA, recorded as it is built.", where: "ryzhe.me/projects/krypt-on" },
   { name: "project-this-archive", title: "This archive", hue: HUES.projects, copy: "The site you're reading — built to hold a record of learning rather than a list of claims.", where: "ryzhe.me/projects/this-archive" },
   { name: "gallery-writing-what-the-timer-measures", title: "What the timer measures", hue: HUES.gallery, copy: "A personal best of 15.876 seconds is a real measurement of something narrow.", where: "ryzhe.me/gallery/writing/what-the-timer-measures" },
 ];
