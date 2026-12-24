@@ -1,13 +1,13 @@
 {
-  "note": "The ratchet's paper baseline, recorded from the harness that measures the painted glyph against the painted ground at the scroll position where the run is on screen. It is a count of runs below 4.5:1, not a tolerance: PAPER_TOLERANCE is 0, so any width that grows past its number fails. 768 carries one because the hero intro's italic phrase ('working out where') crosses the portrait's dense blue field at that width and reads 2.82-3.15:1 there; it is a real page defect, reported to the Captain, not a harness artefact. The same run reads 13.79:1 under the old harness because that harness hid the text with `color: transparent`, which changes `currentColor` and repaints the portrait between the two captures — it was scoring the text against a different picture. Every other width is 0. When the hero overlap is fixed, re-record with UPDATE=1 and 768 drops to 0.",
+  "note": "The ratchet's paper baseline, recorded from the harness that measures the painted glyph against the painted ground at the scroll position where the run is on screen. It is a count of runs below 4.5:1, not a tolerance: PAPER_TOLERANCE is 0, so any width that grows past its number fails. Every width is 0 on 505a88f \u2014 the 768 hero overlap that used to read 2.82:1 was fixed by the hero scrim in #25, and the old harness's 13.79:1 for the same run was an artefact of hiding the text with `color: transparent`, which changes `currentColor` and repaints the portrait between the two captures.",
   "recorded": "2026-12-24",
-  "head": "aa6a8bf",
+  "head": "505a88f",
   "source": "local, three consecutive runs on pzyche",
   "floor": 4.5,
   "routes": "/",
   "paper": {
     "390": 0,
-    "768": 1,
+    "768": 0,
     "1440": 0,
     "1920": 0
   }

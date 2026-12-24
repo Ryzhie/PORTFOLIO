@@ -317,16 +317,38 @@ for (const route of SCAN_ROUTES) {
             if (rect.width < 2 || rect.height < 2) continue;
             if (rect.top < -2 || rect.bottom > window.innerHeight + 2) continue;
             const cs = getComputedStyle(el);
-            const bg = cs.backgroundColor;
-            const bgMatch = bg.match(/[\d.]+/g);
-            const hasBg = bgMatch && (bgMatch.length < 4 || Number(bgMatch[3]) > 0);
+            /* A mark's paint can come from an ancestor. The send button's own
+               `background-color` is `rgba(0,0,0,0)` and the accent is painted
+               by `fold-send-wrap fold-send--accent`, so reading the element's
+               own background scores the mark against whatever sits behind a
+               transparent box. Resolve to the nearest ancestor that actually
+               paints, and fall back to the page ground rather than failing.
+               (The text path needs none of this: it reads the painted pixel
+               from the hidden capture, so an ancestor's paint is already in
+               the number.) */
+            const opaque = (value) => {
+              const m = value && value.match(/[\d.]+/g);
+              return Boolean(m) && (m.length < 4 || Number(m[3]) > 0);
+            };
+            const paintOf = () => {
+              if (opaque(cs.backgroundColor)) return cs.backgroundColor;
+              /* A mark painted with its own colour rather than a background —
+                 a glyph, an SVG fill — is its own paint. */
+              const parentColor = el.parentElement ? getComputedStyle(el.parentElement).color : cs.color;
+              if (cs.color !== parentColor) return cs.color;
+              for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+                const bg = getComputedStyle(e).backgroundColor;
+                if (opaque(bg)) return bg;
+              }
+              return getComputedStyle(document.body).backgroundColor || "rgb(255,255,255)";
+            };
             probes.push({
               selector:
                 el.tagName.toLowerCase() +
                 (el.getAttribute("class")
                   ? "." + el.getAttribute("class").trim().split(/\s+/).join(".")
                   : ""),
-              paint: hasBg ? bg : cs.color,
+              paint: paintOf(),
               x: rect.x,
               y: rect.y,
               w: rect.width,
