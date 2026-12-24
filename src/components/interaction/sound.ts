@@ -3,10 +3,10 @@
 /**
  * One audio engine for the whole site. Two voices, one switch:
  *
- * 1. **Sampled** — five cues from the uisfx soft pack (CC0, see CREDITS.md),
- *    level-matched at decode and played back with a small randomised rate.
- *    This is what a visitor hears. Swapping the pack is replacing these five
- *    files — the same names — and the five numbers beside them.
+ * 1. **Sampled** — ten cues from one family, the uisfx studio pack (CC0, see
+ *    CREDITS.md), level-matched at decode and played back with a small
+ *    randomised rate. This is what a visitor hears. Swapping the pack is
+ *    replacing these ten files — the same names — and the numbers beside them.
  * 2. **Synthesised** — a procedural keyboard kept in this file as the fallback
  *    for the first cue after unlock (before the files have decoded) and for
  *    any browser where the fetch fails. It is one commit away from being the
@@ -44,19 +44,24 @@ export type CueName =
 export const GAIN = 0.12;
 
 /**
- * The sampled pack, and the whole pack decision in one block: the uisfx soft
- * pack (CC0 1.0), five one-shots measured with ffprobe. `level` puts each
- * file's peak at −19.8 dBFS through `1 / GAIN` — the same level the
+ * The sampled pack, and the whole pack decision in one block: the uisfx
+ * studio pack (CC0 1.0), ten one-shots measured with ffprobe. `level` puts
+ * each file's peak at −19.8 dBFS through `1 / GAIN` — the same level the
  * synthesiser was measured at — so the register survives a pack swap. Swapping
- * is replacing the five files in `public/sfx/` (same names) and these five
+ * is replacing the ten files in `public/sfx/` (same names) and these ten
  * numbers; CREDITS.md names the source and the alternates measured.
  */
 const SAMPLES = {
-  press: { src: "/sfx/press.ogg", level: 0.24 },
-  "toggle-on": { src: "/sfx/toggle-on.ogg", level: 0.24 },
-  "toggle-off": { src: "/sfx/toggle-off.ogg", level: 0.25 },
-  open: { src: "/sfx/open.ogg", level: 0.25 },
-  close: { src: "/sfx/close.ogg", level: 0.25 },
+  press: { src: "/sfx/press.ogg", level: 0.25 },
+  "toggle-on": { src: "/sfx/toggle-on.ogg", level: 0.243 },
+  "toggle-off": { src: "/sfx/toggle-off.ogg", level: 0.24 },
+  open: { src: "/sfx/open.ogg", level: 0.245 },
+  close: { src: "/sfx/close.ogg", level: 0.243 },
+  copy: { src: "/sfx/copy.ogg", level: 0.197 },
+  back: { src: "/sfx/back.ogg", level: 0.222 },
+  forward: { src: "/sfx/forward.ogg", level: 0.184 },
+  success: { src: "/sfx/success.ogg", level: 0.244 },
+  error: { src: "/sfx/error.ogg", level: 0.246 },
 } as const;
 type SampleName = keyof typeof SAMPLES;
 
@@ -251,23 +256,15 @@ interface Hit {
 /** One cue as the sampled pack plays it: what the synthesiser table says, in samples. */
 const HITS: Record<CueName, Hit[]> = {
   press: [{ at: 0, sample: "press", gain: 1, rate: 1 }],
-  // The pack's own on and off takes, not a composite of two other cues.
   "toggle-on": [{ at: 0, sample: "toggle-on", gain: 1, rate: 1 }],
   "toggle-off": [{ at: 0, sample: "toggle-off", gain: 1, rate: 1 }],
   open: [{ at: 0, sample: "open", gain: 1, rate: 1 }],
   close: [{ at: 0, sample: "close", gain: 1, rate: 1 }],
-  // A copy is a key: the same press one-shot answers it.
-  copy: [{ at: 0, sample: "press", gain: 1, rate: 1 }],
-  back: [{ at: 0, sample: "press", gain: 0.8, rate: 0.94 }],
-  forward: [{ at: 0, sample: "press", gain: 0.8, rate: 1.06 }],
-  success: [
-    { at: 0, sample: "press", gain: 0.9, rate: 1 },
-    { at: 90, sample: "press", gain: 0.85, rate: 1.3 },
-  ],
-  error: [
-    { at: 0, sample: "press", gain: 1.1, rate: 0.82 },
-    { at: 100, sample: "press", gain: 1.1, rate: 0.7 },
-  ],
+  copy: [{ at: 0, sample: "copy", gain: 1, rate: 1 }],
+  back: [{ at: 0, sample: "back", gain: 1, rate: 1 }],
+  forward: [{ at: 0, sample: "forward", gain: 1, rate: 1 }],
+  success: [{ at: 0, sample: "success", gain: 1, rate: 1 }],
+  error: [{ at: 0, sample: "error", gain: 1, rate: 1 }],
 };
 
 /** True when every sample a cue needs has decoded. */
