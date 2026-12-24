@@ -5,24 +5,36 @@
  * check:contrast reads ink/surface pairs out of globals.css; it cannot see what
  * is actually painted behind a run of text once the dither field, halftone
  * plates, gradients and stacked surfaces are composited. This gate screenshots
- * the real page in a real browser, hides the text, and measures each text run's
- * ink against the pixels that actually sit behind it.
+ * the real page in a real browser and measures the pixels the visitor gets.
  *
- * The technique is PR #9's author method (PROT-166), standardised into the rig.
+ * The measurement is a pair of screenshots at the same scroll position, one
+ * with the text visible and one with it hidden. A pixel that differs between
+ * them is a pixel the text painted; the run's ink is the strongest such pixel,
+ * and its ratio is the worst contrast between that ink and the ground under
+ * any of the run's glyph pixels. Nothing is taken on trust from
+ * `getComputedStyle().color`: a run whose ink is transparent, or whose rect
+ * points at nothing, produces no glyph pixels and is reported as unpainted
+ * rather than scored. That is the check that catches a stale rect.
+ *
  * For every route × width × theme:
  *
  *   1. Load the route with the theme pre-set (localStorage ryzhe:theme,
  *      sessionStorage ryzhe:boot=1), wait for load and settle, then freeze
  *      requestAnimationFrame so the ambient shader stops repainting between
- *      captures (deterministic numbers for a ratchet).
- *   2. Walk document.body's text nodes (TreeWalker SHOW_TEXT), keep painted
- *      runs only — an ancestor chain with display:none, visibility:hidden or
- *      opacity:0 is unpainted, not a contrast failure.
- *   3. Hide all text with *{color:transparent!important;text-shadow:none!important},
- *      capture viewport screenshots at scroll stops (800 px), decode them on a
- *      canvas, and sample an 18-point grid (6×3) inside each run's rect.
- *   4. Score a run by its MINIMUM WCAG 2.1 ratio — ink vs. the worst pixel
- *      behind it. Below 4.5:1 fails; below 3:1 is counted separately.
+ *      captures.
+ *   2. Walk the page in 800 px stops. At each stop, collect the painted text
+ *      runs that are wholly inside the viewport, with the text still visible,
+ *      then capture the viewport twice — visible, hidden — and measure. A
+ *      run's rect and the plate it is measured against therefore come from the
+ *      same scroll position: a page whose height changes mid-walk (a panel
+ *      opening on an IntersectionObserver) cannot invalidate a rect that was
+ *      read after the change.
+ *   3. Score a run by its MINIMUM WCAG 2.1 ratio — its painted ink against the
+ *      worst pixel under its glyphs. Below 4.5:1 fails; below 3:1 is counted
+ *      separately.
+ *   4. A run that fails while a fixed element sits over its worst pixel is
+ *      reported as CHROME and named, not counted as a page failure: the dock
+ *      is chrome, the page is content.
  *   5. Reading-bearing non-text marks (.hw-tick, .hw-needle,
  *      [data-contrast-nontext]) are measured against the background 2 px
  *      outside their rect, gated at 3:1 (the ticks rule).
@@ -47,6 +59,7 @@
  *             {route, width, theme, runs, below45, below3, worst, ...})
  *   SETTLE_MS ms to wait after load before scanning. Default 3500
  *   STOP_MS   ms to wait after each scroll stop. Default 1200
+ *   MAX_STOPS safety cap on the walk. Default 80
  */
 
 import { chromium } from "playwright";
@@ -75,6 +88,7 @@ const OUT = env("OUT", "");
 const SUMMARY = env("SUMMARY", "");
 const SETTLE_MS = Number(env("SETTLE_MS", "3500"));
 const STOP_MS = Number(env("STOP_MS", "1200"));
+const MAX_STOPS = Number(env("MAX_STOPS", "80"));
 const VIEWPORT_H = 900;
 const STOP_STEP = 800;
 
@@ -82,6 +96,31 @@ const TEXT_BAR = 4.5;
 const TEXT_RED = 3;
 const NON_TEXT_BAR = 3;
 const NON_TEXT_SELECTOR = ".hw-tick, .hw-needle, [data-contrast-nontext]";
+
+/* A pixel has to differ by this much between the visible and hidden captures
+   before it counts as text. The page carries a full-field grain canvas that is
+   repainted with fresh random values between the two captures, so a difference
+   under ~20 is the grain, not a glyph; a run with no pixel above this was not
+   painted where its rect says. */
+const GLYPH_MIN = 24;
+/* The glyph's core is the pixels within this fraction of the run's strongest
+   glyph pixel. Antialiased edges are blends toward the ground and would score
+   ~1:1 if they were counted as ink. */
+const GLYPH_CORE = 0.5;
+/* WCAG scores the specified colour, not the antialiased pixel: a 12 px stem
+   never reaches full ink, and scoring the pixel fails text that a browser and
+   axe both pass. The painted core is still read, and replaces the computed
+   colour when the two disagree by more than antialiasing can explain — which
+   is how a `-webkit-text-fill-color` or a blend mode gets caught. */
+const INK_MISMATCH = 40;
+/* A stop where more than this share of the viewport changed between the two
+   captures is a page that is still moving, and its numbers are not a record.
+   Text is a few per cent of a viewport; a section fading in is tens. */
+const DRIFT_RETRY = 0.08;
+const DRIFT_MAX = 0.2;
+/* Grain again: the drift count uses the same floor as the glyph detector, so a
+   repainted grain field is not mistaken for a page that moved. */
+const DRIFT_MIN = 24;
 
 if (OUT) mkdirSync(resolve(OUT), { recursive: true });
 
@@ -118,166 +157,336 @@ for (const route of ROUTES) {
         window.requestAnimationFrame = () => 0;
       });
 
-      /* painted text runs + non-text probes, in document coordinates */
-      const collected = await page.evaluate((probeSelector) => {
-        const painted = (el) => {
-          for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
-            const s = getComputedStyle(e);
-            if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
-          }
-          return true;
-        };
-        const runs = [];
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        let node;
-        while ((node = walker.nextNode())) {
-          const text = node.textContent.replace(/\s+/g, " ").trim();
-          if (!text) continue;
-          const el = node.parentElement;
-          if (!el || !painted(el)) continue;
-          const rect = el.getBoundingClientRect();
-          if (!rect.width || !rect.height) continue;
-          const cs = getComputedStyle(el);
-          const idx = runs.length;
-          /* Tagged so the sampling pass can find this element again and ask
-             what is actually on top of the failing pixel. */
-          el.setAttribute("data-contrast-run", String(idx));
-          runs.push({
-            idx,
-            text: text.slice(0, 60),
-            ink: cs.color,
-            x: rect.x,
-            y: rect.y + window.scrollY,
-            w: rect.width,
-            h: rect.height,
-          });
-        }
-        const probes = [];
-        for (const el of document.querySelectorAll(probeSelector)) {
-          if (!painted(el)) continue;
-          const rect = el.getBoundingClientRect();
-          if (!rect.width || !rect.height) continue;
-          const cs = getComputedStyle(el);
-          const bg = cs.backgroundColor;
-          const bgMatch = bg.match(/[\d.]+/g);
-          const hasBg = bgMatch && (bgMatch.length < 4 || Number(bgMatch[3]) > 0);
-          probes.push({
-            selector: el.tagName.toLowerCase() + (el.getAttribute("class") ? "." + el.getAttribute("class").trim().split(/\s+/).join(".") : ""),
-            paint: hasBg ? bg : cs.color,
-            x: rect.x,
-            y: rect.y + window.scrollY,
-            w: rect.width,
-            h: rect.height,
-          });
-        }
-        return { runs, probes };
-      }, NON_TEXT_SELECTOR);
+      /* Text is hidden by a class, not by a style tag applied up front: the
+         runs are collected with the text still visible, and the visible and
+         hidden captures have to be the same frame apart from the text. The
+         shadow is removed from both captures so a shadow pixel is never
+         mistaken for a glyph pixel.
 
-      /* smooth scrolling would land the screenshot somewhere other than the
-         offset the plate is indexed by, so scroll jumps are forced instant */
+         Scroll-driven reveals are switched off for the same reason. A row
+         whose `animation-timeline: view()` holds it at 0.35 opacity while it
+         enters the viewport is not being read at that moment; measuring it
+         there scores the fade, not the text. With the animation off the page
+         is at its resting state — the state the design says the text is read
+         in — and the number no longer depends on which scroll stop caught it. */
       await page.addStyleTag({
         content:
-          "*{color:transparent!important;text-shadow:none!important} html{scroll-behavior:auto!important}",
+          "html{scroll-behavior:auto!important}" +
+          "*{text-shadow:none!important;animation:none!important}" +
+          /* `-webkit-text-fill-color`, not `color`. Setting `color: transparent`
+             changes `currentColor` for every element on the page, and the
+             portrait is painted through `currentColor` — the first version of
+             this harness repainted the whole face between the two captures and
+             scored text over it against a different picture. The fill colour
+             hides the glyph and leaves `color` alone. */
+          "html.contrast-hide-text *{-webkit-text-fill-color:transparent!important}",
       });
 
-      const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-      const maxScroll = Math.max(0, pageHeight - VIEWPORT_H);
-      const stops = [];
-      for (let y = 0; y < maxScroll; y += STOP_STEP) stops.push(y);
-      stops.push(maxScroll);
+      await page.evaluate((probeSelector) => {
+        window.__cid = 0;
+        window.__seen = new Set();
+        window.__byCid = new Map();
+        window.__probeSelector = probeSelector;
+      }, NON_TEXT_SELECTOR);
 
-      const plates = [];
-      for (const y of stops) {
-        await page.evaluate((yy) => window.scrollTo(0, yy), y);
-        await page.waitForTimeout(STOP_MS);
-        const actualY = await page.evaluate(() => Math.round(window.scrollY));
-        const buf = await page.screenshot({ timeout: 120000 });
-        plates.push({ y: actualY, b64: buf.toString("base64") });
-      }
-
-      const measured = await page.evaluate(
-        async ({ runs, probes, plates, floor }) => {
-          const lum = ([r, g, b]) => {
-            const f = (v) => {
-              v /= 255;
-              return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-            };
-            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      /* Painted text runs + non-text probes, in VIEWPORT coordinates, collected
+         once per scroll stop. A run is only collected when it is wholly inside
+         the viewport, so the rect and the capture below are the same moment. */
+      const collect = () =>
+        page.evaluate(() => {
+          const painted = (el) => {
+            for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+              const s = getComputedStyle(e);
+              if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
+            }
+            return true;
           };
-          const ratio = (a, b) => {
-            const l1 = lum(a),
-              l2 = lum(b);
-            return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          /* A run inside a closed panel has a rect and a colour but no pixels:
+             the panel's `overflow: hidden` clips it away. It is not a contrast
+             failure, it is text that is not on screen at this stop, and it will
+             be collected at the stop where the panel is open. */
+          const clipped = (el, rect) => {
+            const area = rect.width * rect.height;
+            for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+              const s = getComputedStyle(e);
+              if (s.overflow === "visible" && s.overflowX === "visible" && s.overflowY === "visible") continue;
+              const r = e.getBoundingClientRect();
+              const ix = Math.max(0, Math.min(rect.right, r.right) - Math.max(rect.left, r.left));
+              const iy = Math.max(0, Math.min(rect.bottom, r.bottom) - Math.max(rect.top, r.top));
+              if (ix * iy < area * 0.5) return true;
+            }
+            return false;
           };
-          const parse = (s) => {
-            const m = s && s.match(/[\d.]+/g);
-            return m ? m.slice(0, 3).map(Number) : [0, 0, 0];
-          };
-          const imgs = [];
-          for (const pl of plates) {
-            const img = new Image();
-            img.src = "data:image/png;base64," + pl.b64;
-            await img.decode();
-            const c = document.createElement("canvas");
-            c.width = img.width;
-            c.height = img.height;
-            const g = c.getContext("2d", { willReadFrequently: true });
-            g.drawImage(img, 0, 0);
-            imgs.push({ y: pl.y, g, w: c.width, h: c.height });
+          const runs = [];
+          const range = document.createRange();
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const text = node.textContent.replace(/\s+/g, " ").trim();
+            if (!text) continue;
+            const el = node.parentElement;
+            if (!el || !painted(el)) continue;
+            /* Keyed by the text node, not its element: two runs can share a
+               parent, and keying by the element would drop the second one. */
+            if (!node.__cid) {
+              node.__cid = ++window.__cid;
+              window.__byCid.set(node.__cid, el);
+            }
+            if (window.__seen.has(node.__cid)) continue;
+            /* The run's own box, not its parent's. A bare text node inside a
+               paragraph shares that paragraph with spans of other colours, and
+               the paragraph's rect would hand the run the strongest glyph in
+               the whole line — which is how "Year 12" got scored against the
+               blue accent span beside it. */
+            range.selectNodeContents(node);
+            const rect = range.getBoundingClientRect();
+            /* A visually-hidden label is 1×1 with its overflow clipped; it is
+               not a run the visitor can read. */
+            if (rect.width < 4 || rect.height < 4) continue;
+            if (rect.top < -2 || rect.bottom > window.innerHeight + 2) continue;
+            if (clipped(el, rect)) continue;
+            const cs = getComputedStyle(el);
+            runs.push({
+              cid: node.__cid,
+              text: text.slice(0, 60),
+              ink: cs.color,
+              x: rect.x,
+              y: rect.y,
+              w: rect.width,
+              h: rect.height,
+            });
           }
-          const pixel = (plate, x, y) => {
-            const px = Math.min(plate.w - 1, Math.max(0, Math.round(x)));
-            const py = Math.min(plate.h - 1, Math.max(0, Math.round(y)));
-            const d = plate.g.getImageData(px, py, 1, 1).data;
-            return [d[0], d[1], d[2]];
+          const probes = [];
+          for (const el of document.querySelectorAll(window.__probeSelector)) {
+            if (!painted(el)) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width < 2 || rect.height < 2) continue;
+            if (rect.top < -2 || rect.bottom > window.innerHeight + 2) continue;
+            const cs = getComputedStyle(el);
+            const bg = cs.backgroundColor;
+            const bgMatch = bg.match(/[\d.]+/g);
+            const hasBg = bgMatch && (bgMatch.length < 4 || Number(bgMatch[3]) > 0);
+            probes.push({
+              selector:
+                el.tagName.toLowerCase() +
+                (el.getAttribute("class")
+                  ? "." + el.getAttribute("class").trim().split(/\s+/).join(".")
+                  : ""),
+              paint: hasBg ? bg : cs.color,
+              x: rect.x,
+              y: rect.y,
+              w: rect.width,
+              h: rect.height,
+            });
+          }
+          return {
+            runs,
+            probes,
+            scrollY: Math.round(window.scrollY),
+            scrollHeight: document.documentElement.scrollHeight,
+            innerHeight: window.innerHeight,
           };
-          const findPlate = (docY) => imgs.find((i) => docY >= i.y && docY < i.y + i.h) || null;
+        });
 
-          const textOut = [];
-          const nonTextOut = [];
+      const measure = (runs, probes, vB64, hB64) =>
+        page.evaluate(
+          async ({ runs, probes, vB64, hB64, glyphMin, glyphCore, inkMismatch, driftMin, floor }) => {
+            const decode = async (b64) => {
+              const img = new Image();
+              img.src = "data:image/png;base64," + b64;
+              await img.decode();
+              const c = document.createElement("canvas");
+              c.width = img.width;
+              c.height = img.height;
+              const g = c.getContext("2d", { willReadFrequently: true });
+              g.drawImage(img, 0, 0);
+              return { data: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+            };
+            const V = await decode(vB64);
+            const H = await decode(hB64);
+            const lum = ([r, g, b]) => {
+              const f = (v) => {
+                v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+              };
+              return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            };
+            const ratio = (a, b) => {
+              const l1 = lum(a),
+                l2 = lum(b);
+              return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+            const parseColor = (s) => {
+              if (!s) return [0, 0, 0, 1];
+              const m = s.match(/[\d.]+/g);
+              if (!m) return [0, 0, 0, 1];
+              const n = m.map(Number);
+              if (s.startsWith("color(")) {
+                return [n[0] * 255, n[1] * 255, n[2] * 255, n.length > 3 ? n[3] : 1];
+              }
+              return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1];
+            };
+            const diff = (i) =>
+              Math.max(
+                Math.abs(V.data[i] - H.data[i]),
+                Math.abs(V.data[i + 1] - H.data[i + 1]),
+                Math.abs(V.data[i + 2] - H.data[i + 2])
+              );
 
-          for (const r of runs) {
-            const plate = findPlate(r.y);
-            if (!plate) continue;
-            const sy = r.y - plate.y;
-            const ink = parse(r.ink);
-            let min = Infinity;
-            let worstPx = null;
-            let worstPt = null;
-            for (let i = 1; i <= 6; i++) {
-              for (let j = 1; j <= 3; j++) {
-                const sx = r.x + (r.w * i) / 7;
-                const syPx = Math.min(plate.h - 1, Math.max(0, sy + (r.h * j) / 4));
-                const px = pixel(plate, sx, syPx);
-                const rt = ratio(ink, px);
-                if (rt < min) {
-                  min = rt;
-                  worstPx = px;
-                  worstPt = { x: sx, y: syPx };
-                }
+            /* How much of the viewport changed between the two captures
+               OUTSIDE the text. Text is supposed to change — that is the
+               measurement — so counting it would call a dense mobile viewport
+               unstable. What must not change is everything else: a section
+               fading in, a panel opening, the page scrolling under the rect. */
+            const inText = (x, y) =>
+              runs.some(
+                (r) => x >= r.x - 1 && x <= r.x + r.w + 1 && y >= r.y - 1 && y <= r.y + r.h + 1
+              );
+            let driftPixels = 0;
+            let driftTotal = 0;
+            for (let y = 0; y < V.h; y += 8) {
+              for (let x = 0; x < V.w; x += 8) {
+                if (inText(x, y)) continue;
+                driftTotal++;
+                if (diff((y * V.w + x) * 4) > driftMin) driftPixels++;
               }
             }
-            if (!worstPx) continue;
-            /* A run near a plate boundary is measured at a screen position where
-               fixed chrome can be over it — the dock pill covering a caption's
-               lower rows. That pair is real, but it is not the page's surface, so
-               it is reported as CHROME and named rather than counted as a page
-               failure. The threshold does not move; only the attribution does. */
-            let chrome = null;
-            if (min < floor && worstPt) {
-              /* The plates were captured at their own scroll stops, and the page
-                 is now at the last one, so the viewport coordinates only mean
-                 anything once the page is back at this run's plate. Scroll is
-                 forced to `auto` above, so this is synchronous. */
-              window.scrollTo(0, plate.y);
-              const own = document.querySelector(`[data-contrast-run="${r.idx}"]`);
-              const fixedAncestor = (el) => {
-                for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
-                  if (getComputedStyle(e).position === "fixed") return e;
-                }
-                return null;
+
+            const textOut = [];
+            const nonTextOut = [];
+
+            for (const r of runs) {
+              const x0 = Math.max(0, Math.floor(r.x));
+              const x1 = Math.min(V.w, Math.ceil(r.x + r.w));
+              const y0 = Math.max(0, Math.floor(r.y));
+              const y1 = Math.min(V.h, Math.ceil(r.y + r.h));
+              const entry = {
+                cid: r.cid,
+                text: r.text,
+                ink: r.ink,
+                x: Math.round(r.x),
+                y: Math.round(r.y),
+                w: Math.round(r.w),
+                h: Math.round(r.h),
               };
-              for (const el of document.elementsFromPoint(worstPt.x, worstPt.y)) {
+              if (x1 <= x0 || y1 <= y0) {
+                entry.unpainted = true;
+                textOut.push(entry);
+                continue;
+              }
+
+              let dmax = 0;
+              let ax = -1;
+              let ay = -1;
+              for (let y = y0; y < y1; y++) {
+                for (let x = x0; x < x1; x++) {
+                  const d = diff((y * V.w + x) * 4);
+                  if (d > dmax) {
+                    dmax = d;
+                    ax = x;
+                    ay = y;
+                  }
+                }
+              }
+
+              const [cr, cg, cb, ca] = parseColor(r.ink);
+              if (dmax < glyphMin) {
+                if (ca === 0) {
+                  /* Transparent ink paints nothing: not a contrast failure, but
+                     it is not a measured run either. */
+                  entry.unpainted = true;
+                  entry.dmax = dmax;
+                  textOut.push(entry);
+                  continue;
+                }
+                /* Opaque ink that paints no pixel distinguishable from its
+                   ground is text in the ground's own colour — a 1:1 run. The
+                   ratio is inferred from the computed ink, and flagged. */
+                const cx = Math.min(V.w - 1, Math.max(0, Math.round(r.x + r.w / 2)));
+                const cy = Math.min(V.h - 1, Math.max(0, Math.round(r.y + r.h / 2)));
+                const i = (cy * V.w + cx) * 4;
+                const bg = [H.data[i], H.data[i + 1], H.data[i + 2]];
+                entry.inferred = true;
+                entry.dmax = dmax;
+                entry.bg = `rgb(${bg.join(",")})`;
+                entry.ratio = Math.round(ratio([cr, cg, cb], bg) * 100) / 100;
+                entry.worstAt = [cx, cy];
+                textOut.push(entry);
+                continue;
+              }
+
+              const ia = (ay * V.w + ax) * 4;
+              const paintedInk = [V.data[ia], V.data[ia + 1], V.data[ia + 2]];
+              let ink = [cr, cg, cb];
+              const paintedDelta = Math.max(
+                Math.abs(paintedInk[0] - cr),
+                Math.abs(paintedInk[1] - cg),
+                Math.abs(paintedInk[2] - cb)
+              );
+              if (paintedDelta > inkMismatch) {
+                ink = paintedInk;
+                entry.inkPainted = `rgb(${paintedInk.join(",")})`;
+                entry.inkMismatch = paintedDelta;
+              }
+              const coreMin = Math.max(glyphMin, dmax * glyphCore);
+              let min = Infinity;
+              let wx = -1;
+              let wy = -1;
+              let wbg = null;
+              let glyphPixels = 0;
+              for (let y = y0; y < y1; y++) {
+                for (let x = x0; x < x1; x++) {
+                  const i = (y * V.w + x) * 4;
+                  if (diff(i) < coreMin) continue;
+                  glyphPixels++;
+                  const bg = [H.data[i], H.data[i + 1], H.data[i + 2]];
+                  const eff =
+                    ca < 1
+                      ? [
+                          ca * ink[0] + (1 - ca) * bg[0],
+                          ca * ink[1] + (1 - ca) * bg[1],
+                          ca * ink[2] + (1 - ca) * bg[2],
+                        ]
+                      : ink;
+                  const rt = ratio(eff, bg);
+                  if (rt < min) {
+                    min = rt;
+                    wx = x;
+                    wy = y;
+                    wbg = bg;
+                  }
+                }
+              }
+              if (!wbg) {
+                entry.unpainted = true;
+                entry.dmax = dmax;
+                textOut.push(entry);
+                continue;
+              }
+              entry.inkPainted = entry.inkPainted || `rgb(${paintedInk.join(",")})`;
+              entry.bg = `rgb(${wbg.join(",")})`;
+              entry.ratio = Math.round(min * 100) / 100;
+              entry.dmax = dmax;
+              entry.glyphPixels = glyphPixels;
+              entry.worstAt = [wx, wy];
+              textOut.push(entry);
+            }
+
+            /* A run can sit under fixed chrome at its own stop — the dock pill
+               over a caption's lower rows. That pair is real, but it is not the
+               page's surface, so it is reported as CHROME and named rather than
+               counted as a page failure. The page is still at this stop, so the
+               point means what it says. */
+            const fixedAncestor = (el) => {
+              for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+                if (getComputedStyle(e).position === "fixed") return e;
+              }
+              return null;
+            };
+            for (const e of textOut) {
+              if (e.unpainted || e.ratio === undefined || e.ratio >= floor || !e.worstAt) continue;
+              const own = window.__byCid.get(e.cid);
+              for (const el of document.elementsFromPoint(e.worstAt[0], e.worstAt[1])) {
                 if (own && (el === own || el.contains(own))) break;
                 /* The fixed element itself is often absent from the stack —
                    `elementsFromPoint` skips `pointer-events: none`, and the dock
@@ -285,69 +494,189 @@ for (const route of ROUTES) {
                    with the pill inside it. So walk up from whatever is on top. */
                 const fixed = fixedAncestor(el);
                 if (fixed) {
-                  const cls = String(fixed.getAttribute("class") || "").trim().split(/\s+/).filter(Boolean);
-                  chrome = fixed.tagName.toLowerCase() + (cls.length ? "." + cls.join(".") : "");
+                  const cls = String(fixed.getAttribute("class") || "")
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean);
+                  e.chrome = fixed.tagName.toLowerCase() + (cls.length ? "." + cls.join(".") : "");
                   break;
                 }
               }
             }
-            textOut.push({
-              text: r.text,
-              ink: r.ink,
-              bg: `rgb(${worstPx.join(",")})`,
-              ratio: Math.round(min * 100) / 100,
-              chrome,
-            });
-          }
 
-          for (const p of probes) {
-            const plate = findPlate(p.y);
-            if (!plate) continue;
-            const sy = p.y - plate.y;
-            const paint = parse(p.paint);
-            const points = [
-              [p.x - 2, sy + p.h / 2],
-              [p.x + p.w + 2, sy + p.h / 2],
-              [p.x + p.w / 2, sy - 2],
-              [p.x + p.w / 2, sy + p.h + 2],
-            ];
-            let min = Infinity;
-            let worstPx = null;
-            for (const [px, py] of points) {
-              const c = pixel(plate, px, py);
-              const rt = ratio(paint, c);
-              if (rt < min) {
-                min = rt;
-                worstPx = c;
+            for (const p of probes) {
+              const paint = parseColor(p.paint);
+              const points = [
+                [p.x - 2, p.y + p.h / 2],
+                [p.x + p.w + 2, p.y + p.h / 2],
+                [p.x + p.w / 2, p.y - 2],
+                [p.x + p.w / 2, p.y + p.h + 2],
+              ];
+              let min = Infinity;
+              let worstPx = null;
+              for (const [px, py] of points) {
+                const x = Math.min(H.w - 1, Math.max(0, Math.round(px)));
+                const y = Math.min(H.h - 1, Math.max(0, Math.round(py)));
+                const i = (y * H.w + x) * 4;
+                const bg = [H.data[i], H.data[i + 1], H.data[i + 2]];
+                const rt = ratio([paint[0], paint[1], paint[2]], bg);
+                if (rt < min) {
+                  min = rt;
+                  worstPx = bg;
+                }
               }
+              if (!worstPx) continue;
+              nonTextOut.push({
+                selector: p.selector,
+                paint: p.paint,
+                bg: `rgb(${worstPx.join(",")})`,
+                ratio: Math.round(min * 100) / 100,
+              });
             }
-            if (!worstPx) continue;
-            nonTextOut.push({
-              selector: p.selector,
-              paint: p.paint,
-              bg: `rgb(${worstPx.join(",")})`,
-              ratio: Math.round(min * 100) / 100,
-            });
-          }
 
-          return { textOut, nonTextOut };
-        },
-        { runs: collected.runs, probes: collected.probes, plates, floor: TEXT_BAR },
-      );
+            return { textOut, nonTextOut, drift: driftTotal ? driftPixels / driftTotal : 0 };
+          },
+          { runs, probes, vB64, hB64, glyphMin: GLYPH_MIN, glyphCore: GLYPH_CORE, inkMismatch: INK_MISMATCH, driftMin: DRIFT_MIN, floor: TEXT_BAR }
+        );
+
+      /* A section that fades in on scroll is still moving when the first
+         capture lands: the text is caught at partial opacity and reads as a
+         light ink on a light ground. Wait for the page's own transitions to
+         stop before collecting, and retry once if the two captures still
+         disagree about more than the text. */
+      const settle = () =>
+        page.evaluate(async () => {
+          const deadline = performance.now() + 3000;
+          while (performance.now() < deadline) {
+            const running = document.getAnimations().filter((a) => a.playState === "running");
+            if (!running.length) return true;
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          return false;
+        });
+
+      const capture = async () => {
+        const collected = await collect();
+        const v = await page.screenshot({ timeout: 120000 });
+        await page.evaluate(() => document.documentElement.classList.add("contrast-hide-text"));
+        const h = await page.screenshot({ timeout: 120000 });
+        await page.evaluate(() => document.documentElement.classList.remove("contrast-hide-text"));
+        const measured = await measure(
+          collected.runs,
+          collected.probes,
+          v.toString("base64"),
+          h.toString("base64")
+        );
+        return { collected, measured };
+      };
+
+      const plates = [];
+      let y = 0;
+      let stops = 0;
+      while (stops++ < MAX_STOPS) {
+        await page.evaluate((yy) => window.scrollTo(0, yy), y);
+        await page.waitForTimeout(STOP_MS);
+        await settle();
+        await page.waitForTimeout(150);
+        let { collected, measured } = await capture();
+        if (measured.drift > DRIFT_RETRY) {
+          await settle();
+          await page.waitForTimeout(400);
+          ({ collected, measured } = await capture());
+        }
+        await page.evaluate((cids) => {
+          for (const c of cids) window.__seen.add(c);
+        }, measured.textOut.map((t) => t.cid));
+        plates.push({
+          y: collected.scrollY,
+          height: collected.scrollHeight,
+          drift: measured.drift,
+          text: measured.textOut,
+          nonText: measured.nonTextOut,
+        });
+        const maxScroll = Math.max(0, collected.scrollHeight - collected.innerHeight);
+        if (collected.scrollY >= maxScroll) break;
+        y = Math.min(collected.scrollY + STOP_STEP, maxScroll);
+      }
+
+      /* Anything the coarse walk never saw — a panel that only opens when its
+         question crosses the reading band, a run taller than a stop — is
+         measured at the scroll position where it is on screen. The band is
+         15% of the viewport, so an 800 px step can jump clean over it and the
+         panel never opens; this pass centres each unmeasured run and lets the
+         page reveal it. */
+      for (let pass = 0; pass < 3; pass++) {
+        const pending = await page.evaluate(() => {
+          const painted = (el) => {
+            for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+              const s = getComputedStyle(e);
+              if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
+            }
+            return true;
+          };
+          const out = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const text = node.textContent.replace(/\s+/g, " ").trim();
+            if (!text) continue;
+            const el = node.parentElement;
+            if (!el || !painted(el)) continue;
+            /* Keyed by the text node, not its element: two runs can share a
+               parent, and keying by the element would drop the second one. */
+            if (!node.__cid) {
+              node.__cid = ++window.__cid;
+              window.__byCid.set(node.__cid, el);
+            }
+            if (window.__seen.has(node.__cid)) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width < 4 || rect.height < 4) continue;
+            out.push({ docY: rect.top + window.scrollY, text: text.slice(0, 40) });
+          }
+          return out;
+        });
+        if (!pending.length) break;
+        let progressed = false;
+        for (const p of pending.slice(0, 24)) {
+          const target = Math.max(0, Math.round(p.docY - VIEWPORT_H / 2));
+          await page.evaluate((yy) => window.scrollTo(0, yy), target);
+          await page.waitForTimeout(STOP_MS);
+          await settle();
+          await page.waitForTimeout(150);
+          const { collected, measured } = await capture();
+          await page.evaluate((cids) => {
+            for (const c of cids) window.__seen.add(c);
+          }, measured.textOut.map((t) => t.cid));
+          if (measured.textOut.length) progressed = true;
+          plates.push({
+            y: collected.scrollY,
+            height: collected.scrollHeight,
+            drift: measured.drift,
+            text: measured.textOut,
+            nonText: measured.nonTextOut,
+          });
+        }
+        if (!progressed) break;
+      }
 
       await context.close();
 
-      const chromeText = measured.textOut.filter((r) => r.ratio < TEXT_BAR && r.chrome);
-      const belowText = measured.textOut.filter((r) => r.ratio < TEXT_BAR && !r.chrome);
-      const belowRed = measured.textOut.filter((r) => r.ratio < TEXT_RED && !r.chrome);
-      const belowNonText = measured.nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR);
+      const textOut = plates.flatMap((p) => p.text);
+      const nonTextOut = plates.flatMap((p) => p.nonText);
+      const driftPlate = plates.reduce((m, p) => (!m || p.drift > m.drift ? p : m), null);
+      const drift = driftPlate ? driftPlate.drift : 0;
 
-      const comboWorstText = measured.textOut
-        .filter((r) => !r.chrome)
-        .reduce((w, r) => (!w || r.ratio < w.ratio ? r : w), null);
-      const comboWorstNonText = measured.nonTextOut.reduce(
+      const unpainted = textOut.filter((r) => r.unpainted);
+      const measuredRuns = textOut.filter((r) => !r.unpainted);
+      const chromeText = measuredRuns.filter((r) => r.ratio < TEXT_BAR && r.chrome);
+      const belowText = measuredRuns.filter((r) => r.ratio < TEXT_BAR && !r.chrome);
+      const belowRed = belowText.filter((r) => r.ratio < TEXT_RED);
+      const belowNonText = nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR);
+
+      const comboWorstText = belowText.reduce((w, r) => (!w || r.ratio < w.ratio ? r : w), null);
+      const comboWorstNonText = nonTextOut.reduce(
         (w, r) => (!w || r.ratio < w.ratio ? r : w),
-        null,
+        null
       );
 
       if (comboWorstText && (!worstText || comboWorstText.ratio < worstText.ratio)) {
@@ -362,33 +691,49 @@ for (const route of ROUTES) {
         route,
         width,
         theme,
-        textRuns: measured.textOut.length,
+        textRuns: measuredRuns.length,
         textBelow45: belowText.length,
         textBelow3: belowRed.length,
         textChrome: chromeText.length,
-        nonTextProbes: measured.nonTextOut.length,
+        textUnpainted: unpainted.length,
+        textInferred: measuredRuns.filter((r) => r.inferred).length,
+        drift: Math.round(drift * 1000) / 1000,
+        driftAt: driftPlate ? driftPlate.y : null,
+        unstable: drift > DRIFT_MAX,
+        stops: plates.length,
+        nonTextProbes: nonTextOut.length,
         nonTextBelow3: belowNonText.length,
         worstText: comboWorstText,
         worstNonText: comboWorstNonText,
-        text: measured.textOut,
-        nonText: measured.nonTextOut,
+        text: textOut,
+        nonText: nonTextOut,
       };
       report.combos.push(combo);
 
       console.log(
         `${route} @ ${width} ${theme}: ${combo.textRuns} runs, ${combo.textBelow45} <4.5:1, ${combo.textBelow3} <3:1` +
           (combo.textChrome ? `, ${combo.textChrome} under fixed chrome` : "") +
+          (combo.textUnpainted ? `, ${combo.textUnpainted} unpainted` : "") +
+          (combo.textInferred ? `, ${combo.textInferred} inferred` : "") +
           (comboWorstText ? `, worst ${comboWorstText.ratio}:1 "${comboWorstText.text.slice(0, 32)}"` : "") +
           ` · non-text ${combo.nonTextProbes} probes, ${combo.nonTextBelow3} <3:1` +
-          (comboWorstNonText ? `, worst ${comboWorstNonText.ratio}:1` : ""),
+          (comboWorstNonText ? `, worst ${comboWorstNonText.ratio}:1` : "") +
+          ` · ${combo.stops} stops, drift ${combo.drift} at y=${combo.driftAt}` +
+          (combo.unstable ? "  UNSTABLE — the page moved between the two captures" : "")
       );
       for (const f of belowText.sort((a, b) => a.ratio - b.ratio).slice(0, 10)) {
-        console.log(`    text ${f.ratio}:1  ink=${f.ink} bg=${f.bg}  "${f.text}"`);
+        console.log(
+          `    text ${f.ratio}:1  ink=${f.inkPainted || f.ink} bg=${f.bg}  "${f.text}"` +
+            (f.inferred ? "  [inferred]" : "")
+        );
       }
       for (const f of chromeText.sort((a, b) => a.ratio - b.ratio).slice(0, 10)) {
         console.log(
-          `    CHROME ${f.ratio}:1  "${f.text}" is under ${f.chrome} at this scroll stop — not a page surface`,
+          `    CHROME ${f.ratio}:1  "${f.text}" is under ${f.chrome} at this scroll stop — not a page surface`
         );
+      }
+      for (const f of unpainted.slice(0, 10)) {
+        console.log(`    unpainted  ink=${f.ink}  "${f.text}" — no glyph pixel found in its rect`);
       }
       for (const f of belowNonText) {
         console.log(`    non-text ${f.ratio}:1  paint=${f.paint} bg=${f.bg}  ${f.selector}`);
@@ -401,12 +746,12 @@ await browser.close();
 
 if (worstText) {
   console.log(
-    `worst text: ${worstText.ratio}:1 "${worstText.text}" ink=${worstText.ink} bg=${worstText.bg} on ${worstText.route} @ ${worstText.width} ${worstText.theme}`,
+    `worst text: ${worstText.ratio}:1 "${worstText.text}" ink=${worstText.inkPainted || worstText.ink} bg=${worstText.bg} on ${worstText.route} @ ${worstText.width} ${worstText.theme}`
   );
 }
 if (worstNonText) {
   console.log(
-    `worst non-text: ${worstNonText.ratio}:1 ${worstNonText.selector} paint=${worstNonText.paint} bg=${worstNonText.bg} on ${worstNonText.route} @ ${worstNonText.width} ${worstNonText.theme}`,
+    `worst non-text: ${worstNonText.ratio}:1 ${worstNonText.selector} paint=${worstNonText.paint} bg=${worstNonText.bg} on ${worstNonText.route} @ ${worstNonText.width} ${worstNonText.theme}`
   );
 }
 
@@ -426,13 +771,16 @@ if (SUMMARY) {
         below45: c.textBelow45,
         below3: c.textBelow3,
         chrome: c.textChrome,
+        unpainted: c.textUnpainted,
+        inferred: c.textInferred,
+        drift: c.drift,
         worst: c.worstText ? c.worstText.ratio : null,
         nonTextProbes: c.nonTextProbes,
         nonTextBelow3: c.nonTextBelow3,
       })),
       null,
-      2,
-    ),
+      2
+    )
   );
 }
 
