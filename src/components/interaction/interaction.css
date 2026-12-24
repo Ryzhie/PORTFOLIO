@@ -63,11 +63,9 @@
 
 .ryzhe-turn[data-dir="fwd"][data-phase="cover"] .ryzhe-leaf {
   animation: ryzhe-cover-f 180ms cubic-bezier(0.32, 0.72, 0.35, 1) forwards;
-  box-shadow: -28px 0 48px -18px rgba(0, 0, 0, 0.55);
 }
 .ryzhe-turn[data-dir="back"][data-phase="cover"] .ryzhe-leaf {
   animation: ryzhe-cover-b 180ms cubic-bezier(0.32, 0.72, 0.35, 1) forwards;
-  box-shadow: 28px 0 48px -18px rgba(0, 0, 0, 0.55);
 }
 .ryzhe-turn[data-dir="fwd"][data-phase="turn"] .ryzhe-leaf {
   transform-origin: 0% 50%;
