@@ -82,7 +82,10 @@ const PLATE_LIGHT: Record<ThemeName, { rgb: string; alpha: number }> = {
 };
 
 const LINE_BOOST: Record<ThemeName, number> = {
-  dark: 1.25,
+  /* On the dark sheet the authored alphas land HOT (the low-luminance sheet
+     lifts the blended lines well past the cream sheet's ~2.3:1 read); 0.66
+     re-tunes them to the authored delta, measured in sRGB compositing. */
+  dark: 0.66,
   paper: 1,
 };
 

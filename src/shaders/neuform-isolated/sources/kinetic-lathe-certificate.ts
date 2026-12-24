@@ -232,6 +232,10 @@ export const CERTIFICATE_SOURCE = `<!doctype html>
         width: min(62vmin, 240px);
         height: min(62vmin, 240px);
       }
+
+      h1 {
+        font-size: 1.25rem;
+      }
     }
   </style>
 </head>
