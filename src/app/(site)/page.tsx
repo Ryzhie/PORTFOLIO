@@ -9,39 +9,44 @@ import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
 import { PageWash } from "@/components/home/PageWash";
-import { ThreadMotion } from "@/components/home/ThreadMotion";
 import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
 
-/* The plate is the drawing, not the halftone. The halftone's tone lives in its
-   alpha — every visible pixel is the accent colour — so it dithers into a mass
-   and cannot resolve a face in the aperture; its own dots are already a screen,
-   and re-screening them only destroys resolution. The drawing carries tone in
-   its pixels and line in its edges, so the field and the aperture both read. */
+/* The plate is the drawing, not the halftone. The live field reads the
+   cut-out head's tone and draws one shaded blue sphere per cell; the poster is
+   the same screen rendered at build time, so the still, the no-JS view and the
+   reduced-motion view all show the blue balls rather than the greyscale
+   drawing. The cutout carries transparency, so the head floats on the page
+   wash instead of on a plate ground. */
 const PORTRAIT = {
-  src: "/portrait/recolour-1600.webp",
-  poster: "/portrait/recolour-800.webp",
-  srcSet: "/portrait/recolour-800.webp 800w, /portrait/recolour-1600.webp 1600w",
+  src: "/portrait/head-1600.webp",
+  poster: "/portrait/balls-1600.webp",
+  posterSources: [{ media: "(max-width: 759px)", srcSet: "/portrait/balls-800.webp" }],
+  posterPaper: "/portrait/balls-paper-1600.webp",
+  posterPaperSources: [
+    { media: "(max-width: 759px)", srcSet: "/portrait/balls-paper-800.webp" },
+  ],
   tone: "luminance" as const,
 };
 
 /* The brush. `revealRadius` is the aperture's radius in CSS pixels and
-   `softness` is the fraction of it spent dissolving back into the screen, so the
-   ramp is radius x softness x 1.6 wide — 10px either side of this aperture.
-   190/0.6 was the first pass (a 182px ramp on a 228px opening) and 128/0.10 the
-   second: both displace more of the drawing than a brush should, and 128 is a
-   third of a phone's width. 64 here, 48 on a coarse pointer — 7% of the plate
-   against 13%, so the same gesture reads the same at both sizes. */
+   `softness` is the fraction of it spent dissolving back into the screen, so
+   the ramp is radius x softness x 1.6 wide. 0.5 gives a ~50px ramp around a
+   64px aperture: the revealed tone grows out of the screen and decays back
+   into it instead of stopping on a circle. `linger` lets the trail fade rather
+   than cut. `pixelSize` is the desktop cell in CSS px (5px balls); the plate
+   steps down to 3px on a phone so the face keeps its features. */
 const PORTRAIT_FIELD = {
   revealRadius: 64,
   revealRadiusCoarse: 48,
-  softness: 0.1,
-  linger: 0.2,
-  pixelSize: 2,
+  softness: 0.5,
+  linger: 0.4,
+  pixelSize: 5,
   pattern: "floyd" as const,
   contrast: 1.05,
   rim: 0.05,
+  ball: true,
 };
 
 /* Weight, measured: 59,808 bytes at 800 and 151,628 at 1600, so the whole
@@ -75,10 +80,12 @@ export default function HomePage() {
           <DitherPortrait
             src={PORTRAIT.src}
             poster={PORTRAIT.poster}
-            posterSrcSet={PORTRAIT.srcSet}
+            posterSources={PORTRAIT.posterSources}
+            posterPaper={PORTRAIT.posterPaper}
+            posterPaperSources={PORTRAIT.posterPaperSources}
             tone={PORTRAIT.tone}
             posterPriority
-            alt="Illustrated portrait of Rishi Patel, shaded in halftone with a rim light traced along the silhouette."
+            alt="Illustrated portrait of Rishi Patel, drawn as a field of blue spheres with a rim light traced along the silhouette."
             {...PORTRAIT_FIELD}
             className="h-full w-full"
           />
@@ -98,12 +105,20 @@ export default function HomePage() {
                 below clear without spending a line of the hero on nothing. */}
             <h1 className="display text-mega text-ink" style={{ marginBottom: "0.6em" }}>
               <LayeredWord opacity={ghostMark.opacity.hero} weight="medium">
-                RYZHE
+                RISHI
               </LayeredWord>
             </h1>
 
-            <p className="max-w-brief text-body text-ink md:text-title lg:text-heading">
-              {homeModule.lede}
+            <p className="hero-intro max-w-brief text-body text-ink md:text-title lg:text-heading">
+              <span className="font-semibold text-accent">
+                {homeModule.intro.name}
+              </span>{" "}
+              {homeModule.intro.stage} {homeModule.intro.place}{" "}
+              <em className="hero-intro-em">{homeModule.intro.lead}</em>{" "}
+              <span className="page-ink font-semibold">
+                {homeModule.intro.focus}
+              </span>{" "}
+              {homeModule.intro.tail}
             </p>
           </div>
 
@@ -119,7 +134,6 @@ export default function HomePage() {
       <Thinking />
       <TurningOver />
       <Contact />
-      <ThreadMotion />
     </div>
   );
 }

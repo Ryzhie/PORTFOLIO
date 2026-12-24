@@ -9,6 +9,7 @@ import { PageTurn } from "./PageTurn";
 import { ToastHost } from "./ToastHost";
 import { ClickSpark } from "../bits/ClickSpark";
 import { AudioDebug } from "./AudioDebug";
+import { installPressGuard } from "./pressGuard";
 import "./interaction.css";
 
 const InteractionContext = createContext<InteractionApi | null>(null);
@@ -65,6 +66,8 @@ export function InteractionProvider({ children }: { children: React.ReactNode })
       delete root.dataset.interaction;
     };
   }, [calm]);
+
+  useEffect(() => installPressGuard(), []);
 
   const copy = useInteractionCues({ pushToast: push }).copy;
 

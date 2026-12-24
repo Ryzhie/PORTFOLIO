@@ -260,6 +260,18 @@
   /* The accent face is a solid ink, not a clear sheet: its specular is a
      highlight on the colour, not a white wash over it. */
   --glass-specular-accent: linear-gradient(145deg, rgba(255, 255, 255, 0.16), transparent 55%);
+
+  /* Clear-acrylic depth for controls. A pressed control is a machined plate
+     with a rim, a highlight under the top lip and a soft cast; these values
+     are that stack, shared by the accent send control and the header key so
+     both read as one material in both themes. They are only light and shade
+     on the existing palette: no colour enters the set. */
+  --acrylic-rim: rgba(255, 255, 255, 0.24);
+  --acrylic-hi: rgba(255, 255, 255, 0.36);
+  --acrylic-lo: rgba(0, 0, 0, 0.4);
+  --acrylic-edge: rgba(0, 0, 0, 0.55);
+  --acrylic-cast: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.7);
+  --acrylic-cast-press: 0 1px 1px rgba(0, 0, 0, 0.45), 0 2px 5px -3px rgba(0, 0, 0, 0.55);
 }
 
 /* ── Archive paper ───────────────────────────────────────── */
@@ -283,6 +295,13 @@
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --glass-specular: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(244, 243, 238, 0.7));
   --glass-specular-accent: linear-gradient(145deg, rgba(255, 255, 255, 0.22), transparent 55%);
+
+  --acrylic-rim: rgba(255, 255, 255, 0.9);
+  --acrylic-hi: rgba(255, 255, 255, 1);
+  --acrylic-lo: rgba(17, 17, 16, 0.14);
+  --acrylic-edge: rgba(17, 17, 16, 0.18);
+  --acrylic-cast: 0 1px 2px rgba(17, 17, 16, 0.1), 0 6px 14px -6px rgba(17, 17, 16, 0.22);
+  --acrylic-cast-press: 0 1px 1px rgba(17, 17, 16, 0.12), 0 2px 5px -3px rgba(17, 17, 16, 0.18);
 }
 
 /* ── page hues ───────────────────────────────────────────────────────────────
@@ -517,6 +536,8 @@ body {
 a,
 button,
 [role="button"],
+[role="switch"],
+[data-pressable],
 summary,
 label,
 input,
@@ -581,8 +602,8 @@ textarea:disabled,
 
 /* A tap on a link answers before the next route paints. The browser's own
    flash is off above, so without this the press is silent until it lands. */
-a.tap:active,
-.rail__link:active {
+a.tap[data-pressed],
+.rail__link[data-pressed] {
   color: var(--text-ink);
 }
 
@@ -782,9 +803,12 @@ summary,
   );
   box-shadow:
     inset 0 1px 0 var(--hw-spec),
+    inset 0 0 0 1px color-mix(in oklab, var(--hw-face-hi) 42%, transparent),
     inset 0 -1px 0 color-mix(in oklab, var(--hw-face-lo) 50%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--hw-shade) 75%, transparent),
     0 1px 0 var(--hw-face-lo),
-    0 2px 3px -1px var(--hw-shade);
+    0 2px 4px -1px var(--hw-shade),
+    0 8px 16px -8px color-mix(in oklab, var(--hw-shade) 85%, transparent);
   transition:
     translate 90ms var(--ease-out),
     box-shadow 90ms var(--ease-out),
@@ -799,7 +823,6 @@ summary,
   }
 }
 
-.hw-key:active,
 .hw-key[data-pressed] {
   translate: 0 2px;
   transform: none;
@@ -809,8 +832,10 @@ summary,
     color-mix(in oklab, var(--hw-face) 94%, var(--hw-face-lo))
   );
   box-shadow:
-    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 85%, transparent),
-    inset 0 -1px 0 var(--hw-spec);
+    inset 0 2px 3px color-mix(in oklab, var(--hw-shade) 85%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--hw-face-hi) 30%, transparent),
+    inset 0 -1px 0 var(--hw-spec),
+    0 1px 1px -1px color-mix(in oklab, var(--hw-shade) 60%, transparent);
 }
 
 /* The specular pass: light travels across the face once as the pointer
@@ -1014,22 +1039,23 @@ summary,
   .hero-shade {
     background: linear-gradient(
       100deg,
-      var(--bg-canvas) 6%,
-      var(--bg-canvas) 60%,
+      color-mix(in oklab, var(--bg-canvas) 86%, transparent) 6%,
+      color-mix(in oklab, var(--bg-canvas) 78%, transparent) 58%,
       color-mix(in oklab, var(--bg-canvas) 26%, transparent) 78%,
       transparent 96%
     );
   }
 }
 
-/* Hero: the field fades into the page, in whichever theme is live. */
+/* Hero: the copy sits on a scrim that loosens toward the plate, so the wash
+   and the head show through on the right while the text keeps its contrast. */
 .hero-shade {
   background: linear-gradient(
     100deg,
-    var(--bg-canvas) 6%,
-    color-mix(in oklab, var(--bg-canvas) 86%, transparent) 38%,
-    color-mix(in oklab, var(--bg-canvas) 18%, transparent) 68%,
-    transparent 88%
+    color-mix(in oklab, var(--bg-canvas) 84%, transparent) 4%,
+    color-mix(in oklab, var(--bg-canvas) 74%, transparent) 34%,
+    color-mix(in oklab, var(--bg-canvas) 20%, transparent) 62%,
+    transparent 84%
   );
 }
 .hero-foot {
@@ -1367,15 +1393,15 @@ a.button,
     color var(--dur-hover) ease, border-color var(--dur-hover) ease,
     background-color var(--dur-hover) ease;
 }
-button:active,
-a.button:active,
-[data-pressable]:active {
+button[data-pressed],
+a.button[data-pressed],
+[data-pressable][data-pressed] {
   transform: scale(0.97);
 }
 @media (prefers-reduced-motion: reduce) {
-  button:active,
-  a.button:active,
-  [data-pressable]:active { transform: none; }
+  button[data-pressed],
+  a.button[data-pressed],
+  [data-pressable][data-pressed] { transform: none; }
 }
 
 /* Theme cross-fade (View Transitions API) */

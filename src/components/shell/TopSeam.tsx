@@ -107,6 +107,7 @@ export function TopSeam() {
 
   const isOpen = state === "open" || state === "opening";
   const isShut = state === "closed" || state === "pressing";
+  const scrim = state === "opening" || state === "open" || state === "closing";
 
   /* ── geometry ─────────────────────────────────────────────────────────── */
 
@@ -269,82 +270,32 @@ export function TopSeam() {
     setState("closing");
   }, []);
 
-  /* ── the pull at the top ────────────────────────────────────────────────
-     At the very top of a page, a downward pull drags the line open the way a
-     rubber band would: the distance the finger travels is the progress of the
-     same morph the tap uses, past the threshold it opens, under it the line
-     settles back. The page's own scroll is never intercepted — the gesture
-     only exists at scrollTop 0, where there is no scroll to give — and
-     `overscroll-behavior-y: contain` keeps Android's pull-to-refresh from
-     reading the same drag. iOS bounce is native and needs no guard. */
-  const pullState = useRef({ start: null as number | null, progress: 0, height: 0 });
-
+  /* The seam opens only from its own target. A window-level pull listened to
+     every drag at the top of the page and read a scroll, a dither brush, or a
+     thumb landing on the hero as a request for the menu; it is gone, and the
+     target below owns the press. */
   useEffect(() => {
-    const PULL_FULL = 140;
-    const PULL_OPEN_AT = 0.55;
-    const node = root.current;
-
-    const clear = () => {
-      pullState.current.start = null;
-      pullState.current.progress = 0;
-      if (!node) return;
-      node.removeAttribute("data-pull");
-      node.style.removeProperty("--seam-pull");
+    const active = state === "opening" || state === "open" || state === "closing";
+    if (!active) return undefined;
+    /* The dimmed page is a scrim, not a link: a tap that lands outside the
+       sheet leaves the menu and nothing underneath it receives that tap. The
+       capture guard stays up through the close so a second tap cannot slip
+       through the 300ms while the panel is leaving. */
+    const guard = (event: Event) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.(".seam__sheet, .seam__hit")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      if (state === "open" && event.timeStamp - openedAt.current >= 400) closePanel();
     };
-
-    /* Touch, not pointer: once a finger starts moving, the browser claims the
-       sequence for scrolling and the pointer stream stops after the first
-       move — measured here as one pointermove for a whole drag. Touch events
-       keep arriving, and at the top there is no scroll for the browser to
-       take, because `overscroll-behavior: none` is already the page's rule. */
-    const onDown = (event: TouchEvent) => {
-      if (isOpen || event.touches.length !== 1) return;
-      if (window.scrollY > 0.5) return;
-      const panel = body.current?.getBoundingClientRect().height ?? 0;
-      if (!panel) return;
-      pullState.current.start = event.touches[0].clientY;
-      pullState.current.height = panel;
-    };
-
-    const onMove = (event: TouchEvent) => {
-      const start = pullState.current.start;
-      const touch = event.touches[0];
-      if (start === null || !touch || !node) return;
-      if (window.scrollY > 0.5) {
-        clear();
-        return;
-      }
-      const dy = touch.clientY - start;
-      const progress = Math.max(0, Math.min(1, dy / PULL_FULL));
-      pullState.current.progress = progress;
-      if (progress < 0.02) {
-        node.removeAttribute("data-pull");
-        node.style.removeProperty("--seam-pull");
-        return;
-      }
-      node.setAttribute("data-pull", "true");
-      node.style.setProperty("--seam-pull", progress.toFixed(3));
-      node.style.setProperty("--seam-pull-h", `${pullState.current.height}px`);
-    };
-
-    const onUp = () => {
-      const progress = pullState.current.progress;
-      const wasOpenable = progress >= PULL_OPEN_AT;
-      clear();
-      if (wasOpenable) openPanel();
-    };
-
-    window.addEventListener("touchstart", onDown, { passive: true });
-    window.addEventListener("touchmove", onMove, { passive: true });
-    window.addEventListener("touchend", onUp, { passive: true });
-    window.addEventListener("touchcancel", onUp, { passive: true });
+    document.addEventListener("pointerdown", guard, true);
+    document.addEventListener("click", guard, true);
     return () => {
-      window.removeEventListener("touchstart", onDown);
-      window.removeEventListener("touchmove", onMove);
-      window.removeEventListener("touchend", onUp);
-      window.removeEventListener("touchcancel", onUp);
+      document.removeEventListener("pointerdown", guard, true);
+      document.removeEventListener("click", guard, true);
     };
-  }, [isOpen, openPanel]);
+  }, [state, closePanel]);
 
   /* The tap that opens the panel also produces a click, and by the time that
      click lands the panel is already under the finger: on a still open it
@@ -507,13 +458,14 @@ export function TopSeam() {
     if (!start || start.moved) return;
     const dy = event.clientY - start.y;
     const dx = event.clientX - start.x;
-    /* A swipe down that begins on the seam opens it. Only a gesture that
-       starts here is read at all: the page's own scroll is never intercepted,
-       and this target is the one place the browser cannot claim the drag. */
-    if (dy > 10 && Math.abs(dy) > Math.abs(dx)) {
+    /* Movement is a scroll or a brush, never a tap: past a thumb's tolerance
+       the press is abandoned so a drag that happens to start on the line can
+       not wake the menu. */
+    if (Math.hypot(dx, dy) > 10) {
       start.moved = true;
       handledPointer.current = true;
-      openPanel();
+      window.clearTimeout(pressTimer.current);
+      if (state === "pressing") setState("closed");
     }
   };
 
@@ -607,7 +559,7 @@ export function TopSeam() {
         aria-hidden="true"
         tabIndex={-1}
         data-silent=""
-        data-on={isOpen ? "true" : undefined}
+        data-on={scrim ? "true" : undefined}
         onPointerDown={(event) => {
           /* A finger that went down before the panel was open was aiming at
              the line. It must not close the panel it asked for. */

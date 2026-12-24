@@ -29,8 +29,8 @@ export function Thinking() {
           </ThreadMark>
 
           <ol className="mt-16 flex flex-col gap-16 md:mt-32">
-            {thinking.movements.map((movement, index) => (
-              <li key={movement.title} className="thread-row">
+            {thinking.movements.map((movement) => (
+              <li key={movement.title} className="thread-row" data-zoom>
                 <span
                   aria-hidden="true"
                   className="thread-node mt-1"
@@ -42,11 +42,6 @@ export function Thinking() {
                   <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">
                     {movement.body}
                   </p>
-                  {index === thinking.movements.length - 1 && (
-                    <p className="mt-4 max-w-measure text-body text-ink-secondary md:mt-2">
-                      {thinking.coda}
-                    </p>
-                  )}
                 </div>
               </li>
             ))}

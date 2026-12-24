@@ -14,7 +14,7 @@
 export const aboutPage = {
   pronunciation: "pronounced “rise”",
   identity: {
-    lede: "RYZHE is the name I publish under — *my evolving personal identity*, and the place where my maths, engineering, reading and half-finished experiments sit next to each other. It grew out of my own name: Rishi, then Ryzhie, then this.",
+    lede: "RYZHE is the name I publish under. It grew out of my own name: Rishi, then Ryzhie, then this.",
     note: "I’m Rishi Patel, in Year 12 in Harrow.",
     links: [
       { label: "The formal record", href: "/journey" },
@@ -61,8 +61,8 @@ export const aboutPage = {
   direction: {
     title: "What I’m trying to become",
     paragraphs: [
-      "I keep pointing at mechatronics and embedded systems: the seam where *maths, physics and code meet* a physical object. It’s worth saying exactly where I am with it. I have driven steppers and servos, wired a power rail without killing it, and got an Arduino to do what I told it. I have not built a closed-loop system end to end, and the bench entry on this site says so.",
-      "KRYPT//ON is the project I’m working on now. The field notes carry its record; this page only needs to say that it is the thing I am building.",
+      "I keep pointing at mechatronics and embedded systems: the seam where *maths, physics and code meet* a physical object. I have driven steppers and servos, wired a power rail without killing it, and got an Arduino to do what I told it. I have not built a closed-loop system end to end, and the bench entry on this site says so.",
+      "KRYPT//ON is the project I’m working on now.",
       "The next step is small and specific — one machine that *senses, decides, moves, and reports* a measurement I can write down. After sixth form, degree apprenticeships sit alongside a degree in the same list and I haven’t chosen between them. Either way, what I want is more of this work with harder problems attached.",
     ],
     links: [
@@ -76,7 +76,7 @@ export const aboutPage = {
     paragraphs: [
       "The most useful hours of my school year have been in a debate and in Model UN, and not because I won them. Someone stood up, took the position I had prepared against, and made *a better case for it than I had*. I lost the exchange and left with a version of the argument I couldn’t have built alone.",
       "A number doesn’t do that. 15.876 seconds reports *the gap between what I think I can do and what I do* under conditions I didn’t choose, and then it stops. A person carrying the same information brings the part the number can’t: the order they learned things in, the wrong turns, what they would do differently now.",
-      "That’s why there is a way to write to me at the bottom of every page. If you’re working on something in this range — a model on your own hardware, a motor driver that won’t behave, a cube method, an argument worth losing — send it over. *Half-formed is the normal state* of my own ideas, so it isn’t a reason to wait until it’s tidy.",
+      "If you’re working on something in this range — a model on your own hardware, a motor driver that won’t behave, a cube method, an argument worth losing — send it over.",
     ],
     link: { label: "The long version of this argument", href: "/gallery/writing/what-the-timer-measures" },
   },

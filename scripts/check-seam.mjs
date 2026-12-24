@@ -544,6 +544,11 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
      thumb lands, or the gesture is measured against a scroll still travelling. */
   await page.evaluate(() => window.scrollTo({ top: 220, behavior: "instant" }));
   await page.waitForFunction(() => Math.abs(window.scrollY - 220) < 1, undefined, { timeout: 4000 }).catch(() => {});
+  /* Coming back up is what peeks the line out; the target is live only once
+     the visitor has reversed direction (the cue that they want to navigate). */
+  await page.evaluate(() => window.scrollTo({ top: 160, behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelector(".seam")?.dataset.scroll === "up", undefined, { timeout: 4000 });
+  await page.waitForTimeout(320);
   const before = await page.evaluate(() => {
     const anchor = document.querySelector("main");
     window.__anchor = anchor ? anchor.getBoundingClientRect().top : 0;
@@ -589,36 +594,56 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   await context.close();
 }
 
-/* ── 4. scroll: dim to 0.55, never hide ─────────────────────────────────── */
+/* ── 4. scroll: dissolve going down, peek coming back up ────────────────── */
 
 {
   const cell = CELLS[0];
   const { context, page } = await open(cell, "dark");
   const where = "island·portrait dark scroll";
   await page.evaluate(() => window.scrollTo(0, 400));
-  /* The dim is a transition; judge the value it settles on. */
   await page
-    .waitForFunction(() => parseFloat(getComputedStyle(document.querySelector(".seam__sheet")).opacity) < 0.6, undefined, { timeout: 4000 })
+    .waitForFunction(() => document.querySelector(".seam")?.dataset.scroll === "down", undefined, { timeout: 4000 })
     .catch(() => {});
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(320);
   const down = await page.evaluate(() => {
+    const seam = document.querySelector(".seam");
     const sheet = document.querySelector(".seam__sheet");
-    return { mode: document.querySelector(".seam").dataset.scroll, opacity: parseFloat(getComputedStyle(sheet).opacity) };
+    const hit = document.querySelector(".seam__hit");
+    const box = sheet.getBoundingClientRect();
+    return {
+      mode: seam.dataset.scroll,
+      opacity: parseFloat(getComputedStyle(sheet).opacity),
+      bottom: box.bottom,
+      hitVisibility: getComputedStyle(hit).visibility,
+      hitPointer: getComputedStyle(hit).pointerEvents,
+    };
   });
   if (down.mode !== "down") fail(where, `scroll mode ${down.mode} going down`);
-  if (Math.abs(down.opacity - 0.55) > 0.02) fail(where, `line opacity ${down.opacity} scrolling down, expected 0.55`);
-  else ok(`line eases to ${down.opacity} scrolling down`);
+  if (down.opacity > 0.02 || down.bottom > 0) fail(where, `line still visible scrolling down (opacity ${down.opacity}, bottom ${down.bottom.toFixed(1)})`);
+  else ok("line dissolves into the top edge scrolling down");
+  if (down.hitVisibility !== "hidden" || down.hitPointer !== "none") fail(where, `dissolved seam target is still live (${down.hitVisibility}/${down.hitPointer})`);
+  else ok("dissolved seam target is not interactive");
   await page.evaluate(() => window.scrollTo(0, 120));
   await page
     .waitForFunction(() => parseFloat(getComputedStyle(document.querySelector(".seam__sheet")).opacity) > 0.99, undefined, { timeout: 4000 })
     .catch(() => {});
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(320);
   const up = await page.evaluate(() => {
+    const seam = document.querySelector(".seam");
     const sheet = document.querySelector(".seam__sheet");
-    return { mode: document.querySelector(".seam").dataset.scroll, opacity: parseFloat(getComputedStyle(sheet).opacity) };
+    const hit = document.querySelector(".seam__hit");
+    const box = sheet.getBoundingClientRect();
+    return {
+      mode: seam.dataset.scroll,
+      opacity: parseFloat(getComputedStyle(sheet).opacity),
+      bottom: box.bottom,
+      hitVisibility: getComputedStyle(hit).visibility,
+    };
   });
-  if (up.opacity < 0.99) fail(where, `line opacity ${up.opacity} scrolling up, expected full`);
-  else ok("line returns to full scrolling up");
+  if (up.mode !== "up") fail(where, `scroll mode ${up.mode} scrolling up`);
+  if (up.opacity < 0.99 || up.bottom <= 0) fail(where, `line did not peek back out scrolling up (opacity ${up.opacity})`);
+  else ok("line peeks back out scrolling up");
+  if (up.hitVisibility === "hidden") fail(where, "peeked seam target stayed hidden");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForFunction(() => document.querySelector(".seam").dataset.scroll === "rest", undefined, { timeout: 4000 }).catch(() => {});
   const top = await page.evaluate(() => document.querySelector(".seam").dataset.scroll);
@@ -773,11 +798,10 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   await context.close();
 }
 
-/* ── 7. the pull at the top opens the same panel ──────────────────────────
-   Overscroll is not something a browser can be asked to fake, so this drives
-   the touch sequence the finger makes (CDP touch events, Chromium's own
-   path into pointer events) and reads what the seam did with it. The
-   real-device rubber band stays Rishi's row. */
+/* ── 7. only the seam target opens it; the page keeps its gestures ────────
+   A window-level pull used to read any drag at scrollTop 0 as a request for
+   the menu — a scroll flick, a thumb, a brush over the hero dither. Now the
+   target owns the press and the page keeps its own gestures. */
 {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -791,19 +815,19 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   await page.goto(BASE + "/journey", { waitUntil: "load" });
   await page.waitForTimeout(2400);
 
-  const touch = (type, y) =>
+  const touch = (type, x, y) =>
     cdp.send("Input.dispatchTouchEvent", {
       type,
-      touchPoints: type === "touchEnd" || type === "touchCancel" ? [] : [{ x: 60, y }],
+      touchPoints: type === "touchEnd" || type === "touchCancel" ? [] : [{ x, y }],
     });
 
-  const pull = async (from, to, steps = 6) => {
-    await touch("touchStart", from);
+  const pull = async (x, from, to, steps = 6) => {
+    await touch("touchStart", x, from);
     for (let i = 1; i <= steps; i += 1) {
-      await touch("touchMove", from + ((to - from) * i) / steps);
+      await touch("touchMove", x, from + ((to - from) * i) / steps);
       await page.waitForTimeout(24);
     }
-    await touch("touchEnd", to);
+    await touch("touchEnd", x, to);
     await page.waitForTimeout(500);
   };
 
@@ -813,48 +837,80 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
       return {
         state: seam?.dataset.state ?? "none",
         expanded: seam?.querySelector(".seam__hit")?.getAttribute("aria-expanded"),
-        pull: seam?.dataset.pull ?? null,
-        prop: seam?.style.getPropertyValue("--seam-pull") ?? "",
         scroll: Math.round(window.scrollY),
-        top: Math.round(document.documentElement.scrollTop),
       };
     });
 
-  /* Under the threshold: the line gives, and settles back. */
-  await pull(280, 330);
-  const shy = await seamState();
-  if (shy.state !== "closed" || shy.expanded === "true" || shy.pull) {
-    fail("pull", `a short pull should settle back, got ${JSON.stringify(shy)}`);
-  } else ok("pull: a short pull at the top settles back and opens nothing");
+  /* A drag in the page body at the top (the same motion the dither brush
+     uses) is not a menu request. */
+  await pull(60, 200, 380);
+  const dragged = await seamState();
+  if (["opening", "open"].includes(dragged.state)) {
+    fail("gesture", `a downward drag in the page opened the menu, got ${JSON.stringify(dragged)}`);
+  } else ok("gesture: a downward drag in the page opens nothing");
 
-  /* Past it: the panel is what arrives. */
-  await pull(280, 420);
+  /* The target itself still opens on a deliberate tap. */
+  await page.locator(".seam__hit").tap();
   await waitState(page, "opening").catch(() => {});
   await waitState(page, "open").catch(() => {});
   const opened = await seamState();
   if (!["opening", "open"].includes(opened.state)) {
-    fail("pull", `a full pull should open the panel, got ${JSON.stringify(opened)}`);
-  } else ok(`pull: a full pull at the top opens the panel (${opened.state})`);
+    fail("gesture", `a tap on the seam should open the panel, got ${JSON.stringify(opened)}`);
+  } else ok(`gesture: a tap on the seam opens the panel (${opened.state})`);
   await page.keyboard.press("Escape").catch(() => {});
+  await waitState(page, "closed", 8000).catch(() => {});
   await page.waitForTimeout(600);
 
-  /* Anywhere but the top, the page's scroll keeps the drag. The panel holds
-     the page still while it is open, so the scroll is only worth asserting
-     once the close has handed the page back. */
-  await waitState(page, "closed", 8000).catch(() => {});
-  await page.waitForTimeout(700);
+  /* Mid-page the seam is dissolved and its target is out of the hit test, so
+     a downward drag belongs to the scroll. */
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   const scrolledTo = await page
     .waitForFunction(() => window.scrollY > 100, undefined, { timeout: 4000 })
     .then(() => true)
     .catch(() => false);
-  if (!scrolledTo) fail("pull", "the page would not scroll — the mid-page cell cannot be measured");
-  await pull(280, 420);
+  if (!scrolledTo) fail("gesture", "the page would not scroll — the mid-page cell cannot be measured");
+  await page.waitForTimeout(320);
+  await pull(60, 280, 420);
   const scrolled = await seamState();
   if (scrolled.state === "open" || scrolled.state === "opening") {
-    fail("pull", `a pull mid-page must not open the menu, got ${JSON.stringify(scrolled)}`);
-  } else ok("pull: mid-page a downward drag is the page's scroll, not the menu");
+    fail("gesture", `a pull mid-page must not open the menu, got ${JSON.stringify(scrolled)}`);
+  } else ok("gesture: mid-page a downward drag is the page's scroll, not the menu");
 
+  await context.close();
+}
+
+/* ── 7b. the dimmed background is a scrim, not a pass-through ───────────── */
+{
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.goto(BASE + ROUTE, { waitUntil: "load" });
+  await page.waitForTimeout(1600);
+  await page.evaluate(() => {
+    window.__pageTaps = 0;
+    for (const type of ["pointerdown", "click"]) {
+      document.querySelector("main").addEventListener(type, () => {
+        window.__pageTaps += 1;
+      });
+    }
+  });
+  await page.locator(".seam__hit").tap();
+  await waitState(page, "open").catch(() => {});
+  await page.waitForTimeout(450);
+  await page.mouse.click(24, 420);
+  await waitState(page, "closed", 8000).catch(() => {});
+  await page.waitForTimeout(120);
+  const after = await page.evaluate(() => ({
+    taps: window.__pageTaps,
+    state: document.querySelector(".seam")?.dataset.state ?? "none",
+  }));
+  if (after.taps) fail("scrim", `a tap on the dimmed page reached the page (${after.taps} events)`);
+  else ok("scrim: a tap on the dimmed page reaches nothing underneath");
+  if (after.state !== "closed") fail("scrim", `background tap left state ${after.state}`);
   await context.close();
 }
 
