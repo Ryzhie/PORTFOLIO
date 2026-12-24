@@ -571,7 +571,9 @@ async function touchSwipe(cdp, x, y, dy, steps = 6) {
   const scrolled = await page.evaluate(() => window.scrollY);
   if (after.state !== "closed") fail(where, `a swipe on the seam opened the menu (${after.state})`);
   else ok("a swipe on the seam leaves the menu shut");
-  if (scrolled <= before) fail(where, `the page did not keep the swipe's scroll (${before} → ${scrolled})`);
+  /* A downward thumb drag scrolls the page up (scrollY falls); what matters is
+     that the page moved on its own gesture rather than the seam eating it. */
+  if (Math.abs(scrolled - before) < 1) fail(where, `the page did not keep the swipe's scroll (${before} → ${scrolled})`);
   else ok(`the page kept the swipe's scroll (${before} → ${scrolled})`);
   await context.close();
 }
