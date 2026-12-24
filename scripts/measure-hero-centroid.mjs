@@ -287,8 +287,53 @@ for (const theme of THEMES) {
       };
     });
 
-    /* Spine datums (AESTHETE desktop composition law, 24 Dec 10:15): the
-       12-column grid on the 1180px page container inside the hero-fold. */
+    /* Ink floor (A10, 12:15): the portrait region (right 45% of the hero
+       frame) carries >= 8% painted ink at 1440 and 1920, and no horizontal
+       band of the hero frame reads 0.00%. Ink is a pixel whose painted
+       portrait differs from the ground under it (contrast - 1 > 0.02). */
+    let inkFloor = null;
+    if (dom.fold) {
+      const fx = Math.round(dom.fold.x);
+      const fw = Math.round(dom.fold.w);
+      const fh = Math.round(dom.fold.h);
+      const fy = Math.round(dom.fold.y);
+      const isInk = (x, y) => {
+        const i = (y * width + x) * 3;
+        return contrastRatio(luminance(portrait.data, i), luminance(ground.data, i)) - 1 > 0.02;
+      };
+      const regionInk = (x0, x1, y0, y1) => {
+        let ink = 0;
+        let total = 0;
+        for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+          for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+            total++;
+            if (isInk(x, y)) ink++;
+          }
+        }
+        return total ? +((ink / total) * 100).toFixed(2) : null;
+      };
+      const right45 = regionInk(fx + Math.round(fw * 0.55), fx + fw, fy, fy + fh);
+      const bands = [0, 1, 2].map((b) =>
+        regionInk(fx, fx + fw, fy + Math.round((fh * b) / 3), fy + Math.round((fh * (b + 1)) / 3)),
+      );
+      const whole = regionInk(fx, fx + fw, fy, fy + fh);
+      inkFloor = {
+        right45Pct: right45,
+        lowerThirdPct: bands[2],
+        bandsPct: bands,
+        wholePct: whole,
+        minBandPct: Math.min(...bands),
+        checks: {
+          right45AtLeast8: right45 === null ? null : right45 >= 8,
+          noZeroBand: Math.min(...bands) > 0,
+        },
+      };
+    }
+
+    /* Spine datums (AESTHETE desktop composition law, 24 Dec 10:15; portrait
+       height law A10, 12:15): the 12-column grid on the 1180px page container
+       inside the hero-fold. The portrait's left edge sits on the gutter datum;
+       its right edge bleeds to the viewport (past the right margin edge). */
     let spine = null;
     if (width >= 1200 && dom.fold) {
       const foldX = dom.fold.x;
@@ -332,13 +377,13 @@ for (const theme of THEMES) {
           introLeftOnProseLeft: near(edges.introLeft, d.proseLeft),
           introRightOnProseRight: near(edges.introRight, d.proseRight),
           plateLeftOnGutterLeft: near(edges.plateLeft, d.gutterLeft),
-          plateRightOnRightMarginRight: near(edges.plateRight, d.rightMarginRight),
+          plateRightBleedsRight: edges.plateRight >= d.rightMarginRight - 0.5,
           textInkLeftOnProseLeft: edges.textInkLeft === null ? null : Math.abs(edges.textInkLeft - d.proseLeft) <= 1,
         },
         notes: {
           textInkRight: "ragged line end; block right edge is on the prose-right datum",
           portraitInk:
-            "inset from the plate box by the dither-portrait mask fade (12% each side); the plate box edges are the datum",
+            "the portrait field fills the hero from the gutter datum to the viewport's right edge (A10 height law); the mask-fade dissolves its left edge on the gutter datum",
         },
       };
     }
@@ -383,6 +428,7 @@ for (const theme of THEMES) {
           }
         : null,
       spine,
+      inkFloor,
       offsetPx: { x: +(ox - vx).toFixed(1), y: +(oy - vy).toFixed(1) },
       offsetPct: {
         x: +(((ox - vx) / width) * 100).toFixed(2),
@@ -407,6 +453,12 @@ for (const theme of THEMES) {
       const failed = Object.entries(spine.checks).filter(([, v]) => v === false).map(([k]) => k);
       console.log(
         `  spine datums: prose ${spine.datums.proseLeft.toFixed(1)}..${spine.datums.proseRight.toFixed(1)} gutter ${spine.datums.gutterLeft.toFixed(1)}..${spine.datums.gutterRight.toFixed(1)} rightMargin ${spine.datums.rightMarginLeft.toFixed(1)}..${spine.datums.rightMarginRight.toFixed(1)} | edges ${JSON.stringify(spine.edges)} | failed=${failed.length ? failed.join(',') : 'none'}`,
+      );
+    }
+    if (inkFloor) {
+      const failed = Object.entries(inkFloor.checks).filter(([, v]) => v === false).map(([k]) => k);
+      console.log(
+        `  ink floor: right45=${inkFloor.right45Pct}% lowerThird=${inkFloor.lowerThirdPct}% bands=${JSON.stringify(inkFloor.bandsPct)} whole=${inkFloor.wholePct}% | failed=${failed.length ? failed.join(',') : 'none'}`,
       );
     }
     await ctx.close();

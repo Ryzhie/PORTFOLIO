@@ -1163,12 +1163,14 @@ summary,
 /* ── the desktop column spine (AESTHETE ruling, 24 Dec 10:15) ─────────────
    From 1200 the hero is placed on the 12-column grid of the 1180px page
    container: 32px gutters, four datum lines only. The copy block fills the
-   prose column (cols 2-7), the portrait spans cols 8-12 with its left edge on
-   the gutter datum and its right edge on the right margin edge (the plate
-   bleeds to that edge and the mask-fade dissolves it into the page). The
-   scrim is solid across the prose column and clears the portrait in the
-   gutter, so the lede never crosses the face. All values are derived from the
-   spine, not free percentages. */
+   prose column (cols 2-7); the portrait's left edge sits on the gutter datum
+   (cols 8's line) and its height is full-bleed (A10, 12:15): the field fills
+   the hero from the gutter datum to the viewport's right edge, the drawing is
+   height-driven (width = height x 1600/1551) and bleeds off the right and
+   bottom, clipped by the section, and the mask-fade dissolves its left edge
+   on the gutter datum. The scrim is solid across the prose column and clears
+   the portrait in the gutter, so the lede never crosses the face. All values
+   are derived from the spine, not free percentages. */
 @media (min-width: 1200px) {
   .hero-fold {
     --spine-container-w: min(1180px, calc(100vw - 148px));
@@ -1194,13 +1196,14 @@ summary,
 
   .hero-plate {
     left: var(--spine-gutter-left);
-    right: auto;
-    top: 50%;
-    translate: 0 -50%;
-    width: calc(5 * var(--spine-col) + 128px);
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: auto;
     height: auto;
-    aspect-ratio: 1600 / 1551;
-    --portrait-focus-x: 50%;
+    aspect-ratio: auto;
+    translate: none;
+    --portrait-focus-x: 62%;
     --portrait-focus-y: 50%;
   }
 
