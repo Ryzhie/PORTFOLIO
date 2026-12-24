@@ -169,6 +169,10 @@
   }
 }
 
+.record-waiting-summary:focus-visible .record-waiting-title {
+  color: var(--page-hue-hover);
+}
+
 .record-waiting-node {
   width: 8px;
   height: 8px;
@@ -406,6 +410,10 @@
   .record-related-link:hover .record-related-title {
     color: var(--page-hue-hover);
   }
+}
+
+.record-related-link:focus-visible .record-related-title {
+  color: var(--page-hue-hover);
 }
 
 .record-related-link:focus-visible {
