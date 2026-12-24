@@ -14,15 +14,19 @@ import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
 
-/* The plate is the drawing, not the halftone. The halftone's tone lives in its
-   alpha — every visible pixel is the accent colour — so it dithers into a mass
-   and cannot resolve a face in the aperture; its own dots are already a screen,
-   and re-screening them only destroys resolution. The drawing carries tone in
-   its pixels and line in its edges, so the field and the aperture both read. */
+/* The plate is the drawing, not the halftone. The live field reads the
+   drawing's tone and draws one shaded blue sphere per cell; the poster is the
+   same screen rendered at build time, so the still, the no-JS view and the
+   reduced-motion view all show the blue balls rather than the greyscale
+   drawing. */
 const PORTRAIT = {
   src: "/portrait/recolour-1600.webp",
-  poster: "/portrait/recolour-800.webp",
-  srcSet: "/portrait/recolour-800.webp 800w, /portrait/recolour-1600.webp 1600w",
+  poster: "/portrait/balls-1600.webp",
+  posterSources: [{ media: "(max-width: 759px)", srcSet: "/portrait/balls-800.webp" }],
+  posterPaper: "/portrait/balls-paper-1600.webp",
+  posterPaperSources: [
+    { media: "(max-width: 759px)", srcSet: "/portrait/balls-paper-800.webp" },
+  ],
   tone: "luminance" as const,
 };
 
@@ -42,6 +46,7 @@ const PORTRAIT_FIELD = {
   pattern: "floyd" as const,
   contrast: 1.05,
   rim: 0.05,
+  ball: true,
 };
 
 /* Weight, measured: 59,808 bytes at 800 and 151,628 at 1600, so the whole
@@ -75,10 +80,12 @@ export default function HomePage() {
           <DitherPortrait
             src={PORTRAIT.src}
             poster={PORTRAIT.poster}
-            posterSrcSet={PORTRAIT.srcSet}
+            posterSources={PORTRAIT.posterSources}
+            posterPaper={PORTRAIT.posterPaper}
+            posterPaperSources={PORTRAIT.posterPaperSources}
             tone={PORTRAIT.tone}
             posterPriority
-            alt="Illustrated portrait of Rishi Patel, shaded in halftone with a rim light traced along the silhouette."
+            alt="Illustrated portrait of Rishi Patel, drawn as a field of blue spheres with a rim light traced along the silhouette."
             {...PORTRAIT_FIELD}
             className="h-full w-full"
           />
