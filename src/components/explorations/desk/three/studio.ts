@@ -71,6 +71,13 @@ export class Studio {
     this.canvas.dataset.running = "0";
     host.appendChild(this.canvas);
     this.renderer = new WebGLRenderer({ canvas: this.canvas, antialias: true, alpha });
+    /* three.js reads LINK_STATUS and both shader logs straight after linking
+       whenever this is on, and that read blocks until the driver has finished.
+       It is the one thing that makes a parallel compile synchronous: with it
+       off, `compileAsync` really does compile off the main thread and the
+       first frame does not stall on a program. It only ever gated console
+       diagnostics — the picture is the same either way. */
+    this.renderer.debug.checkShaderErrors = false;
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.shadowMap.enabled = shadows;
     this.renderer.shadowMap.type = VSMShadowMap;
@@ -125,6 +132,52 @@ export class Studio {
   /** Draw one frame without starting a loop. */
   renderOnce() {
     this.tick(0);
+  }
+
+  /**
+   * Draw a frame without advancing the scene, to bring the pipeline up.
+   *
+   * The shadow map's own depth programs are not covered by `compile()` — they
+   * are only asked for when the map is first drawn — so the way to get them
+   * compiled is to draw. Called while the set is still being assembled, this
+   * pays for one piece's programs at a time instead of all of them at once.
+   */
+  warm() {
+    this.render();
+  }
+
+  /**
+   * Build every shader the scene needs before the first frame asks for it.
+   *
+   * Where the driver supports parallel compilation the work happens off the
+   * main thread and the promise settles when it is done; where it does not,
+   * this is a plain synchronous compile and the first frame costs what it
+   * always did. Either way the picture is the same.
+   */
+  async compile() {
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } catch {
+      /* No parallel compile here: the first frame pays, as before. */
+    }
+  }
+
+  /**
+   * Wait until every program the scene has asked for is linked.
+   *
+   * `compileAsync` covers the materials it can see; the shadow map's own depth
+   * programs are only asked for when the map is first drawn. This is the same
+   * non-blocking check it uses, over the whole cache, so the frame that is
+   * revealed is drawn with every program ready rather than half of them.
+   */
+  async settle() {
+    // `info.programs` holds three.js's own program wrappers, which carry the
+    // non-blocking readiness check; the published type names the WebGL object.
+    const programs = (this.renderer.info.programs ?? []) as unknown as { isReady(): boolean }[];
+    for (let i = 0; i < 400; i++) {
+      if (programs.every((program) => program.isReady())) return;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
   }
 
   /** Trade some sharpness for smoothness if frames keep arriving late. */
@@ -323,17 +376,18 @@ export function plywood(width: number, depth: number, colors: BoardColors, thick
   return mesh;
 }
 
+/** The grain every turntable disc wears. One recipe, so it is drawn once. */
+export const discGrain = (colors: BoardColors) =>
+  grain(colors.disc, 5, colors.grainDark, colors.grainLight, 1024, 1024);
+
 /** A disc let into the board, for things that turn. */
-export function turntable(radius: number, colors: BoardColors) {
+export function turntable(radius: number, colors: BoardColors, discMap = discGrain(colors)) {
   const group = new Group();
   const disc = new Mesh(
     new CylinderGeometry(radius, radius, 0.03, 72),
     [
       new MeshStandardMaterial({ color: colors.discSide, roughness: 0.7 }),
-      new MeshStandardMaterial({
-        map: grain(colors.disc, 5, colors.grainDark, colors.grainLight, 1024, 1024),
-        roughness: 0.55,
-      }),
+      new MeshStandardMaterial({ map: discMap, roughness: 0.55 }),
       new MeshStandardMaterial({ color: colors.discSide }),
     ],
   );
