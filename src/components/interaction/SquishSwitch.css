@@ -38,6 +38,15 @@
 
 .sq-thumb {
   background-color: color-mix(in oklab, var(--hw-face) 45%, var(--hw-face-hi));
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--hw-shade) 55%, transparent) 0 0.8px,
+    transparent 1.3px
+  );
+  background-size: 3px 3px;
+  box-shadow:
+    inset 0 1px 0 var(--hw-spec),
+    inset 0 -2px 2px color-mix(in oklab, var(--hw-shade) 40%, transparent);
   border: 1px solid var(--sq-edge);
   transition: background-color var(--dur-hover) ease, border-color var(--dur-hover) ease;
   transform: translateX(var(--sq-x, 0px));
@@ -45,10 +54,19 @@
 }
 
 /* The dial's radial face is neutral metal; the ON state paints the knob in
-   the signal colour so the active state reads as more than a moved thumb. */
+   the signal colour so the active state reads as more than a moved thumb.
+   The stipple stays, in the lit specular tone, so the knurl survives the
+   state change. */
 .sq-root[aria-checked="true"] .sq-thumb {
   background-color: var(--color-signal);
-  background-image: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--hw-spec) 75%, transparent) 0 0.8px,
+    transparent 1.3px
+  );
+  box-shadow:
+    inset 0 1px 0 var(--hw-spec),
+    inset 0 -2px 2px color-mix(in oklab, var(--hw-shade) 32%, transparent);
   border-color: var(--color-signal);
 }
 

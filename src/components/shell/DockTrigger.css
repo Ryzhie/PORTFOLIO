@@ -1,0 +1,140 @@
+/* The dock — one instrument trigger at the bottom edge of the viewport, inside
+   the safe area, and the recessed panel it opens on request.
+
+   Material: Instrument. The trigger (a small control) carries the machined
+   bevel: a ~2px lit top edge, a shaded foot, and a 1px sink with an inset line
+   when pressed. The panel (a large instrument surface) is the recessed plate:
+   soft inset shade at the lip, a lit bottom rim, one hairline border, one
+   radius. Inset light only — no cast shadow, no glass, no backdrop-filter. */
+
+.dock-root {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  transform: translateX(-50%);
+  z-index: 55;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.dock-trigger,
+.dock-panel {
+  pointer-events: auto;
+}
+
+.dock-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--hw-face);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hw-face-hi) 40%, var(--hw-face)) 0%,
+    var(--hw-face) 46%,
+    color-mix(in oklab, var(--hw-face) 84%, var(--hw-face-lo)) 100%
+  );
+  box-shadow:
+    inset 0 2px 0 color-mix(in oklab, var(--hw-spec) 90%, transparent),
+    inset 0 -2px 0 color-mix(in oklab, var(--hw-face-lo) 62%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--hw-face-hi) 24%, transparent);
+  color: var(--text-muted);
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  translate: 0 0;
+  transition:
+    translate var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-press) var(--ease-out),
+    color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-trigger:hover {
+    color: var(--text-ink);
+    border-color: var(--border-strong);
+  }
+}
+
+.dock-trigger:active {
+  translate: 0 1px;
+  box-shadow:
+    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 82%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--hw-face-lo) 55%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--hw-spec) 55%, transparent);
+}
+
+.dock-panel {
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 176px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background-color: color-mix(in oklab, var(--hw-face) 86%, var(--hw-well));
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hw-face-lo) 26%, transparent) 0%,
+    transparent 46%
+  );
+  box-shadow:
+    inset 0 1px 2px color-mix(in oklab, var(--hw-shade) 58%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--hw-spec) 65%, transparent);
+  transform: none;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--dur-enter) var(--ease-drawer),
+    transform var(--dur-enter) var(--ease-drawer);
+}
+
+.dock-root[data-open="false"] .dock-panel {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dock-row-label {
+  color: var(--text-muted);
+}
+
+.dock-row-state {
+  margin-left: auto;
+  color: var(--text-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-trigger {
+    transition: none;
+  }
+
+  .dock-trigger:active {
+    translate: none;
+  }
+
+  .dock-panel {
+    transition: opacity 0.001s linear;
+  }
+
+  .dock-root[data-open="false"] .dock-panel {
+    transform: none;
+  }
+}

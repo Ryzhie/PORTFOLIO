@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/SiteHeader";
+import { DockTrigger } from "@/components/shell/DockTrigger";
 import { TopSeam } from "@/components/shell/TopSeam";
 
 /**
@@ -28,6 +29,7 @@ export default function SocialsLayout({
       </a>
       <SiteHeader />
       <TopSeam />
+      <DockTrigger />
       <main id="main-content" className="flex-1">
         {children}
       </main>
