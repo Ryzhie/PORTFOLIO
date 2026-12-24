@@ -300,3 +300,25 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The page's one action. The accent is the only chromatic event on the page
+   that answers a press, so the control is the accent itself: a violet acrylic
+   face, a lit rim and a static specular, and a hover that deepens the accent
+   rather than leaving the family for a neutral. */
+.fold-send--accent .fold-send__surface {
+  background: var(--color-signal);
+  background-image: var(--glass-specular-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-border),
+    var(--glass-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fold-send--accent[data-state="ready"]:hover .fold-send__surface,
+  .fold-send--accent[data-state="error"]:hover .fold-send__surface {
+    background: var(--color-signal-hover);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-border),
+      var(--glass-shadow);
+  }
+}

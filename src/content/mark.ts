@@ -84,5 +84,5 @@ export const markWeights = {
  */
 export const ghostMark = {
   offsetEm: { x: 0.24, y: 0.19 },
-  opacity: { hero: 0.26 },
+  opacity: { hero: 0.22 },
 } as const;

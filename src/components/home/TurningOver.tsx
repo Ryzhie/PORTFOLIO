@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { homeModule } from "@/content/home";
+import { ThreadMark } from "./ThreadMark";
 import "./home.css";
 
 /**
@@ -28,8 +29,7 @@ export function TurningOver() {
         <div className="thread-frame">
           <span className="thread-rail" data-end="open" aria-hidden="true" />
 
-          <div className="thread-row thread-mark">
-            <span className="thread-indent" aria-hidden="true" />
+          <ThreadMark>
             <div className="thread-body">
               <h2
                 id="turning-heading"
@@ -41,7 +41,7 @@ export function TurningOver() {
                 {turning.lede}
               </p>
             </div>
-          </div>
+          </ThreadMark>
 
           <ul className="mt-16 md:mt-32">
             {turning.questions.map((item, index) => {
@@ -70,12 +70,11 @@ export function TurningOver() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpen(isOpen ? null : item.id)}
-                      className="group block w-full text-left"
+                      className="group -my-2 block w-full py-2 text-left"
                     >
                       <span
-                        className={`display max-w-brief text-title transition-colors duration-150 group-hover:text-accent ${
-                          isOpen ? "text-accent" : "text-ink"
-                        }`}
+                        className="thread-question display max-w-brief text-title"
+                        data-open={isOpen}
                       >
                         {item.question}
                       </span>

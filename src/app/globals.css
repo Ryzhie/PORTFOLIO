@@ -247,6 +247,19 @@
   --color-signal-hover: #9C8FE6;
   --accent-data: #4BA3C3;
   --text-on-signal: #0B0A12;
+
+  /* Clear acrylic, not blur. The fill is a tint you can see the page through,
+     the rim is a lit 1px edge, and the specular is a static gradient — three
+     static parts, no filter over the page behind them. The rim is the tell: a
+     tint without one reads as a bug, a tint with a lit top edge reads as a
+     solid material. */
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-specular: linear-gradient(145deg, rgba(255, 255, 255, 0.07), transparent 50%);
+  /* The accent face is a solid ink, not a clear sheet: its specular is a
+     highlight on the colour, not a white wash over it. */
+  --glass-specular-accent: linear-gradient(145deg, rgba(255, 255, 255, 0.16), transparent 55%);
 }
 
 /* ── Archive paper ───────────────────────────────────────── */
@@ -264,6 +277,12 @@
   --color-signal-hover: #3B3173;
   --accent-data: #26657A;
   --text-on-signal: #FBFAF7;
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(17, 17, 16, 0.12);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-specular: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(244, 243, 238, 0.7));
+  --glass-specular-accent: linear-gradient(145deg, rgba(255, 255, 255, 0.22), transparent 55%);
 }
 
 /* ── page hues ───────────────────────────────────────────────────────────────
@@ -285,7 +304,11 @@
      throws — rather than the identity violet, so the page and the field behind
      it are one colour. Rishi's ruling, 2026-12-23. The accent and the data
      colour are separate tokens and stay where they are. */
-  --hue-home: #54A7D0; /* cyan — the fold's leak, held to 4.5:1 on near-black */
+  /* The home takes the fold's blue family — the cobalt of the moodboard and the
+     blue the art throws — rather than the identity violet, so the page's line
+     and the plate's ink sit in one family. The accent and the data colour are
+     separate tokens and stay where they are. */
+  --hue-home: #4C8DFF; /* cobalt — held to 5.17:1 on near-black */
   --hue-about: #AB7E4E; /* ochre */
   --hue-projects: #3D92A4; /* cyan */
   --hue-explorations: #689169; /* moss */
@@ -295,7 +318,7 @@
 }
 
 [data-theme="paper"] {
-  --hue-home: #1D6B85; /* the same cyan, deepened to hold 4.5:1 on paper */
+  --hue-home: #1E4FA8; /* the same blue, deepened to hold 5.91:1 on paper */
   --hue-about: #7C5E3E;
   --hue-projects: #376B77;
   --hue-explorations: #506A50;
@@ -975,6 +998,27 @@ summary,
     aspect-ratio: 1600 / 1551;
     --portrait-focus-x: 50%;
     --portrait-focus-y: 50%;
+  }
+}
+
+/* Between the phone and the wide desktop the plate is wider than the viewport,
+   so it hangs off the left and the drawing's face lands under the wordmark.
+   Shifting it right by a quarter of the viewport moves the face clear of the
+   type, and the scrim holds the left 60% solid so the sentence sits on the
+   page rather than on the drawing. The portrait reads on the right 40%. */
+@media (min-width: 760px) and (max-width: 1199px) {
+  .hero-plate {
+    right: -24%;
+  }
+
+  .hero-shade {
+    background: linear-gradient(
+      100deg,
+      var(--bg-canvas) 6%,
+      var(--bg-canvas) 60%,
+      color-mix(in oklab, var(--bg-canvas) 26%, transparent) 78%,
+      transparent 96%
+    );
   }
 }
 
