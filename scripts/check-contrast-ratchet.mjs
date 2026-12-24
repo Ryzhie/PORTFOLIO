@@ -114,10 +114,11 @@ const combos = JSON.parse(readFileSync(summaryPath, "utf8"));
 const byPair = new Map();
 for (const c of combos) {
   const key = `${c.width}/${c.theme}`;
-  const acc = byPair.get(key) || { width: c.width, theme: c.theme, runs: 0, below45: 0, below3: 0, worst: null, nonTextProbes: 0, nonTextBelow3: 0 };
+  const acc = byPair.get(key) || { width: c.width, theme: c.theme, runs: 0, below45: 0, below3: 0, chrome: 0, worst: null, nonTextProbes: 0, nonTextBelow3: 0 };
   acc.runs += c.runs ?? 0;
   acc.below45 += c.below45 ?? 0;
   acc.below3 += c.below3 ?? 0;
+  acc.chrome += c.chrome ?? 0;
   acc.nonTextProbes += c.nonTextProbes ?? 0;
   acc.nonTextBelow3 += c.nonTextBelow3 ?? 0;
   if (typeof c.worst === "number") acc.worst = acc.worst === null ? c.worst : Math.min(acc.worst, c.worst);
@@ -162,10 +163,16 @@ for (const p of pairs) {
 
 const pad = (s, n) => String(s).padStart(n);
 console.log(`\ncheck:contrast-ratchet — composited pixels, ${ROUTES} × ${WIDTHS.length} widths × ${THEMES.length} themes\n`);
-console.log("  width  theme   runs  <4.5:1  <3:1   worst   baseline  verdict");
+console.log("  width  theme   runs  <4.5:1  <3:1  chrome   worst   baseline  verdict");
 for (const r of rows) {
   console.log(
-    `  ${pad(r.width, 5)}  ${r.theme.padEnd(5)}  ${pad(r.runs, 4)}  ${pad(r.below45, 6)}  ${pad(r.below3, 4)}  ${pad(r.worst === null ? "—" : r.worst + ":1", 7)}  ${pad(r.allowed ?? "—", 8)}  ${r.verdict}`
+    `  ${pad(r.width, 5)}  ${r.theme.padEnd(5)}  ${pad(r.runs, 4)}  ${pad(r.below45, 6)}  ${pad(r.below3, 4)}  ${pad(r.chrome, 6)}  ${pad(r.worst === null ? "—" : r.worst + ":1", 7)}  ${pad(r.allowed ?? "—", 8)}  ${r.verdict}`
+  );
+}
+const chromeTotal = rows.reduce((n, r) => n + r.chrome, 0);
+if (chromeTotal) {
+  console.log(
+    `\n  ${chromeTotal} run(s) sat under fixed chrome at their scroll stop and are reported as CHROME, not counted as page failures.`
   );
 }
 

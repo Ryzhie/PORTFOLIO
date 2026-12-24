@@ -138,7 +138,12 @@ for (const route of ROUTES) {
           const rect = el.getBoundingClientRect();
           if (!rect.width || !rect.height) continue;
           const cs = getComputedStyle(el);
+          const idx = runs.length;
+          /* Tagged so the sampling pass can find this element again and ask
+             what is actually on top of the failing pixel. */
+          el.setAttribute("data-contrast-run", String(idx));
           runs.push({
+            idx,
             text: text.slice(0, 60),
             ink: cs.color,
             x: rect.x,
@@ -191,7 +196,7 @@ for (const route of ROUTES) {
       }
 
       const measured = await page.evaluate(
-        async ({ runs, probes, plates }) => {
+        async ({ runs, probes, plates, floor }) => {
           const lum = ([r, g, b]) => {
             const f = (v) => {
               v /= 255;
@@ -238,26 +243,60 @@ for (const route of ROUTES) {
             const ink = parse(r.ink);
             let min = Infinity;
             let worstPx = null;
+            let worstPt = null;
             for (let i = 1; i <= 6; i++) {
               for (let j = 1; j <= 3; j++) {
-                const px = pixel(
-                  plate,
-                  r.x + (r.w * i) / 7,
-                  Math.min(plate.h - 1, Math.max(0, sy + (r.h * j) / 4)),
-                );
+                const sx = r.x + (r.w * i) / 7;
+                const syPx = Math.min(plate.h - 1, Math.max(0, sy + (r.h * j) / 4));
+                const px = pixel(plate, sx, syPx);
                 const rt = ratio(ink, px);
                 if (rt < min) {
                   min = rt;
                   worstPx = px;
+                  worstPt = { x: sx, y: syPx };
                 }
               }
             }
             if (!worstPx) continue;
+            /* A run near a plate boundary is measured at a screen position where
+               fixed chrome can be over it — the dock pill covering a caption's
+               lower rows. That pair is real, but it is not the page's surface, so
+               it is reported as CHROME and named rather than counted as a page
+               failure. The threshold does not move; only the attribution does. */
+            let chrome = null;
+            if (min < floor && worstPt) {
+              /* The plates were captured at their own scroll stops, and the page
+                 is now at the last one, so the viewport coordinates only mean
+                 anything once the page is back at this run's plate. Scroll is
+                 forced to `auto` above, so this is synchronous. */
+              window.scrollTo(0, plate.y);
+              const own = document.querySelector(`[data-contrast-run="${r.idx}"]`);
+              const fixedAncestor = (el) => {
+                for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+                  if (getComputedStyle(e).position === "fixed") return e;
+                }
+                return null;
+              };
+              for (const el of document.elementsFromPoint(worstPt.x, worstPt.y)) {
+                if (own && (el === own || el.contains(own))) break;
+                /* The fixed element itself is often absent from the stack —
+                   `elementsFromPoint` skips `pointer-events: none`, and the dock
+                   is `aside.radio-dock { position: fixed; pointer-events: none }`
+                   with the pill inside it. So walk up from whatever is on top. */
+                const fixed = fixedAncestor(el);
+                if (fixed) {
+                  const cls = String(fixed.getAttribute("class") || "").trim().split(/\s+/).filter(Boolean);
+                  chrome = fixed.tagName.toLowerCase() + (cls.length ? "." + cls.join(".") : "");
+                  break;
+                }
+              }
+            }
             textOut.push({
               text: r.text,
               ink: r.ink,
               bg: `rgb(${worstPx.join(",")})`,
               ratio: Math.round(min * 100) / 100,
+              chrome,
             });
           }
 
@@ -293,19 +332,19 @@ for (const route of ROUTES) {
 
           return { textOut, nonTextOut };
         },
-        { runs: collected.runs, probes: collected.probes, plates },
+        { runs: collected.runs, probes: collected.probes, plates, floor: TEXT_BAR },
       );
 
       await context.close();
 
-      const belowText = measured.textOut.filter((r) => r.ratio < TEXT_BAR);
-      const belowRed = measured.textOut.filter((r) => r.ratio < TEXT_RED);
+      const chromeText = measured.textOut.filter((r) => r.ratio < TEXT_BAR && r.chrome);
+      const belowText = measured.textOut.filter((r) => r.ratio < TEXT_BAR && !r.chrome);
+      const belowRed = measured.textOut.filter((r) => r.ratio < TEXT_RED && !r.chrome);
       const belowNonText = measured.nonTextOut.filter((r) => r.ratio < NON_TEXT_BAR);
 
-      const comboWorstText = measured.textOut.reduce(
-        (w, r) => (!w || r.ratio < w.ratio ? r : w),
-        null,
-      );
+      const comboWorstText = measured.textOut
+        .filter((r) => !r.chrome)
+        .reduce((w, r) => (!w || r.ratio < w.ratio ? r : w), null);
       const comboWorstNonText = measured.nonTextOut.reduce(
         (w, r) => (!w || r.ratio < w.ratio ? r : w),
         null,
@@ -326,6 +365,7 @@ for (const route of ROUTES) {
         textRuns: measured.textOut.length,
         textBelow45: belowText.length,
         textBelow3: belowRed.length,
+        textChrome: chromeText.length,
         nonTextProbes: measured.nonTextOut.length,
         nonTextBelow3: belowNonText.length,
         worstText: comboWorstText,
@@ -337,12 +377,18 @@ for (const route of ROUTES) {
 
       console.log(
         `${route} @ ${width} ${theme}: ${combo.textRuns} runs, ${combo.textBelow45} <4.5:1, ${combo.textBelow3} <3:1` +
+          (combo.textChrome ? `, ${combo.textChrome} under fixed chrome` : "") +
           (comboWorstText ? `, worst ${comboWorstText.ratio}:1 "${comboWorstText.text.slice(0, 32)}"` : "") +
           ` · non-text ${combo.nonTextProbes} probes, ${combo.nonTextBelow3} <3:1` +
           (comboWorstNonText ? `, worst ${comboWorstNonText.ratio}:1` : ""),
       );
       for (const f of belowText.sort((a, b) => a.ratio - b.ratio).slice(0, 10)) {
         console.log(`    text ${f.ratio}:1  ink=${f.ink} bg=${f.bg}  "${f.text}"`);
+      }
+      for (const f of chromeText.sort((a, b) => a.ratio - b.ratio).slice(0, 10)) {
+        console.log(
+          `    CHROME ${f.ratio}:1  "${f.text}" is under ${f.chrome} at this scroll stop — not a page surface`,
+        );
       }
       for (const f of belowNonText) {
         console.log(`    non-text ${f.ratio}:1  paint=${f.paint} bg=${f.bg}  ${f.selector}`);
@@ -379,6 +425,7 @@ if (SUMMARY) {
         runs: c.textRuns,
         below45: c.textBelow45,
         below3: c.textBelow3,
+        chrome: c.textChrome,
         worst: c.worstText ? c.worstText.ratio : null,
         nonTextProbes: c.nonTextProbes,
         nonTextBelow3: c.nonTextBelow3,
