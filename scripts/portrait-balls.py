@@ -7,9 +7,12 @@ WebGL2, reduced motion) is the same blue-ball image rather than the greyscale
 drawing. The cell is sized so the poster and the live field print balls at the
 same CSS pitch: 5px on a desktop plate (the 1600 rung shown at ~928px, scale
 0.58) and 3px on a phone plate (the 800 rung shown at ~390px, scale 0.96). Both
-themes get their own rung so the poster carries the same cobalt the live field
-reads from --hue-home and --portrait-hi. The ground stays transparent so the
-page wash shows through around the head. Run from the repo root:
+themes get their own rung so the poster carries the same cobalt and rim the
+live field reads from --hue-home and --text-ink. The ground stays transparent
+so the page wash shows through around the head. The edge fade is the plate's
+mask grammar (DitherVeil.css / the shader's uEdge), applied at the visible
+clip edge with the same pitch-proportional band, so the poster and the live
+screen dissolve identically. Run from the repo root:
 
     python3 scripts/portrait-balls.py
 """
@@ -24,9 +27,9 @@ BRIGHTNESS = 0.0
 
 THEMES = {
     "": (np.array([0x4C, 0x8D, 0xFF], dtype=np.float32) / 255.0,
-         np.array([0xBF, 0xE0, 0xFF], dtype=np.float32) / 255.0),
+         np.array([0xF2, 0xF1, 0xED], dtype=np.float32) / 255.0),
     "paper-": (np.array([0x1E, 0x4F, 0xA8], dtype=np.float32) / 255.0,
-               np.array([0x8F, 0xB8, 0xFF], dtype=np.float32) / 255.0),
+               np.array([0x12, 0x12, 0x0F], dtype=np.float32) / 255.0),
 }
 
 RUNGS = [
@@ -50,12 +53,12 @@ def render(src, dst, cell, paper, rim):
     arr = np.asarray(im, dtype=np.float32) / 255.0
     h, w, _ = arr.shape
     cols, rows = int(np.ceil(w / cell)), int(np.ceil(h / cell))
-    cx = (np.arange(cols) + 0.5) * cell
-    cy = (np.arange(rows) + 0.5) * cell
-    ix = np.clip(cx.astype(int), 0, w - 1)
-    iy = np.clip(cy.astype(int), 0, h - 1)
-    s = arr[iy[:, None], ix[None, :], :]
-    base = s[..., :3] * s[..., 3:4]
+    # The shader samples the image through a mipmap at the cell's own LOD, so
+    # each cell's tone is the box average of its source block (RGB and alpha
+    # averaged separately, as WebGL's non-premultiplied mipmap does), not a
+    # point sample that would alias the drawing's own halftone.
+    small = np.asarray(im.resize((cols, rows), Image.BOX), dtype=np.float32) / 255.0
+    base = small[..., :3] * small[..., 3:4]
     lum = base @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     tone = np.clip((lum - 0.5) * CONTRAST + 0.5 + BRIGHTNESS, 0.0, 1.0) ** 1.15
 

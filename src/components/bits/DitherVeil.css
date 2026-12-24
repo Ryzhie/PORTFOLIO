@@ -14,18 +14,83 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  /* The plate dissolves into the ground instead of ending on a box edge: the
-     drawing's density feathers out toward the sides and the floor, so the
-     dithered mass meets the page with no seam. The top is left opaque, because
-     the crown sits against it — the head is never faded. The mask is on the
-     plate container, so the still and the field fade together; and it is a mask,
-     not a filter, so nothing new is composited. */
+  /* The edge fade grammar: wherever the plate meets a viewport edge or a
+     section boundary the screen dissolves over a band proportional to the cell
+     pitch (8-16 CSS px). DitherPortrait measures the visible clip rect and
+     writes the insets and band below; the media queries are the no-JS
+     fallback for the layout's own hangs (the phone's 3% right hang and the
+     mid-width plate's 24% right hang). The live field fades the same band in
+     the shader; the poster reads it here, so the still and the live screen
+     dissolve identically. */
+  --dither-clip-x0: 0px;
+  --dither-clip-y0: 0px;
+  --dither-clip-x1: 0px;
+  --dither-clip-y1: 0px;
+  --dither-fade-band: 15px;
+}
+
+@media (max-width: 759px) {
+  .dither-portrait {
+    --dither-clip-x1: 3%;
+    --dither-fade-band: 9px;
+  }
+}
+
+@media (min-width: 760px) and (max-width: 1199px) {
+  .dither-portrait {
+    --dither-clip-x0: max(0px, calc(103.16vh - 124vw));
+    --dither-clip-x1: 24vw;
+  }
+}
+
+@media (min-width: 1200px) {
+  .dither-portrait {
+    --dither-clip-x0: max(0px, calc(148px - 100vw + 103.16vh));
+  }
+}
+
+/* The poster path (no JS, no WebGL2, reduced motion) carries the fade in CSS;
+   the live canvas fades the same band in the shader instead, so the two never
+   double-fade. */
+.dither-portrait[data-static] {
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%),
-    linear-gradient(to top, transparent 0, currentColor 15%);
+    linear-gradient(
+      to right,
+      transparent 0,
+      black var(--dither-clip-x0),
+      black calc(var(--dither-clip-x0) + var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-x1) - var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-x1)),
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      black var(--dither-clip-y0),
+      black calc(var(--dither-clip-y0) + var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-y1) - var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-y1)),
+      transparent 100%
+    );
   mask-image:
-    linear-gradient(to right, transparent 0, currentColor 12%, currentColor 88%, transparent 100%),
-    linear-gradient(to top, transparent 0, currentColor 15%);
+    linear-gradient(
+      to right,
+      transparent 0,
+      black var(--dither-clip-x0),
+      black calc(var(--dither-clip-x0) + var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-x1) - var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-x1)),
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      black var(--dither-clip-y0),
+      black calc(var(--dither-clip-y0) + var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-y1) - var(--dither-fade-band)),
+      black calc(100% - var(--dither-clip-y1)),
+      transparent 100%
+    );
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   -webkit-mask-repeat: no-repeat;

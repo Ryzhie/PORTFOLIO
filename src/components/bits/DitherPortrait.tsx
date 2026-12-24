@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import type { ComponentType } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 
 import './DitherVeil.css';
 
@@ -66,10 +66,7 @@ type DitherVeilProps = {
   src: string;
   revealSrc?: string;
   fit?: 'contain' | 'cover';
-  pattern?: 'floyd' | 'atkinson' | 'bayer' | 'noise' | 'lines';
   pixelSize?: number;
-  levels?: number;
-  palette?: 'duotone' | 'rgb';
   inkColor?: string;
   paperColor?: string;
   rimColor?: string;
@@ -80,10 +77,18 @@ type DitherVeilProps = {
   linger?: number;
   rim?: number;
   clickBurst?: boolean;
-  ball?: boolean;
   tone?: 'alpha' | 'luminance';
+  edge?: [number, number, number, number];
+  fadeBand?: number;
   className?: string;
 };
+
+/* The visible clip rect of the plate in plate-local CSS px, plus the insets
+   the poster's CSS mask reads. The plate can hang past the viewport (the
+   phone's right edge, the mid-width plate's right hang), so the edge fade is
+   measured against what the viewport and the section actually show, not the
+   plate's own box. */
+type Clip = { x0: number; y0: number; x1: number; y1: number; w: number; h: number };
 
 export default function DitherPortrait({
   src,
@@ -97,10 +102,7 @@ export default function DitherPortrait({
   revealSrc,
   tone = 'luminance',
   fit = 'cover',
-  pattern = 'floyd',
   pixelSize = 2,
-  levels = 2,
-  palette = 'duotone',
   contrast = 1,
   brightness = 0,
   revealRadius = 64,
@@ -118,6 +120,7 @@ export default function DitherPortrait({
   const [field, setField] = useState(false);
   const [coarse, setCoarse] = useState(false);
   const [pitch, setPitch] = useState(pixelSize);
+  const [clip, setClip] = useState<Clip | null>(null);
 
   /* The ball pitch is a property of the plate: `pixelSize` is the desktop
      cell in CSS px, and a narrow plate steps down one so the phone's face keeps
@@ -140,6 +143,67 @@ export default function DitherPortrait({
     observer.observe(host);
     return () => observer.disconnect();
   }, [ball, pixelSize]);
+
+  /* The edge fade is measured against the visible clip: the viewport and any
+     overflow-hidden ancestor (the hero section). The plate hangs past the
+     viewport on a phone and at mid widths, so its own box is not the edge the
+     eye sees. The band is proportional to the cell pitch (8-16 CSS px), the
+     same band the shader uses, and the poster's CSS mask reads the same
+     insets so the still and the live screen dissolve identically. */
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const read = () => {
+      const rect = host.getBoundingClientRect();
+      let left = 0;
+      let top = 0;
+      let right = window.innerWidth;
+      let bottom = window.innerHeight;
+      let el = host.parentElement;
+      while (el) {
+        const cs = getComputedStyle(el);
+        const ox = cs.overflowX !== 'visible';
+        const oy = cs.overflowY !== 'visible';
+        if (ox || oy) {
+          const r = el.getBoundingClientRect();
+          if (ox) {
+            left = Math.max(left, r.left);
+            right = Math.min(right, r.right);
+          }
+          if (oy) {
+            top = Math.max(top, r.top);
+            bottom = Math.min(bottom, r.bottom);
+          }
+        }
+        el = el.parentElement;
+      }
+      const x0 = Math.max(0, left - rect.left);
+      const y0 = Math.max(0, top - rect.top);
+      const x1 = Math.min(rect.width, Math.max(x0, right - rect.left));
+      const y1 = Math.min(rect.height, Math.max(y0, bottom - rect.top));
+      const next = { x0, y0, x1, y1, w: rect.width, h: rect.height };
+      setClip((prev) =>
+        prev &&
+        Math.abs(prev.x0 - next.x0) < 0.5 &&
+        Math.abs(prev.y0 - next.y0) < 0.5 &&
+        Math.abs(prev.x1 - next.x1) < 0.5 &&
+        Math.abs(prev.y1 - next.y1) < 0.5 &&
+        Math.abs(prev.w - next.w) < 0.5 &&
+        Math.abs(prev.h - next.h) < 0.5
+          ? prev
+          : next
+      );
+    };
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(host);
+    if (host.parentElement) observer.observe(host.parentElement);
+    window.addEventListener('resize', read);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', read);
+    };
+  }, []);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -207,11 +271,22 @@ export default function DitherPortrait({
 
   const usePaper = paper && Boolean(posterPaper);
   const stillSources = usePaper ? posterPaperSources ?? [] : posterSources ?? [];
+  const fadeBand = Math.min(16, Math.max(8, pitch * 3));
+  const hostStyle = clip
+    ? ({
+        '--dither-clip-x0': `${clip.x0}px`,
+        '--dither-clip-x1': `${Math.max(0, clip.w - clip.x1)}px`,
+        '--dither-clip-y0': `${clip.y0}px`,
+        '--dither-clip-y1': `${Math.max(0, clip.h - clip.y1)}px`,
+        '--dither-fade-band': `${fadeBand}px`,
+      } as CSSProperties)
+    : undefined;
 
   return (
     <div
       ref={hostRef}
       className={`dither-portrait ${className}`.trim()}
+      style={hostStyle}
       data-static={field ? undefined : ''}
       data-live={field ? '' : undefined}
     >
@@ -244,10 +319,7 @@ export default function DitherPortrait({
           src={src}
           revealSrc={revealSrc}
           fit={fit}
-          pattern={pattern}
           pixelSize={pitch}
-          levels={levels}
-          palette={palette}
           inkColor={inks.ink}
           paperColor={inks.paper}
           rimColor={inks.rim}
@@ -258,8 +330,9 @@ export default function DitherPortrait({
           linger={linger}
           rim={rim}
           clickBurst={clickBurst}
-          ball={ball}
           tone={tone}
+          edge={clip ? [clip.x0, clip.y0, clip.x1, clip.y1] : undefined}
+          fadeBand={fadeBand}
           className="dither-field"
         />
       ) : null}

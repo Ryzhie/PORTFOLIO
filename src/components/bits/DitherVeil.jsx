@@ -1,22 +1,23 @@
 'use client';
 
-/* DitherVeil — ReactBits, verbatim engine.
+/* DitherVeil — ReactBits engine, reduced to the round-dot screen.
  *
  * Registry: https://reactbits.dev/r/DitherVeil-JS-CSS (ogl, WebGL2)
- * Renderer, both fragment programs, the diffusion kernels, the blue-noise
- * generator and the mask pipeline are the registry's, unchanged. What follows
- * the shaders is the integration this site needs; each deviation is marked
- * ADAPTATION and there are seven of them:
+ * The renderer, the mask pipeline and the ball screen are the registry's. The
+ * ordered screens (bayer / blue-noise / engraving), the diffusion kernels and
+ * the thresholded square-cell glyph are retired: the site prints one glyph,
+ * the analytic round bead of dotBall, and tone enters its radius only. What
+ * follows the shaders is the integration this site needs; each deviation is
+ * marked ADAPTATION and there are eight of them:
  *
  *   1. tone="alpha" — our plate is a halftone *cutout*: its tone lives in the
  *      alpha channel and its RGB is one flat accent colour on every visible
  *      pixel, so the registry's luminance read sees a silhouette with no
  *      modelling. With this set, the alpha is averaged to a tone field (one
- *      sample per dot of the source) and the dither, the ordered screens and
- *      the aperture all read that field instead. tone="luminance" is the
- *      registry's own path. Palettes, levels, kernels and the mask are
- *      untouched either way, and any source that turns out to have alpha is
- *      composited over the ink instead of over black.
+ *      sample per dot of the source) and the ball screen and the aperture
+ *      read that field instead. tone="luminance" is the registry's own path,
+ *      and any source that turns out to have alpha is composited over the ink
+ *      instead of over black.
  *   2. revealSrc — the aperture can resolve into a second image (the drawing)
  *      instead of the plate's own continuous tone.
  *   3. window-level pointer with a bounds test: the hero's copy sits above the
@@ -30,29 +31,13 @@
  *      request for the same file.
  *   7. colours arrive as props read from the live tokens by the shell, so the
  *      plate inverts with the theme instead of forcing the section dark.
+ *   8. the edge fade: wherever the plate meets a viewport edge or a section
+ *      boundary the screen dissolves over a band proportional to the cell
+ *      pitch (8-16 CSS px), the same grammar the poster's CSS mask uses.
  */
 
 import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget } from 'ogl';
-
-const ORDERED = { bayer: 0, noise: 1, lines: 2 };
-
-const KERNELS = {
-  atkinson: [
-    [1, 0, 1 / 8],
-    [2, 0, 1 / 8],
-    [-1, 1, 1 / 8],
-    [0, 1, 1 / 8],
-    [1, 1, 1 / 8],
-    [0, 2, 1 / 8]
-  ],
-  floyd: [
-    [1, 0, 7 / 16],
-    [-1, 1, 3 / 16],
-    [0, 1, 5 / 16],
-    [1, 1, 1 / 16]
-  ]
-};
 
 const MASK_SCALE = 0.5;
 const MAX_BURSTS = 4;
@@ -84,35 +69,6 @@ const wanderAt = (t, w, h) => [
   w * (0.5 + 0.33 * Math.sin(t * 0.53) + 0.08 * Math.sin(t * 1.31 + 0.6)),
   h * (0.5 + 0.28 * Math.sin(t * 0.71 + 1.1) + 0.07 * Math.cos(t * 1.57))
 ];
-
-const measureEdge = (context, image) => {
-  const size = 32;
-  context.canvas.width = size;
-  context.canvas.height = size;
-  context.drawImage(image, 0, 0, size, size);
-  const data = context.getImageData(0, 0, size, size).data;
-  const sum = [0, 0, 0];
-  const squares = [0, 0, 0];
-  let count = 0;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (x > 0 && y > 0 && x < size - 1 && y < size - 1) continue;
-      for (let c = 0; c < 3; c++) {
-        const v = data[(y * size + x) * 4 + c] / 255;
-        sum[c] += v;
-        squares[c] += v * v;
-      }
-      count++;
-    }
-  }
-  const matte = [sum[0] / count, sum[1] / count, sum[2] / count];
-  const spread =
-    matte.reduce(
-      (total, mean, c) => total + Math.sqrt(Math.max(0, squares[c] / count - mean * mean)),
-      0
-    ) / 3;
-  return { matte, plain: spread < 0.06 };
-};
 
 /* ADAPTATION 1, part one: the tone field.
  *
@@ -165,136 +121,6 @@ const buildTone = (image) => {
   return canvas;
 };
 
-let blueNoise = null;
-
-const getBlueNoise = () => {
-  if (blueNoise) return blueNoise;
-  const size = 64;
-  const n = size * size;
-  const wrap = size - 1;
-  const taps = [];
-  for (let dy = -6; dy <= 6; dy++) {
-    for (let dx = -6; dx <= 6; dx++) taps.push(dx, dy, Math.exp(-(dx * dx + dy * dy) / 4.5));
-  }
-  const energy = new Float32Array(n);
-  const on = new Uint8Array(n);
-  const splat = (i, sign) => {
-    const x = i % size;
-    const y = (i - x) / size;
-    for (let k = 0; k < taps.length; k += 3) {
-      energy[((y + taps[k + 1]) & wrap) * size + ((x + taps[k]) & wrap)] += sign * taps[k + 2];
-    }
-  };
-  const find = (state, highest) => {
-    let best = 0;
-    let value = highest ? -Infinity : Infinity;
-    for (let i = 0; i < n; i++) {
-      if (on[i] !== state) continue;
-      if (highest ? energy[i] > value : energy[i] < value) {
-        value = energy[i];
-        best = i;
-      }
-    }
-    return best;
-  };
-  let seed = 7;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  const initial = Math.round(n * 0.1);
-  for (let placed = 0; placed < initial; ) {
-    const i = Math.floor(random() * n);
-    if (on[i]) continue;
-    on[i] = 1;
-    splat(i, 1);
-    placed++;
-  }
-  for (let guard = 0; guard < n; guard++) {
-    const cluster = find(1, true);
-    on[cluster] = 0;
-    splat(cluster, -1);
-    const gap = find(0, false);
-    on[gap] = 1;
-    splat(gap, 1);
-    if (gap === cluster) break;
-  }
-  const seedOn = on.slice();
-  const seedEnergy = energy.slice();
-  const rank = new Uint16Array(n);
-  for (let r = initial - 1; r >= 0; r--) {
-    const cluster = find(1, true);
-    on[cluster] = 0;
-    splat(cluster, -1);
-    rank[cluster] = r;
-  }
-  on.set(seedOn);
-  energy.set(seedEnergy);
-  for (let r = initial; r < n; r++) {
-    const gap = find(0, false);
-    on[gap] = 1;
-    splat(gap, 1);
-    rank[gap] = r;
-  }
-  const data = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    const v = Math.floor((rank[i] / n) * 256);
-    data[i * 4] = v;
-    data[i * 4 + 1] = v;
-    data[i * 4 + 2] = v;
-    data[i * 4 + 3] = 255;
-  }
-  blueNoise = data;
-  return data;
-};
-
-const diffuse = (pixels, cols, rows, kernel, levels, rgb, grade) => {
-  const channels = rgb ? 3 : 1;
-  const values = new Float32Array(cols * rows * channels);
-  for (let i = 0; i < cols * rows; i++) {
-    const r = pixels[i * 4] / 255;
-    const g = pixels[i * 4 + 1] / 255;
-    const b = pixels[i * 4 + 2] / 255;
-    /* The plate is a cutout: its ground is transparent, and a transparent
-       pixel's stored RGB is not its tone. Without this the diffusion reads the
-       ground's colour, grades it up off zero and prints a speckle across the
-       whole plate — the tone of a pixel is its colour times its coverage. */
-    const a = pixels[i * 4 + 3] / 255;
-    if (rgb) {
-      values[i * 3] = grade(r) * a;
-      values[i * 3 + 1] = grade(g) * a;
-      values[i * 3 + 2] = grade(b) * a;
-    } else {
-      values[i] = grade(0.2126 * r + 0.7152 * g + 0.0722 * b) * a;
-    }
-  }
-  const steps = levels - 1;
-  const out = new Uint8Array(cols * rows * 4);
-  for (let y = 0; y < rows; y++) {
-    const dir = y & 1 ? -1 : 1;
-    for (let i = 0; i < cols; i++) {
-      const x = dir > 0 ? i : cols - 1 - i;
-      const p = y * cols + x;
-      for (let c = 0; c < channels; c++) {
-        const old = values[p * channels + c];
-        const q = Math.min(steps, Math.max(0, Math.round(old * steps))) / steps;
-        const err = old - q;
-        const byte = Math.round(q * 255);
-        if (rgb) out[p * 4 + c] = byte;
-        else out[p * 4] = out[p * 4 + 1] = out[p * 4 + 2] = byte;
-        for (let k = 0; k < kernel.length; k++) {
-          const nx = x + kernel[k][0] * dir;
-          const ny = y + kernel[k][1];
-          if (nx < 0 || nx >= cols || ny >= rows) continue;
-          values[(ny * cols + nx) * channels + c] += err * kernel[k][2];
-        }
-      }
-      out[p * 4 + 3] = 255;
-    }
-  }
-  return out;
-};
-
 const vertex = `#version 300 es
 in vec2 position;
 in vec2 uv;
@@ -343,8 +169,6 @@ precision highp int;
 
 uniform sampler2D tImage;
 uniform sampler2D tMask;
-uniform sampler2D tNoise;
-uniform sampler2D tDiffused;
 uniform sampler2D tTone;
 uniform sampler2D tReveal;
 uniform vec2 uResolution;
@@ -352,9 +176,6 @@ uniform vec2 uCover;
 uniform vec2 uOffset;
 uniform float uLod;
 uniform float uCell;
-uniform int uPattern;
-uniform int uPalette;
-uniform float uLevels;
 uniform vec3 uInk;
 uniform vec3 uPaper;
 uniform vec3 uRimColor;
@@ -364,15 +185,14 @@ uniform float uBrightness;
 uniform float uReverse;
 uniform float uIntro;
 uniform float uHold;
-uniform vec3 uMatte;
-uniform float uKey;
 uniform vec2 uSize;
 uniform vec4 uBursts[4];
 uniform float uBurstWidth;
 uniform float uCutout;
 uniform float uToneMap;
 uniform float uReveal;
-uniform float uBall;
+uniform vec4 uEdge;
+uniform float uFadeBand;
 
 in vec2 vUv;
 out vec4 fragColor;
@@ -384,16 +204,6 @@ float bayer(vec2 cell) {
   return (float(m) + 0.5) / 64.0;
 }
 
-float blueNoise(vec2 cell) {
-  return (texelFetch(tNoise, ivec2(mod(cell, 64.0)), 0).r * 255.0 + 0.5) / 256.0;
-}
-
-float engraving(vec2 cell) {
-  float period = 6.0;
-  float f = (mod(cell.x + cell.y, period) + 0.5) / period;
-  return clamp(abs(f * 2.0 - 1.0) + (bayer(cell) - 0.5) * (2.0 / period), 0.0, 1.0);
-}
-
 vec2 imageUv(vec2 uv) {
   return (uv - 0.5) * uCover + 0.5 + uOffset;
 }
@@ -403,8 +213,8 @@ vec2 imageUv(vec2 uv) {
    texture: the frame's uv runs y-up while the window is read top-down, and
    image textures (tImage, tReveal) are uploaded with ogl's default flipY, so
    their texture space runs bottom-up. Mirror both here, once, for every
-   image-texture consumer. tTone and the diffusion canvas upload flipY:false
-   and keep top-down sampling. */
+   image-texture consumer. tTone uploads flipY:false and keeps top-down
+   sampling. */
 vec2 imageSampleUv(vec2 uv) {
   vec2 f = imageUv(vec2(uv.x, 1.0 - uv.y));
   return vec2(f.x, 1.0 - f.y);
@@ -413,10 +223,6 @@ vec2 imageSampleUv(vec2 uv) {
 float within(vec2 p) {
   vec2 s = step(vec2(0.0), p) * step(p, vec2(1.0));
   return s.x * s.y;
-}
-
-vec3 grade(vec3 c) {
-  return pow(clamp((c - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0), vec3(1.6));
 }
 
 float gradeScalar(float v) {
@@ -439,24 +245,13 @@ float shockwave(vec2 p) {
   return value;
 }
 
-vec3 toned(vec3 c) {
-  return uPalette == 1 ? grade(c) : grade(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))));
-}
-
-vec3 quantize(vec3 v, float t) {
-  float steps = max(uLevels - 1.0, 1.0);
-  vec3 s = v * steps;
-  vec3 base = floor(s);
-  return min(base + step(vec3(t), s - base), vec3(steps)) / steps;
-}
-
 /* The screen prints balls, not cells.
  *
  * A cell's tone is the *area* of the dot it carries, so the plate reads as a
  * halftone of round marks at any device pixel ratio: the radius is measured in
  * cell units, which makes it resolution-independent by construction, and the
- * edge is analytic (fwidth) rather than a texture, so it stays round when the
- * canvas scales instead of turning into a staircase.
+ * edge is analytic rather than a texture, so it stays round when the canvas
+ * scales instead of turning into a staircase.
  *
  * The reach curve is HalftoneReveal's — sqrt(t/pi) — capped at 0.46 of the cell
  * so the fullest face still shows a hairline of ground between neighbouring
@@ -483,7 +278,11 @@ float dotBall(vec2 px, float t, out vec3 tint) {
   vec2 local = fract(px / uCell) - 0.5;
   float d = length(local);
   float r = dotReach(t);
-  float w = max(fwidth(d), 0.0001) * 0.9;
+  /* The edge width is the cell-space footprint of one device pixel, not
+     fwidth(d): d is singular at the dot's centre, so fwidth(d) blows up there
+     and smoothstep erases the middle of every bead, printing a hollow ring
+     that reads as a cross/plus grid instead of a halftone dot. */
+  float w = max(fwidth(local.x), 0.0001) * 0.9;
   /* A dot smaller than a pixel would print at partial opacity and grey the
      plate out; the second term holds its weight instead. */
   float cover = (1.0 - smoothstep(r - w, r + w, d)) * clamp(r / (w * 2.0), 0.0, 1.0) * smoothstep(0.0, 0.03, t);
@@ -519,56 +318,26 @@ void main() {
     tone = gradeScalar(dot(base, vec3(0.2126, 0.7152, 0.0722))) * framed;
   }
 
-  vec3 level = vec3(0.0);
-  float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
-  if (uBall < 0.5) {
-    if (uPattern == 3) {
-      level = texelFetch(tDiffused, ivec2(cell), 0).rgb;
-    } else if (uToneMap > 0.5) {
-      level = quantize(vec3(tone), t);
-    } else {
-      vec4 s4 = textureLod(tImage, imageSampleUv(cellUv), uLod);
-      vec3 base = mix(s4.rgb, s4.rgb * s4.a, uCutout);
-      level = quantize(toned(mix(uMatte, base, framed)), t);
-    }
-  }
-
-  vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
+  /* The plate's edge grammar: wherever the plate meets a viewport edge or a
+     section boundary the screen dissolves over a band proportional to the
+     cell pitch (8-16 CSS px), so the dots fade into the page instead of
+     ending on a straight line. uEdge is the visible clip rect in plate-local
+     CSS px; uFadeBand is the band width in CSS px. */
+  vec2 css = vec2(vUv.x, 1.0 - vUv.y) * uSize;
+  float edgeDist = min(min(css.x - uEdge.x, uEdge.z - css.x), min(css.y - uEdge.y, uEdge.w - css.y));
+  float edgeFade = smoothstep(0.0, max(uFadeBand, 0.001), edgeDist);
 
   vec2 photoUv = imageUv(vUv);
   vec2 photoTex = imageSampleUv(vUv);
-  vec3 photo;
-  if (uCutout > 0.5) {
-    vec3 resolved = mix(uInk, texture(tImage, photoTex).rgb, texture(tImage, photoTex).a);
-    if (uToneMap > 0.5) resolved = mix(uInk, uPaper, gradeScalar(texture(tTone, photoUv).r));
-    if (uReveal > 0.5) {
-      vec4 rev = texture(tReveal, photoTex);
-      resolved = mix(resolved, rev.rgb, rev.a);
-    }
-    photo = mix(uInk, resolved, within(photoUv));
-  } else {
-    vec3 raw = texture(tImage, photoTex).rgb;
-    vec3 backdrop = mix(uInk, uPaper, toned(uMatte));
-    float plain = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
-    photo = mix(mix(uInk, backdrop, uKey), mix(raw, backdrop, plain), within(photoUv));
-  }
 
   vec2 point = vec2(cellUv.x, 1.0 - cellUv.y) * uSize;
-  float mask = max(clamp(texture(tMask, cellUv).r * uHold, 0.0, 1.0), shockwave(point));
+  float mask = max(clamp(texture(tMask, cellUv).r * uHold, 0.0, 1.0), shockwave(point)) * edgeFade;
   float shown = mix(mask, 1.0 - mask, uReverse);
   float order = bayer(cell.yx);
   float low = order * (1.0 - uRim);
 
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
-  float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-
-  if (uBall < 0.5) {
-    color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
-    color = mix(color, photo, step(low + uRim, shown));
-    fragColor = vec4(mix(uInk, color, appear), 1.0);
-    return;
-  }
 
   /* The ball screen: one sphere per cell, its radius set by the tone the
      portrait carries there. The ground is transparent — the page wash behind
@@ -598,6 +367,7 @@ void main() {
      circle, so the plate arrives out of the ground instead of wiping onto it. */
   float opened = clamp((uIntro * 1.12 - spread) / 0.18, 0.0, 1.0);
   layer = mix(baseLayer, layer, opened * opened * (3.0 - 2.0 * opened));
+  layer *= edgeFade;
   fragColor = layer;
 }
 `;
@@ -609,10 +379,7 @@ void main() {
  * @typedef {Object} DitherVeilProps
  * @property {string} src
  * @property {'contain'|'cover'} [fit]
- * @property {'floyd'|'atkinson'|'bayer'|'noise'|'lines'} [pattern]
  * @property {number} [pixelSize]
- * @property {number} [levels]
- * @property {'duotone'|'rgb'} [palette]
  * @property {string} [inkColor]
  * @property {string} [paperColor]
  * @property {number} [contrast]
@@ -627,7 +394,8 @@ void main() {
  * @property {boolean} [clickBurst]
  * @property {'alpha'|'luminance'} [tone]
  * @property {string|null} [revealSrc]
- * @property {boolean} [ball]
+ * @property {[number, number, number, number]} [edge] visible clip rect in plate-local CSS px
+ * @property {number} [fadeBand] edge fade band in CSS px
  * @property {string} [className]
  * @property {import('react').CSSProperties} [style]
  */
@@ -636,10 +404,7 @@ void main() {
 const DitherVeil = ({
   src,
   fit = 'cover',
-  pattern = 'floyd',
   pixelSize = 2,
-  levels = 2,
-  palette = 'duotone',
   inkColor,
   paperColor,
   contrast = 1.15,
@@ -654,7 +419,8 @@ const DitherVeil = ({
   clickBurst = true,
   tone = 'luminance',
   revealSrc = null,
-  ball = false,
+  edge = null,
+  fadeBand = 12,
   className = '',
   style
 }) => {
@@ -667,10 +433,7 @@ const DitherVeil = ({
 
   settingsRef.current = {
     fit,
-    pattern,
     pixelSize,
-    levels,
-    palette,
     inkColor,
     paperColor,
     contrast,
@@ -685,7 +448,8 @@ const DitherVeil = ({
     clickBurst,
     tone,
     revealSrc,
-    ball
+    edge,
+    fadeBand
   };
 
   /* Props reach the loop through the ref, so a render only has to wake it when
@@ -707,11 +471,12 @@ const DitherVeil = ({
       /* A dot screen needs six device pixels per cell to print a round dot, and
          a phone is the one place the plate is small enough that the pitch
          cannot be raised to buy them. So the buffer follows the display up to
-         3x instead of stopping at 2x: a 2px screen on a 3x phone is 6 device
-         pixels, which is the same dot a 3px screen gives a 2x laptop. The
-         canvas stays transparent so the dark theme's fold reads through the
-         ball screen at its backdrop alpha. */
-      dpr: Math.min(window.devicePixelRatio || 1, 3),
+         3x and never drops below 2x: a 3px phone cell always has 6 device
+         pixels (and a 5px desktop cell 10), even on a 1x display, so the
+         analytic dot stays round and full-weight. The canvas stays transparent
+         so the dark theme's fold reads through the ball screen at its backdrop
+         alpha. */
+      dpr: Math.min(Math.max(window.devicePixelRatio || 1, 2), 3),
       alpha: true,
       antialias: false
     });
@@ -727,22 +492,10 @@ const DitherVeil = ({
     const floatMask = renderer.isWebgl2 && !!renderer.getExtension('EXT_color_buffer_float');
     const geometry = new Triangle(gl);
 
-    const dataTexture = () =>
-      new Texture(gl, {
-        image: new Uint8Array(4),
-        width: 1,
-        height: 1,
-        generateMipmaps: false,
-        flipY: false,
-        minFilter: gl.NEAREST,
-        magFilter: gl.NEAREST
-      });
     const imageTexture = new Texture(gl, {
       minFilter: gl.LINEAR_MIPMAP_LINEAR,
       magFilter: gl.LINEAR
     });
-    const noiseTexture = dataTexture();
-    const diffusedTexture = dataTexture();
     const toneTexture = new Texture(gl, {
       image: new Uint8Array([0, 0, 0, 255]),
       width: 1,
@@ -791,8 +544,6 @@ const DitherVeil = ({
     const viewUniforms = {
       tImage: { value: imageTexture },
       tMask: { value: masks[0].texture },
-      tNoise: { value: noiseTexture },
-      tDiffused: { value: diffusedTexture },
       tTone: { value: toneTexture },
       tReveal: { value: revealTexture },
       uResolution: { value: [1, 1] },
@@ -800,9 +551,6 @@ const DitherVeil = ({
       uOffset: { value: [0, 0] },
       uLod: { value: 0 },
       uCell: { value: 3 },
-      uPattern: { value: 0 },
-      uPalette: { value: 0 },
-      uLevels: { value: 2 },
       uInk: { value: [0, 0, 0] },
       uPaper: { value: [1, 1, 1] },
       uRimColor: { value: [1, 1, 1] },
@@ -812,31 +560,25 @@ const DitherVeil = ({
       uReverse: { value: 0 },
       uIntro: { value: 0 },
       uHold: { value: HOLD },
-      uMatte: { value: [0, 0, 0] },
-      uKey: { value: 0 },
       uSize: { value: [1, 1] },
       uBursts: { value: Array.from({ length: MAX_BURSTS * 4 }, () => 0) },
       uBurstWidth: { value: 60 },
       uCutout: { value: 0 },
       uToneMap: { value: 0 },
       uReveal: { value: 0 },
-      uBall: { value: 0 }
+      uEdge: { value: [0, 0, 1, 1] },
+      uFadeBand: { value: 12 }
     };
     const program = (fragment, uniforms) =>
       new Program(gl, { vertex, fragment, uniforms, depthTest: false, depthWrite: false });
     const maskMesh = new Mesh(gl, { geometry, program: program(maskFragment, maskUniforms) });
     const viewMesh = new Mesh(gl, { geometry, program: program(viewFragment, viewUniforms) });
 
-    const sampler = document.createElement('canvas');
-    const samplerContext = sampler.getContext('2d', { willReadFrequently: true });
-
     let image = null;
     let toneMap = null;
     let revealReady = false;
     let cutout = false;
     let introStart = 0;
-    let diffusedKey = '';
-    let diffusionBlocked = false;
     let width = 1;
     let height = 1;
     let visible = true;
@@ -887,69 +629,6 @@ const DitherVeil = ({
     const layout = () => {
       resizePending = true;
       wake();
-    };
-
-    const updateDiffusion = (cell, s) => {
-      if (!image || !samplerContext) return;
-      const cols = Math.ceil(canvas.width / cell);
-      const rows = Math.ceil(canvas.height / cell);
-      const key = [
-        s.pattern,
-        s.levels,
-        s.palette,
-        s.contrast,
-        s.brightness,
-        s.fit,
-        focusRef.current[0].toFixed(3),
-        focusRef.current[1].toFixed(3),
-        s.tone === 'alpha' ? 'tone' : 'rgb',
-        cols,
-        rows,
-        canvas.width,
-        canvas.height
-      ].join('|');
-      if (key === diffusedKey) return;
-      diffusedKey = key;
-      sampler.width = cols;
-      sampler.height = rows;
-      samplerContext.imageSmoothingEnabled = true;
-      samplerContext.imageSmoothingQuality = 'high';
-      /* The diffusion input is the frame the shader samples, expressed in cells:
-         `uCover` maps frame uv to image uv, so the image's rect in the frame is
-         `1 / cover` cells wide and centred. Drawing the whole source into that
-         rect (four-argument drawImage — no source crop, so no dependence on how
-         a `w`-descriptor srcset reports its intrinsic size) reproduces the
-         shader exactly, and anything outside it stays transparent and dithers
-         to ink. With tone="alpha" the source is the tone map instead: drawing
-         the halftone's own screen at cell resolution samples its lattice and
-         the ordered result is worms. */
-      const [cx, cy] = viewUniforms.uCover.value;
-      const source = s.tone === 'alpha' && toneMap ? toneMap : image;
-      const w = cols / Math.max(cx, 0.0001);
-      const h = rows / Math.max(cy, 0.0001);
-      const [fx, fy] = focusRef.current;
-      const ox = -(fx - 0.5) * (1 - cx) * w;
-      const oy = -(fy - 0.5) * (1 - cy) * h;
-      samplerContext.clearRect(0, 0, cols, rows);
-      if (source) samplerContext.drawImage(source, (cols - w) / 2 + ox, (rows - h) / 2 + oy, w, h);
-      const grade = (v) =>
-        Math.pow(
-          Math.min(1, Math.max(0, (v - 0.5) * s.contrast + 0.5 + s.brightness)),
-          1.6
-        );
-      const pixels = samplerContext.getImageData(0, 0, cols, rows).data;
-      diffusedTexture.image = diffuse(
-        pixels,
-        cols,
-        rows,
-        KERNELS[s.pattern],
-        s.levels,
-        s.palette === 'rgb',
-        grade
-      );
-      diffusedTexture.width = cols;
-      diffusedTexture.height = rows;
-      diffusedTexture.needsUpdate = true;
     };
 
     const frame = (now) => {
@@ -1030,12 +709,10 @@ const DitherVeil = ({
       brush.px = brush.x;
       brush.py = brush.y;
 
-      /* The screen's pitch is a decision about the plate, not a constant: the
-         phone's plate is 406 CSS px wide and its face only 200, so a coarser
-         screen loses the face; the desktop's plate is 958 and its face 500, so
-         it can spend a CSS pixel per cell to give the dot the device pixels it
-         needs to read as a ball. Below 800 CSS px of plate the pitch stays as
-         asked; above it the screen steps up one. */
+      /* The pitch is a property of the plate (DitherPortrait sets 5 CSS px on
+         the desktop plate and steps down to 3 on a narrow one), and the cell
+         is measured in device pixels so the analytic dot always has enough
+         samples to stay round. */
       const pitch = Math.max(2, s.pixelSize);
       const cell = Math.max(3, Math.round(pitch * renderer.dpr));
       if (image) {
@@ -1050,36 +727,12 @@ const DitherVeil = ({
         const [cx, cy] = viewUniforms.uCover.value;
         viewUniforms.uOffset.value = [(fx - 0.5) * (1 - cx), (fy - 0.5) * (1 - cy)];
       }
-      let patternIndex = ORDERED[s.pattern] ?? 0;
-      if (s.ball) {
-        patternIndex = 0;
-      } else if (KERNELS[s.pattern]) {
-        patternIndex = 0;
-        if (image && !diffusionBlocked) {
-          try {
-            updateDiffusion(cell, s);
-            patternIndex = 3;
-          } catch {
-            diffusionBlocked = true;
-          }
-        }
-      }
-      if (patternIndex === 1 && noiseTexture.width !== 64) {
-        noiseTexture.image = getBlueNoise();
-        noiseTexture.width = 64;
-        noiseTexture.height = 64;
-        noiseTexture.needsUpdate = true;
-      }
-
       const texelsPerPixel = image
         ? (viewUniforms.uCover.value[0] * image.naturalWidth) / canvas.width
         : 1;
       viewUniforms.tMask.value = masks[0].texture;
       viewUniforms.uCell.value = cell;
       viewUniforms.uLod.value = Math.log2(Math.max(cell * texelsPerPixel, 1));
-      viewUniforms.uPattern.value = patternIndex;
-      viewUniforms.uPalette.value = s.palette === 'rgb' ? 1 : 0;
-      viewUniforms.uLevels.value = Math.max(2, Math.round(s.levels));
       viewUniforms.uInk.value = hexToRgb(s.inkColor);
       viewUniforms.uPaper.value = hexToRgb(s.paperColor);
       viewUniforms.uRimColor.value = hexToRgb(s.rimColor);
@@ -1090,7 +743,8 @@ const DitherVeil = ({
       viewUniforms.uCutout.value = cutout ? 1 : 0;
       viewUniforms.uToneMap.value = s.tone === 'alpha' && toneMap ? 1 : 0;
       viewUniforms.uReveal.value = s.revealSrc && revealReady ? 1 : 0;
-      viewUniforms.uBall.value = s.ball ? 1 : 0;
+      viewUniforms.uEdge.value = s.edge || [0, 0, width, height];
+      viewUniforms.uFadeBand.value = Math.max(1, s.fadeBand);
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
@@ -1129,13 +783,6 @@ const DitherVeil = ({
       imageTexture.image = img;
       cutout = hasAlpha(img);
       container.dataset.cutout = cutout ? '1' : '0';
-      try {
-        if (samplerContext && !cutout) {
-          const edge = measureEdge(samplerContext, img);
-          viewUniforms.uMatte.value = edge.matte;
-          viewUniforms.uKey.value = edge.plain ? 1 : 0;
-        }
-      } catch {}
       if (toneRef.current === 'alpha') {
         toneMap = buildTone(img);
         if (toneMap) {
@@ -1145,7 +792,6 @@ const DitherVeil = ({
           toneTexture.needsUpdate = true;
         }
       }
-      diffusedKey = '';
       introStart = performance.now();
       wake();
     };
