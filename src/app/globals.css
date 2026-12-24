@@ -248,10 +248,19 @@
   --accent-data: #4BA3C3;
   --text-on-signal: #0B0A12;
   --portrait-hi: #BFE0FF;
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --glass-spec: rgba(255, 255, 255, 0.07);
+  /* Clear acrylic over the cobalt ground: a smoked fill so the wash still
+     reads through while the card keeps its own ink contrast, a cool rim that
+     catches the page hue, a lit top edge and a diagonal specular. */
+  --glass-bg: rgba(7, 7, 10, 0.32);
+  --glass-border: rgba(190, 214, 255, 0.22);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(120, 170, 255, 0.1);
+  --glass-spec: rgba(255, 255, 255, 0.1);
+  /* The ground's cobalt wash: the home hue mixed into the canvas, held low
+     enough that every ink on glass clears AA over the brightest stop. */
+  --home-wash: color-mix(in srgb, var(--hue-home) 22%, var(--bg-canvas));
+  --home-wash-soft: color-mix(in srgb, var(--hue-home) 13%, var(--bg-canvas));
 }
 
 /* ── Archive paper ───────────────────────────────────────── */
@@ -270,10 +279,17 @@
   --accent-data: #26657A;
   --text-on-signal: #FBFAF7;
   --portrait-hi: #8FB8FF;
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-border: rgba(17, 17, 16, 0.12);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-spec: rgba(255, 255, 255, 0.9);
+  /* Clear acrylic on paper: a cool ice-blue sheet rather than white-on-white,
+     a visible cobalt rim and a bright top-left specular, kept light enough
+     that muted, accent and page-hue text stay above 4.5:1 on the glass. */
+  --glass-bg: rgba(206, 222, 244, 0.46);
+  --glass-border: rgba(30, 79, 168, 0.36);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(30, 79, 168, 0.1);
+  --glass-spec: rgba(255, 255, 255, 0.78);
+  --home-wash: color-mix(in srgb, var(--hue-home) 8%, var(--bg-canvas));
+  --home-wash-soft: color-mix(in srgb, var(--hue-home) 4%, var(--bg-canvas));
 }
 
 /* ── page hues ───────────────────────────────────────────────────────────────
