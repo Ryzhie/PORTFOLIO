@@ -70,3 +70,27 @@ licence note recorded that the pack's free tier states no explicit licence
 terms and grants no explicit permission for redistribution, which made them the
 one asset on the site without clean terms; the CC0 pack replaced them. The
 files remain recoverable from git history if the register ever flips back.
+
+## Working Volumes — ThreeUI Complete Shelf (24 Dec 2026)
+
+The Library section's 3D shelf is ThreeUI's **Complete Shelf** landing page —
+*"Working Volumes — Seven Tools for Making"* — vendored under
+`public/shelf/`. The document is the source ThreeUI served on 24 Dec 2026
+(SHA-256 `8f125679…`), carried byte-verbatim except for the port's own edits,
+each one named in the PR that shipped it: the two texture addresses re-pointed
+at local copies (`cover-atlas.webp`, `wood-walnut.webp` — byte-identical to the
+content-addressed originals their storage names hash), the wheel handler
+re-gated so vertical scrolling belongs to the page, `touch-action` opened for
+page scroll in the hero state, and the scene's start/suspend/dispose driven by
+the section's lifecycle seam. The React frame and its typography seam are
+vendored components keeping ThreeUI's public prop names
+(`src/components/library/CompleteShelfFrame.tsx`,
+`CompleteShelfLandingPage.tsx`, `shelfTypography.tsx`).
+
+Source: [threeui.com](https://threeui.com) — Complete Shelf landing page
+(`threeui.com/landing-pages/complete-shelf-v2.html`, registered source bundle
+`threeui.com/source-code/complete-shelf-landing-page.json`). Three.js r165.
+The seven volumes, their bindings, motifs, cover artworks and room are the
+study's own, as its static catalog prints: *all bindings, motifs, descriptions,
+geometry, and cover artworks are original to this conceptual study; product
+names are used editorially and remain the property of their respective owners.*
