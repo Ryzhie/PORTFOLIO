@@ -68,7 +68,7 @@ export const siteConfig = {
     {
       label: "LinkedIn",
       value: "linkedin.com/in/rishi-p-b886333ab",
-      href: "https://www.linkedin.com/in/rishi-p-b886333ab",
+      href: "https://www.linkedin.com/qr/AQDwDBpo1fyHYGjumYcBmG6BVtVKbp4UytdtXX_f8aIguNar8UhnW18Guxy8pvj0yPyLVkzlzU5qkLDTO6dqIEvDBLwxvqX8HGg?trkCode=inapp",
       verified: true,
     },
     {
