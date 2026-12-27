@@ -27,6 +27,12 @@ export type Certificate = {
   height: number;
   thumbWidth: number;
   thumbHeight: number;
+  /** Editorial selection for the at-a-glance list: the newest record sits
+      above it, and these four are the named distinctions (Gold, Distinction,
+      international rank, 1st prize). The flag chooses what is shown before
+      the full-record disclosure; it claims nothing the document does not
+      print. */
+  selected?: boolean;
 };
 
 export const certificates: Certificate[] = [
@@ -65,6 +71,7 @@ export const certificates: Certificate[] = [
     height: 1094,
     thumbWidth: 720,
     thumbHeight: 492,
+    selected: true,
   },
   {
     slug: "whitefriars-silver-award-2025-03-06",
@@ -149,6 +156,7 @@ export const certificates: Certificate[] = [
     height: 1113,
     thumbWidth: 720,
     thumbHeight: 501,
+    selected: true,
   },
   {
     slug: "logiqids-2023-24-zonal-rank-27",
@@ -185,6 +193,7 @@ export const certificates: Certificate[] = [
     height: 1600,
     thumbWidth: 683,
     thumbHeight: 720,
+    selected: true,
   },
   {
     slug: "logiqids-2022-23-state-rank-45",
@@ -209,6 +218,7 @@ export const certificates: Certificate[] = [
     height: 1058,
     thumbWidth: 720,
     thumbHeight: 476,
+    selected: true,
   },
   {
     slug: "asset-participation-2019-20",

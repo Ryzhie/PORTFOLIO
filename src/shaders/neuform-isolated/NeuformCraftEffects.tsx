@@ -170,6 +170,7 @@ function EngravedCertificate({
       srcDoc={source}
       sandbox="allow-scripts"
       loading="lazy"
+      tabIndex={-1}
       style={{
         display: "block",
         width: "100%",

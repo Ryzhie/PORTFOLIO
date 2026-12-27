@@ -1,32 +1,141 @@
-/* The compressed index: the record's own rows, each skipped while it is far
-   below the screen. Offscreen rows lay out as a hint-sized box instead of
-   their own text run — nineteen rows are the last long stretch of the page,
-   and the scroll no longer pays their layout and paint before it reaches
-   them. The hint is the measured row height across widths (59–115px, median
-   88); the `auto` keyword has the browser remember each row's real height
-   after its first render, so a re-skip reuses the true size. Skipped rows
-   stay in the accessibility tree and keep their links focusable, and they
-   print in full: content-visibility is a scroll optimisation, not a
-   content cut. */
-.cert-index > li {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 88px;
+/* The selected list: four rows at intake, each a whole-row control with the
+   scan as a small plate, the title and issuer, the result and the date. The
+   row is the tap target; the list is ruled, not boxed. */
+
+.cert-selected {
+  min-width: 0;
 }
 
-@media print {
-  .cert-index > li {
-    content-visibility: visible;
+.cert-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cert-row {
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.cert-row__button {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cert-row__thumb {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 56px;
+  padding: 4px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color 160ms ease;
+}
+
+.cert-row__thumb img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.cert-row__body {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cert-row__title,
+.cert-row__issuer,
+.cert-row__result,
+.cert-row__date {
+  display: block;
+}
+
+.cert-row__meta {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cert-row__button:hover .cert-row__thumb {
+    border-color: var(--page-hue);
+  }
+
+  .cert-row__button:hover .cert-row__title {
+    text-decoration: underline;
+    text-decoration-color: var(--page-hue);
+    text-underline-offset: 4px;
   }
 }
 
-/* The certificates expander: a native <details> holding the plate wall of
-   scans. Opened, the panel overlays what follows instead of pushing it down —
-   an expander that moves the page below it is a layout shift, so this one
-   borrows the record dialog's grammar (paper on a strong edge) and floats. */
+@media (min-width: 640px) {
+  .cert-row__button {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    column-gap: 16px;
+    row-gap: 0;
+  }
+
+  .cert-row__thumb {
+    grid-column: 1;
+    grid-row: 1;
+    width: 96px;
+    height: 72px;
+  }
+
+  .cert-row__body {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .cert-row__meta {
+    grid-column: 3;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-row__thumb {
+    transition: none;
+  }
+}
+
+/* The full-record disclosure: a native <details> holding the plate wall of
+   all nineteen scans. Opened, the panel overlays what follows instead of
+   pushing it down — an expander that moves the page below it is a layout
+   shift, so this one borrows the record dialog's grammar (paper on a strong
+   edge) and floats. */
 
 .cert-expander {
   position: relative;
-  margin-top: 16px;
+  margin-top: 32px;
 }
 
 .cert-expander__summary {
@@ -34,7 +143,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 8px 16px;
+  padding: 16px;
   border: 1px solid var(--border-rule);
   border-radius: var(--radius-card);
   background: var(--bg-surface);

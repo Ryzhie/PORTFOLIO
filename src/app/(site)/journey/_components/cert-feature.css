@@ -1,0 +1,77 @@
+/* The featured certificate pair: the engraved plate and the scan it is
+   engraved from, side by side. The 43/57 split matches the plate's 4/5
+   portrait box to the scan's 1600/1113 landscape at the same height, so the
+   two frames read as one pair; the scan sits mounted inside its plate with
+   the surface showing as a matte. Below 680px the pair stacks, plate first. */
+
+.cert-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.cert-feature__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.cert-feature__plate {
+  container-type: inline-size;
+}
+
+.cert-feature__plate .cert-plate {
+  width: 100%;
+  margin-inline: 0;
+}
+
+@container (max-width: 560px) {
+  .cert-feature__plate .cert-plate {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.cert-feature__scan-frame {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.cert-feature__scan-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cert-feature__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (min-width: 680px) {
+  .cert-feature {
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  }
+}
+
+@media (max-width: 679px) {
+  .cert-feature__scan-frame {
+    flex: none;
+  }
+
+  .cert-feature__scan-frame img {
+    height: auto;
+  }
+}
