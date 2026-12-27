@@ -9,9 +9,6 @@
  */
 
 export const homeModule = {
-  /** The identity label above the wordmark (A6 §4, A9): the archive's name,
-   * sentence case, plain, one line. The wordmark is the signature. */
-  identity: "Rishi Patel's living archive",
   wordmark: "Rishi Patel",
   /** Rishi's intro, in his exact words, with the leading name dropped per the
    * AESTHETE ruling of 24 Dec: the wordmark is the name now, so the lede stands

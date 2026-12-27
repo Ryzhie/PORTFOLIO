@@ -1139,20 +1139,14 @@ summary,
   );
 }
 
-/* ── the identity label and the bulb wordmark (A6 §4, A4, A9) ─────────────
-   The label names the archive: caption size, muted ink, sentence case, plain,
-   on the wordmark's left edge — no rule, no uppercase, no tracking. The
-   wordmark is the A4 bulb treatment: the glyphs are cut into a 5px dotBall
+/* ── the bulb wordmark (A4, A9) ───────────────────────────────────────────
+   The wordmark is the A4 bulb treatment: the glyphs are cut into a 5px dotBall
    grid (the portrait's own cell pitch) by a deterministic mask tile whose
    bulbs carry a fixed ±10% brightness variance (seeded at build, server-
    rendered, zero rAF), filled with the route's --hue-home so the bulbs are
    the face's dotBall sibling. Scroll scrubs the field's overall intensity
    through a CSS scroll timeline (no JS, removed under reduced motion); the
    worst-case bulb (0.9 variance x 0.96 scrub) still clears the ink floor. */
-.hero-label {
-  margin: 0 0 16px;
-}
-
 .hero-bulbs {
   color: transparent;
   -webkit-text-fill-color: transparent;
