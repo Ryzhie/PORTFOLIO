@@ -38,7 +38,7 @@ export function RyzheMark({
     >
       {title ? <title>{title}</title> : null}
       {markStrokes.map((d, i) => (
-        <path key={i} d={d} pathLength={1} />
+        <path key={i} d={d} />
       ))}
     </svg>
   );
