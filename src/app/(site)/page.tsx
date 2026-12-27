@@ -47,6 +47,13 @@ const PORTRAIT_FIELD = {
   contrast: 1.05,
   rim: 0.05,
   ball: true,
+  /* The experiment, 2026-12-27: the live field grades chrome-iridescent — the
+     ball screen and the revealed drawing hue-swing around the route hue with
+     the bead's curvature, the key leans with the pointer, and the dissolve
+     lip scatters warm. The still poster is untouched, so the first frame, the
+     reduced-motion view and every no-WebGL visitor see exactly the plate that
+     shipped. */
+  chrome: true,
 };
 
 /* Weight, measured: 59,808 bytes at 800 and 151,628 at 1600, so the whole

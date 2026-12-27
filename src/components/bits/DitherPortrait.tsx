@@ -57,6 +57,7 @@ type DitherPortraitProps = {
   rim?: number;
   clickBurst?: boolean;
   ball?: boolean;
+  chrome?: boolean;
   className?: string;
 };
 
@@ -106,6 +107,7 @@ type DitherVeilProps = {
   tone?: 'alpha' | 'luminance';
   edge?: [number, number, number, number];
   fadeBand?: number;
+  chrome?: boolean;
   className?: string;
 };
 
@@ -138,6 +140,7 @@ export default function DitherPortrait({
   rim = 0,
   clickBurst = true,
   ball = false,
+  chrome = false,
   className = '',
 }: DitherPortraitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -342,6 +345,7 @@ export default function DitherPortrait({
           rim={rim}
           clickBurst={clickBurst}
           tone={tone}
+          chrome={chrome}
           edge={clip ? [clip.x0, clip.y0, clip.x1, clip.y1] : undefined}
           fadeBand={fadeBand}
           className="dither-field"

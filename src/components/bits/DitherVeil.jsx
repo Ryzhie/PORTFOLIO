@@ -193,6 +193,8 @@ uniform float uToneMap;
 uniform float uReveal;
 uniform vec4 uEdge;
 uniform float uFadeBand;
+uniform float uChrome;
+uniform vec2 uTilt;
 
 in vec2 vUv;
 out vec4 fragColor;
@@ -227,6 +229,43 @@ float within(vec2 p) {
 
 float gradeScalar(float v) {
   return pow(clamp((v - 0.5) * uContrast + 0.5 + uBrightness, 0.0, 1.0), 1.15);
+}
+
+/* ── the chrome pass (experiment, uChrome > 0 only) ───────────────────────── *
+ *
+ * The reference is polished glass under a spectral film: dark chrome body,
+ * bands of teal and magenta riding the curvature, a warm scatter at the
+ * dissolve edges. The grade is one operation — hue rotation about the
+ * luminance axis — applied with a phase, never a new paint. Rotating chroma
+ * around luma holds every pixel's measured luminance, so a hue swing cannot
+ * move a colour across a contrast bar, and because the phase never carries the
+ * angle out of the page hue's neighbourhood the palette stays the route's own
+ * family: cobalt turns, it does not leave. uTilt leans the key light with the
+ * pointer, so the bands travel with the hand; the lean only updates inside
+ * frames the brush already pays for, and freezes at rest. */
+
+vec3 hueSwing(vec3 c, float angle) {
+  float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  vec2 chroma = vec2(
+    dot(c - y, vec3(0.5959, -0.2746, -0.3213)),
+    dot(c - y, vec3(0.2115, -0.5227, 0.3112))
+  );
+  float s = sin(angle);
+  float co = cos(angle);
+  vec2 rot = vec2(chroma.x * co - chroma.y * s, chroma.x * s + chroma.y * co);
+  return clamp(
+    vec3(y) +
+      rot.x * vec3(0.9563, -0.2721, -1.1070) +
+      rot.y * vec3(0.6210, -0.6474, 1.7046),
+    0.0,
+    1.0
+  );
+}
+
+/* The key light the chrome pass reads. With the pointer home it is the calm
+   bead's own key; leaning it moves the specular bands, not the composition. */
+vec3 keyDir() {
+  return normalize(vec3(-0.45 + uTilt.x * 0.6, -0.52 + uTilt.y * 0.6, 0.72));
 }
 
 /* A tap's wave is a soft band, not a ring with a hard lip: the mask falls off
@@ -293,11 +332,28 @@ float dotBall(vec2 px, float t, out vec3 tint) {
   vec2 n = r > 0.0001 ? clamp(local / r, -1.0, 1.0) : vec2(0.0);
   float z = sqrt(max(0.0, 1.0 - dot(n, n)));
   vec3 normal = vec3(n, z);
-  float key = clamp(dot(normal, normalize(vec3(-0.45, -0.52, 0.72))), 0.0, 1.0);
+  /* With the chrome pass on, the key leans with the pointer: the light the
+     bands read travels with the hand, and only inside frames the brush is
+     already paying for. */
+  float key = clamp(dot(normal, uChrome > 0.5 ? keyDir() : normalize(vec3(-0.45, -0.52, 0.72))), 0.0, 1.0);
   float shade = pow(0.5 + 0.5 * key, 1.3);
   vec3 body = mix(uPaper * BALL_DEEP, uPaper, shade);
   float glint = pow(clamp(dot(normal, normalize(vec3(-0.34, -0.42, 0.84))), 0.0, 1.0), 5.0);
   tint = clamp(mix(body, uRimColor, glint * BALL_GLINT), 0.0, 1.0);
+  if (uChrome > 0.5) {
+    /* The film phase is the bead's own curvature, read the way polished
+       chrome bands: the beads' tone carries a teal-cyan film on the faces
+       turned from the key and deepens toward indigo on the faces turned to
+       it, and the glint carries the coldest, brightest swing. The angle is
+       clamped on the cold side before the route hue can leave its own band
+       (the portrait-hue law: the plate may not read violet) and runs wide on
+       the ice side; gated on the bead's luminance, so the dark body of the
+       head stays chrome-dark and only lit faces carry the film. */
+    float phase = dot(normal, keyDir());
+    float film = clamp((phase - 0.4) * 0.5 + glint * 0.6, -0.2, 0.85);
+    float gate = smoothstep(0.05, 0.65, dot(tint, vec3(0.2126, 0.7152, 0.0722)));
+    tint = hueSwing(tint, film * gate);
+  }
   return cover;
 }
 
@@ -362,7 +418,24 @@ void main() {
     photoAlpha = max(photoAlpha, rev.a * within(photoUv));
   }
   vec4 photoLayer = vec4(photoColor * photoAlpha, photoAlpha);
-  layer = mix(layer, photoLayer, step(low + uRim, shown));
+  float pick = step(low + uRim, shown);
+  if (uChrome > 0.5) {
+    /* The drawing under the brush is graded like the reference's chrome body:
+       one diagonal film band over the face, tone lifting the phase, so the
+       drawing's highlight ridges carry the warm end of the swing while its
+       shadow masses stay chrome-dark. The dissolve lip — the cells the trail
+       is eating into or leaving — swings warm with it, the scattered amber
+       edge dots the reference dissolves through. */
+    float band = photoUv.x * 0.45 + (1.0 - photoUv.y) * 0.45;
+    float film = clamp((clamp(lum, 0.0, 1.0) - 0.5) * 0.9 + (0.45 - band) * 0.5, -0.2, 0.85);
+    photoColor = hueSwing(photoColor, film * 0.6);
+    /* The dissolve lip swings the far side of the wheel into rose — the
+       scattered warm edge dots the reference dissolves through. It lives
+       only under the travelling brush, never in the settled plate. */
+    float lip = smoothstep(0.1, 0.0, abs(shown - (low + uRim))) * pick;
+    photoColor = hueSwing(photoColor, lip * -1.2);
+  }
+  layer = mix(layer, photoLayer, pick);
   /* The intro wave opens from the centre as a soft ramp, not a bayer-cut
      circle, so the plate arrives out of the ground instead of wiping onto it. */
   float opened = clamp((uIntro * 1.12 - spread) / 0.18, 0.0, 1.0);
@@ -389,6 +462,7 @@ void main() {
  * @property {number} [linger]
  * @property {string} [rimColor]
  * @property {number} [rim]
+ * @property {boolean} [chrome] the iridescent grade (experiment)
  * @property {boolean} [reverse]
  * @property {boolean} [wander]
  * @property {boolean} [clickBurst]
@@ -421,6 +495,7 @@ const DitherVeil = ({
   revealSrc = null,
   edge = null,
   fadeBand = 12,
+  chrome = false,
   className = '',
   style
 }) => {
@@ -449,7 +524,8 @@ const DitherVeil = ({
     tone,
     revealSrc,
     edge,
-    fadeBand
+    fadeBand,
+    chrome
   };
 
   /* Props reach the loop through the ref, so a render only has to wake it when
@@ -567,7 +643,9 @@ const DitherVeil = ({
       uToneMap: { value: 0 },
       uReveal: { value: 0 },
       uEdge: { value: [0, 0, 1, 1] },
-      uFadeBand: { value: 12 }
+      uFadeBand: { value: 12 },
+      uChrome: { value: 0 },
+      uTilt: { value: [0, 0] }
     };
     const program = (fragment, uniforms) =>
       new Program(gl, { vertex, fragment, uniforms, depthTest: false, depthWrite: false });
@@ -589,6 +667,7 @@ const DitherVeil = ({
     let drift = 0;
     const pointer = { x: 0, y: 0, inside: false, fresh: true, placed: false };
     const brush = { x: 0, y: 0, px: 0, py: 0 };
+    const tilt = { x: 0, y: 0 };
     const bursts = [];
 
     let resizePending = false;
@@ -672,6 +751,18 @@ const DitherVeil = ({
         brush.y += (targetY - brush.y) * follow;
       }
 
+      /* The chrome pass leans the key with the pointer. The lean eases with
+         the brush's own exponential and shares its gate: it moves only inside
+         frames the brush already runs, snaps home on the last decay frame,
+         and when the plate settles it is frozen, not looping. */
+      const tiltTargetX = pointer.inside ? (pointer.x / width - 0.5) * 1.6 : 0;
+      const tiltTargetY = pointer.inside ? (pointer.y / height - 0.5) * -1.6 : 0;
+      const tiltFollow = 1 - Math.exp(-dt / 0.12);
+      tilt.x += (tiltTargetX - tilt.x) * tiltFollow;
+      tilt.y += (tiltTargetY - tilt.y) * tiltFollow;
+      if (Math.abs(tilt.x - tiltTargetX) < 0.002) tilt.x = tiltTargetX;
+      if (Math.abs(tilt.y - tiltTargetY) < 0.002) tilt.y = tiltTargetY;
+
       const burstData = viewUniforms.uBursts.value;
       burstData.fill(0);
       for (let i = bursts.length - 1; i >= 0; i--) {
@@ -745,6 +836,8 @@ const DitherVeil = ({
       viewUniforms.uReveal.value = s.revealSrc && revealReady ? 1 : 0;
       viewUniforms.uEdge.value = s.edge || [0, 0, width, height];
       viewUniforms.uFadeBand.value = Math.max(1, s.fadeBand);
+      viewUniforms.uChrome.value = s.chrome ? 1 : 0;
+      viewUniforms.uTilt.value = [tilt.x, tilt.y];
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
