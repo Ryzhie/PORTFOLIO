@@ -40,9 +40,10 @@ export function Entrance() {
 
 /**
  * Branch 02 — the one project being built now, named the way the record names
- * it: the approved sentence and a dossier row of real values (status, last
- * verified). No gauge, no badge. The branch is absent if the register has no
- * entry to point at.
+ * it: the approved sentence and a dossier of real values (status, phase, last
+ * verified). The leaf spans the frame as the record's cover plate: the name
+ * and sentence on the left, the dossier table on the right. No gauge, no
+ * badge. The branch is absent if the register has no entry to point at.
  */
 export function Featured() {
   const krypton = getProjectBySlug("krypt-on");
@@ -54,37 +55,41 @@ export function Featured() {
         {krypton.title}
       </SlipHead>
 
-      <dl className="slip-dossier">
-        <div className="slip-dossier-row">
-          <dt className="text-caption text-ink-muted">Status</dt>
-          <dd className="font-mono text-caption text-ink">{krypton.status}</dd>
-        </div>
-        {krypton.progress?.lastVerified && (
-          <div className="slip-dossier-row">
-            <dt className="text-caption text-ink-muted">Last verified</dt>
-            <dd className="font-mono text-caption text-ink">
-              {krypton.progress.lastVerified}
-            </dd>
-          </div>
-        )}
-      </dl>
-
       <ol className="slip-leaves">
         <li>
           <Link
             href={`/projects/${krypton.slug}`}
-            className="slip-leaf slip-leaf--link slip-leaf--note page-row"
+            className="slip-leaf slip-leaf--link slip-leaf--note slip-leaf--featured page-row"
           >
             <span className="slip-leaf-node" aria-hidden="true" />
             <span className="slip-leaf-body">
-              <span className="slip-leaf-title page-row-ink block text-title font-medium text-ink">
-                <span className="slip-leaf-addr font-mono text-caption">02-1</span>{" "}
-                {krypton.title}
-              </span>
-              <span className="slip-leaf-copy mt-4 block max-w-brief text-body text-ink-secondary">
+              <span className="slip-leaf-addr font-mono text-caption">02-1</span>{" "}
+              <span className="slip-leaf-copy page-row-ink text-body text-ink-secondary">
                 {firstSentence(krypton.summary)}
               </span>
             </span>
+            <dl className="slip-dossier slip-dossier--plate">
+              <div className="slip-dossier-row">
+                <dt className="text-caption text-ink-muted">Status</dt>
+                <dd className="font-mono text-caption text-ink">{krypton.status}</dd>
+              </div>
+              {krypton.progress?.phase && (
+                <div className="slip-dossier-row">
+                  <dt className="text-caption text-ink-muted">Phase</dt>
+                  <dd className="font-mono text-caption text-ink">
+                    {krypton.progress.phase}
+                  </dd>
+                </div>
+              )}
+              {krypton.progress?.lastVerified && (
+                <div className="slip-dossier-row">
+                  <dt className="text-caption text-ink-muted">Last verified</dt>
+                  <dd className="font-mono text-caption text-ink">
+                    {krypton.progress.lastVerified}
+                  </dd>
+                </div>
+              )}
+            </dl>
           </Link>
         </li>
       </ol>
