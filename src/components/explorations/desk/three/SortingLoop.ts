@@ -103,7 +103,7 @@ export class SortingLoop {
   private carrier = new Vector3();
   private trayMaterial: MeshStandardMaterial;
 
-  constructor(trayColor = 0x689169, { bare = false }: { bare?: boolean } = {}) {
+  constructor(trayColor = 0x8a7cd8, { bare = false }: { bare?: boolean } = {}) {
     this.trayMaterial = new MeshStandardMaterial({ color: trayColor, roughness: 0.75, side: 2 });
     this.hand = new HandModel({ bare: true });
     if (!bare) for (const _ of this.build()) { /* straight through */ }
