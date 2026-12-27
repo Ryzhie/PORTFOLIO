@@ -466,24 +466,29 @@
   pointer-events: none;
 }
 
+/* The plate's texture lives in the right margin, anchored to its section's
+   rule and the frame's right edge: a partial grid block behind 03 and a dot
+   scatter behind 04. Both fade out from the corner the rule ends on, so they
+   read as the plate's own paper rather than a floating empty box. */
 .slip-field--grid {
-  top: 96px;
+  top: var(--slip-air);
   right: 0;
-  width: 192px;
+  width: 264px;
   height: 224px;
-  border: 1px solid var(--border-rule);
   background-image:
     linear-gradient(var(--border-rule) 1px, transparent 1px),
     linear-gradient(90deg, var(--border-rule) 1px, transparent 1px);
   background-size: 32px 32px;
   opacity: 0.6;
+  -webkit-mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
 }
 
 .slip-field--scatter {
-  top: 96px;
+  top: var(--slip-air);
   right: 0;
-  width: 320px;
-  height: 240px;
+  width: 168px;
+  height: 224px;
   background-image: radial-gradient(
     circle at 1px 1px,
     var(--page-rule) 1px,
@@ -491,8 +496,8 @@
   );
   background-size: 9px 9px;
   opacity: 0.6;
-  -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
 }
 
 @media (max-width: 767px) {
