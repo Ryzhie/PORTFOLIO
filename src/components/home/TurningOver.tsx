@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { homeModule } from "@/content/home";
-import { useInteraction } from "@/components/interaction/InteractionProvider";
 import { SlipHead } from "./SlipHead";
 import "./home.css";
 
@@ -22,7 +21,6 @@ const STATE_KEY = "ryzhe:home:open-questions";
  */
 export function TurningOver() {
   const { turning } = homeModule;
-  const { play } = useInteraction();
   const firstId = turning.questions[0].id;
   const [opened, setOpened] = useState<Record<string, boolean>>({
     [firstId]: true,
@@ -112,11 +110,7 @@ export function TurningOver() {
                 id={buttonId}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                data-silent=""
-                onClick={() => {
-                  play(isOpen ? "close" : "open");
-                  choose(item.id, !isOpen);
-                }}
+                onClick={() => choose(item.id, !isOpen)}
                 className="slip-question group"
               >
                 <span className="slip-leaf-addr font-mono text-caption">
@@ -143,7 +137,7 @@ export function TurningOver() {
                         style={{ "--i": moveIndex } as CSSProperties}
                       >
                         <dt className="text-caption text-ink-muted">{move.label}</dt>
-                        <dd className="max-w-measure text-body text-ink-secondary">
+                        <dd className="max-w-measure text-small text-ink-secondary">
                           {move.text}
                         </dd>
                       </div>

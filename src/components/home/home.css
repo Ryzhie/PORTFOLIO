@@ -393,7 +393,7 @@
   .slip-leaves--notes > li:nth-child(3) { grid-column: 1 / span 5; }
 
   .slip-leaves--questions > li:nth-child(1) { grid-column: 1 / span 10; }
-  .slip-leaves--questions > li:nth-child(2) { grid-column: 1 / span 8; }
+  .slip-leaves--questions > li:nth-child(2) { grid-column: 1 / span 6; }
   .slip-leaves--questions > li:nth-child(3) { grid-column: 1 / span 7; }
 
   .slip-featured .slip-leaves > li { grid-column: 1 / -1; }
