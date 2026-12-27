@@ -132,6 +132,16 @@
   color: var(--text-ink);
 }
 
+/* At the wide screen the rail carries the theme switch in the spot Rishi
+   marked (27 Dec), so the dock stands down there — his word supersedes the
+   dock law's placement. Below 1200 there is no rail and the dock is the
+   theme control, unchanged. */
+@media (min-width: 1200px) {
+  .theme-dock {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dock-trigger {
     transition: none;

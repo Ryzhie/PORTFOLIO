@@ -159,6 +159,9 @@ export function SquishSwitch({
 
   const down = (e: PointerEvent<HTMLButtonElement>) => {
     if (disabled || grip.current || e.button !== 0) return;
+    /* A new press clears the swallow flag: it only ever lives between a
+       pointerup and the click that follows it. */
+    skipClick.current = false;
     grip.current = {
       id: e.pointerId,
       grab: localX(e.clientX) - pos.current.value,
@@ -229,10 +232,12 @@ export function SquishSwitch({
       onChange(onRef.current);
       cue(onRef.current ? "toggle-on" : "toggle-off");
     }
+    /* The pointerup is not the gesture's last event: the browser still owes a
+       click, and the flag below is what keeps that click from toggling the
+       switch a second time. The flag dies at the click itself (onClick) or at
+       the next press (down) — never on a timer, which races the click and can
+       swallow nothing or everything. */
     skipClick.current = true;
-    setTimeout(() => {
-      skipClick.current = false;
-    }, 0);
     swellTarget.current = 1;
     setDragging(false);
     if (reduce.current) {
