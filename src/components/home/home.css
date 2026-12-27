@@ -190,45 +190,6 @@
   gap: 8px;
 }
 
-/* The flagship's dossier: a ruled table of the record's own values. On a
-   desktop it sits in the leaf's right columns (8–12) beside the sentence; on
-   a phone it stacks under it as the same table. */
-.slip-dossier--plate {
-  display: block;
-  margin: 16px 0 0;
-  border-top: 1px solid var(--tree-rule);
-}
-
-/* The address sits inline before the record's sentence, as it does before a
-   slip title in 03 and 04. */
-.slip-leaf--featured .slip-leaf-copy {
-  display: inline;
-}
-
-.slip-dossier--plate .slip-dossier-row {
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 8px;
-  border-bottom: 1px solid var(--border-rule);
-}
-
-/* On a phone the dossier is the compact wrapped row it always was: three
-   facts under the sentence, no ruled table to eat the column. */
-@media (max-width: 767px) {
-  .slip-dossier--plate {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    border-top: 0;
-  }
-
-  .slip-dossier--plate .slip-dossier-row {
-    gap: 8px;
-    padding-block: 0;
-    border-bottom: 0;
-  }
-}
-
 /* ── leaves ─────────────────────────────────────────────────────────────── */
 .slip-leaves {
   position: relative;
@@ -393,46 +354,10 @@
   .slip-leaves--notes > li:nth-child(3) { grid-column: 1 / span 5; }
 
   .slip-leaves--questions > li:nth-child(1) { grid-column: 1 / span 10; }
-  .slip-leaves--questions > li:nth-child(2) { grid-column: 1 / span 8; }
+  .slip-leaves--questions > li:nth-child(2) { grid-column: 1 / span 6; }
   .slip-leaves--questions > li:nth-child(3) { grid-column: 1 / span 7; }
 
-  .slip-featured .slip-leaves > li { grid-column: 1 / -1; }
-
-  /* The flagship's leaf is the record's cover plate: the name and sentence in
-     cols 1–7, the dossier table in cols 8–12, both on the leaf's own 12-col
-     grid. */
-  .slip-leaf--featured {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--slip-colgap);
-    align-items: start;
-  }
-
-  .slip-leaf--featured .slip-leaf-body {
-    grid-column: 1 / span 7;
-  }
-
-  .slip-leaf--featured .slip-dossier--plate {
-    grid-column: 8 / span 5;
-    margin-top: 0;
-  }
-}
-
-/* The featured leaf is one link: the sentence answers the pointer in the
-   page's row grammar, and the dossier's top rule answers the hue. Focus
-   parity holds the same grammar for the keyboard. */
-.slip-leaf--featured:focus-visible .slip-leaf-copy {
-  color: var(--page-hue-hover);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .slip-leaf--featured:hover .slip-dossier--plate {
-    border-top-color: var(--page-hue);
-  }
-}
-
-.slip-leaf--featured:focus-visible .slip-dossier--plate {
-  border-top-color: var(--page-hue);
+  .slip-featured .slip-leaves > li { grid-column: 1 / span 8; }
 }
 
 /* ── the open question ──────────────────────────────────────────────────── */
@@ -541,29 +466,24 @@
   pointer-events: none;
 }
 
-/* The plate's texture lives in the right margin, anchored to its section's
-   rule and the frame's right edge: a partial grid block behind 03 and a dot
-   scatter behind 04. Both fade out from the corner the rule ends on, so they
-   read as the plate's own paper rather than a floating empty box. */
 .slip-field--grid {
-  top: var(--slip-air);
+  top: 96px;
   right: 0;
-  width: 264px;
+  width: 192px;
   height: 224px;
+  border: 1px solid var(--border-rule);
   background-image:
     linear-gradient(var(--border-rule) 1px, transparent 1px),
     linear-gradient(90deg, var(--border-rule) 1px, transparent 1px);
   background-size: 32px 32px;
   opacity: 0.6;
-  -webkit-mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
-  mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
 }
 
 .slip-field--scatter {
-  top: var(--slip-air);
+  top: 96px;
   right: 0;
-  width: 168px;
-  height: 224px;
+  width: 320px;
+  height: 240px;
   background-image: radial-gradient(
     circle at 1px 1px,
     var(--page-rule) 1px,
@@ -571,8 +491,8 @@
   );
   background-size: 9px 9px;
   opacity: 0.6;
-  -webkit-mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
-  mask-image: radial-gradient(ellipse 120% 100% at 100% 0%, black 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
 }
 
 @media (max-width: 767px) {
@@ -793,44 +713,6 @@
    clearance below the heading than the full-width version did. */
 .ghost-mark {
   width: 24%;
-}
-
-/* The signature is written once on arrival: the gesture stroke draws, then the
-   two accent dashes the pen lifted for tick in. Draw once, then still — the
-   hand-finished moment, and the fold's one authored entrance. The base state
-   is the finished drawing, so reduced motion and a failed animation both show
-   the mark at rest; nothing depends on the animation to be visible. */
-.ghost-mark path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ghost-mark path {
-    animation: ghost-draw 620ms var(--ease-rule) both;
-  }
-  .ghost-mark path:nth-child(2) {
-    animation-delay: 120ms;
-  }
-  .ghost-mark path:nth-child(3) {
-    animation-delay: 200ms;
-  }
-}
-
-@keyframes ghost-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* On paper the cobalt is deepened for the page, so the same 18% that reads on
-   near-black fades to almost nothing on cream. The signature keeps its weight
-   and gains the opacity it needs to read as a pen mark in both themes. */
-[data-theme="paper"] .ghost-mark {
-  --ghost-opacity: 0.3;
 }
 
 /* A printed page is not caught mid-wipe, and a capture that never scrolls still
