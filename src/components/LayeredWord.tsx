@@ -19,7 +19,7 @@ export function LayeredWord({
   weight?: MarkWeight;
 }) {
   const ghost: CSSProperties = {
-    opacity,
+    opacity: `var(--ghost-opacity, ${opacity})`,
     transform: `translate(calc(-50% + ${ghostMark.offsetEm.x}em), calc(-50% + ${ghostMark.offsetEm.y}em))`,
   };
 
