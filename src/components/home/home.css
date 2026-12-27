@@ -715,6 +715,44 @@
   width: 24%;
 }
 
+/* The signature is written once on arrival: the gesture stroke draws, then the
+   two accent dashes the pen lifted for tick in. Draw once, then still — the
+   hand-finished moment, and the fold's one authored entrance. The base state
+   is the finished drawing, so reduced motion and a failed animation both show
+   the mark at rest; nothing depends on the animation to be visible. */
+.ghost-mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ghost-mark path {
+    animation: ghost-draw 620ms var(--ease-rule) both;
+  }
+  .ghost-mark path:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .ghost-mark path:nth-child(3) {
+    animation-delay: 200ms;
+  }
+}
+
+@keyframes ghost-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* On paper the cobalt is deepened for the page, so the same 18% that reads on
+   near-black fades to almost nothing on cream. The signature keeps its weight
+   and gains the opacity it needs to read as a pen mark in both themes. */
+[data-theme="paper"] .ghost-mark {
+  --ghost-opacity: 0.3;
+}
+
 /* A printed page is not caught mid-wipe, and a capture that never scrolls still
    gets its headings. */
 @media print {
