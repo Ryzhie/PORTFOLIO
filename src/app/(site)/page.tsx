@@ -100,12 +100,6 @@ export default function HomePage() {
           {/* The brush answers the plate, not the page: this block is the
               reading copy, and the veil skips it. */}
           <div className="hero-copy-block" data-brush-block>
-            {/* A6 §4: the identity label names the archive, the wordmark is the
-                signature. The label is plain caption text on the wordmark's
-                left edge — no rule, no uppercase, no tracking. */}
-            <p className="hero-label text-caption text-ink-muted">
-              {homeModule.identity}
-            </p>
             {/* The ghost is a signature stamp two thirds of the word's width,
                 offset along the Z's diagonal. With the two-word wordmark it
                 reaches 0.92em below the wordmark's ink at every clamp size, so
