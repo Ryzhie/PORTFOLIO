@@ -350,7 +350,7 @@
   --hue-home: #4C8DFF; /* cobalt — held to 5.17:1 on near-black */
   --hue-about: #AB7E4E; /* ochre */
   --hue-projects: #3D92A4; /* cyan */
-  --hue-explorations: #689169; /* moss */
+  --hue-explorations: var(--color-signal); /* violet — the identity accent, picked from the existing token palette */
   --hue-gallery: #B37877; /* rose — the value the writing page held */
   --hue-journey: #7C889B; /* slate — the value the profile page held */
   --hue-socials: #7686C6; /* blue — the value the card route held */
@@ -369,7 +369,7 @@
   --plate-ink-home: #75A7FD;
   --plate-ink-about: #BC9974;
   --plate-ink-projects: #6EA9B5;
-  --plate-ink-explorations: #88A887;
+  --plate-ink-explorations: #A198DF;
   --plate-ink-gallery: #C39492;
   --plate-ink-journey: #97A0AE;
   --plate-ink-socials: #929FD0;
@@ -379,7 +379,7 @@
   --hue-home: #1E4FA8; /* the same blue, deepened to hold 5.91:1 on paper */
   --hue-about: #7C5E3E;
   --hue-projects: #376B77;
-  --hue-explorations: #506A50;
+  --hue-explorations: var(--color-signal);
   --hue-gallery: #825958;
   --hue-journey: #5A6474;
   --hue-socials: #43548A;
@@ -388,7 +388,7 @@
   --plate-ink-home: #1D4080;
   --plate-ink-about: #604A32;
   --plate-ink-projects: #2F545C;
-  --plate-ink-explorations: #40533F;
+  --plate-ink-explorations: #3B336E;
   --plate-ink-gallery: #654745;
   --plate-ink-journey: #474F59;
   --plate-ink-socials: #36436A;

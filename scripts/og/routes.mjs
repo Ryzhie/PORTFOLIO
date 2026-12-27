@@ -24,7 +24,7 @@ const HUES = {
   home: "#8A7CD8",
   about: "#AB7E4E",
   projects: "#3D92A4",
-  explorations: "#689169",
+  explorations: "#8A7CD8",
   gallery: "#B37877",
   journey: "#7C889B",
   socials: "#7686C6",
