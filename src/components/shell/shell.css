@@ -239,14 +239,16 @@
   gap: 64px;
 }
 
-/* The theme switch sits on the spot Rishi marked: the band directly above
-   the write-to-me key. Material Instrument, state in the control itself —
-   the paper state lights the thumb with the data ink, the same answer the
-   dock's switch gave (A12-A5). */
+/* The theme switch sits on the spot Rishi marked: directly above the
+   write-to-me key, centred on the cluster (his 28 Dec call: smaller and
+   centred). Material Instrument, state in the control itself — the paper
+   state lights the thumb with the data ink, the same answer the dock's
+   switch gave (A12-A5). */
 .rail-theme {
   display: flex;
   align-items: center;
-  height: 36px;
+  justify-content: center;
+  height: 28px;
 }
 
 .rail-theme .sq-root[aria-checked="true"] .sq-thumb {

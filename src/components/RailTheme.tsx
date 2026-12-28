@@ -12,8 +12,8 @@ const STATE_NAME = { dark: "Dark", paper: "Paper" } as const;
  * screen: the dock trigger stands down at ≥1200 and this switch is the theme
  * control, direct rather than behind a panel.
  *
- * Material: Instrument (the brand's own SquishSwitch at desk scale, 96×36 —
- * the marked box). State is visible in the control itself: thumb position and
+ * Material: Instrument (the brand's own SquishSwitch at 64×28 — smaller and
+ * centred, Rishi's 28 Dec call). State is visible in the control itself: thumb position and
  * the paper-state accent on the thumb (A12-A5). Focus is the site's own
  * :focus-visible ring. Idle cost is zero: the switch's rAF loop stops at rest
  * and never runs at all under reduced motion.
@@ -26,8 +26,8 @@ export function RailTheme() {
         checked={theme === "paper"}
         onChange={(paper) => setTheme(paper ? "paper" : "dark")}
         label={`Theme: ${STATE_NAME[theme]}`}
-        width={96}
-        height={36}
+        width={64}
+        height={28}
       />
     </div>
   );

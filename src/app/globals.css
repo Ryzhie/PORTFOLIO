@@ -1139,41 +1139,10 @@ summary,
   );
 }
 
-/* ── the bulb wordmark (A4, A9) ───────────────────────────────────────────
-   The wordmark is the display face drawn on the ball grid (src/components/
-   WordmarkFace): the glyphs are the site's own 5px-pitch letterforms, each
-   bulb carrying a fixed ±10% brightness seed at build, server-rendered, zero
-   rAF, filled with the route's --hue-home. Scroll scrubs the field's overall
-   intensity through a CSS scroll timeline (no JS, removed under reduced
-   motion); the worst-case bulb (0.9 variance x 0.96 scrub) still clears the
-   ink floor. The coarse grid (every second cell, both axes) is the ≤759
-   density halving of A4 §5 — same drawing, double pitch. */
-.hero-bulbs {
-  display: block;
-  color: var(--hue-home);
-}
-
-.hero-bulbs svg {
-  display: block;
-  height: 0.73em;
-  width: auto;
-}
-
-@keyframes hero-bulb-wake {
-  0% { filter: brightness(0.94); }
-  35% { filter: brightness(0.96); }
-  100% { filter: brightness(0.95); }
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-bulbs {
-      animation: hero-bulb-wake linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 100vh;
-    }
-  }
-}
+/* ── the hero wordmark (A9; Rishi 28 Dec: solid) ──────────────────────────
+   The name is plain text set heavy and tight on the reading face — no dotted
+   treatment (his 28 Dec verdict: "dont want the dotted thing, just put a
+   solid font"). The margin below is the ladder step home.css owns. */
 
 /* Between the phone and the wide desktop the plate is wider than the viewport,
    so it hangs off the left and the drawing's face lands under the wordmark.

@@ -568,6 +568,16 @@
   font-synthesis: none;
 }
 
+/* The wordmark reads solid: Bricolage — the system's own reading face, and
+   Rishi's named quick fix — pushed to display weight and tightened at the
+   mega clamp (his 28 Dec call: "dont want the dotted thing, just put a solid
+   font"). Plain text in the h1; no drawing, no dotted treatment anywhere. */
+.hero-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
 /* The intro reads as one instrument caption under the name: the place line
    sits quieter (the secondary ink, a step down in size) and the sentence
    carries the weight, so the hierarchy the eye lands on is name → sentence,

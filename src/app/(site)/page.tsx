@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import DitherPortrait from "@/components/bits/DitherPortrait";
 import { metadataFor } from "@/content/site";
 import { homeModule } from "@/content/home";
-import { WordmarkFace } from "@/components/WordmarkFace";
 import { Entrance, Featured } from "@/components/home/Entrance";
 import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
@@ -99,16 +98,11 @@ export default function HomePage() {
           {/* The brush answers the plate, not the page: this block is the
               reading copy, and the veil skips it. */}
           <div className="hero-copy-block" data-brush-block>
-            {/* The wordmark is the display face drawn on the ball grid: one
-                drawing at every width — the grid is intrinsic, so the bulbs
-                scale with the h1's clamp and the letterforms never decimate.
-                The name stays real text for the h1; the drawing is
-                aria-hidden beside it. */}
-            <h1 className="display text-mega text-ink">
-              <span className="sr-only">{homeModule.wordmark}</span>
-              <span className="hero-bulbs" aria-hidden="true">
-                <WordmarkFace text={homeModule.wordmark} />
-              </span>
+            {/* The wordmark reads solid: Bricolage set heavy and tight at the
+                mega clamp — Rishi's 28 Dec call ("dont want the dotted thing,
+                just put a solid font"). Plain text in the h1, no drawing. */}
+            <h1 className="text-mega text-ink hero-wordmark">
+              {homeModule.wordmark}
             </h1>
 
             <p className="hero-intro max-w-brief text-body text-ink md:text-heading">
