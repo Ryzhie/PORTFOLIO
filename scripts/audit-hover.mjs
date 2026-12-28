@@ -29,7 +29,7 @@ const traceLcp = async (page, cdp) => {
 
 /* --- 1 + 4: / and /explorations lazy chunks after first paint --- */
 for (const [route, expect] of [
-  ["/", "DitherVeil chunk (ogl + dither field)"],
+  ["/", "DitherFace chunk (ogl + dither plate)"],
   ["/explorations", "three.js desk stage"],
 ]) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });

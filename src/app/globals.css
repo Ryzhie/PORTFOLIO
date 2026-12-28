@@ -1123,6 +1123,19 @@ summary,
   }
 }
 
+/* The still is the veil's own print, rendered once by the engine: it is the
+   plate for no-JS, reduced-motion and software-rasterised visitors, and it
+   holds the fold while the live canvas mounts. It frames with the focus pair
+   the composition tunes, so still and field never frame differently. */
+.hero-plate-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--portrait-focus-x, 50%) var(--portrait-focus-y, 50%);
+}
+
 /* Hero: the copy sits on a scrim that loosens toward the plate, so the wash
    and the head show through on the right while the text keeps its contrast.
    For 760-1199 the solid band is measured from the lede's own ink extent:
@@ -1235,8 +1248,8 @@ summary,
 /* A6 §4 (390 x 844): the portrait anchor occupies the lower ~55% (y 380 ->
    844, 55% of the fold) and bleeds off the bottom; the text block sits above
    it at x = 16. The scrim is a ground wash behind the text: solid at the top
-   and clear over the head. The plate's own mask is the DitherPortrait clip
-   mask (the 8-16px edge band), so the old phone mask is turned off here. */
+   and clear over the head. The still is the veil's own print and carries no
+   clip mask, so the old phone mask stays turned off here. */
 /* A14-2 (M2): at 768 the face cannot share the band with the wordmark — the
    clear zone right of the lede is 184px and the head draws 512px wide. The
    phone composition (copy above, portrait below, vertical scrim) is used for

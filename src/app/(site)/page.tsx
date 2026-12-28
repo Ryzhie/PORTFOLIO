@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import DitherPortrait from "@/components/bits/DitherPortrait";
 import { metadataFor } from "@/content/site";
 import { homeModule } from "@/content/home";
 import { Entrance, Featured } from "@/components/home/Entrance";
@@ -12,48 +11,26 @@ import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
 
-/* The plate is the drawing, not the halftone. The live field reads the
-   cut-out head's tone and draws one shaded blue sphere per cell; the poster is
-   the same screen rendered at build time, so the still, the no-JS view and the
-   reduced-motion view all show the blue balls rather than the greyscale
-   drawing. The cutout carries transparency, so the head floats on the page
-   wash instead of on a plate ground. */
+/* The plate is ONE portrait in both themes: the React Bits DitherFace veil,
+   Rishi's 28 Dec pick, printed in the paper theme's own datum pair — dark ink
+   on warm ground — the read his hover landed on. The still is that same plate
+   rendered once by the veil engine, so the no-JS view, the reduced-motion view
+   and every software-rasterised browser hold the face at first paint; a WebGL2
+   visitor gets the live field, which mounts with the page, prints its one
+   bounded intro and rests at 0 rAF until a pointer or a tap drives it. The
+   blue ball composite is gone (Rishi, 28 Dec: "ONLY USE THE NEW DITHERED
+   VERSION"). The cutout under the dither stays the veil's tone source. */
 const PORTRAIT = {
   src: "/portrait/head-1600.webp",
-  poster: "/portrait/balls-1600.webp",
-  posterSources: [{ media: "(max-width: 759px)", srcSet: "/portrait/balls-800.webp" }],
-  posterPaper: "/portrait/balls-paper-1600.webp",
-  posterPaperSources: [
-    { media: "(max-width: 759px)", srcSet: "/portrait/balls-paper-800.webp" },
-  ],
-  tone: "luminance" as const,
+  still: "/portrait/veil-1600.webp",
+  stillSources: [{ media: "(max-width: 759px)", srcSet: "/portrait/veil-800.webp" }],
 };
 
-/* The brush. `revealRadius` is the aperture's radius in CSS pixels and
-   `softness` is the fraction of it spent dissolving back into the screen, so
-   the ramp is radius x softness x 1.6 wide. 0.5 gives a ~50px ramp around a
-   64px aperture: the revealed tone grows out of the screen and decays back
-   into it instead of stopping on a circle. `linger` lets the trail fade rather
-   than cut. `pixelSize` is the desktop cell in CSS px (5px balls); the plate
-   steps down to 3px on a phone so the face keeps its features. */
-const PORTRAIT_FIELD = {
-  revealRadius: 64,
-  revealRadiusCoarse: 48,
-  softness: 0.5,
-  linger: 0.4,
-  pixelSize: 5,
-  pattern: "floyd" as const,
-  contrast: 1.05,
-  rim: 0.05,
-  ball: true,
-};
-
-/* Weight, measured: 59,808 bytes at 800 and 151,628 at 1600, so the whole
-   plate is a fifth of the halftone it replaces (163,574 / 423,142) and the
-   drawing is lighter at every rung. Nothing fetches a plate twice: the still is
-   the server's <img>, and the field is built from that same element rather than
-   from a second request, so the visitor pays for whichever rung the browser
-   chose for the viewport and no more. */
+/* Weight, measured: the 1600 still is 217,362 bytes and the 800 rung 53,686 —
+   the price of a full-bleed engraved plate — and it buys back the whole ball
+   fetch chain (field chunk, four ball posters, the tone probes) for one
+   picture and one canvas. Nothing fetches a plate twice: the still is the
+   server's <img>, and the field is built over it. */
 
 /* The route's hue. The home reads `--hue-home` — cobalt — for its line, its
    nodes and its section marks; the identity accent stays the plate's ink and
@@ -71,31 +48,29 @@ export default function HomePage() {
           per field, never two. */}
       <PageWash />
 
-      {/* The first viewport is one composition: the dither field, the word and
+      {/* The first viewport is one composition: the dither plate, the word and
           the sentence, and nothing else. The doors begin below the fold. Two
-          layers behind the text — the plate and one scrim — and the field's
+          layers behind the text — the plate and one scrim — and the plate's
           wash is the section's own background, so nothing stacks. */}
       <section className="hero-fold relative isolate overflow-hidden">
         <div className="hero-plate -z-10">
-          <DitherPortrait
-            src={PORTRAIT.src}
-            poster={PORTRAIT.poster}
-            posterSources={PORTRAIT.posterSources}
-            posterPaper={PORTRAIT.posterPaper}
-            posterPaperSources={PORTRAIT.posterPaperSources}
-            tone={PORTRAIT.tone}
-            posterPriority
-            alt="Illustrated portrait of Rishi Patel, drawn as a field of blue spheres with a rim light traced along the silhouette."
-            {...PORTRAIT_FIELD}
-            className="h-full w-full"
-          />
-          {/* Rishi's pick, 28 Dec: the React Bits DitherVeil, verbatim, as the
-              plate's hover layer. The dither field is his face; the brush
-              burns through to the true image and the trail knits back. The
-              shipped plate stays the first frame — the veil mounts on the
-              first pointer enter, fades over it, and rests at 0 rAF when the
-              pointer leaves. Palette is the theme's datum pair, aliased; the
-              brush values are his own example props. */}
+          <picture>
+            <source media="(max-width: 759px)" srcSet={PORTRAIT.stillSources[0].srcSet} />
+            <img
+              className="hero-plate-still"
+              src={PORTRAIT.still}
+              alt="Illustrated portrait of Rishi Patel, printed as a dithered plate in ink on warm ground."
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
+          {/* The veil is the plate now, not a hover layer over it: it mounts
+              with the page for a WebGL2, full-motion visitor, prints the same
+              dither the still holds, and rests at 0 rAF until the pointer
+              drives the brush or a tap opens the pulse. The still stays
+              visible through the engine's first beat, so the plate reads as
+              the face from the first paint and the live canvas fades over a
+              settled plate instead of over its own dark intro ground. */}
           <DitherFacePlate
             src={PORTRAIT.src}
             pattern="lines"
