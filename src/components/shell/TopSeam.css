@@ -21,6 +21,15 @@
   --seam-inset: 0px;
   position: relative;
   z-index: 55;
+  /* iOS composites the sheet's fixed layer and re-parents it when the scroll
+     lock takes the body out of flow, and between a composited layer and plain
+     content WebKit orders by tree position, not by z — a page marker then
+     paints over the open panel (WebKit bug 261302). will-change: z-index
+     hands the seam its own composited layer carrying this z-index, without
+     making it a containing block: transform or will-change: transform here
+     would re-anchor every fixed child to the seam's box instead of the
+     viewport. */
+  will-change: z-index;
 }
 
 /* Rishi's table, in his order. Island: tucked against the island's bottom
@@ -325,9 +334,18 @@
   outline: none;
 }
 
-.seam:has(:focus-visible) .seam__sheet {
+.seam:not([data-input="pointer"]):has(:focus-visible) .seam__sheet {
   outline: 2px solid var(--seam-ring);
   outline-offset: 4px;
+}
+
+/* The open and the close move focus by hand, and WebKit matches
+   :focus-visible for that hand — so while the last input was a pointer, the
+   panel draws no ring at all, neither the sheet's nor anything inside it.
+   The first key gives the drawing back. */
+.seam[data-input="pointer"] .seam__sheet,
+.seam[data-input="pointer"] .seam__sheet :focus-visible {
+  outline: none;
 }
 
 /* While the panel is out the line's own lid is where the finger would land on
@@ -358,14 +376,17 @@
   pointer-events: none;
 }
 
-.seam[data-scroll="down"][data-state="closed"] .seam__hit:focus-visible {
+/* Keyboard only, for the same reason as the ring: WebKit matches
+   :focus-visible for the focus the close hands back, and a dissolved line
+   that comes back for a pointer tap is the tap's own doing, not a focus. */
+.seam[data-scroll="down"][data-state="closed"]:not([data-input="pointer"]) .seam__hit:focus-visible {
   opacity: 1;
   pointer-events: auto;
 }
 
 /* Keyed on any focus inside the seam, not just the hit: if focus ever lands
    on a link in the closed sheet, the sheet must be on screen for it. */
-.seam[data-scroll="down"][data-state="closed"]:has(:focus-visible) .seam__sheet {
+.seam[data-scroll="down"][data-state="closed"]:not([data-input="pointer"]):has(:focus-visible) .seam__sheet {
   opacity: 1;
   translate: -50% 0;
 }

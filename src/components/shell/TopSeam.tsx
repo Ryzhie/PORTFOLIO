@@ -392,6 +392,35 @@ export function TopSeam() {
     [],
   );
 
+  /* ── input modality: the last input decides the ring ──────────────────── */
+
+  /* The panel moves focus by hand — the first route on open, the target on
+     close — and WebKit reads that hand as a keyboard's: it matches
+     :focus-visible for the programmatic focus, so a pointer tap would paint
+     the keyboard ring on a phone. The platform's own answer is modality, the
+     way the UA heuristics mean it: the last input decides. A key blesses the
+     ring for everything that follows it; a pointer press takes the blessing
+     back. The seam publishes that verdict on data-input and the stylesheet
+     gates every :focus-visible drawing on it, so a Tab still rings and a tap
+     never does. Written straight onto the element: a state per keypress would
+     re-render the seam for nothing. */
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return undefined;
+    const onKey = () => {
+      node.dataset.input = "key";
+    };
+    const onPointer = () => {
+      node.dataset.input = "pointer";
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, []);
+
   /* ── focus: trap while open, hand back on close ───────────────────────── */
 
   useEffect(() => {
