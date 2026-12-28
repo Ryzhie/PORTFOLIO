@@ -568,6 +568,38 @@
   font-synthesis: none;
 }
 
+/* The wordmark reads solid: Bricolage — the system's own reading face, and
+   Rishi's named quick fix — pushed to display weight and tightened at the
+   mega clamp (his 28 Dec call: "dont want the dotted thing, just put a solid
+   font"). Plain text in the h1; no drawing, no dotted treatment anywhere. */
+.hero-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* The intro reads as one instrument caption under the name: the place line
+   sits quieter (the secondary ink, a step down in size) and the sentence
+   carries the weight, so the hierarchy the eye lands on is name → sentence,
+   with the place as its preamble. No new content — the same two lines,
+   given their roles. */
+.hero-intro-place {
+  margin-bottom: 8px;
+}
+
+/* The air under the name is the ladder's 64px step at prose widths and 32px
+   in the column: the gap is a decision now, not the clearance a hanging
+   signature used to force. */
+.hero-copy-block h1 {
+  margin-bottom: 32px;
+}
+
+@media (min-width: 760px) {
+  .hero-copy-block h1 {
+    margin-bottom: 64px;
+  }
+}
+
 /* Below 768 the word and the sentence hold 88svh of the hero and the hero holds
    the full first viewport, so the tree begins below the fold. The copy block
    stays bottom-aligned, which keeps the lede above the fold even when the

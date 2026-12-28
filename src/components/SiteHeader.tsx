@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { pageKeyFor, siteConfig } from "@/content/site";
 import { RyzheMark } from "./RyzheMark";
+import { RailTheme } from "./RailTheme";
 import { Magnet } from "./shell/Magnet";
 import { BorderGlow } from "./shell/BorderGlow";
 
@@ -96,6 +97,9 @@ export function SiteHeader() {
       </nav>
 
       <div className="rail__foot">
+        {/* The theme switch sits in the spot Rishi marked on the live site:
+            directly above the write-to-me key, the 64px step between them. */}
+        <RailTheme />
         <Magnet className="rail__action">
           <BorderGlow>
             <a

@@ -2,8 +2,6 @@ import type { CSSProperties } from "react";
 import DitherPortrait from "@/components/bits/DitherPortrait";
 import { metadataFor } from "@/content/site";
 import { homeModule } from "@/content/home";
-import { LayeredWord } from "@/components/LayeredWord";
-import { ghostMark } from "@/content/mark";
 import { Entrance, Featured } from "@/components/home/Entrance";
 import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
@@ -100,26 +98,24 @@ export default function HomePage() {
           {/* The brush answers the plate, not the page: this block is the
               reading copy, and the veil skips it. */}
           <div className="hero-copy-block" data-brush-block>
-            {/* The ghost is a signature stamp two thirds of the word's width,
-                offset along the Z's diagonal. With the two-word wordmark it
-                reaches 0.92em below the wordmark's ink at every clamp size, so
-                1.05em keeps the sentence below clear of the signature. The
-                wordmark carries the A4 bulb treatment (dotBall bulbs, static
-                per-bulb variance, scroll-scrubbed intensity). */}
-            <h1 className="display text-mega text-ink" style={{ marginBottom: "1.05em" }}>
-              <LayeredWord opacity={ghostMark.opacity.hero} weight="drawn">
-                <span className="hero-bulbs">{homeModule.wordmark}</span>
-              </LayeredWord>
+            {/* The wordmark reads solid: Bricolage set heavy and tight at the
+                mega clamp — Rishi's 28 Dec call ("dont want the dotted thing,
+                just put a solid font"). Plain text in the h1, no drawing. */}
+            <h1 className="text-mega text-ink hero-wordmark">
+              {homeModule.wordmark}
             </h1>
 
-            <p className="hero-intro max-w-brief text-body text-ink md:text-title lg:text-heading">
-              {homeModule.intro.stage} {homeModule.intro.place}
-              <br />
-              <em className="hero-intro-em">{homeModule.intro.lead}</em>{" "}
-              <span className="font-semibold">
-                {homeModule.intro.focus}
-              </span>{" "}
-              {homeModule.intro.tail}
+            <p className="hero-intro max-w-brief text-body text-ink md:text-heading">
+              <span className="hero-intro-place block text-ink-secondary md:text-title">
+                {homeModule.intro.stage} {homeModule.intro.place}
+              </span>
+              <span className="block">
+                <em className="hero-intro-em">{homeModule.intro.lead}</em>{" "}
+                <span className="font-semibold">
+                  {homeModule.intro.focus}
+                </span>{" "}
+                {homeModule.intro.tail}
+              </span>
             </p>
           </div>
         </div>
