@@ -7,6 +7,7 @@ import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
 import { PageWash } from "@/components/home/PageWash";
+import DitherFacePlate from "@/components/bits/DitherFacePlate";
 import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
@@ -87,6 +88,26 @@ export default function HomePage() {
             alt="Illustrated portrait of Rishi Patel, drawn as a field of blue spheres with a rim light traced along the silhouette."
             {...PORTRAIT_FIELD}
             className="h-full w-full"
+          />
+          {/* Rishi's pick, 28 Dec: the React Bits DitherVeil, verbatim, as the
+              plate's hover layer. The dither field is his face; the brush
+              burns through to the true image and the trail knits back. The
+              shipped plate stays the first frame — the veil mounts on the
+              first pointer enter, fades over it, and rests at 0 rAF when the
+              pointer leaves. Palette is the theme's datum pair, aliased; the
+              brush values are his own example props. */}
+          <DitherFacePlate
+            src={PORTRAIT.src}
+            pattern="lines"
+            pixelSize={1}
+            levels={2}
+            revealRadius={60}
+            softness={0.6}
+            linger={0.5}
+            brightness={-0.16}
+            contrast={1.15}
+            rim={0.12}
+            fit="cover"
           />
         </div>
         <div
