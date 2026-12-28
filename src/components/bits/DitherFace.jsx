@@ -25,6 +25,14 @@
  *      carries the same adaptation). The listeners move to the window with a
  *      bounds test on the container's rect: same events, same handler bodies,
  *      and a tap that lifts leaves the aperture to decay on a phone.
+ *   5. the touch pulse — touch has no cursor, so a cursor-driven veil on a
+ *      phone is a dot that lingers with nothing driving it (Rishi's 28 Dec
+ *      correction). A touch tap opens the aperture at the tap point, holds it
+ *      for a fixed PULSE_MS, and releases it: the reveal blooms, the trail
+ *      decays, and the dither resolves whole — nothing persists. A mouse
+ *      keeps the registry's cursor-driven veil unchanged. The pulse rides the
+ *      registry's own presence/mask mechanics, so its rAF runs only inside
+ *      the bounded window.
  * Everything else — algorithms, shaders, constants, prop defaults — is the
  * registry's file unchanged.
  */
@@ -60,6 +68,9 @@ const MAX_BURSTS = 4;
 const BURST_SECONDS = 1.2;
 const HOLD = 1.6;
 const INTRO_MS = 1100;
+/* ADAPTATION 5: a touch tap holds the aperture open for this long, then lets
+   the mask decay the plate back whole. */
+const PULSE_MS = 1000;
 
 const hexToRgb = hex => {
   let h = String(hex || '').replace('#', '');
@@ -548,6 +559,8 @@ const DitherFace = ({
     let raf = 0;
     let last = performance.now();
     let trailUntil = 0;
+    let pulseUntil = 0;
+    let lastTouch = -1e4;
     let presence = 0;
     let drift = 0;
     const pointer = { x: 0, y: 0, inside: false, fresh: true, placed: false };
@@ -651,6 +664,12 @@ const DitherFace = ({
       if (!s) return;
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
+      /* ADAPTATION 5: the tap pulse expires on the clock, not on a gesture —
+         the aperture releases and the mask decays the plate back whole. */
+      if (pulseUntil && now >= pulseUntil) {
+        pulseUntil = 0;
+        pointer.inside = false;
+      }
 
       const wanderOn = s.wander && !reducedMotion;
       let targetX = pointer.x;
@@ -802,6 +821,11 @@ const DitherFace = ({
       pointer.placed = true;
     };
     const onMove = (e) => {
+      /* ADAPTATION 5: touch drives the veil only by tap — a finger drag never
+         plays cursor, and the compatibility mouse moves Chrome synthesizes
+         after a tap never re-arm it either. The tap pulse lives in onDown. */
+      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && performance.now() - lastTouch < 500) return;
       if (!withinRect(e)) {
         if (pointer.inside) {
           pointer.inside = false;
@@ -817,13 +841,37 @@ const DitherFace = ({
       wake();
     };
     const onLeaveWindow = () => {
+      /* ADAPTATION 5: while a touch pulse is live the aperture belongs to the
+         pulse, not to the pointer — the browser fires a touch pointerleave on
+         every tap release, and honouring it would kill the pulse at frame one. */
+      if (pulseUntil) return;
       if (!pointer.inside) return;
       pointer.inside = false;
       wake();
     };
     const onDown = (e) => {
       if (!withinRect(e)) return;
+      /* Compatibility mouse events follow a touch tap; the tap pulse owns the
+         aperture, so they never stack a second shockwave on it. */
+      if (e.pointerType === 'mouse' && performance.now() - lastTouch < 500) return;
       onMove(e);
+      /* ADAPTATION 5: a touch tap is a single-shot pulse, not a cursor. The
+         aperture opens at the touch point and holds for PULSE_MS, then the
+         pointer leaves and the mask decays the plate back whole. */
+      if (e.pointerType === 'touch') {
+        if (!settingsRef.current?.clickBurst) return;
+        lastTouch = performance.now();
+        pointer.inside = true;
+        pointer.fresh = true;
+        /* The first tap rides the intro: the pulse holds past it so the plate
+           opens fully before it resolves. */
+        const introLeft = Math.max(0, INTRO_MS - (performance.now() - introStart));
+        pulseUntil = performance.now() + PULSE_MS + introLeft;
+        bursts.push({ x: pointer.x, y: pointer.y, start: performance.now() });
+        if (bursts.length > MAX_BURSTS) bursts.shift();
+        wake();
+        return;
+      }
       if (!settingsRef.current?.clickBurst || (e.pointerType === 'mouse' && e.button !== 0)) return;
       bursts.push({ x: pointer.x, y: pointer.y, start: performance.now() });
       if (bursts.length > MAX_BURSTS) bursts.shift();

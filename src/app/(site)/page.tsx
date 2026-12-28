@@ -99,13 +99,13 @@ export default function HomePage() {
           <DitherFacePlate
             src={PORTRAIT.src}
             pattern="lines"
-            pixelSize={1}
-            levels={2}
-            revealRadius={60}
-            softness={0.6}
+            pixelSize={2}
+            levels={3}
+            revealRadius={90}
+            softness={0.5}
             linger={0.5}
-            brightness={-0.16}
-            contrast={1.15}
+            brightness={-0.05}
+            contrast={1.0}
             rim={0.12}
             fit="cover"
           />

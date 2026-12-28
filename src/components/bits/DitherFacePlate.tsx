@@ -35,12 +35,12 @@ type DitherFaceProps = {
   className?: string;
 };
 
-/* The veil's duotone is the theme's own datum pair, aliased: `ink` is the
-   darker of the theme's canvas/ink tokens, `paper` the lighter — the registry
-   example's near-black/warm-white pair, expressed in the closed token set.
-   `rim` is the identity accent (--color-signal), painted only inside the
-   transient dissolve lip while the brush travels; the settled plate paints
-   none of it. */
+/* The veil is ONE printed plate in both themes (Rishi's plate ruling, like the
+   balls): its duotone pair is the paper theme's own datum pair, read through a
+   probe wearing data-theme="paper" — dark ink on warm ground — the read his
+   paper-theme hover landed on. Aliased tokens, no new values. `rim` is the
+   identity accent, painted only inside the transient dissolve lip while the
+   brush travels; the settled plate paints none of it. */
 type DatumInks = { ink: string; paper: string; rim: string };
 
 const toHex = (raw: string): string => {
@@ -58,21 +58,16 @@ const toHex = (raw: string): string => {
 
 const readDatumInks = (): DatumInks => {
   const probe = document.createElement('span');
+  probe.setAttribute('data-theme', 'paper');
   probe.setAttribute('aria-hidden', 'true');
   probe.style.display = 'none';
   document.body.appendChild(probe);
   const tokens = getComputedStyle(probe);
-  const canvas = toHex(tokens.getPropertyValue('--bg-canvas').trim());
   const ink = toHex(tokens.getPropertyValue('--text-ink').trim());
+  const paper = toHex(tokens.getPropertyValue('--bg-canvas').trim());
   const rim = toHex(tokens.getPropertyValue('--color-signal').trim());
   probe.remove();
-  const lum = (hex: string) => {
-    const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
-    return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
-  };
-  return lum(canvas) <= lum(ink)
-    ? { ink: canvas, paper: ink, rim }
-    : { ink, paper: canvas, rim };
+  return { ink, paper, rim };
 };
 
 /* The mount gate is the plate's own: WebGL2 on a real rasteriser, full-motion
@@ -156,8 +151,13 @@ export default function DitherFacePlate({
      The listeners live at the window with a bounds test on this box: the
      hero's copy block is painted above the plate and spans its full width, so
      container-level events never arrive (the same wiring the shipped field
-     carries). The wrapper never takes pointer events itself. */
+     carries). The wrapper never takes pointer events itself.
+     Touch is tap-scoped (ADAPTATION 5): a tap opens the veil for one bounded
+     pulse and the plate always resolves back — a scroll drag never plays
+     cursor. */
   const shownRef = useRef(false);
+  const hideTimerRef = useRef<number | null>(null);
+  const lastTouchRef = useRef(-1e4);
   useEffect(() => {
     const inside = (e: PointerEvent) => {
       const host = hostRef.current;
@@ -184,15 +184,38 @@ export default function DitherFacePlate({
       shownRef.current = false;
       setShown(false);
     };
-    const onMove = (e: PointerEvent) => (inside(e) ? show() : hide());
-    const onLeave = () => hide();
+    const onMove = (e: PointerEvent) => {
+      /* Compatibility mouse events follow a touch tap; they never play cursor
+         on a touch device. */
+      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && performance.now() - lastTouchRef.current < 500) return;
+      if (inside(e)) show();
+      else hide();
+    };
+    const onPointerLeave = (e: PointerEvent) => {
+      /* ADAPTATION 5 (plate side): a touch pointerleave rides every tap
+         release; the tap pulse resolves on its own timer, not on leave. */
+      if (e.pointerType === 'touch') return;
+      hide();
+    };
+    const onTouch = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' || !inside(e)) return;
+      lastTouchRef.current = performance.now();
+      show();
+      /* PULSE_MS + intro + the trail's own decay, then the plate is whole. */
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = window.setTimeout(hide, 2600);
+    };
     window.addEventListener('pointermove', onMove, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
-    window.addEventListener('blur', onLeave);
+    window.addEventListener('pointerdown', onTouch, { passive: true });
+    document.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('blur', hide);
     return () => {
       window.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('blur', onLeave);
+      window.removeEventListener('pointerdown', onTouch);
+      document.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('blur', hide);
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     };
   }, [armed]);
 
