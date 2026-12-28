@@ -614,7 +614,8 @@
 
 /* The plate is the page's roll: it fades up out of the ground at its head and
    back into it at its foot, so scrolling past it reads as moving through a
-   band rather than meeting a hard rectangle. */
+   band rather than meeting a hard rectangle. The band's box geometry lives in
+   globals.css (--hero-face-h); this file owns only the dissolve. */
 .hero-plate {
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -655,15 +656,10 @@
   }
 }
 
-/* On a phone the plate is the hero's full height rather than the drawing's own
-   aspect: at 310px it left a 200px void between the drawing and the word. The
-   scrim is measured against the plate, not the section, so the solid band still
-   lands behind the word and the sentence. */
+/* On a phone the roll tightens: the hairline dissolves under the seam and the
+   foot fades sooner, so the shorter band carries no edge under the wordmark. */
 @media (max-width: 767px) {
   .hero-plate {
-    height: 100svh;
-    width: 100%;
-    aspect-ratio: auto;
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0%,
@@ -677,19 +673,6 @@
       black 14%,
       black 62%,
       transparent 100%
-    );
-  }
-
-  .hero-shade {
-    height: 100svh;
-    background: linear-gradient(
-      to top,
-      var(--bg-canvas) 0%,
-      var(--bg-canvas) 31%,
-      color-mix(in oklab, var(--bg-canvas) 84%, transparent) 40%,
-      color-mix(in oklab, var(--bg-canvas) 44%, transparent) 53%,
-      color-mix(in oklab, var(--bg-canvas) 12%, transparent) 69%,
-      color-mix(in oklab, var(--bg-canvas) 2%, transparent) 100%
     );
   }
 }

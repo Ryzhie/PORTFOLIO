@@ -7,6 +7,7 @@ import { Thinking } from "@/components/home/Thinking";
 import { TurningOver } from "@/components/home/TurningOver";
 import { Contact } from "@/components/home/Contact";
 import { PageWash } from "@/components/home/PageWash";
+import DitherFacePlate from "@/components/bits/DitherFacePlate";
 import "@/components/home/home.css";
 
 export const metadata = metadataFor("/");
@@ -70,10 +71,10 @@ export default function HomePage() {
           per field, never two. */}
       <PageWash />
 
-      {/* The first viewport is one composition: the dither field, the word and
-          the sentence, and nothing else. The doors begin below the fold. Two
-          layers behind the text — the plate and one scrim — and the field's
-          wash is the section's own background, so nothing stacks. */}
+      {/* The first viewport is one composition, stacked: the face above, the
+          word and the sentence below it, and nothing else. The doors begin
+          below the fold. The plate band and one scrim sit behind the text, and
+          the field's wash is the section's own background, so nothing stacks. */}
       <section className="hero-fold relative isolate overflow-hidden">
         <div className="hero-plate -z-10">
           <DitherPortrait
@@ -87,6 +88,26 @@ export default function HomePage() {
             alt="Illustrated portrait of Rishi Patel, drawn as a field of blue spheres with a rim light traced along the silhouette."
             {...PORTRAIT_FIELD}
             className="h-full w-full"
+          />
+          {/* Rishi's pick, 28 Dec: the React Bits DitherVeil, verbatim, as the
+              plate's hover layer. The dither field is his face; the brush
+              burns through to the true image and the trail knits back. The
+              shipped plate stays the first frame — the veil mounts on the
+              first pointer enter, fades over it, and rests at 0 rAF when the
+              pointer leaves. Palette is the theme's datum pair, aliased; the
+              brush values are his own example props. */}
+          <DitherFacePlate
+            src={PORTRAIT.src}
+            pattern="lines"
+            pixelSize={2}
+            levels={3}
+            revealRadius={90}
+            softness={0.5}
+            linger={0.5}
+            brightness={-0.05}
+            contrast={1.0}
+            rim={0.12}
+            fit="cover"
           />
         </div>
         <div
