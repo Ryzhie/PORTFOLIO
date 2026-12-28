@@ -71,10 +71,10 @@ export default function HomePage() {
           per field, never two. */}
       <PageWash />
 
-      {/* The first viewport is one composition, stacked: the face above, the
-          word and the sentence below it, and nothing else. The doors begin
-          below the fold. The plate band and one scrim sit behind the text, and
-          the field's wash is the section's own background, so nothing stacks. */}
+      {/* The first viewport is one composition: the dither field, the word and
+          the sentence, and nothing else. The doors begin below the fold. Two
+          layers behind the text — the plate and one scrim — and the field's
+          wash is the section's own background, so nothing stacks. */}
       <section className="hero-fold relative isolate overflow-hidden">
         <div className="hero-plate -z-10">
           <DitherPortrait
