@@ -6,8 +6,8 @@ import type { ComponentType, CSSProperties } from 'react';
 
 import './DitherFacePlate.css';
 
-/* DitherFace is the hover layer, never the first frame: its chunk is fetched
-   on the first pointer enter, one gate later than the first paint. */
+/* DitherFace is the live plate. Its chunk is fetched once the mount gate
+   passes — one gate later than the first paint, which the still holds. */
 const DitherFace = dynamic(() => import('./DitherFace'), {
   ssr: false,
   loading: () => null,
@@ -43,7 +43,7 @@ type DitherFaceProps = {
    brush travels; the settled plate paints none of it. */
 type DatumInks = { ink: string; paper: string; rim: string };
 
-const toHex = (raw: string): string => {
+export const toHex = (raw: string): string => {
   const rgb = raw.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
   if (rgb) {
     return (
@@ -56,7 +56,7 @@ const toHex = (raw: string): string => {
   return raw;
 };
 
-const readDatumInks = (): DatumInks => {
+export const readDatumInks = (): DatumInks => {
   const probe = document.createElement('span');
   probe.setAttribute('data-theme', 'paper');
   probe.setAttribute('aria-hidden', 'true');
@@ -73,6 +73,14 @@ const readDatumInks = (): DatumInks => {
 /* The mount gate is the plate's own: WebGL2 on a real rasteriser, full-motion
    visitors only. A reduced-motion visitor, a no-WebGL2 browser and a software
    rasteriser all keep the shipped still plate and never see the veil. */
+
+/* The engine's own intro prints the plate out of an ink ground, so the canvas
+   spends its first beat dark over the still. The still is the settled plate,
+   so the wrapper holds it for INTRO_BEAT and then fades the live canvas over
+   a finished plate: the face reads from the first paint either way and the
+   handover lands between two identical frames. */
+const INTRO_BEAT = 1500;
+
 export default function DitherFacePlate({
   src,
   pattern = 'lines',
@@ -104,8 +112,7 @@ export default function DitherFacePlate({
   const [inks, setInks] = useState<DatumInks | null>(null);
   const [armed, setArmed] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [shown, setShown] = useState(false);
-  const mountedRef = useRef(false);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -127,13 +134,24 @@ export default function DitherFacePlate({
       setArmed(ok);
       if (!ok) {
         setMounted(false);
-        setShown(false);
+        setSettled(false);
       }
     };
     sync();
     reduce.addEventListener('change', sync);
     return () => reduce.removeEventListener('change', sync);
   }, []);
+
+  /* Armed means mounted: the plate is the face at first paint for everyone the
+     engine can serve, not a layer that waits for a pointer. The brush, the
+     tap pulse and the 0 rAF rest are the engine's own pointer gate — the
+     window-level wiring DitherFace carries — so the wrapper takes none. */
+  useEffect(() => {
+    if (!armed) return undefined;
+    setMounted(true);
+    const beat = window.setTimeout(() => setSettled(true), INTRO_BEAT);
+    return () => window.clearTimeout(beat);
+  }, [armed]);
 
   useEffect(() => {
     const read = () => setInks(readDatumInks());
@@ -146,81 +164,8 @@ export default function DitherFacePlate({
     return () => observer.disconnect();
   }, []);
 
-  /* The veil mounts on the first pointer enter over the plate box and stays;
-     it fades out on leave and its own pointer-gated loop then rests at 0 rAF.
-     The listeners live at the window with a bounds test on this box: the
-     hero's copy block is painted above the plate and spans its full width, so
-     container-level events never arrive (the same wiring the shipped field
-     carries). The wrapper never takes pointer events itself.
-     Touch is tap-scoped (ADAPTATION 5): a tap opens the veil for one bounded
-     pulse and the plate always resolves back — a scroll drag never plays
-     cursor. */
-  const shownRef = useRef(false);
-  const hideTimerRef = useRef<number | null>(null);
-  const lastTouchRef = useRef(-1e4);
-  useEffect(() => {
-    const inside = (e: PointerEvent) => {
-      const host = hostRef.current;
-      if (!host) return false;
-      const r = host.getBoundingClientRect();
-      return (
-        e.clientX >= r.left && e.clientX <= r.right &&
-        e.clientY >= r.top && e.clientY <= r.bottom
-      );
-    };
-    const show = () => {
-      if (!armed) return;
-      if (!mountedRef.current) {
-        mountedRef.current = true;
-        setMounted(true);
-      }
-      if (!shownRef.current) {
-        shownRef.current = true;
-        setShown(true);
-      }
-    };
-    const hide = () => {
-      if (!shownRef.current) return;
-      shownRef.current = false;
-      setShown(false);
-    };
-    const onMove = (e: PointerEvent) => {
-      /* Compatibility mouse events follow a touch tap; they never play cursor
-         on a touch device. */
-      if (e.pointerType === 'touch') return;
-      if (e.pointerType === 'mouse' && performance.now() - lastTouchRef.current < 500) return;
-      if (inside(e)) show();
-      else hide();
-    };
-    const onPointerLeave = (e: PointerEvent) => {
-      /* ADAPTATION 5 (plate side): a touch pointerleave rides every tap
-         release; the tap pulse resolves on its own timer, not on leave. */
-      if (e.pointerType === 'touch') return;
-      hide();
-    };
-    const onTouch = (e: PointerEvent) => {
-      if (e.pointerType !== 'touch' || !inside(e)) return;
-      lastTouchRef.current = performance.now();
-      show();
-      /* PULSE_MS + intro + the trail's own decay, then the plate is whole. */
-      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = window.setTimeout(hide, 2600);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerdown', onTouch, { passive: true });
-    document.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('blur', hide);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerdown', onTouch);
-      document.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('blur', hide);
-      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
-    };
-  }, [armed]);
-
   const hostStyle = {
-    '--face-opacity': shown ? '1' : '0',
+    '--face-opacity': settled ? '1' : '0',
   } as CSSProperties;
 
   return (

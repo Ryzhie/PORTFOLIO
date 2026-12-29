@@ -1,9 +1,10 @@
-/* DitherFace mount — the hover layer over the hero plate.
+/* DitherFace mount — the live plate over the hero still.
  *
- * The plate wrapper is the pointer gate: it hears the pointer enter and leave
- * and fades the veil over the shipped still. The rules for the veil canvas
- * itself are DitherFace's (the registry's own); this file adds only the fade
- * and the absolute inset so the wrapper can never move layout. */
+ * The wrapper holds the still through the engine's intro beat, then fades the
+ * live canvas over the settled plate; after that the engine is the plate and
+ * the still stays beneath it unseen. The rules for the veil canvas itself are
+ * DitherFace's (the registry's own); this file adds only the fade and the
+ * absolute inset so the wrapper can never move layout. */
 
 .dither-face-plate {
   position: absolute;
